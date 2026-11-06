@@ -1823,6 +1823,293 @@ mermaid.initialize({startOnLoad:true,theme:"neutral"});
 <li>views/reports/reportPageRegistry.jsx</li>
 </ol>
 
+<h2>Extra pictures — 24 more charts (Mermaid)</h2>
+<p>Short words. One chart per idea. Each one says why. If a chart does not load, read the words below it.</p>
+
+<h3>Money 1 — discount needs a boss</h3>
+<pre class="mermaid">flowchart LR
+    A[Cashier wants big discount] --> B{Over 10 percent?}
+    B -->|no| C[Give it]
+    B -->|yes| D[Manager stamp + reason]
+    D --> E[Name written down]
+    E --> F[Discount given]
+</pre>
+<p>WHY: big gifts without a stamp hide theft.</p>
+
+<h3>Money 2 — day close locks the day</h3>
+<pre class="mermaid">flowchart LR
+    A[Day ends] --> B[Count drawer]
+    B --> C[Day close]
+    C --> D[Z report]
+    D --> E[Lock day]
+    E --> F[Tomorrow starts fresh]
+</pre>
+<p>WHY: at night the drawer must match the screen.</p>
+
+<h3>Money 3 — accounting journal (one sale, many boxes)</h3>
+<pre class="mermaid">flowchart LR
+    A[Sale 100] --> B[Cash +100]
+    A --> C[Sales +90]
+    A --> D[Tax +10]
+    B --> E[Journal page]
+    C --> E
+    D --> E
+</pre>
+<p>WHY: every rupee has a box. Boxes always match.</p>
+
+<h3>Guest 1 — QR session (own basket)</h3>
+<pre class="mermaid">flowchart LR
+    A[Scan QR] --> B[Session token]
+    B --> C[Own basket]
+    C --> D[Server price]
+    D --> E[Order]
+    E --> F[Push ready]
+</pre>
+<p>WHY: two phones, two baskets. No mixing, no peeking.</p>
+
+<h3>Guest 2 — loyalty stamps</h3>
+<pre class="mermaid">flowchart LR
+    A[Pay bill] --> B[Earn stamps]
+    B --> C{Enough stamps?}
+    C -->|yes| D[Level up: earn faster]
+    C -->|no| E[Keep earning]
+    D --> F[Save at till]
+    E --> F
+    F --> G[Feedback auto-joins]
+</pre>
+<p>WHY: points bring guests back.</p>
+
+<h3>Guest 3 — delivery zones</h3>
+<pre class="mermaid">flowchart LR
+    A[Guest address] --> B{Zone?}
+    B -->|near| C[Free delivery]
+    B -->|far| D[5 rupees + rider]
+    D --> E[Rider picks up]
+    E --> F[Tracking link]
+</pre>
+<p>WHY: distance is money. Zone makes it fair.</p>
+
+<h3>Kitchen 1 — station routing</h3>
+<pre class="mermaid">flowchart LR
+    A[Fire KOT] --> B{Soup?}
+    B -->|yes| C[Soup station]
+    B -->|no| D{Steak?}
+    D -->|yes| E[Grill station]
+    D -->|no| F[Bar station]
+</pre>
+<p>WHY: each cook sees only their plates.</p>
+
+<h3>Kitchen 2 — print job queue</h3>
+<pre class="mermaid">flowchart LR
+    A[Fire or pay] --> B[Print job saved]
+    B --> C[Robot asks next]
+    C --> D[Print]
+    D --> E[Robot says done]
+    E --> F{Failed?}
+    F -->|yes| G[Retry + count]
+    F -->|no| H[Clean]
+</pre>
+<p>WHY: no lost bill, no double print.</p>
+
+<h3>Kitchen 3 — floor plan</h3>
+<pre class="mermaid">flowchart LR
+    A[Draw floors] --> B[Place tables]
+    B --> C{Full?}
+    C -->|yes| D[Waitlist: name + size]
+    D --> E[Notify when free]
+    C -->|no| F[Seat + assign waiter]
+</pre>
+<p>WHY: guests wait with a number, not in the dark.</p>
+
+<h3>Stock 1 — recipe cost</h3>
+<pre class="mermaid">flowchart LR
+    A[Recipe: 0.5kg tomato] --> B[Line cost]
+    C[0.2L cream] --> B
+    D[5 percent waste] --> B
+    B --> E[Dish cost]
+    E --> F{Margin OK?}
+    F -->|no| G[Try new price]
+    G --> F
+    F -->|yes| H[Sell]
+</pre>
+<p>WHY: the owner must know the true cost.</p>
+
+<h3>Stock 2 — low stock to purchase</h3>
+<pre class="mermaid">flowchart LR
+    A[Low stock?] --> B[Reorder suggestion]
+    B --> C[Draft purchase order]
+    C --> D[Approve + order]
+    D --> E[Truck arrives]
+    E --> F[Scan boxes + stock up]
+</pre>
+<p>WHY: stock never surprises the kitchen.</p>
+
+<h3>Stock 3 — wastage approval</h3>
+<pre class="mermaid">flowchart LR
+    A[Spilt milk] --> B[Wastage entry]
+    B --> C{Needs boss?}
+    C -->|yes| D[Pending approval]
+    D --> E[Approve]
+    E --> F[Stock goes down]
+    C -->|no| F
+</pre>
+<p>WHY: waste is a cost. Now it is counted.</p>
+
+<h3>People 1 — hire to login</h3>
+<pre class="mermaid">flowchart LR
+    A[Make department] --> B[Add employee]
+    B --> C[Send invite email]
+    C --> D[Person clicks link]
+    D --> E[Pick name + password]
+    E --> F[Login + role made]
+</pre>
+<p>WHY: paper logins stop. Invites expire.</p>
+
+<h3>People 2 — attendance to overtime</h3>
+<pre class="mermaid">flowchart LR
+    A[Clock in] --> B[Break out]
+    B --> C[Clock out]
+    C --> D[Work minus breaks]
+    D --> E{Late? Overtime?}
+    E --> F[Summary + export]
+</pre>
+<p>WHY: fair pay needs true hours.</p>
+
+<h3>People 3 — leave balance</h3>
+<pre class="mermaid">flowchart LR
+    A[Ask leave] --> B[Balance? entitled + carried minus used]
+    B -->|not enough| C[Refuse]
+    B -->|enough| D[Approve + ledger]
+    D --> E[Attendance = leave]
+</pre>
+<p>WHY: leave is money. Ledger remembers.</p>
+
+<h3>Tills 1 — offline outbox</h3>
+<pre class="mermaid">flowchart LR
+    A[Internet dies] --> B[Cash sells]
+    B --> C[Outbox pile]
+    C --> D[Internet back]
+    D --> E[Push pile]
+    E --> F[Checks: cash + lock + hash]
+    F --> G[Save or conflict]
+</pre>
+<p>WHY: lunch does not stop. Money never doubles.</p>
+
+<h3>Platform 1 — setup wizard (10 steps)</h3>
+<pre class="mermaid">flowchart LR
+    A[Business] --> B[Currency + GSTIN]
+    B --> C[Outlets]
+    C --> D[Categories]
+    D --> E[Dishes]
+    E --> F[Tables]
+    F --> G[Payments]
+    G --> H[Taxes]
+    H --> I[Staff]
+    I --> J[Review -> open shop]
+</pre>
+<p>WHY: a new shop opens in minutes.</p>
+
+<h3>Platform 2 — 2FA (two keys)</h3>
+<pre class="mermaid">flowchart LR
+    A[Password] --> B{2FA on?}
+    B -->|yes| C[6-digit app code]
+    C --> D{Code OK?}
+    D -->|yes| E[Blue key]
+    B -->|no| E
+    E --> F[Do the job]
+</pre>
+<p>WHY: stolen password alone is not enough.</p>
+
+<h3>Platform 3 — support grant (timed view)</h3>
+<pre class="mermaid">flowchart LR
+    A[Ask help] --> B[Owner grant: who + hours + reason]
+    B --> C[Agent sees only allowed]
+    C --> D[Expire by itself]
+    B --> E[Revoke anytime]
+</pre>
+<p>WHY: help without house keys.</p>
+
+<h3>Boss 1 — AI photo menu</h3>
+<pre class="mermaid">flowchart LR
+    A[Photo of menu] --> B[Read dishes + prices]
+    B --> C[Preview]
+    C --> D{Human approves?}
+    D -->|yes| E[Menu made]
+    D -->|no| F[Change]
+</pre>
+<p>WHY: typing 1,000 recipes is slow. AI cannot change prices alone.</p>
+
+<h3>Boss 2 — 86 pause (all apps)</h3>
+<pre class="mermaid">flowchart LR
+    A[Ban baná] --> B[86 button]
+    B --> C[Zomato]
+    B --> D[Swiggy]
+    B --> E[Uber + others]
+    C --> F[All paused in under 1 minute]
+    D --> F
+    E --> F
+</pre>
+<p>WHY: otherwise guests order dead food.</p>
+
+<h3>Boss 3 — notification fan-out</h3>
+<pre class="mermaid">flowchart LR
+    A[Paid] --> B[Template? mine first]
+    B --> C{Opted in? Quota? Dedupe?}
+    C -->|yes| D[Send: app + mail + SMS]
+    C -->|no| E[Skip + log]
+    D --> F[Log every try]
+</pre>
+<p>WHY: ready/low/fail must reach staff once, not 100 times.</p>
+
+<h3>Guards 1 — tenant scoping (private shelves)</h3>
+<pre class="mermaid">flowchart LR
+    A[Ask for orders] --> B{Which shop?}
+    B --> C[Filter tenant_id]
+    C --> D{Only my shelf?}
+    D -->|yes| E[Show]
+    D -->|no| F[Stop]
+</pre>
+<p>WHY: a shop must never see another shop's money.</p>
+
+<h3>Guards 2 — CSRF (secret pair)</h3>
+<pre class="mermaid">flowchart LR
+    A[Click pay] --> B{Cookie token = header token?}
+    B -->|yes| C[Do it]
+    B -->|no| D[Stop]
+</pre>
+<p>WHY: bad websites cannot trick a logged-in browser.</p>
+
+<h3>Notebooks 1 — migration chain (41 steps)</h3>
+<pre class="mermaid">flowchart LR
+    A[000 legacy 33] --> B[001 platform]
+    B --> C[002 billing]
+    C --> D[003 kitchen]
+    D --> E[004 stock]
+    E --> F[005 people ... 2026_11_06_002 takeaway]
+</pre>
+<p>WHY: step-by-step build, in order. No jump, no loss.</p>
+
+<h3>Screens 1 — 4 doors, locked cupboards</h3>
+<pre class="mermaid">flowchart LR
+    A[Guest window] --> B[Staff office]
+    B --> C[Boss office]
+    B --> D[Customer door]
+    B --> E[Billing cupboard (lock)]
+    B --> F[Kitchen cupboard (lock)]
+</pre>
+<p>WHY: a cashier cannot open the money cupboard without the badge.</p>
+
+<h3>Roles 1 — 7 jobs tree</h3>
+<pre class="mermaid">flowchart TD
+    A[Owner 100: all] --> B[Manager 80: wide]
+    B --> C[Store Manager 60: one shop]
+    C --> D[Accountant 50: money]
+    D --> E[Cashier 40: till]
+    E --> F[Waiter 30: tables]
+    E --> G[Chef 30: kitchen]
+</pre>
+<p>WHY: high jobs can do low jobs. Low jobs cannot do high jobs.</p>
+
 <h2>Honest leftovers</h2>
 <div class="note"><ul>
 <li>Live WhatsApp/payments/GST portal/aggregators need the operator's real keys — the plumbing works, the accounts are yours to plug in.</li>
