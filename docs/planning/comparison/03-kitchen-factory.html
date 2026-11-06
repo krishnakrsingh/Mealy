@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Kitchen factory — every new thing</title><link rel="stylesheet" href="style.css">
+<script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs"; mermaid.initialize({startOnLoad:true,theme:"neutral"});</script>
+</head><body>
+<nav class="top"><a href="index.html">Home</a><a href="01-money-doors.html">Money</a><a href="02-guest-loop.html">Guest</a><a class="active" href="03-kitchen-factory.html">Kitchen</a><a href="04-stock-brain.html">Stock</a><a href="05-people-manager.html">People</a><a href="06-many-tills-sync.html">Tills</a><a href="07-platform-toolbox.html">Platform</a><a href="08-boss-eyes.html">Boss</a><a href="09-guards-and-homework.html">Guards</a><a href="10-tables-notebooks.html">Notebooks</a><a href="11-tapped-screens.html">Screens</a><a href="12-every-changed-old-worker.html">Changed</a><a href="99-name-tags-appendix.html">Names</a></nav>
+<h1>Kitchen factory — old shop had 2 doors. New shop has 183.</h1>
+<div class="old"><b>Old shop:</b> one kitchen board, one list for all food. No stations. No tickets. No throttle. Printers were 3 doors hidden in POS. Tables were 4 doors hidden in Settings (just a text floor field). Bookings 7 doors.</div>
+<div class="new"><b>New shop:</b> 183 doors across 18 files. KOT tickets per station. Prep steps. Print jobs + robot + templates + labels. Floors, tables, groups, waitlist, reservations v2, QR sheets. WHY: a real kitchen is a factory, not one list. The grill and the bar cook at different speeds. Tickets stop chaos.</div>
+
+<h2>Doors counted</h2>
+<table><tr><th>Door file</th><th>Old</th><th>New</th></tr>
+<tr><td>kitchen (board + KDS analytics/tally)</td><td>2</td><td>5</td></tr>
+<tr><td>kot (fire, analytics, throughput, tally, settings)</td><td>0</td><td>12</td></tr>
+<tr><td>stations + prep-stages</td><td>0</td><td>9+12</td></tr>
+<tr><td>print-jobs + printers + print-templates</td><td>0*</td><td>16+9+7</td></tr>
+<tr><td>kitchen-messages + labels</td><td>0</td><td>4+7</td></tr>
+<tr><td>tables + floors</td><td>0*</td><td>26+6</td></tr>
+<tr><td>waitlist + reservations-v2 + qr-sheet</td><td>0*</td><td>8+21+5</td></tr>
+<tr><td>central-kitchen + buffet + bar + production</td><td>0</td><td>8+10+11+5</td></tr>
+<tr><td><b>Total</b></td><td><b>16*</b></td><td><b>183</b></td></tr></table>
+<p class="lifenote">*Old printers 3 were in pos.routes, tables 4 in settings.routes — counted here so nothing is missed. Old kitchen 2 still works (kept word-for-word).</p>
+
+<h2>What changed in old workers (and why)</h2>
+<ol>
+<li><b>Kitchen routes kept.</b> 2 old doors kept. 3 new KDS doors added. WHY: old screen must not break. New screen needs station groups + timers.</li>
+<li><b>Tenant check.</b> Old board had no tenant filter + SQL joined numbers by text (danger). New uses `?` + `AND tenant_id=?`, 0 rows = "not found". WHY: shops must see only their own food. No silent success.</li>
+<li><b>Addons safe.</b> Bad JSON caught, numbers only. WHY: one bad addon must not kill the whole board.</li>
+<li><b>Errors safe.</b> All handlers wrapped. WHY: errors go to one voice, not silent crash.</li>
+<li><b>Printer replacement.</b> Old plain printer table → new printer + print_job + escpos + transport. WHY: old could only list printers. New must queue, retry, and speak 5 printer languages.</li>
+</ol>
+
+<h2>Stories — from fire to ready bell</h2>
+<ol>
+<li><b>KOT:</b> tap Send to kitchen → split by station (Soup→Soup, Steak→Grill, Colada→Bar) → one ticket per station with own number (never clashes) → made-on-send drinks born READY → if station full (20 open), ticket saved but HELD (no cook, no print) → when slot frees, oldest held moves in → prep steps (Cut→Fry→Plate) Advance/Skip if turned on → ETA promised (dish time + ahead × average) → cook preparing→ready → bell `kot.ready` + sound. WHY: stops the grill drowning. Guest knows time.</li>
+<li><b>Printing:</b> fire/pay makes a Print Job (receipt, KOT, label... 1–10 copies) → template picks the look (preview before save) → robot asks "next?" prints, says Done, sends heartbeat → if robot down, jobs queue + retry → browser can print itself → reprint needs special right + reason (stops fraud). Printers: name, talk (tcp/usb/bt/browser/agent), language, paper 58/80mm, test page. Labels: QR/barcode from `barcode.service`. QR sheets: A4 per outlet or PNG per table. WHY: paper is proof. Queue + retry means no lost bill.</li>
+<li><b>Floors + tables + groups:</b> draw floors (Ground, Roof) → table name/seats/shape/place → status walks available→occupied→ordering→preparing→ready→billing→cleaning (force + clear) → waiter stuck to table → merge/split/transfer tables for families → QR rotate + 4-digit PIN + activate/close. WHY: floor plan is truth. Families move together.</li>
+<li><b>Waitlist + reservations:</b> walk-in: name + size → notify (10 min) → seat/cancel/convert. Web booking: slots, free list, overbook warning, next free time → create→confirm→seat→complete, or cancel/no-show. Reminders 24h/2h. Guest cancels with secret link. Old 7 bookings still work inside new file. WHY: no one waits in the dark.</li>
+<li><b>Buffet + bar + central:</b> buffet menu → session → covers → close with actual eaten → cost + waste. Bar counts → submit → approve (2% tolerance) → night audit; kegs tap in/out/return; liquor register every drop for the tax man. Central batch (50kg sauce, barcode/box) → dispatch splits to outlets → branch scans each box. WHY: bottles and sauces walk away. Answers must be exact.</li>
+</ol>
+
+<h2>Picture — one board vs factory</h2>
+<div class="mermaid">flowchart TB
+    subgraph OLD["OLD - one list"]
+        O1[Waiter sends] --> O2[Kitchen sees all]
+        O2 --> O3[Tap status]
+    end
+    subgraph NEW["NEW - stations + throttle"]
+        N1[Fire KOT] --> N2[Split: Soup to Soup Grill to Grill]
+        N2 --> N3[Made-on-send? yes: READY]
+        N2 --> N4[Station full? yes: HELD no print]
+        N2 --> N5[Station free? ticket + print]
+        N5 --> N6[Steps + ETA]
+        N6 --> N7[Ready bell]
+        N7 --> N8[Slot frees oldest held moves in]
+    end
+    OLD -.replaced by.-> NEW
+</div>
+<div class="why"><b>Why this picture matters:</b> old board had no guard. New factory has a door guard (held queue) and a promised time (ETA).</div>
+
+<h2>Who can tap what</h2>
+<table><tr><th>Who</th><th>Can</th></tr>
+<tr><td>Kitchen staff</td><td>Board, ticket steps, stations, prep, messages, labels. Cannot touch tables/money.</td></tr>
+<tr><td>Waiter</td><td>See tables, send check to kitchen, see messages. Cannot edit stations.</td></tr>
+<tr><td>Cashier</td><td>See tables, print, fire KOT. Reprint needs special right + reason.</td></tr>
+<tr><td>Manager</td><td>Templates, tables setup, reservations, buffet/bar/central (INVENTORY badge).</td></tr></table>
+
+<p class="lifenote">Evidence: per-file router counts (comments excluded). Controllers 16 new, services 23 new. Fire at kot.routes.js:29, throttle kot.service.js:220-232, ETA 238-252, bell 972-980.</p>
+<footer>Back to <a href="index.html">Home</a></footer>
+</body></html>

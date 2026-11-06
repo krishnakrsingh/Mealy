@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Money doors — every new thing</title><link rel="stylesheet" href="style.css">
+<script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs"; mermaid.initialize({startOnLoad:true,theme:"neutral"});</script>
+</head><body>
+<nav class="top"><a href="index.html">Home</a><a class="active" href="01-money-doors.html">Money</a><a href="02-guest-loop.html">Guest</a><a href="03-kitchen-factory.html">Kitchen</a><a href="04-stock-brain.html">Stock</a><a href="05-people-manager.html">People</a><a href="06-many-tills-sync.html">Tills</a><a href="07-platform-toolbox.html">Platform</a><a href="08-boss-eyes.html">Boss</a><a href="09-guards-and-homework.html">Guards</a><a href="10-tables-notebooks.html">Notebooks</a><a href="11-tapped-screens.html">Screens</a><a href="12-every-changed-old-worker.html">Changed</a><a href="99-name-tags-appendix.html">Names</a></nav>
+<h1>Money doors — old shop had 4 money doors. New shop has 257 (+6 hidden).</h1>
+<div class="old"><b>Old shop:</b> pos 10, invoice 4, settings 27, menu 22. No accounting. No GST engine. No coupons. No day-close. A tiny discount helper only. Price came from the browser. Payment was just a yes/no flag.</div>
+<div class="new"><b>New shop:</b> server sets every price. Journal for every sale. Tax split. Refunds need boss. Double-click gives same bill, not double. WHY: money is where shops lose money. If anyone can set the price, the shop loses. If the bill on paper differs from the screen, guests fight. This page makes them always match.</div>
+
+<h2>Doors counted (router calls, comments excluded)</h2>
+<table><tr><th>Door file</th><th>Old</th><th>New</th><th>What it does</th></tr>
+<tr><td>accounting</td><td>0</td><td>75</td><td>Money boxes + journal + trial balance + P/L + cash flow + budgets + bank match</td></tr>
+<tr><td>payments</td><td>0</td><td>33</td><td>Cash/card/UPI/split + refunds + tips + voids</td></tr>
+<tr><td>gst</td><td>0</td><td>29</td><td>Tax templates, HSN, GSTR-1/3B, IRN, e-way bill</td></tr>
+<tr><td>discounts</td><td>0</td><td>16</td><td>Rules with reasons + void reasons</td></tr>
+<tr><td>coupons</td><td>0</td><td>9</td><td>Codes like FEST10 — check date, limit, use</td></tr>
+<tr><td>contracts</td><td>0</td><td>14</td><td>Party papers + files + print</td></tr>
+<tr><td>gateways</td><td>0</td><td>7 (+6 hidden)</td><td>UPI QR, credentials, rotate, test. Hidden 6 are payment-method discounts on a sub-router.</td></tr>
+<tr><td>commissions</td><td>0</td><td>9</td><td>Rates → payouts → approve → pay</td></tr>
+<tr><td>closing-cycles</td><td>0</td><td>7</td><td>Big night close + auto clock-out</td></tr>
+<tr><td>number-policies</td><td>0</td><td>7</td><td>Bill numbers that never repeat</td></tr>
+<tr><td>cash-sessions</td><td>0</td><td>6</td><td>Cash drawer open/move/close</td></tr>
+<tr><td>deposits / held / bundles / bar-tabs / pos-profiles / expenses</td><td>0</td><td>4+7+6+7+6+6</td><td>Advance money, park order, combo, drink tab, counter settings, money out</td></tr>
+<tr><td>shifts / day-close</td><td>0</td><td>5+4</td><td>Work time, day picture + lock</td></tr>
+<tr><td><b>New-domain total</b></td><td><b>0</b></td><td><b>257 strict, 263 with hidden 6</b></td><td>Legacy +7 more (pos 10→13, invoice 4→5) = 270 in money area.</td></tr></table>
+
+<h2>What changed in old workers (and why)</h2>
+<ol>
+<li><b>Checkout.</b> Old `pos.service` trusted browser price (line ~39–43). New re-reads menu price (`pos.service.js:745 createPosCheckoutDB`, `pos.controller.js:337 createCheckout`, `pos.routes.js` new POST /checkout). WHY: a phone could send 1 rupee for a feast. Now server is boss of price.</li>
+<li><b>Idempotency.</b> New `client_request_id` unique key (`pos.service.js:306-313`). WHY: double-click or offline retry must give same bill, not two bills.</li>
+<li><b>Discount boss stamp.</b> New `pos.service.js:24-60 assertDiscountApproval` blocks cashier &gt;10% and manager-only without approval. Old only had `applyDiscount` (percent, cap 100). WHY: big gifts need a boss.</li>
+<li><b>Voids with reason.</b> New `void.service`, `POST /void/order/:id` (`pos.controller.js:391,424`). WHY: voiding a bill without a reason hides theft. Now reason is kept.</li>
+<li><b>WhatsApp bill.</b> New `POST /invoices/:id/whatsapp` (`invoice.controller.js:280 sendBillWhatsApp`). WHY: guests leave without paper. Phone bill is the copy.</li>
+<li><b>Invoice with tax split.</b> New `createInvoiceRecordDB` (`invoice.service.js:447`), tips (`invoice.service.js:407`), number from policy, IRN if GSTIN valid (`gst.service.js`). WHY: tax office needs split numbers, not one flat number.</li>
+<li><b>Settings mirror.</b> Old 27 routes unchanged. New `settings.service.js:40-75 mirrorPaymentTypeDB` copies payment types to new `payment_methods`. WHY: old screen says "Card", new engine needs "Card + gateway". Mirror keeps both same.</li>
+<li><b>Menu photo check.</b> New `validate([idParam])` on photo upload. WHY: bad ID crashed the photo upload. Small fix, same price logic.</li>
+</ol>
+
+<h2>Stories — one meal, start to finish</h2>
+<ol>
+<li><b>Accounting:</b> owner sees money boxes (Cash, Bank, Sales, Rent). Every sale writes one journal page. Trial balance, profit/loss, cash flow in one click. Lock a month so old pages cannot change. Rent repeats by itself. WHY: "did we make money?" needs double-entry, not just cash counting.</li>
+<li><b>Payments:</b> cash, card, UPI, split among friends. Each payment saved with who/how/when. Refund needs boss yes first. Tips and split tracked per person. WHY: friends split bills. Refunds without boss hide theft.</li>
+<li><b>GST:</b> CGST + SGST halves. HSN food numbers. GSTR-1 and GSTR-3B for the government. Smart bill number + IRN. WHY: India tax papers have exact shapes. One click makes them.</li>
+<li><b>Discounts + coupons + gateways:</b> "10% on Tuesday" with a reason. Code FEST10 checks date + limit. Card costs 2%, UPI 0% — so shop knows real take-home. WHY: a discount without a reason is a leak. A coupon without a limit is a hole.</li>
+<li><b>Drawer + shifts + day-close + big close:</b> open drawer with 500 → add/remove → close and check (open + sales − change = drawer). Shift ties sales to waiter. Day-close paints the day and locks it. Big close parks open orders, stops clocks. Auto clock-out stops forgotten clocks. WHY: at night the drawer must match the screen. The lock stops late edits.</li>
+<li><b>Numbers, deposits, held, bundles, tabs, profiles, expenses:</b> INV-001 never repeats even after crash. Deposit 1000 now, match later, refund leftover. Park hot order, recall later. Combo 2+1=199. Drink tab: add 3 beers, pay all at end. Counter 1: no discount button. Rent/veggies tracked by month into profit/loss. WHY: real life has holds, combos, tabs, and money going out. Each needs a safe box.</li>
+</ol>
+
+<h2>Picture — old sale vs new sale</h2>
+<div class="mermaid">flowchart TD
+    subgraph OLD["OLD - trust the till"]
+        O1["Tap food"] --> O2["Browser sends prices"]
+        O2 --> O3["Trust price"]
+        O3 --> O4["Save order"]
+        O4 --> O5["Flat tax + flag paid"]
+    end
+    subgraph NEW["NEW - server is boss"]
+        N1["Tap food"] --> N2["Send IDs only"]
+        N2 --> N3["Server re-prices from menu"]
+        N3 --> N4["Discount rules + boss check"]
+        N4 --> N5["GST split + bill number"]
+        N5 --> N6["Payments row by row"]
+        N6 --> N7["Invoice + journal"]
+        N7 --> N8["Same bill on retry"]
+    end
+    OLD -.replaced by.-> NEW
+</div>
+<div class="why"><b>Why this picture matters:</b> old box 2 was the hole — anyone could set the price. New box 3 closes it. New boxes 4–7 are the new rooms that did not exist: rules, tax split, row-by-row money, journal.</div>
+
+<h2>Timers + notebooks + packages (money part)</h2>
+<ol>
+<li>Timers: recurring journals (rent/salary auto), closing-cycle-end, auto-clockout-idle. WHY: no one remembers to write rent every month. The timer does.</li>
+<li>Notebooks: 56 money tables (discounts, payments, GST, journal, cash, shifts...). Old had only taxes, payment_types, orders, invoices. WHY: each money step needs its own shelf so nothing mixes.</li>
+<li>Packages: Stripe was already there (old SaaS only). New adds Stripe as a POS provider + Razorpay/PayPal/M-Pesa/JazzCash/Telebirr as custom code. No cron library — hand-rolled scheduler on MySQL locks. WHY: use the real payment pipes, but keep the timer simple and lock-safe.</li>
+</ol>
+
+<p class="lifenote">Evidence: per-file router counts (comments excluded). Gateways strict 7, +6 on discountRouter = 13 live doors. Money files: 19 routes, 22 controllers, 47 services. Source audit by Money team.</p>
+<footer>Back to <a href="index.html">Home</a></footer>
+</body></html>

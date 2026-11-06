@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Screens — every new thing</title><link rel="stylesheet" href="style.css">
+<script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs"; mermaid.initialize({startOnLoad:true,theme:"neutral"});</script>
+</head><body>
+<nav class="top"><a href="index.html">Home</a><a href="01-money-doors.html">Money</a><a href="02-guest-loop.html">Guest</a><a href="03-kitchen-factory.html">Kitchen</a><a href="04-stock-brain.html">Stock</a><a href="05-people-manager.html">People</a><a href="06-many-tills-sync.html">Tills</a><a href="07-platform-toolbox.html">Platform</a><a href="08-boss-eyes.html">Boss</a><a href="09-guards-and-homework.html">Guards</a><a href="10-tables-notebooks.html">Notebooks</a><a class="active" href="11-tapped-screens.html">Screens</a><a href="12-every-changed-old-worker.html">Changed</a><a href="99-name-tags-appendix.html">Names</a></nav>
+<h1>Screens — old shop had 60. New shop has 297.</h1>
+<div class="old"><b>Old shop:</b> 60 screens (views) + 53 Page screens. 63 doors (Routes in App.jsx). Guest window, staff office, boss office.</div>
+<div class="new"><b>New shop:</b> 297 screens + 217 Page screens in views (219 in all src). 226 doors in App.jsx (240 total with 2 unmounted routers). 4th door for customers. WHY: each new job needs its own screen. A kitchen screen is not a money screen.</div>
+
+<h2>Counted</h2>
+<table><tr><th>Thing</th><th>Old</th><th>New</th></tr>
+<tr><td>Screens (src/views)</td><td>60</td><td>297</td></tr>
+<tr><td>Page screens in views</td><td>53</td><td>217</td></tr>
+<tr><td>Page screens in all src</td><td>54</td><td>219</td></tr>
+<tr><td>Doors in App.jsx</td><td>63</td><td>226</td></tr>
+<tr><td>Doors total (incl. unmounted)</td><td>63</td><td>240 (226 + Marketing 7 + DataOps 7)</td></tr>
+<tr><td>Feature areas (views/features)</td><td>0</td><td>17: accounting 22, ai 12, analytics 9, billing 17, channels 7, core 7, customer 13, dataops 12, dining 19, guest 8, inventory 24, kitchen 12, offline 4, payments 10, platform 16, ui 3, workforce 19</td></tr></table>
+
+<h2>Who taps what (roles)</h2>
+<table><tr><th>Who</th><th>Old</th><th>New</th></tr>
+<tr><td>Guest, no login</td><td>QR menu, cart, order done/failed, feedback</td><td>+ tracking, history, call-waiter, checkout, booking links, kiosk, waiter, portal, display, token board</td></tr>
+<tr><td>Staff</td><td>Home, POS, orders, kitchen, reservation, customers, invoices, inventory, users, reports, feedback, devices, settings (7 sub-screens)</td><td>+ ~150 scoped screens: billing cupboard, kitchen cupboard, inventory cupboard, workforce cupboard, outlets/roles/flags/invites/audit...</td></tr>
+<tr><td>Superadmin boss</td><td>9 routes, 11 files</td><td>Same 9 routes. Boss office did not grow. Shop floors did.</td></tr>
+<tr><td>Customer portal (new)</td><td>0</td><td>8 routes: /portal/login/register/verify/orders/profile/loyalty/gift-cards + /display</td></tr></table>
+
+<h2>Honest warts (not hidden)</h2>
+<ol>
+<li><b>Marketing site (7) written but not switched on.</b> WHY it waits: the real shop matters first. The code is ready.</li>
+<li><b>DataOps (7) not dropped into App.jsx.</b> ImportMapping/Review exist but no door. WHY: imports need the money room first.</li>
+</ol>
+
+<h2>Picture — 3 doors → 4 doors</h2>
+<div class="mermaid">flowchart LR
+    subgraph OLD["OLD - 3 doors"]
+        OA[Guest window] --> OX[Staff office]
+        OX --> OY[Boss office]
+    end
+    subgraph NEW["NEW - 4 doors, staff office has cupboards"]
+        NA[Guest window] --> NB[Staff office]
+        NB --> NC[Boss office]
+        NB --> ND[Customer door]
+        NB --> NE[Billing cupboard]
+        NB --> NF[Kitchen cupboard]
+        NB --> NG[Stock cupboard]
+    end
+    OLD -.replaced by.-> NEW
+</div>
+<div class="why"><b>Why this picture matters:</b> cupboards have locks (scopes). A cashier cannot open the money cupboard unless given the badge.</div>
+
+<p class="lifenote">Evidence: Get-ChildItem counts, Select-String &lt;Route counts. Guards (Private/Scope/SuperAdmin) same helpers both sides.</p>
+<footer>Back to <a href="index.html">Home</a></footer>
+</body></html>

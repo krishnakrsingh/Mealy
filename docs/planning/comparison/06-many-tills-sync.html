@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Many tills — every new thing</title><link rel="stylesheet" href="style.css">
+<script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs"; mermaid.initialize({startOnLoad:true,theme:"neutral"});</script>
+</head><body>
+<nav class="top"><a href="index.html">Home</a><a href="01-money-doors.html">Money</a><a href="02-guest-loop.html">Guest</a><a href="03-kitchen-factory.html">Kitchen</a><a href="04-stock-brain.html">Stock</a><a href="05-people-manager.html">People</a><a class="active" href="06-many-tills-sync.html">Tills</a><a href="07-platform-toolbox.html">Platform</a><a href="08-boss-eyes.html">Boss</a><a href="09-guards-and-homework.html">Guards</a><a href="10-tables-notebooks.html">Notebooks</a><a href="11-tapped-screens.html">Screens</a><a href="12-every-changed-old-worker.html">Changed</a><a href="99-name-tags-appendix.html">Names</a></nav>
+<h1>Many tills — old shop had zero sync. New shop has 9 doors.</h1>
+<div class="old"><b>Old shop:</b> each till must be online. No internet = no sale. Two tills could print the same invoice number. No master-data copy.</div>
+<div class="new"><b>New shop:</b> sync 6 + branch-sync 3 = 9 doors. Handshake → snapshot → reserve numbers → push/pull → conflicts. WHY: lunch rush should not stop when Wi-Fi dies. Number fights (two #100 bills) are money bugs.</div>
+
+<h2>Story — one till, two branches</h2>
+<ol>
+<li><b>Handshake:</b> till says "I am till-001, I speak protocol 1, I know menu version 1, Counter 2, Outlet 1". Server checks login + subscription + POS badge. Replies OK. WHY: old tills could not speak, so they never agreed.</li>
+<li><b>Snapshot:</b> till asks for pages of master data (categories, dishes, taxes, tables, payments, settings). Saves on its own disk. WHY: offline till needs its own copy of the menu.</li>
+<li><b>Reserve numbers:</b> "Give me invoice 1001–1100". Two tills never print the same number, even offline. WHY: duplicate invoice numbers confuse tax and guests.</li>
+<li><b>Internet dies:</b> till keeps selling. Each sale goes in the outbox (new order, cash payment, status, void). Cards wait — cash only offline. WHY: card needs live bank. Cash is local.</li>
+<li><b>Reconnected push:</b> "Here are 12 offline jobs (max 200)". Server checks each: cash only, order not locked by another till (45-second heartbeat), financial facts cannot be rewritten (hash must match), versions line up. Conflict? Returns NOT_OWNER / VERSION_CONFLICT / OFFLINE_NON_CASH. Till shows error, never silently overwrites money. WHY: money must never be guessed.</li>
+<li><b>Pull:</b> "What changed while I was away?" (cursor). Server sends only new rows. Resumable — stop and resume. Status badge shows conflicts waiting. WHY: only send news, not the whole library.</li>
+<li><b>Branch sync:</b> branch edits price offline → push (max 500) → cloud stamps never-repeating cursor per table → other branch pulls after cursor, paged 500, resumable. WHY: branches share one price book.</li>
+</ol>
+
+<h2>Picture — dead Wi-Fi vs safe sync</h2>
+<div class="mermaid">flowchart TD
+    subgraph OLD["OLD - online only"]
+        OA[Till] -->|must be online| OB[Server]
+        OB -->|no link| OC[Sale fails]
+        OB -->|two tills| OD[Duplicate invoices]
+    end
+    subgraph NEW["NEW - outbox"]
+        NA[Till: who am I?] -->|1 handshake| NB[Checks: login + sub + POS]
+        NB -->|2 snapshot| NC[Saves menu on disk]
+        NC -->|3 reserve 1001-1100| ND[Number block]
+        ND -->|offline| NE[Outbox: cash only]
+        NE -->|4 push| NF[Checks cash + lock + hash]
+        NF -->|OK| NG[Save sale]
+        NG -->|pull cursor| NH[Only new rows]
+    end
+    OLD -.replaced by.-> NEW
+</div>
+<div class="why"><b>Why this picture matters:</b> old Wi-Fi death = shop stops. New Wi-Fi death = cash keeps selling, numbers never clash, money never double-counts.</div>
+
+<p class="lifenote">Evidence: sync 6 (handshake, snapshot, reserve-numbers, push, pull, status), branch-sync 3 (push, pull, cursor). Old sync 0.</p>
+<footer>Back to <a href="index.html">Home</a></footer>
+</body></html>

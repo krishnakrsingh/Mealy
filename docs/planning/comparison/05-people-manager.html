@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>People manager — every new thing</title><link rel="stylesheet" href="style.css">
+<script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs"; mermaid.initialize({startOnLoad:true,theme:"neutral"});</script>
+</head><body>
+<nav class="top"><a href="index.html">Home</a><a href="01-money-doors.html">Money</a><a href="02-guest-loop.html">Guest</a><a href="03-kitchen-factory.html">Kitchen</a><a href="04-stock-brain.html">Stock</a><a class="active" href="05-people-manager.html">People</a><a href="06-many-tills-sync.html">Tills</a><a href="07-platform-toolbox.html">Platform</a><a href="08-boss-eyes.html">Boss</a><a href="09-guards-and-homework.html">Guards</a><a href="10-tables-notebooks.html">Notebooks</a><a href="11-tapped-screens.html">Screens</a><a href="12-every-changed-old-worker.html">Changed</a><a href="99-name-tags-appendix.html">Names</a></nav>
+<h1>People manager — old shop had zero. New shop has 107 doors.</h1>
+<div class="old"><b>Old shop:</b> one user list. No employees. No attendance. No leave. No salary. Paper register only.</div>
+<div class="new"><b>New shop:</b> 107 new doors for people. Departments. Attendance. Roster. Leave. Salary runs. Staff meals. Roles. Invites. WHY: a restaurant is people. Fair pay needs honest attendance and leave math, not paper.</div>
+
+<h2>Doors counted (not guessed)</h2>
+<table><tr><th>Door file</th><th>Old</th><th>New</th></tr>
+<tr><td>employees (departments, positions, cost centres, people)</td><td>0</td><td>19</td></tr>
+<tr><td>attendance (clock in/out, breaks, QR, summary)</td><td>0</td><td>14</td></tr>
+<tr><td>schedule (shift templates, holidays, roster)</td><td>0</td><td>13</td></tr>
+<tr><td>leave (types, balances, requests, ledger)</td><td>0</td><td>13</td></tr>
+<tr><td>payroll (pay profiles, tips, runs, slips)</td><td>0</td><td>20</td></tr>
+<tr><td>staff-meals</td><td>0</td><td>6</td></tr>
+<tr><td>roles (permissions, defaults, users)</td><td>0</td><td>15</td></tr>
+<tr><td>staff-invites</td><td>0</td><td>7</td></tr>
+<tr><td><b>Total</b></td><td><b>0</b></td><td><b>107</b></td></tr></table>
+<p class="lifenote">Nearby: contracts 14 + commissions 9 (also 0 old). Roles + invites are core. Others need a switch (LAUNCH_FEATURES). Old user list had 6 doors — now with locks (see below).</p>
+
+<h2>What changed in the old user list (and why)</h2>
+<ol>
+<li><b>Same name in two shops.</b> Old: one global name check. Two branches could not both have "ali". New: name check inside each shop only. WHY: like two schools. Both can have a teacher named Rina.</li>
+<li><b>Reserved boss names.</b> New guard blocks superadmin emails as shop usernames (USERNAME_RESERVED, `user.service.js`). WHY: stops confusion — a shop login should never look like the big boss.</li>
+<li><b>Only bosses manage logins.</b> Old: any staff could add users. New: needs SETTINGS scope. WHY: cashiers should not create accounts. Like only the head teacher gives new student IDs.</li>
+<li><b>Real input checks.</b> Name 3–95 words, password 8–128, email checked. WHY: bad input made messy logins before. Now bad input stops at the door with a clear 400.</li>
+<li><b>bcrypt → bcryptjs.</b> WHY: native bcrypt broke builds on Windows/Docker. Pure-JS installs everywhere.</li>
+</ol>
+
+<h2>Stories — one person, start to finish</h2>
+<ol>
+<li><b>Hire:</b> boss makes a department → adds employee record → sends invite email with role → person clicks link (no login) → picks name + password → login made. Invites expire. Old way: only type a login, no record, no expiry.</li>
+<li><b>Attendance:</b> clock in (or QR) → break start/end → clock out. System counts worked minutes minus breaks, late minutes, overtime past 8 hours. Manager sees summary + export. Corrections need a reason. WHY: fair pay needs true hours, not paper memory.</li>
+<li><b>Roster:</b> shift templates → holidays → build whole week → system checks overlap, duplicate, holiday, and too-many-hours. Strict mode saves nothing if one shift is bad. WHY: overlapping shifts mean one person promised in two places. The check stops it.</li>
+<li><b>Leave:</b> boss makes leave types → employee asks → boss checks balance (entitled + carry-forward − used) → approve (re-checks balance, writes ledger) or reject or cancel (reverses used). WHY: leave is money. The ledger remembers every day, so no one cheats.</li>
+<li><b>Payroll:</b> pay profile (hourly/monthly/per-shift + overtime ×1.5) → run for the month → process reads attendance + tips + meals → one slip per person (gross = basic + overtime + bonus + tips; net = gross − deductions) → approve → pay. Tips pool is split by weight, sums exactly. WHY: one formula for all. Slips add up to run total. No mystery.</li>
+<li><b>Staff meals:</b> record meal (free/discount/full) → manager approves → charge feeds payroll deductions. WHY: free lunch should not become secret salary. Now it is counted.</li>
+<li><b>Contracts + commissions:</b> templates → sign → documents; rates → payouts → approve → pay → report. WHY: promises in writing stop fights.</li>
+</ol>
+
+<h2>Picture — payroll math</h2>
+<div class="mermaid">flowchart TD
+    A[Work: in minus breaks] --> B[Attendance: worked + overtime]
+    B --> C[Pay Profile: hourly / monthly + overtime x]
+    C --> D[Slip Math]
+    D --> E[Basic pay]
+    D --> F[Overtime]
+    D --> G[Approved tips]
+    D --> H[Bonus / deductions + meals]
+    E --> I[gross = basic + overtime + bonus + tips]
+    F --> I
+    G --> I
+    H --> I
+    I --> J[net = gross - deductions]
+    J --> K[Run PROCESS all slips]
+    K --> L[Run totals]
+    L --> M[APPROVE]
+    M --> N[PAY]
+</div>
+<div class="why"><b>Why this picture matters:</b> every slip is one row. Run total is the sum of slips. If one slip is wrong, the total is wrong — so the total checks the slips. Tips split to the exact paise, never a leftover paisa.</div>
+
+<h2>Who can tap what (roles)</h2>
+<table><tr><th>Can do</th><th>Boss (SETTINGS)</th><th>Manager view (REPORTS)</th><th>Cashier (POS only)</th></tr>
+<tr><td>Manage logins</td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><td>See all attendance / roster / leave / payroll</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td>Clock in/out + own meal</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Make roles / invites</td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><td>Accept invite link</td><td>No login needed</td><td>—</td><td>—</td></tr></table>
+
+<p class="lifenote">Evidence: per-file counts from router calls (comments excluded). Files: 8 routes, 10 controllers, 13 services. Source audit by People team.</p>
+<footer>Back to <a href="index.html">Home</a></footer>
+</body></html>

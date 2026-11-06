@@ -1,0 +1,21 @@
+body{font-family:system-ui,sans-serif;max-width:1000px;margin:0 auto;padding:1rem 1.2rem;line-height:1.6;color:#1a1a1a;background:#fff}
+nav.top{display:flex;flex-wrap:wrap;gap:.4rem;background:#111;color:#fff;padding:.6rem;border-radius:8px;margin-bottom:1rem}
+nav.top a{color:#fff;text-decoration:none;background:#333;padding:.3rem .6rem;border-radius:6px;font-size:.9rem}
+nav.top a:hover{background:#555}
+nav.top a.active{background:#0a7}
+h1{font-size:1.9rem} h2{border-bottom:2px solid #222;padding-bottom:.3rem;margin-top:2rem}
+h3{color:#b00;margin-top:1.4rem}
+table{border-collapse:collapse;width:100%} td,th{border:1px solid #bbb;padding:.35rem .6rem;text-align:left} th{background:#eee}
+li{margin:.35rem 0}
+.note{background:#fff7e0;padding:.7rem;border-left:4px solid #e8b400;border-radius:4px}
+.skipnote{background:#eef6ff;padding:.7rem;border-left:4px solid #2a7;border-radius:4px}
+.mermaid{background:#fafafa;border:1px solid #ddd;border-radius:8px;padding:1rem;margin:1rem 0;overflow-x:auto}
+code{background:#f0f0f0;padding:0 .3rem;border-radius:4px}
+.old{background:#ffeef0;padding:.5rem;border-radius:6px}
+.new{background:#e9fbe9;padding:.5rem;border-radius:6px}
+.why{background:#fff7e0;padding:.5rem;border-left:4px solid #e8b400;border-radius:4px}
+.lifenote{font-size:.85rem;color:#555}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.card{border:1px solid #ccc;border-radius:8px;padding:.8rem}
+.card h3{margin-top:0}
+footer{border-top:2px solid #222;margin-top:3rem;padding-top:1rem;color:#555;font-size:.9rem}

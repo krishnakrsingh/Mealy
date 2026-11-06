@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Changed workers — every single one</title><link rel="stylesheet" href="style.css">
+<script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs"; mermaid.initialize({startOnLoad:true,theme:"neutral"});</script>
+</head><body>
+<nav class="top"><a href="index.html">Home</a><a href="01-money-doors.html">Money</a><a href="02-guest-loop.html">Guest</a><a href="03-kitchen-factory.html">Kitchen</a><a href="04-stock-brain.html">Stock</a><a href="05-people-manager.html">People</a><a href="06-many-tills-sync.html">Tills</a><a href="07-platform-toolbox.html">Platform</a><a href="08-boss-eyes.html">Boss</a><a href="09-guards-and-homework.html">Guards</a><a href="10-tables-notebooks.html">Notebooks</a><a href="11-tapped-screens.html">Screens</a><a class="active" href="12-every-changed-old-worker.html">Changed</a><a href="99-name-tags-appendix.html">Names</a></nav>
+<h1>Changed workers — old workers, new rules (47 backend + 59 frontend)</h1>
+<div class="skipnote"><b>How to read:</b> old workers were not thrown away. Same counter, new rules. Each one says <b>what changed</b> + <b>why</b>. Nothing is missed — full name lists are on the Name tags page.</div>
+
+<h2>47 backend changed workers</h2>
+<ol>
+<li><b>app.js</b> — mounts 17 old doors + 96 new registry doors, adds CSRF, rate limits, /health, /ready, request IDs, central errors. WHY: security + observability + 5× doors in one place.</li>
+<li><b>config/mysql.db.js</b> — pool + migration tracking. WHY: fresh boot runs 41 steps in order.</li>
+<li><b>auth.controller/service</b> — sign-in now returns 2FA challenge when needed, typed tokens, refresh rotation. WHY: half-login must not be full login.</li>
+<li><b>customer.controller/service</b> — error rethrow only. WHY: clean 4xx instead of vague 500.</li>
+<li><b>dashboard.controller/service</b> — margin cockpit, menu matrix, outlet margins. WHY: boss needs loser dishes + why.</li>
+<li><b>feedback.controller</b> — rethrow only; loyalty listens via event. WHY: feedback joins loyalty without touching feedback store.</li>
+<li><b>inventory.controller/service</b> — single writer, scaled math, location shelves, recipe deduct, scanner, WA/FIFO. WHY: honest shelf.</li>
+<li><b>invoice.controller/service</b> — WhatsApp bill, GST/tip/discount split, number policy, IRN. WHY: tax papers + phone copy.</li>
+<li><b>kitchen.controller/service</b> — tenant filter, KDS board/analytics/tally via KOT. WHY: each shop sees own food only.</li>
+<li><b>menu_item.controller/service</b> — photo ID check only. WHY: stop crash, same price logic.</li>
+<li><b>orders.controller/service</b> — server pricing, idempotency, voids. WHY: no price cheating.</li>
+<li><b>plans.controller/service</b> — same 13 doors, claim-based superadmin guard. WHY: stop name-takeover.</li>
+<li><b>pos.controller/service</b> — checkout, voids, discount approval, recipe deduct. WHY: biggest money fix.</li>
+<li><b>qrmenu.controller/service</b> — session + quote + channel + takeaway. WHY: QR became a loop.</li>
+<li><b>reports.controller/service</b> — scope enforced, AI-ready. WHY: free plan cannot read paid reports.</li>
+<li><b>reservation.controller/service</b> — kept + v2 slot logic. WHY: bookings double instead of breaking.</li>
+<li><b>settings.controller/service</b> — routes same; mirrors payment types to new table. WHY: old screen + new engine stay in sync.</li>
+<li><b>superadmin.controller/service</b> — token claims + revocation. WHY: same takeover fix.</li>
+<li><b>user.controller/service</b> — per-tenant names, reserved guard, SETTINGS lock, bcryptjs. WHY: many shops, same name allowed.</li>
+<li><b>auth.middleware</b> — typed verify, tenant check, rate, idle, tenant context. WHY: every request re-checks.</li>
+<li><b>invoice/kitchen/menu_item/pos/qrmenu/user routes</b> — +7, +3 (KDS), photo check, +3 (checkout/voids), +3 (session/quote), scope lock. WHY: new doors + old doors guarded.</li>
+<li><b>printer.service</b> — old list → print_job/escpos/transport. WHY: queue + retry + 5 languages.</li>
+<li><b>utils/applyDiscount, crypto, encryption, jwt, toStripeAmount</b> — discount engine, typed tokens, secure encrypt. WHY: money math in one place, keys typed.</li>
+</ol>
+
+<h2>59 frontend changed workers</h2>
+<ol>
+<li><b>App.jsx</b> — 63 → 226 doors. WHY: 5× screens need 5× doors. Guards same.</li>
+<li><b>AppBar/Navbar/Popover/Toaster/DashboardWidgets</b> — new buttons for new doors. WHY: screens must reach new jobs.</li>
+<li><b>POSMenu views + Rating/Reservation/CustomerCard</b> — new states (ready push, takeaway). WHY: guest loop shows on staff screens.</li>
+<li><b>SocketContext/ThemeContext</b> — private guest room, tenant room. WHY: push, not poll.</li>
+<li><b>pos/qrmenu/auth/plans/settings/superadmin controllers</b> — new endpoints called. WHY: screens talk to new doors.</li>
+<li><b>ApiClient/useAuth</b> — single gate, CSRF. WHY: one door for all calls.</li>
+<li><b>POSPage (2219→286 lines)</b> — cart reducer + hooks/components. WHY: till had 2k lines, now small pieces.</li>
+<li><b>QRMenu/Cart/Feedback/Login/Register/Customers/Kitchen/Inventory/Invoices/Orders/Users/Reports/Reservation/Settings sub-pages + SuperAdmin pages</b> — new fields (takeaway, tokens, gates). WHY: same screens, more jobs.</li>
+</ol>
+
+<h2>Unchanged workers (so you know nothing broke)</h2>
+<p>Backend 18 identical (config, 11 routes, feedback.service, 2 utils). Frontend 79 identical (assets, guards, helpers, 9 superadmin pages, most controllers). WHY: if it was not broken, it was not touched. Zero files deleted in app code.</p>
+
+<p class="lifenote">Evidence: SHA-256 hash diff old zip vs new src (421 added, 0 deleted, 47 changed, 18 same backend; 322 added, 0 deleted, 59 changed, 79 same frontend).</p>
+<footer>Back to <a href="index.html">Home</a></footer>
+</body></html>

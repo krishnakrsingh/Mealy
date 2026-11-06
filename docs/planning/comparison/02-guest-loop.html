@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Guest loop — every new thing</title><link rel="stylesheet" href="style.css">
+<script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs"; mermaid.initialize({startOnLoad:true,theme:"neutral"});</script>
+</head><body>
+<nav class="top"><a href="index.html">Home</a><a href="01-money-doors.html">Money</a><a class="active" href="02-guest-loop.html">Guest</a><a href="03-kitchen-factory.html">Kitchen</a><a href="04-stock-brain.html">Stock</a><a href="05-people-manager.html">People</a><a href="06-many-tills-sync.html">Tills</a><a href="07-platform-toolbox.html">Platform</a><a href="08-boss-eyes.html">Boss</a><a href="09-guards-and-homework.html">Guards</a><a href="10-tables-notebooks.html">Notebooks</a><a href="11-tapped-screens.html">Screens</a><a href="12-every-changed-old-worker.html">Changed</a><a href="99-name-tags-appendix.html">Names</a></nav>
+<h1>Guest loop — old shop had 14 doors. New shop has 170.</h1>
+<div class="old"><b>Old shop:</b> qrmenu 3 (menu, order, feedback), customer 8, feedback 3. No sessions. No cart memory. No takeaway. No portal. No wallet. No delivery zones. The browser sent the price. Anyone could join any room.</div>
+<div class="new"><b>New shop:</b> 170 doors. Own basket per phone. Server sets the price. Takeaway with name + pickup time. Kiosk. Waiter tablet. Customer account. Loyalty points. Gift cards. Wallet. Delivery zones + riders. Token board. WHY: guests are the shop's future. If ordering is hard, guests leave. If baskets mix, guests fight. Now each guest has their own safe loop.</div>
+
+<h2>Doors counted</h2>
+<table><tr><th>Door file</th><th>Old</th><th>New</th></tr>
+<tr><td>guest (sessions, cart, quote, orders, holds, checkout)</td><td>0</td><td>29</td></tr>
+<tr><td>loyalty + gift-cards (tiers, ranking, birthdays)</td><td>0</td><td>32</td></tr>
+<tr><td>customer-accounts + portal (register, orders, favourites)</td><td>0</td><td>24</td></tr>
+<tr><td>delivery (zones, couriers, public orders, aggregator webhooks)</td><td>0</td><td>30</td></tr>
+<tr><td>kiosk + waiter</td><td>0</td><td>6+11</td></tr>
+<tr><td>wallet (Apple/Google)</td><td>0</td><td>5</td></tr>
+<tr><td>consents, display, public-menu, public-receipt, token-board</td><td>0</td><td>4+3+4+1+3</td></tr>
+<tr><td>qrmenu (menu + session + quote + order + feedback)</td><td>3</td><td>7</td></tr>
+<tr><td>customer (same 8) + feedback (same 3)</td><td>11</td><td>11</td></tr>
+<tr><td><b>Total</b></td><td><b>14</b></td><td><b>170</b></td></tr></table>
+
+<h2>What changed in old workers (and why)</h2>
+<ol>
+<li><b>QR menu split.</b> New config + session + quote. WHY: one scan now gives menu + shop colours + live basket token + server price. Old gave only menu.</li>
+<li><b>Takeaway identity.</b> New `qr_orders.customer_name + pickup_time` (migration 2026_11_06_002). WHY: takeaway needs name + time on the order itself. Old kept name only in sessions.</li>
+<li><b>Session per phone.</b> 60-minute token, server-side cart, prices stripped, expires in 5 minutes idle job. WHY: two phones at one table must not share a basket. Abandoned baskets die by themselves.</li>
+<li><b>Idempotent + channel check.</b> Takeaway must have name + phone. Unknown channel refused, not silently dine-in. WHY: paid takeaway must not become dine-in by mistake.</li>
+<li><b>Private room push.</b> Guest joins `guest_order:ID` only with session token (`index.js:108-129`, `verifyGuestOrderAccess`). Tenant JWT for staff rooms. WHY: old join-any-room let strangers read all orders. New room opens only for the owner.</li>
+<li><b>Loyalty hooks.</b> Earn on `order.paid` once per invoice. Feedback event auto-joins + backfills points. WHY: feedback should reward, not just listen. Win-back mesasges bring back quiet regulars.</li>
+<li><b>Rate limits.</b> Session 30/min, order 10/min, feedback 5/min. WHY: public doors need a speed limit, or bots flood them.</li>
+</ol>
+
+<h2>Stories — one guest, start to finish</h2>
+<ol>
+<li><b>QR dine-in:</b> scan table QR → menu with shop colours → tap pizza + juice → basket saved (survives reload) → Order (server prices it) → kitchen cooks → phone shows received→cooking→ready→served → Call waiter button → edit/cancel/hold → self checkout → feedback → points. WHY: no waiter needed for every small thing.</li>
+<li><b>Takeaway (no table):</b> open public link → pick food + box charge → name + phone + pickup time (must be future) → pay → staff board shows name + time + token → token board shouts number → pickup. WHY: takeaway guests are walking. Name + time is the table.</li>
+<li><b>Kiosk:</b> tap to start → menu → order → number. Screen resets after. WHY: rush hour line moves faster.</li>
+<li><b>Waiter tablet:</b> map of tables + own bills → open bill → add → send to kitchen → ask counter to take money. Counter accepts/cancels. WHY: waiter stays at the table, not at the counter.</li>
+<li><b>Customer portal:</b> free account (email + password, separate from staff) → verify email → see past orders, points, gift cards, favourites (heart), bookings → receipt link → change name/phone/password → close account. WHY: regulars want to remember. Staff logins are different from guest logins.</li>
+<li><b>Gift cards + wallet:</b> staff sell card + PIN → guest sees it in portal → add to Apple/Google wallet (home screen) → pay by typing number + PIN → reload tops up → unused for too long = write-off. WHY: gift money must be safe and fast.</li>
+<li><b>Loyalty:</b> join with phone (or feedback auto-joins) → earn stamps each paid meal → tiers (Silver earns faster) → birthday points → friend points → use points at till → boss sees top spenders + birthdays today. WHY: happy guests come back.</li>
+<li><b>Delivery:</b> coloured zones (near free, far 5) → check address → rider available → assign → accepted→on way→delivered + "left at door" → public link shows tracking without account. Apps (Zomato/Swiggy) send orders by signed webhook. WHY: distance is money. The zone makes it fair.</li>
+<li><b>Token board + display:</b> wall shows only numbers + times ("12 cooking 8 min"). Never names or prices. Screen needs secret code. Staff calls next, number flashes. WHY: everyone watches together, no private data shown.</li>
+</ol>
+
+<h2>Picture — old menu-only vs new full loop</h2>
+<div class="mermaid">flowchart TB
+    subgraph OLD["OLD - menu only (3 doors)"]
+        OA[Scan] --> OB[Menu]
+        OB --> OC[Order]
+        OC --> OD[Feedback]
+    end
+    subgraph NEW["NEW - full loop"]
+        NA[Scan] --> NB[Menu + session + server price]
+        NB --> NC[Order + kitchen]
+        NC --> ND[Push: ready now]
+        ND --> NE[Pay + receipt]
+        NE --> NF[Feedback -> points]
+    end
+    OLD -.replaced by.-> NEW
+</div>
+<div class="why"><b>Why this picture matters:</b> old loop ended at the order. New loop ends at the guest smiling again (feedback → points → next visit).</div>
+
+<h2>Who can tap what</h2>
+<table><tr><th>Who</th><th>Old</th><th>New</th></tr>
+<tr><td>Guest (no login)</td><td>Menu, order, feedback</td><td>+ session/cart/quote, holds, call waiter, checkout, webhooks, takeaway, kiosk, display, token board, public menu/receipt</td></tr>
+<tr><td>Customer account</td><td>Nothing</td><td>Register→login→orders/points/gift cards/favourites/bookings + wallet</td></tr>
+<tr><td>Staff</td><td>Customer list + feedback</td><td>+ loyalty, delivery, zones, consents, display call, waiter checks</td></tr>
+<tr><td>Wall screen</td><td>Nothing</td><td>Numbers + times only, secret code</td></tr></table>
+
+<p class="lifenote">Evidence: per-file router counts (comments excluded). Controllers 17 new, services: guest_session, guest_order (1789 lines), loyalty, gift_card, customer_account, wallet, delivery, courier, aggregator, consent, display, token_board, public_menu, kiosk, waiter.</p>
+<footer>Back to <a href="index.html">Home</a></footer>
+</body></html>
