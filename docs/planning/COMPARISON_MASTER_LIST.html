@@ -53,31 +53,287 @@ mermaid.initialize({startOnLoad:true,theme:"neutral"});
 <tr><td>Timers (scheduled jobs)</td><td>0</td><td>15</td><td>Reminders, backups, expiry jobs now run themselves.</td></tr>
 </table>
 
-<h2>2 · Behaviour changes — same counter, new rules. Each one says why.</h2>
-<p>These are the "same thing, different behaviour" list — the rule changes, not the new pages:</p>
-<ol>
-      <li><b>Price.</b> OLD: the till browser sent the final bill amount. NEW: the shop server works out the bill itself. The browser can never set the price now. <b>Why:</b> a clever person could change the price to 1 rupee on their phone. Now the server is the boss of prices. Cheating stops.</li>
-      <li><b>Shelf.</b> OLD: the order screen told the server which food ingredients to take out of the shelf. NEW: the server looks up the recipe by itself. <b>Why:</b> if the screen forgot an ingredient, the shelf count went wrong. Now the server reads the recipe book itself. The shelf stays true.</li>
-      <li><b>Paid means paid.</b> OLD: paying 1 rupee on a 1,000 rupee bill marked it paid. NEW: partial payment keeps the order 'partially paid'. Paid means fully paid. <b>Why:</b> in the old shop a tiny payment closed the bill. The shop lost money. Now the bill stays open until the full money comes.</li>
-      <li><b>Manager stamp.</b> OLD: any cashier could give a manager-only discount, nobody signed it. NEW: the cashier is stopped unless a manager approves, and the approver's name is written down. <b>Why:</b> big discounts meant nothing if any cashier could press the button alone. Now a big gift needs a boss stamp. And we can see who stamped it.</li>
-      <li><b>Same name, many shops.</b> OLD: every restaurant had to invent a unique staff name, and two restaurants could never both have an 'admin'. NEW: each restaurant can have its own admin. No collisions. <b>Why:</b> think of two schools. Both can have a teacher named Rina. The old rule forced only one Rina in the whole country. Now each shop is its own school.</li>
-      <li><b>Two keys, two locks.</b> OLD: a refresh token (long-lived) worked as a normal login token, and a 15-minute expiry meant nothing. NEW: refresh and login tokens have different shapes. Each one only works in its own place. <b>Why:</b> like a house key and a car key. A car key should not open the house. Now each key opens only its own lock. And the short key really dies in 15 minutes.</li>
-      <li><b>Boss badge.</b> OLD: the 'check if user is super-admin' looked at a username list, so a staff user with the right name looked like a boss. NEW: the boss badge comes from the signed token itself, never from the name. <b>Why:</b> a name is easy to copy. A signed badge is hard to fake. Now you cannot pretend to be the boss by picking the boss's name.</li>
-      <li><b>Half login.</b> OLD: the 2FA 'almost logged in' token behaved like a full login. NEW: the half-login token only works on the 2FA screen and dies in 5 minutes. <b>Why:</b> step one of two-step login is NOT a full login. In the old shop it let you do everything. Now the half ticket opens only the code screen. It dies fast.</li>
-      <li><b>Secret pair for buttons.</b> OLD: any website could trick a logged-in cashier's browser into clicking buttons (CSRF). NEW: every button needs a matching secret token pair, cookies are Lax. <b>Why:</b> imagine a stranger shouting "click pay!" from a website. The browser should not listen. The secret pair is like a password between the button and the shop. No pair, no click.</li>
-      <li><b>Factory password.</b> OLD: the shop started with factory passwords everyone knew (JWT_SECRET=change-me...). NEW: the shop refuses to open its doors with a factory password. No fallback in docker-compose. <b>Why:</b> a factory password is like leaving the house key under the mat, and telling everyone. Now the shop checks the key on day one. If it is the factory key, it stays closed.</li>
-      <li><b>Private shelves.</b> OLD: one missing shelf filter could show another restaurant's customers' money. NEW: a scanner checks all 302 private tables, and a test proves a stranger's data stays hidden. <b>Why:</b> each restaurant must see only its own notebooks. Like school desks. You can open your desk, not mine. The scanner checks every desk by itself.</li>
-      <li><b>One bell, one ring.</b> OLD: two identical tills both ran the same reminder job, doubling payment nudges. NEW: a database lock + 'already ran in the last interval' check means each interval runs once. <b>Why:</b> two clocks both shouting "pay now!" means double messages. Annoying and messy. Now only one clock rings per time window.</li>
-      <li><b>Same ticket number.</b> OLD: when a sale crashed you could not tell which bill it was. NEW: every request gets one ID that appears in the log, the error report, and the audit book — same ID, three places. <b>Why:</b> like a token at a counter. The cook, the cashier, and the boss all read the same token. When something breaks, you find the exact bill in seconds.</li>
-      <li><b>Bills must match.</b> OLD: nobody proved the printed bill equals the dashboard number. NEW: 100 random carts are tested paisa-exact: bill = print = GST file = dashboard. Fails if off by 1 paisa. <b>Why:</b> the customer reads one number on paper. The boss reads another number on the screen. If they differ, someone lies or a bug hides. Now we test 100 times. Even 1 paisa off fails.</li>
-      <li><b>Each shop its own speed.</b> OLD: one global speed limit for everyone behind the same internet box — one naughty restaurant slowed all others. NEW: each restaurant gets its own speed limit bucket; the naughty one gets 429, others are unaffected. <b>Why:</b> like one slide for all kids. One very fast kid blocks the slide for all. Now each shop has its own slide.</li>
-      <li><b>One error voice.</b> OLD: money handlers both threw errors AND answered them, hiding bugs behind random 500s. NEW: money handlers only throw; one central handler formats every error. A script in CI blocks answering inside catch blocks. <b>Why:</b> if everyone shouts the answer, no one knows the true problem. Now money workers only throw the ball. One voice says the answer. Bugs show clearly.</li>
-      <li><b>One shelf writer.</b> OLD: two different places wrote the shelf count, causing wrong stock. NEW: one writer (inventory.service) owns shelf + cost writes; a CI scan blocks anyone else touching inventory_items. <b>Why:</b> two cooks writing the same stock book means the wrong number. Now only one hand writes the shelf book. The scanner blocks other hands.</li>
-      <li><b>Paper trail.</b> OLD: a sale left no paper trail. NEW: each sale writes one audit row in the same database transaction (a rolled-back sale leaves no trail). <b>Why:</b> money moves. We must remember who did what. Like a receipt for every sale. If the sale fails, no fake receipt is made.</li>
-      <li><b>Two phones, two carts.</b> OLD: two phones at one table shared one cart/session in the browser, and the cart was one global key for every restaurant you ever opened. NEW: each phone gets its own session; the cart key includes the restaurant QR; 'Start fresh' ends a shared-device session; orders placed by guest A are forbidden to guest B. <b>Why:</b> two friends at one table order on two phones. They must not mix carts. And a stranger must not see your order. Now each phone has its own basket with the shop name on it.</li>
-      <li><b>Instant ready shout.</b> OLD: guest status page asked 'are we ready yet?' every 15 seconds. NEW: the server pushes the answer instantly over websocket to a private room that only that guest's session token can join; polling stays as backup. <b>Why:</b> asking again and again wastes power and feels slow. Like the kitchen shouting "ready!" to your table, instead of you shouting "ready?" 20 times. Faster and quieter.</li>
-      <li><b>Safe copy in another city.</b> OLD: backups lived on the same computer as the shop — one dead disk, everything gone. NEW: nightly dumps are GPG-encrypted and can sync to Cloudflare R2; plaintext dumps structurally cannot leave the machine. <b>Why:</b> fire or a dead computer should not wipe the whole shop. Like copying your diary to a friend's house in a locked box. The box code is secret. Plain text never leaves the shop.</li>
-</ol>
+<h2>2 · Behaviour changes — same counter, new rules. Each one says why (with pictures).</h2>
+<p>These are the "same thing, different behaviour" list — the rule changes, not the new pages. Each one has a tiny picture. Old on the left. New on the right.</p>
+
+<h3>1 Price — browser sent the price vs server sets it</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - browser boss"]
+        OA[Till sends price] --> OB[Server trusts it]
+        OB --> OC[Cheat to 1 rupee]
+    end
+    subgraph NEW["NEW - server boss"]
+        NA[Till sends IDs only] --> NB[Server reads menu price]
+        NB --> NC[Cheat fails]
+    end
+</pre>
+<p><b>Why:</b> a clever phone could set 1 rupee for a feast. Now the server is boss of prices. Cheating stops.</p>
+
+<h3>2 Shelf — screen told stock vs server reads recipe</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - screen tells"]
+        OA[Screen says take 1kg] --> OB[Shelf down]
+        OB --> OC[Forgot = wrong count]
+    end
+    subgraph NEW["NEW - server reads book"]
+        NA[Server opens recipe book] --> NB[Takes exact grams]
+        NB --> NC[Shelf stays true]
+    end
+</pre>
+<p><b>Why:</b> one forgotten ingredient broke the shelf. Now the server reads the recipe itself.</p>
+
+<h3>3 Paid means paid — 1 rupee used to close 1000 bill</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - any pay = paid"]
+        OA[Pay 1 rupee] --> OB[Marked paid]
+        OB --> OC[Shop loses 999]
+    end
+    subgraph NEW["NEW - full pay only"]
+        NA[Pay 1 rupee] --> NB[Partially paid]
+        NB --> NC[Bill stays open]
+        NC --> ND[Full pay -> paid]
+    end
+</pre>
+<p><b>Why:</b> tiny payment closed the bill. Now only full money closes it.</p>
+
+<h3>4 Manager stamp — any cashier could give big discount</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - no stamp"]
+        OA[Cashier taps discount] --> OB[Gone]
+        OB --> OC[No name, no trace]
+    end
+    subgraph NEW["NEW - boss stamp"]
+        NA[Cashier taps] --> NB{Big?}
+        NB -->|yes| NC[Manager approves + name saved]
+        NB -->|no| ND[Give it]
+        NC --> ND
+    end
+</pre>
+<p><b>Why:</b> big gifts need a boss stamp. We see who stamped it.</p>
+
+<h3>5 Same name, many shops — only one Rina in the country</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - one name"]
+        OA[Shop A: admin] --> OB[Shop B: admin blocked]
+        OB --> OC[Second shop stuck]
+    end
+    subgraph NEW["NEW - each school own Rina"]
+        NA[Shop A: admin] --> NB[Shop B: admin]
+        NB --> NC[Both work]
+    end
+</pre>
+<p><b>Why:</b> two schools can both have teacher Rina. Each shop is its own school.</p>
+
+<h3>6 Two keys — refresh key opened the house</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - one key"]
+        OA[Refresh key] --> OB[Acts as login]
+        OB --> OC[Expiry ignored]
+    end
+    subgraph NEW["NEW - two keys"]
+        NA[Blue access key] --> NB[Work door]
+        NC[Green refresh key] --> ND[Renew door only]
+        NA --> NE[Dies in 15 min]
+    end
+</pre>
+<p><b>Why:</b> car key should not open the house. Each key opens only its own lock.</p>
+
+<h3>7 Boss badge — name list vs signed badge</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - name list"]
+        OA[Username = boss name] --> OB[Looks like boss]
+        OB --> OC[Enters boss office]
+    end
+    subgraph NEW["NEW - signed badge"]
+        NA[Token says role=superadmin] --> NB[Badge checked]
+        NB --> NC[Name copy fails]
+    end
+</pre>
+<p><b>Why:</b> name is easy to copy. Signed badge is hard to fake.</p>
+
+<h3>8 Half login — half ticket opened everything</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - half = full"]
+        OA[Half ticket] --> OB[Does everything]
+        OB --> OC[No second step]
+    end
+    subgraph NEW["NEW - half = code screen only"]
+        NA[Half ticket] --> NB[Code screen only]
+        NB --> NC[Dies in 5 min]
+        NC --> ND[Full login]
+    end
+</pre>
+<p><b>Why:</b> step one is not a full login. Half ticket must die fast.</p>
+
+<h3>9 Secret pair — bad website tricked the browser</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - no pair"]
+        OA[Bad site: click pay!] --> OB[Browser clicks]
+        OB --> OC[Money moves]
+    end
+    subgraph NEW["NEW - secret pair"]
+        NA[Click pay] --> NB{Cookie = header?}
+        NB -->|yes| NC[Money moves]
+        NB -->|no| ND[Stop]
+    end
+</pre>
+<p><b>Why:</b> bad site cannot read the random token. No pair, no click.</p>
+
+<h3>10 Factory password — key under the mat</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - factory key"]
+        OA[Start with change-me] --> OB[Everyone knows it]
+        OB --> OC[Fake any token]
+    end
+    subgraph NEW["NEW - refuse to start"]
+        NA[Start with factory key] --> NB[Shop stays closed]
+        NB --> NC[Set real key]
+        NC --> ND[Shop opens]
+    end
+</pre>
+<p><b>Why:</b> a guessable key forges every token.</p>
+
+<h3>11 Private shelves — one missing filter showed another shop</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - no filter"]
+        OA[Ask for orders] --> OB[All shops money]
+        OB --> OC[Leak]
+    end
+    subgraph NEW["NEW - scanner checks 302 shelves"]
+        NA[Ask for orders] --> NB[Filter my shop only]
+        NB --> NC[Stranger test passes]
+    end
+</pre>
+<p><b>Why:</b> each shop opens only its own desk.</p>
+
+<h3>12 One bell — two tills both rang the reminder</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - two bells"]
+        OA[Till 1 rings] --> OB[Till 2 rings]
+        OB --> OC[Double messages]
+    end
+    subgraph NEW["NEW - one bell"]
+        NA[Lock + already ran? check] --> NB[One rings]
+        NB --> NC[Other waits]
+    end
+</pre>
+<p><b>Why:</b> double nudges are annoying and messy.</p>
+
+<h3>13 Same ticket number — crash hid the bill</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - no number"]
+        OA[Sale crashes] --> OB[Which bill?]
+        OB --> OC[Lost]
+    end
+    subgraph NEW["NEW - one ID everywhere"]
+        NA[One ID] --> NB[Log + error + audit book]
+        NB --> NC[Find bill in seconds]
+    end
+</pre>
+<p><b>Why:</b> like a counter token. Everyone reads the same token.</p>
+
+<h3>14 Bills must match — paper vs screen could differ</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - no proof"]
+        OA[Paper says 100] --> OB[Screen says 101]
+        OB --> OC[No one knows]
+    end
+    subgraph NEW["NEW - 100 carts paisa-exact"]
+        NA[100 random carts] --> NB[Bill = print = GST = dashboard]
+        NB --> NC[Off by 1 paisa = fail]
+    end
+</pre>
+<p><b>Why:</b> guest reads paper, boss reads screen. They must match.</p>
+
+<h3>15 Each shop its own speed — one naughty shop slowed all</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - one slide"]
+        OA[Naughty shop fast] --> OB[All blocked]
+        OB --> OC[Everyone waits]
+    end
+    subgraph NEW["NEW - own buckets"]
+        NA[Naughty hits limit] --> NB[429 to them only]
+        NB --> NC[Others fine]
+    end
+</pre>
+<p><b>Why:</b> each shop gets its own slide.</p>
+
+<h3>16 One error voice — everyone shouted the answer</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - many voices"]
+        OA[Money worker throws + answers] --> OB[Bug hidden in 500]
+    end
+    subgraph NEW["NEW - one voice"]
+        NA[Money worker only throws] --> NB[Central handler answers]
+        NB --> NC[Bug shows clearly]
+    end
+</pre>
+<p><b>Why:</b> one voice makes true problems visible.</p>
+
+<h3>17 One shelf writer — two cooks wrote the stock book</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - two hands"]
+        OA[Cook A writes] --> OB[Cook B writes]
+        OB --> OC[Wrong stock]
+    end
+    subgraph NEW["NEW - one hand"]
+        NA[Single writer] --> NB[Scanner blocks others]
+        NB --> NC[One true number]
+    end
+</pre>
+<p><b>Why:</b> two hands, one book = wrong number.</p>
+
+<h3>18 Paper trail — sale left no trace</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - no trail"]
+        OA[Sale] --> OB[Gone]
+    end
+    subgraph NEW["NEW - audit row same deal"]
+        NA[Sale ok] --> NB[Audit row saved]
+        NA2[Sale fails] --> NC[No fake row]
+    end
+</pre>
+<p><b>Why:</b> money moves. We must remember who did what.</p>
+
+<h3>19 Two phones, two carts — shared basket</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - shared basket"]
+        OA[Phone A + Phone B] --> OB[One cart]
+        OB --> OC[Mixed + peek]
+    end
+    subgraph NEW["NEW - own basket each"]
+        NA[Phone A] --> NB[Own basket + shop name]
+        NC[Phone B] --> ND[Own basket + shop name]
+        NB --> NE[No mixing]
+    end
+</pre>
+<p><b>Why:</b> friends at one table order on two phones. Baskets must stay separate.</p>
+
+<h3>20 Instant ready shout — asked every 15 seconds</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - shout 20 times"]
+        OA[Ready yet?] --> OB[15s later: ready yet?]
+        OB --> OC[20 shouts]
+    end
+    subgraph NEW["NEW - kitchen shouts once"]
+        NA[Kitchen: ready!] --> NB[Push to my room only]
+        NB --> NC[Instant + quiet]
+    end
+</pre>
+<p><b>Why:</b> asking again and again wastes power. Push is faster.</p>
+
+<h3>21 Safe copy in another city — backup on same computer</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - same disk"]
+        OA[Disk dies] --> OB[Everything gone]
+    end
+    subgraph NEW["NEW - locked box elsewhere"]
+        NA[Nightly dump] --> NB[GPG lock box]
+        NB --> NC[Offsite sync R2]
+        NC --> ND[Plain text never leaves]
+    end
+</pre>
+<p><b>Why:</b> one dead disk should not wipe the shop.</p>
 
 <h2>3 · New features — what you can do now that you could not before. Each one says why.</h2>
 <ol>
