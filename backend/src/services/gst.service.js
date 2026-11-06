@@ -14,6 +14,121 @@
 
 const { percentOf } = require("../utils/money");
 const { AppError } = require("../utils/errors");
+const crypto = require("node:crypto");
+
+/* -------------------------------------------------------------------------- */
+/* Pure: GSTIN / HSN / IRN (e-invoicing)                                      */
+/* -------------------------------------------------------------------------- */
+
+const GSTIN_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/i;
+const HSN_RE = /^(?:[0-9]{6}|[0-9]{8})$/;
+const SAC_RE = /^[0-9]{6}$/;
+
+/**
+ * 15-char GSTIN (GSTIN format): 2-digit state code + PAN (5 letters, 4 digits,
+ * 1 letter) + entity code + 'Z' + checksum. Case-insensitive on input.
+ */
+function isValidGstin(value) {
+  return Boolean(value) && GSTIN_RE.test(String(value).trim().toUpperCase());
+}
+
+function isValidHsn(value) {
+  return Boolean(value) && HSN_RE.test(String(value).trim());
+}
+
+function isValidSac(value) {
+  return Boolean(value) && SAC_RE.test(String(value).trim());
+}
+
+/** A B2B invoice is one with a valid recipient (customer) GSTIN. */
+function isB2bInvoice({ customer_gstin = null, invoice_type = null } = {}) {
+  return isValidGstin(customer_gstin) || String(invoice_type || "").toUpperCase() === "B2B";
+}
+
+/** Normalise a date-ish value to DD-MM-YYYY (the IRN payload format). */
+function toIrnDate(value) {
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value || "").trim();
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  return `${dd}-${mm}-${d.getFullYear()}`;
+}
+
+/** Normalise an invoice value to a 2-decimal major string (e.g. "1180.00"). */
+function toIrnValue(valueMinor, valueMajor) {
+  if (valueMajor !== undefined && valueMajor !== null) return Number(valueMajor).toFixed(2);
+  return (Math.round(Number(valueMinor) || 0) / 100).toFixed(2);
+}
+
+/**
+ * Totally deterministic local IRN (documented algorithm, see FEA-07):
+ *   SHA-256 hex (64 chars) over
+ *     `${invoice_number}|${DD-MM-YYYY}|${supplier_gstin}|${recipient_gstin}|${value2dp}`
+ * with every field trimmed/upper-cased where textual. This is locally
+ * deterministic and testable; filing a real IRN with the e-invoice portal
+ * (and obtaining a portal-issued IRN) requires portal credentials and is NOT
+ * done here (see BLOCKED / eway.service for the portal-adapter pattern).
+ *
+ * @param {object} p { invoice_number, invoice_date, supplier_gstin,
+ *                     recipient_gstin, invoice_value_minor, invoice_value }
+ */
+function generateIrn(p = {}) {
+  const payload = [
+    String(p.invoice_number ?? "").trim(),
+    toIrnDate(p.invoice_date ?? p.invoiceDate ?? ""),
+    String(p.supplier_gstin ?? p.supplierGstin ?? "").trim().toUpperCase(),
+    String(p.recipient_gstin ?? p.recipientGstin ?? p.customer_gstin ?? "").trim().toUpperCase(),
+    toIrnValue(p.invoice_value_minor ?? p.invoiceValueMinor, p.invoice_value ?? p.invoiceValue),
+  ].join("|");
+  return crypto.createHash("sha256").update(payload, "utf8").digest("hex");
+}
+
+function isValidIrn(value) {
+  return typeof value === "string" && /^[0-9a-f]{64}$/i.test(value.trim());
+}
+
+/**
+ * HSN/SAC checks over invoice lines (pure). `hsnRates` maps hsn_code ->
+ * expected gst_rate (number, percent). Violations are collected, never thrown.
+ *
+ * @returns {Array<{line_id, hsn_code, field, code, message}>}
+ */
+function validateHsnLines(lines = [], hsnRates = {}) {
+  const violations = [];
+  const rates = hsnRates || {};
+  for (const line of lines || []) {
+    const id = line?.id ?? null;
+    const hsn = line?.hsn_code ?? null;
+    const sac = line?.sac_code ?? null;
+    const hasHsn = hsn !== null && hsn !== undefined && String(hsn).trim() !== "";
+    const hasSac = sac !== null && sac !== undefined && String(sac).trim() !== "";
+    if (!hasHsn && !hasSac) {
+      violations.push({ line_id: id, hsn_code: null, field: "hsn_code", code: "HSN_MISSING", message: "Line has no HSN or SAC code" });
+    }
+    if (hasHsn && !isValidHsn(hsn)) {
+      violations.push({ line_id: id, hsn_code: String(hsn), field: "hsn_code", code: "HSN_INVALID_FORMAT", message: "HSN must be 6 or 8 digits" });
+    }
+    if (hasSac && !isValidSac(sac)) {
+      violations.push({ line_id: id, hsn_code: null, field: "sac_code", code: "SAC_INVALID_FORMAT", message: "SAC must be 6 digits" });
+    }
+    if (hasHsn && isValidHsn(hsn)) {
+      const expected = rates[String(hsn).trim()] ?? rates[hsn];
+      const actual = line?.rate ?? line?.tax_rate ?? null;
+      if (expected !== undefined && expected !== null && actual !== undefined && actual !== null) {
+        if (Math.abs(Number(expected) - Number(actual)) > 0.001) {
+          violations.push({
+            line_id: id,
+            hsn_code: String(hsn).trim(),
+            field: "rate",
+            code: "HSN_RATE_MISMATCH",
+            message: `Rate ${actual} does not match hsn master rate ${expected} for HSN ${hsn}`,
+          });
+        }
+      }
+    }
+  }
+  return violations;
+}
 
 /* -------------------------------------------------------------------------- */
 /* Lazy DB access (keeps the pure helpers import-safe)                         */
@@ -178,6 +293,7 @@ const GST_SCHEMES = Object.freeze({
  * @param {string}  [options.scheme] regular | composition | unregistered | operator_supply
  * @param {number}  [options.compositionRate] composition rate (percent of turnover)
  * @param {Array}   [options.operatorSupplyLineIds] lines supplied by the operator (s.9(5))
+ * @param {object}  [options.hsnRates] hsn_code -> expected gst_rate (HSN checks)
  * @returns {object}
  */
 function computeGst(lines = [], options = {}) {
@@ -312,6 +428,12 @@ function computeGst(lines = [], options = {}) {
       total_minor: taxableTotal + taxTotal,
       operator_taxable_minor: operatorTaxable,
     },
+    hsn_violations: options.hsnRates
+      ? validateHsnLines(
+          outLines.map((l) => ({ id: l.id, hsn_code: l.hsn_code, sac_code: l.sac_code, rate: l.rate })),
+          options.hsnRates
+        )
+      : [],
   };
 }
 
@@ -372,6 +494,7 @@ function formatBillNumber({
 /* -------------------------------------------------------------------------- */
 
 const GSTR1_SECTIONS = Object.freeze([
+  "B2B",
   "B2CS",
   "TABLE8",
   "TABLE12",
@@ -402,10 +525,36 @@ function buildGstr1Rows(payload = {}) {
     type: pos.type || "B2CSPREV",
   });
 
-  /* --- B2CS (consolidated) --------------------------------------------- */
+  /* --- B2B (invoice-wise, recipient GSTIN present) -------------------- */
+  for (const inv of invoices) {
+    if (inv.is_nil || inv.is_non_gst) continue;
+    if (!isB2bInvoice(inv)) continue;
+    const cgst = Math.round(Number(inv.cgst) || 0);
+    const sgst = Math.round(Number(inv.sgst) || 0);
+    const igst = Math.round(Number(inv.igst) || 0);
+    const cess = Math.round(Number(inv.cess) || 0);
+    const taxable = Math.round(Number(inv.taxable_value) || 0);
+    rows.push({
+      section: "B2B",
+      gstin: inv.customer_gstin || inv.gstin || null,
+      invoice_number: inv.number || inv.invoice_number || null,
+      invoice_date: inv.date || inv.invoice_date || null,
+      place_of_supply: inv.place_of_supply || pos.state_code || null,
+      taxable_value: taxable,
+      cgst,
+      sgst,
+      igst,
+      cess,
+      total: Math.round(Number(inv.total) || 0) || taxable + cgst + sgst + igst + cess,
+      irn: inv.irn || null,
+    });
+  }
+
+  /* --- B2CS (consolidated; B2B invoices are NEVER folded in) ----------- */
   const b2csMap = new Map();
   for (const inv of invoices) {
     if (inv.is_nil || inv.is_non_gst) continue;
+    if (isB2bInvoice(inv)) continue;
     if (inv.invoice_type && inv.invoice_type !== "B2C") continue;
     const key = `${inv.place_of_supply || pos.state_code || ""}|${inv.type || "B2CS"}`;
     if (!b2csMap.has(key)) {
@@ -533,7 +682,106 @@ function buildGstr1Rows(payload = {}) {
   return rows;
 }
 
+/**
+ * Self-contained GSTR-1 export validator (no new deps). Hand-written shape
+ * checks mirroring the portal: known sections only, required fields per
+ * section, GSTIN/HSN formats, non-negative numerics, and the arithmetic
+ * total === taxable + cgst + sgst + igst + cess (1-unit rounding tolerance).
+ *
+ * @returns {{ valid: boolean, errors: Array<{section, row_index, field, message}> }}
+ */
+function validateGstr1Rows(rows = []) {
+  const errors = [];
+  if (!Array.isArray(rows)) return { valid: false, errors: [{ section: null, row_index: -1, field: "rows", message: "Rows must be an array" }] };
+  const known = new Set(GSTR1_SECTIONS);
+  const moneyFields = ["taxable_value", "cgst", "sgst", "igst", "cess", "total"];
+  rows.forEach((row, index) => {
+    const fail = (field, message) => errors.push({ section: row?.section ?? null, row_index: index, field, message });
+    if (!row || typeof row !== "object") return fail("section", "Row must be an object");
+    if (!known.has(row.section)) return fail("section", `Unknown GSTR-1 section "${row.section}"`);
+    if (row.section === "B2B") {
+      if (!isValidGstin(row.gstin)) fail("gstin", "B2B row must carry a valid recipient GSTIN");
+      if (!row.invoice_number) fail("invoice_number", "B2B row must carry an invoice number");
+      if (!row.invoice_date) fail("invoice_date", "B2B row must carry an invoice date");
+      if (row.irn && !isValidIrn(row.irn)) fail("irn", "IRN must be 64 hex characters when present");
+    }
+    if (row.section === "B2CS") {
+      if (!row.place_of_supply) fail("place_of_supply", "B2CS row must carry a place of supply");
+      if (!Number.isInteger(row.number_of_invoices) || row.number_of_invoices < 0) fail("number_of_invoices", "number_of_invoices must be a non-negative integer");
+    }
+    if (row.section === "TABLE12" && row.hsn_code && !isValidHsn(row.hsn_code)) {
+      fail("hsn_code", "HSN must be 6 or 8 digits");
+    }
+    for (const field of moneyFields) {
+      if (row[field] !== undefined && row[field] !== null) {
+        const n = Number(row[field]);
+        if (!Number.isFinite(n) || n < 0) fail(field, `${field} must be a non-negative number`);
+      }
+    }
+    if (["B2B", "B2CS", "TABLE12"].includes(row.section) && moneyFields.every((f) => Number.isFinite(Number(row[f])))) {
+      const expected = Number(row.taxable_value) + Number(row.cgst) + Number(row.sgst) + Number(row.igst) + Number(row.cess);
+      if (Math.abs(expected - Number(row.total)) > 1) {
+        fail("total", `total (${row.total}) != taxable + taxes (${expected})`);
+      }
+    }
+  });
+  return { valid: errors.length === 0, errors };
+}
+
+/**
+ * GSTR-3B summary (pure, paise). `outward` rows carry
+ * {taxable_minor, cgst_minor, sgst_minor, igst_minor, cess_minor};
+ * `inward` rows (supplier invoices / purchases) the same and form the ITC.
+ * Utilisation order (documented simplification): IGST ITC offsets IGST
+ * liability first, excess IGST ITC then offsets CGST/SGST 50/50; CGST ITC
+ * offsets CGST, SGST ITC offsets SGST; cess ITC does not offset cess.
+ * Negative intermediate components are floored at 0 (no carry-forward here).
+ */
+function computeGstr3bSummary({ outward = [], inward = [], expenses = [] } = {}) {
+  const sum = (list, key) => (list || []).reduce((acc, r) => acc + (Math.round(Number(r?.[`${key}_minor`] ?? r?.[key]) || 0)), 0);
+  const block = (list) => ({
+    taxable_minor: sum(list, "taxable"),
+    cgst_minor: sum(list, "cgst"),
+    sgst_minor: sum(list, "sgst"),
+    igst_minor: sum(list, "igst"),
+    cess_minor: sum(list, "cess"),
+  });
+  const out = block(outward);
+  const inp = block(inward);
+  out.total_minor = out.taxable_minor + out.cgst_minor + out.sgst_minor + out.igst_minor + out.cess_minor;
+  inp.total_minor = inp.taxable_minor + inp.cgst_minor + inp.sgst_minor + inp.igst_minor + inp.cess_minor;
+
+  let igstItc = inp.igst_minor;
+  const igstUsed = Math.min(igstItc, out.igst_minor);
+  igstItc -= igstUsed;
+  const igstExcessHalf = Math.floor(igstItc / 2);
+  const cgstItcUsed = Math.min(inp.cgst_minor + igstExcessHalf, out.cgst_minor);
+  const sgstItcUsed = Math.min(inp.sgst_minor + (igstItc - igstExcessHalf), out.sgst_minor);
+
+  const netPayable = {
+    cgst_minor: Math.max(0, out.cgst_minor - cgstItcUsed),
+    sgst_minor: Math.max(0, out.sgst_minor - sgstItcUsed),
+    igst_minor: Math.max(0, out.igst_minor - igstUsed),
+    cess_minor: Math.max(0, out.cess_minor - Math.min(inp.cess_minor, out.cess_minor)),
+  };
+  netPayable.total_minor = netPayable.cgst_minor + netPayable.sgst_minor + netPayable.igst_minor + netPayable.cess_minor;
+
+  return {
+    "3.1": { outward_supplies: out, expenses },
+    "3.2": { intra_state: { taxable_minor: out.taxable_minor, cgst_minor: out.cgst_minor, sgst_minor: out.sgst_minor }, inter_state: { taxable_minor: out.taxable_minor, igst_minor: out.igst_minor } },
+    "4.2": { eligible_itc: inp, itc_used: { igst_minor: igstUsed, cgst_minor: cgstItcUsed, sgst_minor: sgstItcUsed } },
+    "5.1": { net_payable: netPayable },
+    totals: {
+      outward_taxable_minor: out.taxable_minor,
+      outward_tax_minor: out.cgst_minor + out.sgst_minor + out.igst_minor + out.cess_minor,
+      itc_minor: inp.cgst_minor + inp.sgst_minor + inp.igst_minor + inp.cess_minor,
+      net_payable_minor: netPayable.total_minor,
+    },
+  };
+}
+
 const CSV_SECTION_HEADERS = {
+  B2B: ["gstin", "invoice_number", "invoice_date", "place_of_supply", "taxable_value", "cgst", "sgst", "igst", "cess", "total", "irn"],
   B2CS: ["type", "place_of_supply", "number_of_invoices", "taxable_value", "cgst", "sgst", "igst", "cess", "total"],
   TABLE8: ["nature", "description", "uqc", "quantity", "taxable_value", "total"],
   TABLE12: ["hsn_code", "sac_code", "description", "uqc", "quantity", "rate", "taxable_value", "cgst", "sgst", "igst", "cess", "total"],
@@ -900,6 +1148,57 @@ exports.nextBillNumberDB = async (tenantId, seriesCode, options = {}) => {
 };
 
 /* -------------------------------------------------------------------------- */
+/* DB: IRN (e-invoicing)                                                        */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Persist an IRN (requires migration spec: `invoices.irn VARCHAR(64) NULL
+ * UNIQUE` + `KEY idx_invoices_irn (tenant_id, irn)`). When the column is not
+ * yet migrated, the computed IRN is still returned with `persisted:false`.
+ */
+function isMissingColumnError(error) {
+  return error && (error.code === "ER_BAD_FIELD_ERROR" || error.code === "ER_NO_SUCH_FIELD" || /unknown column/i.test(error.message || ""));
+}
+
+/**
+ * (Re)generate + persist the IRN of one invoice. Only B2B invoices
+ * (customer_gstin present & valid) get an IRN. Deterministic: regenerating
+ * with unchanged fields yields the identical IRN.
+ */
+exports.regenerateInvoiceIrnDB = async (tenantId, invoiceId) => {
+  const { queryOne, query } = pool();
+  const invoice = await queryOne(
+    `SELECT id, bill_number, business_date, created_at, total, customer_gstin, gstin
+       FROM invoices WHERE id = ? AND tenant_id = ?`,
+    [invoiceId, tenantId]
+  );
+  if (!invoice) throw AppError.notFound("INVOICE_NOT_FOUND", "Invoice not found");
+  if (!isValidGstin(invoice.customer_gstin)) {
+    throw AppError.badRequest("NOT_B2B", "IRN is only issued for B2B invoices (customer_gstin present)");
+  }
+  const store = await queryOne(`SELECT gstin FROM store_details WHERE tenant_id = ?`, [tenantId]).catch(() => null);
+  const supplierGstin = invoice.gstin || store?.gstin || "";
+  if (!isValidGstin(supplierGstin)) {
+    throw AppError.badRequest("SUPPLIER_GSTIN_MISSING", "Supplier GSTIN is required to generate an IRN");
+  }
+  const irn = generateIrn({
+    invoice_number: invoice.bill_number,
+    invoice_date: invoice.business_date || invoice.created_at,
+    supplier_gstin: supplierGstin,
+    recipient_gstin: invoice.customer_gstin,
+    invoice_value: Number(invoice.total) || 0,
+  });
+  let persisted = false;
+  try {
+    await query(`UPDATE invoices SET irn = ? WHERE id = ? AND tenant_id = ?`, [irn, invoiceId, tenantId]);
+    persisted = true;
+  } catch (error) {
+    if (!isMissingColumnError(error)) throw error;
+  }
+  return { invoice_id: invoiceId, irn, persisted, invoice_number: invoice.bill_number };
+};
+
+/* -------------------------------------------------------------------------- */
 /* DB: GSTR-1 export                                                            */
 /* -------------------------------------------------------------------------- */
 
@@ -975,13 +1274,18 @@ exports.buildGstr1ExportDB = async (tenantId, options = {}) => {
     const taxable = Math.round(Number(inv.sub_total) || 0) - Math.round(Number(inv.discount_total) || 0);
     const interState = Boolean(inv.place_of_supply_state && store?.state_code &&
       String(inv.place_of_supply_state) !== String(store.state_code));
+    const b2b = isB2bInvoice(inv);
 
     return {
       id: inv.id,
       number: inv.bill_number,
+      invoice_number: inv.bill_number,
       date: inv.business_date || inv.created_at,
-      invoice_type: inv.customer_gstin ? "B2B" : "B2C",
-      type: "B2CS",
+      invoice_date: inv.business_date || inv.created_at,
+      invoice_type: b2b ? "B2B" : "B2C",
+      customer_gstin: inv.customer_gstin || null,
+      irn: inv.irn || null,
+      type: b2b ? "B2B" : "B2CS",
       place_of_supply: inv.place_of_supply_state || store?.state_code || null,
       is_nil: lines.length > 0 && lines.every((l) => Number(l.tax_rate) === 0),
       is_non_gst: false,
@@ -1031,10 +1335,59 @@ exports.buildGstr1ExportDB = async (tenantId, options = {}) => {
     financial_year: financial_year || (await exports.getCurrentFiscalYearDB(tenantId)).name,
     rows,
     csv: gstr1RowsToCsv(rows),
+    validation: validateGstr1Rows(rows),
     generated_at: new Date().toISOString(),
   };
 
   return exportRow;
+};
+
+/* -------------------------------------------------------------------------- */
+/* DB: GSTR-3B                                                                  */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * GSTR-3B summary from outward invoices (tax_total, split by place of supply)
+ * and inward supplier invoices (tax_total, split 50/50 CGST/SGST — a documented
+ * simplification until supplier interstate flags land). Money in minor units.
+ */
+exports.buildGstr3bExportDB = async (tenantId, options = {}) => {
+  const { query } = pool();
+  const { from = null, to = null } = options;
+  const dateFilter = [];
+  const dateParams = [];
+  if (from) { dateFilter.push("COALESCE(i.business_date, DATE(i.created_at)) >= ?"); dateParams.push(from); }
+  if (to) { dateFilter.push("COALESCE(i.business_date, DATE(i.created_at)) <= ?"); dateParams.push(to); }
+  const where = dateFilter.length ? `AND ${dateFilter.join(" AND ")}` : "";
+
+  const outwardRows = await query(
+    `SELECT i.sub_total, i.tax_total, i.discount_total, i.place_of_supply_state
+       FROM invoices i WHERE i.tenant_id = ? AND i.is_credit_note = 0 ${where}`,
+    [tenantId, ...dateParams]
+  );
+  const store = await query(`SELECT state_code FROM store_details WHERE tenant_id = ?`, [tenantId]).then((r) => r[0] || null).catch(() => null);
+  const outward = (outwardRows || []).map((r) => {
+    const taxable = Math.round((Number(r.sub_total) || 0) * 100) - Math.round((Number(r.discount_total) || 0) * 100);
+    const tax = Math.round((Number(r.tax_total) || 0) * 100);
+    const inter = Boolean(r.place_of_supply_state && store?.state_code && String(r.place_of_supply_state) !== String(store.state_code));
+    return { taxable_minor: taxable, cgst_minor: inter ? 0 : Math.floor(tax / 2), sgst_minor: inter ? 0 : tax - Math.floor(tax / 2), igst_minor: inter ? tax : 0, cess_minor: 0 };
+  });
+
+  let inward = [];
+  try {
+    const inwardRows = await query(
+      `SELECT sub_total, tax_total FROM supplier_invoices WHERE tenant_id = ? AND status <> 'cancelled'`,
+      [tenantId]
+    );
+    inward = (inwardRows || []).map((r) => {
+      const tax = Math.round((Number(r.tax_total) || 0) * 100);
+      return { taxable_minor: Math.round((Number(r.sub_total) || 0) * 100), cgst_minor: Math.floor(tax / 2), sgst_minor: tax - Math.floor(tax / 2), igst_minor: 0, cess_minor: 0 };
+    });
+  } catch (error) {
+    inward = []; // pre-015 DB or table missing: ITC treated as zero, never fatal
+  }
+
+  return { tenant_id: tenantId, from: from || null, to: to || null, summary: computeGstr3bSummary({ outward, inward }), generated_at: new Date().toISOString() };
 };
 
 exports.saveGstExportDB = async (tenantId, payload) => {
@@ -1070,6 +1423,15 @@ exports.buildGstr1Rows = buildGstr1Rows;
 exports.gstr1RowsToCsv = gstr1RowsToCsv;
 exports.GST_SCHEMES = GST_SCHEMES;
 exports.GSTR1_SECTIONS = GSTR1_SECTIONS;
+exports.isValidGstin = isValidGstin;
+exports.isValidHsn = isValidHsn;
+exports.isValidSac = isValidSac;
+exports.isB2bInvoice = isB2bInvoice;
+exports.generateIrn = generateIrn;
+exports.isValidIrn = isValidIrn;
+exports.validateHsnLines = validateHsnLines;
+exports.validateGstr1Rows = validateGstr1Rows;
+exports.computeGstr3bSummary = computeGstr3bSummary;
 
 void audit;
 void events;

@@ -50,6 +50,7 @@ module.exports = {
   ],
   "src/services/campaign.service.js": [
     "where.join(\" AND \")", // where-clause
+    "where", // literal — "campaigns.tenant_id = ?" + optional "AND campaigns.id = ?" fragments (FEA-06)
     "perPage", // pagination
     "offset", // pagination
     "placeholders", // placeholders
@@ -157,6 +158,7 @@ module.exports = {
     "placeholders", // placeholders
     "addonPlaceholders", // placeholders
     "clauses.join(\" AND \")", // where-clause
+    "ticketClauses.join(\" AND \")", // where-clause — literal fragments + ? params (FEA-03 percentiles)
     "fields.join(\", \")", // set-clause
     "columns.join(\", \")", // set-clause
   ],
@@ -334,6 +336,204 @@ module.exports = {
     "usageFilter.filter", // literal — kitchen reconciliation: const fragment from getFilterCondition()
     "getFilterCondition(\"i.created_at\", type, from, to).filter", // literal
   ],
+  "src/services/reports/community.js": [
+    "filter", // literal (ARC-03 moved verbatim from reports.service.js) — getFilterCondition() returns a constant SQL fragment
+    "getFilterCondition(\"created_at\", type, from, to).filter", // literal
+    "groupSelect", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "groupBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderFilter.filter", // literal
+    "keywordFilter", // placeholders — `LOWER(...) LIKE ?` fragments
+    "customerFilter.filter", // literal
+    "stationFilter.filter", // literal
+    "where", // literal
+    "invoiceFilter.filter", // literal
+    "paymentFilter.filter", // literal
+    "revenueFilter.filter", // literal
+    "soldFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "usageFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "getFilterCondition(\"i.created_at\", type, from, to).filter", // literal
+  ],
+  "src/services/reports/sales.js": [
+    "filter", // literal (ARC-03 moved verbatim from reports.service.js) — getFilterCondition() returns a constant SQL fragment
+    "getFilterCondition(\"created_at\", type, from, to).filter", // literal
+    "groupSelect", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "groupBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderFilter.filter", // literal
+    "keywordFilter", // placeholders — `LOWER(...) LIKE ?` fragments
+    "customerFilter.filter", // literal
+    "stationFilter.filter", // literal
+    "where", // literal
+    "invoiceFilter.filter", // literal
+    "paymentFilter.filter", // literal
+    "revenueFilter.filter", // literal
+    "soldFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "usageFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "getFilterCondition(\"i.created_at\", type, from, to).filter", // literal
+  ],
+  "src/services/reports/payments.js": [
+    "filter", // literal (ARC-03 moved verbatim from reports.service.js) — getFilterCondition() returns a constant SQL fragment
+    "getFilterCondition(\"created_at\", type, from, to).filter", // literal
+    "groupSelect", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "groupBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderFilter.filter", // literal
+    "keywordFilter", // placeholders — `LOWER(...) LIKE ?` fragments
+    "customerFilter.filter", // literal
+    "stationFilter.filter", // literal
+    "where", // literal
+    "invoiceFilter.filter", // literal
+    "paymentFilter.filter", // literal
+    "revenueFilter.filter", // literal
+    "soldFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "usageFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "getFilterCondition(\"i.created_at\", type, from, to).filter", // literal
+  ],
+  "src/services/reports/items.js": [
+    "filter", // literal (ARC-03 moved verbatim from reports.service.js) — getFilterCondition() returns a constant SQL fragment
+    "getFilterCondition(\"created_at\", type, from, to).filter", // literal
+    "groupSelect", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "groupBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderFilter.filter", // literal
+    "keywordFilter", // placeholders — `LOWER(...) LIKE ?` fragments
+    "customerFilter.filter", // literal
+    "stationFilter.filter", // literal
+    "where", // literal
+    "invoiceFilter.filter", // literal
+    "paymentFilter.filter", // literal
+    "revenueFilter.filter", // literal
+    "soldFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "usageFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "getFilterCondition(\"i.created_at\", type, from, to).filter", // literal
+  ],
+  "src/services/reports/customers.js": [
+    "filter", // literal (ARC-03 moved verbatim from reports.service.js) — getFilterCondition() returns a constant SQL fragment
+    "getFilterCondition(\"created_at\", type, from, to).filter", // literal
+    "groupSelect", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "groupBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderFilter.filter", // literal
+    "keywordFilter", // placeholders — `LOWER(...) LIKE ?` fragments
+    "customerFilter.filter", // literal
+    "stationFilter.filter", // literal
+    "where", // literal
+    "invoiceFilter.filter", // literal
+    "paymentFilter.filter", // literal
+    "revenueFilter.filter", // literal
+    "soldFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "usageFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "getFilterCondition(\"i.created_at\", type, from, to).filter", // literal
+  ],
+  "src/services/reports/operations.js": [
+    "filter", // literal (ARC-03 moved verbatim from reports.service.js) — getFilterCondition() returns a constant SQL fragment
+    "getFilterCondition(\"created_at\", type, from, to).filter", // literal
+    "groupSelect", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "groupBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderFilter.filter", // literal
+    "keywordFilter", // placeholders — `LOWER(...) LIKE ?` fragments
+    "customerFilter.filter", // literal
+    "stationFilter.filter", // literal
+    "where", // literal
+    "invoiceFilter.filter", // literal
+    "paymentFilter.filter", // literal
+    "revenueFilter.filter", // literal
+    "soldFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "usageFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "getFilterCondition(\"i.created_at\", type, from, to).filter", // literal
+  ],
+  "src/services/reports/inventory.js": [
+    "filter", // literal (ARC-03 moved verbatim from reports.service.js) — getFilterCondition() returns a constant SQL fragment
+    "getFilterCondition(\"created_at\", type, from, to).filter", // literal
+    "groupSelect", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "groupBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderFilter.filter", // literal
+    "keywordFilter", // placeholders — `LOWER(...) LIKE ?` fragments
+    "customerFilter.filter", // literal
+    "stationFilter.filter", // literal
+    "where", // literal
+    "invoiceFilter.filter", // literal
+    "paymentFilter.filter", // literal
+    "revenueFilter.filter", // literal
+    "soldFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "usageFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "getFilterCondition(\"i.created_at\", type, from, to).filter", // literal
+  ],
+  "src/services/reports/gst.js": [
+    "filter", // literal (ARC-03 moved verbatim from reports.service.js) — getFilterCondition() returns a constant SQL fragment
+    "getFilterCondition(\"created_at\", type, from, to).filter", // literal
+    "groupSelect", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "groupBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderFilter.filter", // literal
+    "keywordFilter", // placeholders — `LOWER(...) LIKE ?` fragments
+    "customerFilter.filter", // literal
+    "stationFilter.filter", // literal
+    "where", // literal
+    "invoiceFilter.filter", // literal
+    "paymentFilter.filter", // literal
+    "revenueFilter.filter", // literal
+    "soldFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "usageFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "getFilterCondition(\"i.created_at\", type, from, to).filter", // literal
+  ],
+  "src/services/reports/hr.js": [
+    "filter", // literal (ARC-03 moved verbatim from reports.service.js) — getFilterCondition() returns a constant SQL fragment
+    "getFilterCondition(\"created_at\", type, from, to).filter", // literal
+    "groupSelect", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "groupBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderFilter.filter", // literal
+    "keywordFilter", // placeholders — `LOWER(...) LIKE ?` fragments
+    "customerFilter.filter", // literal
+    "stationFilter.filter", // literal
+    "where", // literal
+    "invoiceFilter.filter", // literal
+    "paymentFilter.filter", // literal
+    "revenueFilter.filter", // literal
+    "soldFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "usageFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "getFilterCondition(\"i.created_at\", type, from, to).filter", // literal
+  ],
+  "src/services/reports/accounting.js": [
+    "filter", // literal (ARC-03 moved verbatim from reports.service.js) — getFilterCondition() returns a constant SQL fragment
+    "getFilterCondition(\"created_at\", type, from, to).filter", // literal
+    "groupSelect", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "groupBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderFilter.filter", // literal
+    "keywordFilter", // placeholders — `LOWER(...) LIKE ?` fragments
+    "customerFilter.filter", // literal
+    "stationFilter.filter", // literal
+    "where", // literal
+    "invoiceFilter.filter", // literal
+    "paymentFilter.filter", // literal
+    "revenueFilter.filter", // literal
+    "soldFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "usageFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "getFilterCondition(\"i.created_at\", type, from, to).filter", // literal
+  ],
+  "src/services/reports/forecast.js": [
+    "filter", // literal (ARC-03 moved verbatim from reports.service.js) — getFilterCondition() returns a constant SQL fragment
+    "getFilterCondition(\"created_at\", type, from, to).filter", // literal
+    "groupSelect", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "groupBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderBy", // literal (ARC-03 moved verbatim from reports.service.js) — hard-coded report catalogue entry
+    "orderFilter.filter", // literal
+    "keywordFilter", // placeholders — `LOWER(...) LIKE ?` fragments
+    "customerFilter.filter", // literal
+    "stationFilter.filter", // literal
+    "where", // literal
+    "invoiceFilter.filter", // literal
+    "paymentFilter.filter", // literal
+    "revenueFilter.filter", // literal
+    "soldFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "usageFilter.filter", // literal (ARC-03 moved verbatim from reports.service.js) — kitchen reconciliation: const fragment from getFilterCondition()
+    "getFilterCondition(\"i.created_at\", type, from, to).filter", // literal
+  ],
   "src/services/reservation.service.js": [
     "filter", // literal
   ],
@@ -418,5 +618,19 @@ module.exports = {
   "src/services/wastage.service.js": [
     "where.join(\" AND \")", // where-clause
     "sets.join(\", \")", // set-clause
+  ],
+  "src/services/aggregator_payout.service.js": [
+    "take", // pagination — Math.floor(Math.min(200, Math.max(1, Number(...)))) clamped int (FEA-05)
+    "where.join(\" AND \")", // where-clause
+  ],
+  "src/services/franchise.service.js": [
+    "take", // pagination — clamped int LIMIT (FEA-08)
+    "dateCond", // literal — optional "AND ord.created_at >= ? / <= ?" fragments with bound params (FEA-08)
+  ],
+  "src/services/margin_cockpit.service.js": [
+    "placeholders", // placeholders — ids.map(() => "?") over coerced Numbers (FEA-04)
+  ],
+  "src/services/reports/shared.js": [
+    "filter", // literal — getFilterCondition() constant fragment (ARC-03 moved verbatim)
   ],
 };

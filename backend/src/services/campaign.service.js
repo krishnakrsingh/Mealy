@@ -514,6 +514,172 @@ async function cancelCampaign(tenantId, campaignId) {
   return getCampaign(tenantId, campaignId);
 }
 
+/* -------------------------------------------------------------------------- */
+/* FEA-06: win-back + per-campaign repeat attribution                         */
+/* -------------------------------------------------------------------------- */
+
+const WINBACK_JOB_NAME = "campaign.winback.daily";
+const WINBACK_JOB_INTERVAL_MS = 24 * 60 * 60 * 1000;
+const DEFAULT_IDLE_DAYS = 60;
+
+/**
+ * Pure win-back selector: idle opted-in guests (no visit within idleDays).
+ * @param {Array<object>} customers rows with phone/marketing_opt_in/last_visit_at/total_visits
+ * @param {{idleDays?:number, now?:Date|number|string}} [opts]
+ * @returns {Array<object>} idle recipients, oldest visit first
+ */
+function selectWinBackRecipientsFromList(customers = [], opts = {}) {
+  const idleDays = Math.max(1, Number(opts.idleDays ?? DEFAULT_IDLE_DAYS));
+  const now = opts.now ? new Date(opts.now).getTime() : Date.now();
+  const cutoff = now - idleDays * 24 * 60 * 60 * 1000;
+  return (Array.isArray(customers) ? customers : [])
+    .filter((c) => Number(c.marketing_opt_in) === 1 && c.phone)
+    .filter((c) => {
+      const last = c.last_visit_at ? new Date(c.last_visit_at).getTime() : NaN;
+      return !Number.isFinite(last) || last < cutoff;
+    })
+    .slice()
+    .sort((a, b) => {
+      const la = a.last_visit_at ? new Date(a.last_visit_at).getTime() : 0;
+      const lb = b.last_visit_at ? new Date(b.last_visit_at).getTime() : 0;
+      return la - lb;
+    });
+}
+
+/**
+ * Win-back recipients of a tenant (idle opted-in guests).
+ * @param {number} tenantId
+ * @param {{idleDays?:number}} [opts]
+ */
+async function selectWinBackRecipientsDB(tenantId, opts = {}) {
+  const idleDays = Math.max(1, Number(opts.idleDays ?? DEFAULT_IDLE_DAYS));
+  return query(
+    `SELECT phone, name, email, marketing_opt_in, total_visits, total_spend, last_visit_at
+       FROM customers
+      WHERE tenant_id = ?
+        AND marketing_opt_in = 1
+        AND (last_visit_at IS NULL OR last_visit_at < DATE_SUB(NOW(), INTERVAL ? DAY))
+      ORDER BY last_visit_at ASC`,
+    [Number(tenantId), idleDays]
+  );
+}
+
+/**
+ * Run the win-back sweep for one tenant (or every tenant when omitted).
+ * `deps.send` is optional — when absent this only selects + counts.
+ * @param {{tenantId?:number, idleDays?:number, deps?:object, send?:Function}} [opts]
+ * @returns {Promise<{tenants:number, selected:number, sent:number, skipped:number}>}
+ */
+async function runWinBackJob(opts = {}) {
+  const idleDays = Number(opts.idleDays ?? DEFAULT_IDLE_DAYS);
+  const deps = opts.deps || {};
+  const queryFn = deps.query || query;
+  const send = opts.send || deps.send || null;
+  const selectFn = deps.select || selectWinBackRecipientsDB;
+  const tenants = opts.tenantId ? [{ id: Number(opts.tenantId) }] : await queryFn("SELECT id FROM tenants WHERE is_active = 1", []);
+  const summary = { tenants: 0, selected: 0, sent: 0, skipped: 0 };
+  for (const tenant of tenants) {
+    const recipients = await selectFn(Number(tenant.id), { idleDays });
+    summary.selected += recipients.length;
+    for (const r of recipients) {
+      if (send) {
+        try {
+          await send(Number(tenant.id), r);
+          summary.sent += 1;
+        } catch (e) {
+          summary.skipped += 1;
+        }
+      } else {
+        summary.skipped += 1;
+      }
+    }
+    summary.tenants += 1;
+  }
+  return summary;
+}
+
+/** Scheduler-registerable handler (do NOT self-register; main registers it). */
+async function winBackJobHandler() {
+  return runWinBackJob();
+}
+
+/**
+ * Repeat rate for one campaign (pure).
+ * A recipient "repeats" when they have a customer_visits row after the
+ * campaign was sent (reuse of the CRM visit tracking written by crm.service).
+ * @param {{recipients?:Array<{recipient_key?:string, phone?:string}>, visits?:Array<{phone?:string, visited_at?:string}>, sentAt?:string|Date|null}} input
+ * @returns {{recipients:number, repeats:number, repeat_rate:number}}
+ */
+function computeCampaignRepeatStats({ recipients = [], visits = [], sentAt = null } = {}) {
+  const sent = sentAt ? new Date(sentAt).getTime() : NaN;
+  const repeatPhones = new Set();
+  for (const v of visits) {
+    if (!v || !v.phone) continue;
+    const at = v.visited_at ? new Date(v.visited_at).getTime() : NaN;
+    // Without a sent timestamp any visit counts as a repeat.
+    if (!Number.isFinite(sent) || !Number.isFinite(at) || at > sent) repeatPhones.add(String(v.phone).trim());
+  }
+  const phones = (Array.isArray(recipients) ? recipients : []).map((r) => String(r.recipient_key || r.phone || "").trim()).filter(Boolean);
+  const unique = [...new Set(phones)];
+  const repeats = unique.filter((p) => repeatPhones.has(p)).length;
+  return {
+    recipients: unique.length,
+    repeats,
+    repeat_rate: unique.length ? Math.round(((repeats / unique.length) * 100) * 100) / 100 : 0,
+  };
+}
+
+/**
+ * Per-campaign repeat attribution (campaigns -> recipients -> subsequent orders/visits).
+ * @param {number} tenantId
+ * @param {{campaignId?:number, lookbackDays?:number}} [opts]
+ * @returns {Promise<Array<object>>} repeat rate per campaign
+ */
+async function getCampaignRepeatReportDB(tenantId, opts = {}) {
+  const params = [Number(tenantId)];
+  let where = "campaigns.tenant_id = ?";
+  if (opts.campaignId) {
+    where += " AND campaigns.id = ?";
+    params.push(Number(opts.campaignId));
+  }
+  const campaigns = await query(
+    `SELECT id, name, status, sent_at, channel, created_at
+       FROM campaigns
+      WHERE ${where}
+      ORDER BY id DESC`,
+    params
+  );
+  const report = [];
+  for (const c of campaigns) {
+    const recipients = await query(
+      "SELECT recipient_key, status FROM campaign_recipients WHERE tenant_id = ? AND campaign_id = ?",
+      [Number(tenantId), Number(c.id)]
+    );
+    const sentAt = c.sent_at || c.created_at;
+    const visits = recipients.length
+      ? await query(
+          "SELECT phone, visited_at FROM customer_visits WHERE tenant_id = ? ORDER BY visited_at ASC",
+          [Number(tenantId)]
+        )
+      : [];
+    // Attribute only to campaign recipients (phone-keyed, matches recipient_key).
+    const recipientPhones = new Set(recipients.map((r) => String(r.recipient_key || "").trim()));
+    const scopedVisits = visits.filter((v) => recipientPhones.has(String(v.phone || "").trim()));
+    const stats = computeCampaignRepeatStats({ recipients, visits: scopedVisits, sentAt });
+    report.push({
+      campaign_id: Number(c.id),
+      name: c.name,
+      status: c.status,
+      sent_at: c.sent_at,
+      channel: c.channel,
+      recipients: stats.recipients,
+      repeats: stats.repeats,
+      repeat_rate: stats.repeat_rate,
+    });
+  }
+  return report;
+}
+
 module.exports = {
   AUDIENCES,
   CHANNELS,
@@ -528,4 +694,24 @@ module.exports = {
   getCampaignRecipients,
   cancelCampaign,
   parseCampaign,
+  WINBACK_JOB_NAME,
+  WINBACK_JOB_INTERVAL_MS,
+  DEFAULT_IDLE_DAYS,
+  selectWinBackRecipientsFromList,
+  selectWinBackRecipientsDB,
+  runWinBackJob,
+  winBackJobHandler,
+  computeCampaignRepeatStats,
+  getCampaignRepeatReportDB,
 };
+
+/** Register the daily win-back job (idempotent; mirrors marketplace retry). */
+function registerWinBackJob() {
+  const scheduler = require("../jobs/scheduler");
+  scheduler.register(WINBACK_JOB_NAME, {
+    everyMs: WINBACK_JOB_INTERVAL_MS,
+    handler: () => winBackJobHandler(),
+    runOnStart: false,
+  });
+}
+registerWinBackJob();

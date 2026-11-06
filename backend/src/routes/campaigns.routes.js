@@ -16,6 +16,48 @@ const auth = [isLoggedIn, isAuthenticated, isSubscriptionActive];
 const manageScope = authorize([SCOPES.SETTINGS, SCOPES.CUSTOMERS, SCOPES.MANAGE_CUSTOMERS]);
 
 router.get(
+  "/repeat-report",
+  ...auth,
+  manageScope,
+  validate([query("campaignId").optional({ values: "falsy" }).isInt({ min: 1 })]),
+  async (req, res, next) => {
+    try {
+      const campaignService = require("../services/campaign.service");
+      const data = await campaignService.getCampaignRepeatReportDB(req.user.tenant_id, {
+        campaignId: req.query.campaignId ? Number(req.query.campaignId) : undefined,
+      });
+      return res.status(200).json({ success: true, data });
+    } catch (error) {
+      if (error && error.status) return next(error);
+      console.error(error);
+      return res.status(500).json({ success: false, code: "INTERNAL_ERROR", message: "Something went wrong" });
+    }
+  }
+);
+
+router.get(
+  "/win-back/recipients",
+  ...auth,
+  manageScope,
+  validate([
+    query("idleDays").optional({ values: "falsy" }).isInt({ min: 1, max: 3650 }),
+  ]),
+  async (req, res, next) => {
+    try {
+      const campaignService = require("../services/campaign.service");
+      const data = await campaignService.selectWinBackRecipientsDB(req.user.tenant_id, {
+        idleDays: req.query.idleDays ? Number(req.query.idleDays) : undefined,
+      });
+      return res.status(200).json({ success: true, data });
+    } catch (error) {
+      if (error && error.status) return next(error);
+      console.error(error);
+      return res.status(500).json({ success: false, code: "INTERNAL_ERROR", message: "Something went wrong" });
+    }
+  }
+);
+
+router.get(
   "/",
   ...auth,
   manageScope,

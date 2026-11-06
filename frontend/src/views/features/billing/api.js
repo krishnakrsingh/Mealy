@@ -149,6 +149,17 @@ export const posApi = {
     ApiClient.post(`/pos/void/order-item/${orderItemId}`, data),
 };
 
+export const coversApi = {
+  sell: (data) => ApiClient.post("/covers/sell", data),
+  redeem: (data) => ApiClient.post("/covers/redeem", data),
+};
+
+export const closingCyclesApi = {
+  saveConfig: (data) => ApiClient.put("/closing-cycles/config", data),
+  startClosing: (data) => ApiClient.post("/closing-cycles/start-closing", data),
+  completeClose: (data) => ApiClient.post("/closing-cycles/complete-close", data),
+};
+
 export default {
   discountsApi,
   couponsApi,
@@ -159,4 +170,6 @@ export default {
   gstApi,
   numberPolicyApi,
   posApi,
+  coversApi,
+  closingCyclesApi,
 };

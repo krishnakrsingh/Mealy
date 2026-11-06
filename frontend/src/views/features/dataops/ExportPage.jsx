@@ -5,10 +5,9 @@ import { IconDownload } from "@tabler/icons-react";
 import { iconStroke } from "../../../config/config";
 import { REPORT_CATALOG } from "../../../config/reportCatalog";
 import { getTenantCurrency } from "../../../helpers/tenantCurrency";
-import ApiClient from "../../../helpers/ApiClient";
+import { downloadExport, useExportEntities, getReportData } from "./api";
 import { exportReportToExcel } from "../../../utils/reportExports.jsx";
 import { useDataOpsTranslation } from "../../../i18n/features/dataops";
-import { downloadExport, useExportEntities } from "./api";
 import { Card, ErrorState, Field, LoadingState } from "./ui";
 
 /**
@@ -68,9 +67,7 @@ export default function ExportPage() {
       if (mode === "report") {
         // The report helpers of the platform already know how to write a
         // branded workbook — they are reused as they are.
-        const response = await ApiClient.get(`/reports/${report}`, {
-          params: { type: "custom", from, to },
-        });
+        const response = await getReportData(report, { type: "custom", from, to });
         await exportReportToExcel(response.data, getTenantCurrency());
       } else {
         const response = await downloadExport(entity, { format, from, to });

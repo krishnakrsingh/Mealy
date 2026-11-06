@@ -163,7 +163,7 @@ const NO_VALIDATION_ROUTES = {
   "src/routes/reservations-v2.routes.js:67": "No free-form payload.",
   "src/routes/staff-invites.routes.js:25": "The invite token is the credential.",
   "src/routes/waitlist.routes.js:36": "Validated in the controller.",
-  "src/routes/marketplace.routes.js:202": "Multipart banner upload â€” the file type and size are checked in the controller.",
+  "src/routes/marketplace.routes.js:297": "Multipart banner upload â€” the file type and size are checked in the controller.",
 };
 
 /**

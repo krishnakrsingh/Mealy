@@ -161,3 +161,12 @@ export async function completeQROrder(orderId) {
   }
 }
 // qr orders
+
+export async function getBundles() {
+  try {
+    const response = await ApiClient.get("/bundles", { params: { active: "true" } });
+    return response;
+  } catch (error) {
+    throw error;
+  }
+}

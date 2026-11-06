@@ -127,6 +127,19 @@ const ALLOWED_FLOAT_MONEY_MODULES = new Set([
   "src/services/split.service.js",
   "src/services/tip.service.js",
   "src/services/reports.service.js",
+  "src/services/reports/community.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
+  "src/services/reports/sales.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
+  "src/services/reports/payments.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
+  "src/services/reports/items.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
+  "src/services/reports/customers.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
+  "src/services/reports/operations.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
+  "src/services/reports/inventory.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
+  "src/services/reports/gst.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
+  "src/services/reports/hr.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
+  "src/services/reports/accounting.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
+  "src/services/reports/forecast.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
+  "src/services/margin_cockpit.service.js", // FEA-04 avg-price derivation (a ratio, not an amount)
+  "src/services/franchise.service.js", // FEA-08 food-cost share + margin % (rounded percentages, not amounts)
   "src/services/kot.service.js",
   "src/services/gst.service.js",
   "src/services/plans.service.js",

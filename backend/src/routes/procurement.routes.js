@@ -621,4 +621,49 @@ router.put(
   reorderController.updateItem
 );
 
+/* -------------------------------------------------------------------------- */
+/* Margin cockpit (FEA-04)                                                     */
+/* -------------------------------------------------------------------------- */
+
+router.get(
+  "/margin-cockpit",
+  isLoggedIn,
+  isAuthenticated,
+  isSubscriptionActive,
+  authorize(READ_SCOPES),
+  validate([
+    query("month")
+      .optional({ values: "falsy" })
+      .matches(/^\d{4}-(0[1-9]|1[0-2])$/)
+      .withMessage("must be YYYY-MM"),
+  ]),
+  async (req, res) => {
+    const marginCockpit = require("../services/margin_cockpit.service");
+    const data = await marginCockpit.getMarginCockpitDB(req.user.tenant_id, {
+      month: req.query.month,
+    });
+    return res.status(200).json({ success: true, data });
+  }
+);
+
+router.post(
+  "/margin-cockpit/simulate",
+  isLoggedIn,
+  isAuthenticated,
+  isSubscriptionActive,
+  authorize(READ_SCOPES),
+  validate([
+    body("menuItemId").isInt({ min: 1 }).withMessage("menuItemId is required"),
+    body("newPrice").isFloat({ min: 0 }).withMessage("newPrice must be a non-negative number"),
+  ]),
+  async (req, res) => {
+    const marginCockpit = require("../services/margin_cockpit.service");
+    const data = await marginCockpit.simulatePriceChange(req.user.tenant_id, {
+      menuItemId: req.body.menuItemId,
+      newPrice: req.body.newPrice,
+    });
+    return res.status(200).json({ success: true, data });
+  }
+);
+
 module.exports = router;

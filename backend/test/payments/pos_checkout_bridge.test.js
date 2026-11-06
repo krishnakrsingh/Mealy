@@ -72,7 +72,11 @@ test("the checkout accepts a payment with no client-supplied amount", () => {
 });
 
 test("the register no longer posts any client total or price to the backend", () => {
-  const pos = fs.readFileSync(FRONTEND_POS, "utf8");
+  /* ARC-02: the register logic lives in views/pos/* (POSPage.jsx is the
+     orchestrator) — scan the whole POS area, not just the entry file. */
+  const posDir = path.resolve(BACKEND_ROOT, "..", "frontend", "src", "views", "pos");
+  const posFiles = [FRONTEND_POS, ...fs.readdirSync(posDir).filter((f) => f.endsWith(".js") || f.endsWith(".jsx")).map((f) => path.join(posDir, f))];
+  const pos = posFiles.map((f) => fs.readFileSync(f, "utf8")).join("\n");
 
   assert.ok(!pos.includes("createOrderAndInvoice("), "the register must not call the legacy endpoint");
   assert.ok(pos.includes("posApi.checkout("), "the register must call the authoritative checkout");

@@ -47,6 +47,36 @@ export function listOfflineSales() {
 }
 
 /**
+ * Queue a VOID_ORDER while offline (refund / cancel path).
+ * @param {object} input {orderId, reasonId, username, operationId}
+ * @returns {Promise<object>} the queued outbox row
+ */
+export async function commitOfflineVoid(input = {}) {
+  const orderId = Number(input.orderId ?? input.order_id);
+  if (!Number.isInteger(orderId) || orderId <= 0) {
+    const error = new Error("A VOID_ORDER needs an order_id.");
+    error.code = "INVALID_OPERATION";
+    throw error;
+  }
+  return posStore.queueVoidOrder({
+    orderId,
+    reasonId: input.reasonId ?? input.reason_id ?? null,
+    username: input.username ?? null,
+    operationId: input.operationId,
+  });
+}
+
+export async function commitOfflineVoidItem(input = {}) {
+  return posStore.queueVoidOrderItem({
+    orderId: Number(input.orderId ?? input.order_id),
+    orderItemId: Number(input.orderItemId ?? input.order_item_id),
+    reasonId: input.reasonId ?? input.reason_id ?? null,
+    username: input.username ?? null,
+    operationId: input.operationId,
+  });
+}
+
+/**
  * The payment methods this terminal knows, as a lookup table.
  * @param {object[]} methods
  * @returns {Record<string,string>}
@@ -60,4 +90,4 @@ export function toMethodLookup(methods) {
   return out;
 }
 
-export default { commitOfflineSale, listOfflineSales, toMethodLookup };
+export default { commitOfflineSale, listOfflineSales, toMethodLookup, commitOfflineVoid, commitOfflineVoidItem };

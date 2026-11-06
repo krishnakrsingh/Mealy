@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
-import ApiClient from "./ApiClient";
+import { getStoreSettings } from "../controllers/settings.controller";
 import {
   DEFAULT_CURRENCY,
   getTenantCurrency,
@@ -35,7 +35,7 @@ export function TenantCurrencyProvider({ children }) {
   useEffect(() => {
     let cancelled = false;
 
-    ApiClient.get("/settings/store-setting")
+    getStoreSettings()
       .then((res) => {
         if (cancelled) return;
         const payload = res?.data?.data || res?.data?.storeSettings || res?.data || null;

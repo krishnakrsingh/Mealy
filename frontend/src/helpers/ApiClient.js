@@ -49,10 +49,12 @@ apiClient.interceptors.request.use(
       config.url = `${config.url}${separator}lang=${lang}`;  // Append the 'lang' query param
     }
 
+    if (config.withCredentials === undefined) {
     config.withCredentials = true;
+  }
 
     const method = (config.method || "get").toLowerCase();
-    if (!["get", "head", "options"].includes(method)) {
+    if (!["get", "head", "options"].includes(method) && !config.skipCsrf) {
       const token = await getCsrfToken();
       if (token) {
         config.headers = config.headers || {};

@@ -10,7 +10,7 @@ import { getApiErrorMessage, notifyApiError, notifyApiSuccess } from "./apiError
  *
  * ```jsx
  * const { trigger, isLoading, error } = useApiMutation(
- *   (payload) => ApiClient.post("/suppliers", payload),
+ *   (payload) => sharedClient.post("/suppliers", payload),
  *   { successMessage: "Supplier saved" }
  * );
  *

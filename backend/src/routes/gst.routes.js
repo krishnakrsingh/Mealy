@@ -225,4 +225,105 @@ router.post(
   controller.computeGst
 );
 
+/* --- FEA-07: IRN / e-way bill / GSTR-3B ------------------------------------
+ * Inline handlers (controller file untouched): services are called directly.
+ * ------------------------------------------------------------------------ */
+
+const gstService = require("../services/gst.service");
+const {
+  generateEwayBillDocument,
+  validateEwayBillDoc,
+  createEwayAdapter,
+  saveEwayBillDB,
+  listEwayBillsDB,
+} = require("../services/eway.service");
+
+const newHandlers = {
+  async regenerateIrn(req, res, next) {
+    try {
+      const data = await gstService.regenerateInvoiceIrnDB(req.user.tenant_id, Number(req.params.id));
+      return res.status(200).json({ success: true, data });
+    } catch (error) {
+      return next(error);
+    }
+  },
+  async buildGstr3b(req, res, next) {
+    try {
+      const data = await gstService.buildGstr3bExportDB(req.user.tenant_id, {
+        from: req.query.from || null,
+        to: req.query.to || null,
+      });
+      return res.status(200).json({ success: true, data });
+    } catch (error) {
+      return next(error);
+    }
+  },
+  async generateEwayBill(req, res, next) {
+    try {
+      const doc = generateEwayBillDocument(req.body || {});
+      const validation = validateEwayBillDoc(doc);
+      const adapter = createEwayAdapter({ provider: (req.body || {}).provider || "mock" });
+      const result = await adapter.createEwayBill(doc);
+      const saved = await saveEwayBillDB(req.user.tenant_id, {
+        invoice_id: (req.body || {}).invoice_id || null,
+        document: result.document,
+      });
+      return res.status(201).json({ success: true, data: { ...result, validation, saved } });
+    } catch (error) {
+      return next(error);
+    }
+  },
+  async validateEwayBill(req, res, next) {
+    try {
+      const data = validateEwayBillDoc(req.body || {});
+      return res.status(200).json({ success: true, data });
+    } catch (error) {
+      return next(error);
+    }
+  },
+  async listEwayBills(req, res, next) {
+    try {
+      const data = await listEwayBillsDB(req.user.tenant_id);
+      return res.status(200).json({ success: true, data });
+    } catch (error) {
+      return next(error);
+    }
+  },
+};
+
+router.post(
+  "/invoices/:id/irn",
+  ...auth,
+  validate([param("id").isInt({ min: 1 })]),
+  newHandlers.regenerateIrn
+);
+
+router.get(
+  "/gstr3b",
+  ...auth,
+  validate([
+    query("from").optional({ values: "falsy" }).isISO8601(),
+    query("to").optional({ values: "falsy" }).isISO8601(),
+  ]),
+  newHandlers.buildGstr3b
+);
+
+router.post(
+  "/eway-bills",
+  ...auth,
+  newHandlers.generateEwayBill
+);
+
+router.post(
+  "/eway-bills/validate",
+  ...auth,
+  newHandlers.validateEwayBill
+);
+
+router.get(
+  "/eway-bills",
+  ...auth,
+  newHandlers.listEwayBills
+);
+
 module.exports = router;

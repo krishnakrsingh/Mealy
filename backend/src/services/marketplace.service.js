@@ -852,6 +852,107 @@ async function listQueue(tenantId, filters = {}) {
   );
 }
 
+/* -------------------------------------------------------------------------- */
+/* FEA-05: 86 — fan-out availability for every connected channel               */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Fan out one availability push to EVERY integration of the tenant.
+ * Each push is attempted immediately (well within 1 minute); a failed call is
+ * enqueued by `executeOutbound` for the bounded retry — never deferred to the
+ * 5-minute tick.
+ * @param {number} tenantId
+ * @param {number} menuItemId
+ * @param {{is_available?:boolean, sender?:Function}} [opts] sender overrides the per-integration push (tests)
+ * @returns {Promise<Array<{integration_id:number, provider:string, ok:boolean, status:string, code?:string}>>}
+ */
+async function fanOutAvailability(tenantId, menuItemId, opts = {}) {
+  const integrations = await listIntegrations(tenantId);
+  const enabled = integrations.filter((it) => Number(it.is_enabled ?? 1) === 1);
+  const sender = opts.sender || null;
+  const results = [];
+  for (const integration of enabled) {
+    try {
+      const outcome = sender
+        ? await sender(tenantId, Number(integration.id), { menu_item_id: Number(menuItemId), is_available: opts.is_available !== false })
+        : await pushAvailability(tenantId, Number(integration.id), { menu_item_id: Number(menuItemId), is_available: opts.is_available !== false });
+      results.push({
+        integration_id: Number(integration.id),
+        provider: integration.provider,
+        ok: Boolean(outcome && outcome.ok),
+        status: (outcome && outcome.status) || "failed",
+        code: outcome && outcome.code ? outcome.code : undefined,
+      });
+    } catch (error) {
+      results.push({
+        integration_id: Number(integration.id),
+        provider: integration.provider,
+        ok: false,
+        status: "failed",
+        code: error && (error.code || error.message) ? String(error.code || error.message) : "FAILED",
+      });
+    }
+  }
+  return results;
+}
+
+/**
+ * Set the availability of a menu item and fan it out to every channel.
+ * @param {number} tenantId
+ * @param {number} menuItemId
+ * @param {boolean} isAvailable
+ * @param {{sender?:Function}} [opts]
+ */
+async function setItemAvailabilityDB(tenantId, menuItemId, isAvailable, opts = {}) {
+  const id = Number(menuItemId);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw AppError.badRequest("MENU_ITEM_ID_REQUIRED", "menu_item_id is required");
+  }
+  const item = await queryOne(
+    "SELECT id, is_enabled FROM menu_items WHERE id = ? AND tenant_id = ? LIMIT 1",
+    [id, Number(tenantId)]
+  );
+  if (!item) {
+    throw AppError.notFound("MENU_ITEM_NOT_FOUND", "Menu item not found");
+  }
+  // Reuse the menu-item visibility path: flip `is_enabled` (same column as
+  // changeMenuItemVisibilityDB in menu_item.service.js).
+  await query("UPDATE menu_items SET is_enabled = ?, is_available = ? WHERE id = ? AND tenant_id = ?", [
+    isAvailable ? 1 : 0,
+    isAvailable ? 1 : 0,
+    id,
+    Number(tenantId),
+  ]);
+  events.emit("menu.updated", { tenant_id: Number(tenantId), menu_item_id: id, is_available: Boolean(isAvailable) });
+  const pushes = await fanOutAvailability(tenantId, id, { is_available: Boolean(isAvailable), sender: opts.sender });
+  events.emit("marketplace.availability_fanned_out", {
+    tenant_id: Number(tenantId),
+    menu_item_id: id,
+    is_available: Boolean(isAvailable),
+    pushes,
+  });
+  return {
+    menu_item_id: id,
+    is_available: Boolean(isAvailable),
+    is_enabled: Boolean(isAvailable),
+    pushes,
+    fanned_out: pushes.length,
+    queued_at: new Date().toISOString(),
+  };
+}
+
+/**
+ * Mark a menu item out of stock: pause it locally and push the pause to every
+ * connected marketplace channel within 1 minute (immediate attempt + enqueue
+ * on failure).
+ * @param {number} tenantId
+ * @param {number} menuItemId
+ * @param {{sender?:Function}} [opts]
+ */
+async function markItemOutOfStockDB(tenantId, menuItemId, opts = {}) {
+  return setItemAvailabilityDB(tenantId, menuItemId, false, opts);
+}
+
 module.exports = {
   PROVIDERS,
   EVENT_TYPES,
@@ -879,5 +980,8 @@ module.exports = {
   respondToOrder,
   updateOrderStatus,
   listQueue,
+  fanOutAvailability,
+  setItemAvailabilityDB,
+  markItemOutOfStockDB,
 };
 

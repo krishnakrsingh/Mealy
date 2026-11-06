@@ -2,10 +2,10 @@ import React, { useMemo, useState } from "react";
 import useSWR from "swr";
 import { Link } from "react-router-dom";
 import { IconCheck, IconSparkles } from "@tabler/icons-react";
-import ApiClient from "../../helpers/ApiClient";
 import { useMarketingTranslation } from "./i18n";
+import { getPlans } from "../../controllers/plans.controller";
 
-const fetcher = (url) => ApiClient.get(url).then((res) => res.data);
+const plansFetcher = () => getPlans().then((res) => res.data);
 
 /**
  * The pricing table of the public site.
@@ -18,7 +18,7 @@ export default function PricingTable() {
   const { t } = useMarketingTranslation();
   const [frequency, setFrequency] = useState("monthly");
 
-  const { data, error, isLoading } = useSWR("/plans/", fetcher);
+  const { data, error, isLoading } = useSWR("/plans/", plansFetcher);
   const plans = useMemo(() => {
     const list = data?.data;
     return Array.isArray(list) ? list.filter((plan) => !plan.is_trial) : [];

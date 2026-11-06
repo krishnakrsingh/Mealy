@@ -21,3 +21,5 @@ export * from "./posStore";
 export * from "./syncClient";
 export * from "./syncService";
 export * from "./offlineSale";
+export * from "./numberPool";
+export * from "./voidOrder";

@@ -85,7 +85,7 @@ const ALLOWED_GLOBAL_STATEMENTS = {
 
 /** Variables that can hold an assembled WHERE / SET clause. */
 const BUILDER_NAMES = new Set([
-  "where", "whereSql", "filter", "filters", "clause", "clauses", "scope",
+  "where", "whereSql", "filter", "filters", "clause", "clauses", "ticketClauses", "scope",
   "outletFilter", "movementTypeFilter", "orderFilter", "customerFilter",
   "invoiceFilter", "paymentFilter", "stationFilter", "revenueFilter",
   "keywordFilter", "filterQuery", "columns", "sets", "setSql", "fields",

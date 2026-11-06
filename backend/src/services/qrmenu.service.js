@@ -12,6 +12,7 @@ const { CONFIG } = require("../config");
 const money = require("../utils/money");
 const pricing = require("./pricing.service");
 const menuChannel = require("./menu_channel.service");
+const events = require("./events.service");
 
 const DEFAULT_BRAND = {
   primary_color: "#16a34a",
@@ -698,6 +699,22 @@ async function saveGuestFeedback(tenantId, feedback = {}) {
       publicToken,
     ]
   );
+
+  /* FEA-06: guest loop — feedback now auto-joins loyalty (listener in
+     loyalty.service). Emit AFTER the insert so a failed save never joins. */
+  try {
+    events.emit("feedback.saved", {
+      tenant_id: tenantId,
+      phone: phone || null,
+      name: name || null,
+      email: email || null,
+      order_id: orderId,
+      invoice_id: invoiceId,
+      token: publicToken,
+    });
+  } catch (_) {
+    /* events unavailable — feedback itself is already saved */
+  }
 
   return { token: publicToken };
 }

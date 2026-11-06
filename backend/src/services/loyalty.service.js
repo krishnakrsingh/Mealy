@@ -1100,6 +1100,122 @@ function registerLoyaltySubscriber(options = {}) {
 // Register the subscriber as soon as the module is loaded.
 registerLoyaltySubscriber();
 
+/* -------------------------------------------------------------------------- */
+/* FEA-06: feedback -> auto-join loyalty + earn backfill                      */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Pure orchestration for the guest loop: on guest feedback save, auto-join
+ * loyalty (reuse the public join path) and backfill earn for the just-paid
+ * order when membership was missing (the `NO_MEMBERSHIP` skip).
+ * @param {{find:Function, join:Function, earn:Function}} deps
+ * @returns {(feedback:object) => Promise<object>}
+ */
+function createFeedbackLoyaltyJoiner(deps) {
+  if (!deps || typeof deps.find !== "function") throw new Error("createFeedbackLoyaltyJoiner requires { find, join, earn }");
+  return async function handleFeedbackJoin(feedback = {}) {
+    const tenantId = Number(feedback.tenant_id ?? feedback.tenantId ?? 0);
+    const phone = feedback.phone ? String(feedback.phone).trim() : null;
+    if (!tenantId || !phone) return { skipped: "NO_TENANT_OR_PHONE" };
+
+    let membership = null;
+    try {
+      membership = await deps.find(tenantId, phone);
+    } catch (e) {
+      membership = null;
+    }
+    let joined = false;
+    if (!membership) {
+      try {
+        membership = await deps.join(tenantId, { phone, name: feedback.name || null, email: feedback.email || null });
+        joined = true;
+      } catch (error) {
+        if (error && error.code === "ALREADY_A_MEMBER") {
+          membership = await deps.find(tenantId, phone).catch(() => null);
+        } else if (error && error.code === "NO_LOYALTY_PROGRAM") {
+          return { skipped: "NO_LOYALTY_PROGRAM", joined: false };
+        } else {
+          throw error;
+        }
+      }
+    }
+
+    const orderId = feedback.order_id ?? feedback.orderId ?? null;
+    const invoiceId = feedback.invoice_id ?? feedback.invoiceId ?? null;
+    const hasAmount = feedback.amount_minor !== undefined || feedback.amount !== undefined || feedback.total !== undefined;
+    let earn = { skipped: "NO_ORDER" };
+    if (orderId || invoiceId) {
+      if (hasAmount) {
+        earn = await deps.earn({
+          tenant_id: tenantId,
+          phone,
+          order_id: orderId ? Number(orderId) : null,
+          invoice_id: invoiceId ? Number(invoiceId) : null,
+          amount_minor: feedback.amount_minor ?? feedback.amount ?? feedback.total ?? null,
+        });
+      } else {
+        // Amount unknown — the earn engine needs it; surface the gap honestly.
+        earn = { skipped: "NO_AMOUNT" };
+      }
+    }
+    return { joined, membership_id: membership ? Number(membership.id) : null, earn };
+  };
+}
+
+/**
+ * DB-backed auto-join on guest feedback save.
+ * @param {number} tenantId
+ * @param {{phone:string, name?:string, email?:string, order_id?:number, invoice_id?:number, amount_minor?:number, amount?:number, total?:number}} feedback
+ * @param {{joiner?:Function, engine?:object}} [opts]
+ */
+async function autoJoinLoyaltyOnFeedbackDB(tenantId, feedback = {}, opts = {}) {
+  const engine = opts.engine || getDefaultEngine();
+  const handler = opts.joiner || createFeedbackLoyaltyJoiner({
+    find: async (tid, phone) => {
+      try {
+        return await findMembership(tid, { phone });
+      } catch (e) {
+        return null;
+      }
+    },
+    join: (tid, payload) => joinProgram(tid, payload),
+    earn: (payload) => engine.earnOnPaidOrder(payload),
+  });
+  const result = await handler({ ...feedback, tenant_id: tenantId });
+  if (result.joined) {
+    events.emit("loyalty.member_joined", { tenant_id: Number(tenantId), phone: feedback.phone || null });
+  }
+  return result;
+}
+
+/**
+ * Subscribe to `feedback.saved` (emitted by the feedback write path). The
+ * listener only auto-joins + backfills — feedback storage itself is unchanged.
+ * @param {{engine?:object}} [options]
+ * @returns {Function} unsubscribe function
+ */
+function registerFeedbackLoyaltySubscriber(options = {}) {
+  return events.on(
+    "feedback.saved",
+    async (payload) => {
+      try {
+        const tenantId = Number(payload.tenant_id ?? payload.tenantId ?? 0);
+        if (!tenantId) return;
+        await autoJoinLoyaltyOnFeedbackDB(tenantId, payload, { engine: options.engine });
+      } catch (error) {
+        console.error("[loyalty] feedback.saved subscriber failed:", error && error.message ? error.message : error);
+      }
+    },
+    { name: "loyalty.feedback_join" }
+  );
+}
+
+try {
+  registerFeedbackLoyaltySubscriber();
+} catch (e) {
+  /* events unavailable — auto-join still callable directly */
+}
+
 module.exports = {
   MEMBERSHIP_STATUSES,
   TRANSACTION_TYPES,
@@ -1130,4 +1246,7 @@ module.exports = {
   redeemPoints,
   grantBirthdayBonus,
   registerLoyaltySubscriber,
+  createFeedbackLoyaltyJoiner,
+  autoJoinLoyaltyOnFeedbackDB,
+  registerFeedbackLoyaltySubscriber,
 };

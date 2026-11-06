@@ -4,8 +4,7 @@ import useSWR from "swr";
 import { toast } from "react-hot-toast";
 import Page from "../../../components/Page";
 import "../../../i18n/features/workforce";
-import { fetcher, formatMinor, errorMessage } from "./api";
-import ApiClient from "../../../helpers/ApiClient";
+import { fetcher, formatMinor, errorMessage, commissionsApi } from "./api";
 import {
   Card,
   EmptyState,
@@ -51,7 +50,7 @@ export default function CommissionsPage() {
   const createRate = async () => {
     setBusyRate(true);
     try {
-      await ApiClient.post("/commissions/rates", {
+      await commissionsApi.saveRate({
         rate_type: rateType,
         rate_value: Number(rateValue || 0),
         username: rateUsername ? rateUsername.trim() : null,
@@ -72,7 +71,7 @@ export default function CommissionsPage() {
   const calculate = async () => {
     setBusyCalc(true);
     try {
-      const { data: result } = await ApiClient.post("/commissions/calculate", { from, to });
+      const { data: result } = await commissionsApi.calculate({ from, to });
       toast.success(
         t("commissions.calculated", {
           count: result?.data?.entry_count ?? (result?.data?.entries || []).length,
@@ -92,7 +91,7 @@ export default function CommissionsPage() {
   const createPayout = async () => {
     setBusyPayout(true);
     try {
-      await ApiClient.post("/commissions/payouts", { from, to });
+      await commissionsApi.createPayout({ from, to });
       toast.success(t("commissions.payout_created"));
       mutatePayouts();
     } catch (err) {
@@ -104,7 +103,7 @@ export default function CommissionsPage() {
 
   const approvePayout = async (id) => {
     try {
-      await ApiClient.post(`/commissions/payouts/${id}/approve`);
+      await commissionsApi.approvePayout(id);
       toast.success(t("commissions.approved"));
       mutatePayouts();
     } catch (err) {
@@ -114,7 +113,7 @@ export default function CommissionsPage() {
 
   const payPayout = async (payout) => {
     try {
-      await ApiClient.post(`/commissions/payouts/${payout.id}/pay`, {
+      await commissionsApi.payPayout(payout.id, {
         payment_reference: payout.id ? `PO-${payout.id}` : null,
       });
       toast.success(t("commissions.paid"));

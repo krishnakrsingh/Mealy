@@ -24,6 +24,8 @@ import {
   selectReadyRows,
   summarise,
 } from "./outbox";
+import { consume, selectPool, toPoolRecord } from "./numberPool";
+import { buildVoidOrderOperation, buildVoidOrderItemOperation } from "./voidOrder";
 
 /** The meta keys the terminal uses. */
 export const META_KEYS = Object.freeze({
@@ -32,6 +34,9 @@ export const META_KEYS = Object.freeze({
   SNAPSHOT_TOKEN: "snapshot_token",
   LAST_SYNC_AT: "last_sync_at",
   HYDRATED: "hydrated",
+  HYDRATED_AT: "hydrated_at",
+  PROTOCOL_VERSION: "protocol_version",
+  SCHEMA_VERSION: "schema_version",
 });
 
 /** The master-data keys the terminal caches. */
@@ -184,16 +189,75 @@ export const posStore = {
       offline: true,
       checkout: input.checkout,
       total_minor: Number(input.totalMinor || 0),
+      reserved_invoice_no: null,
+      reserved_token_no: null,
       created_at: now,
       synced_at: null,
     };
 
-    await withTransaction([STORES.ORDERS, STORES.OUTBOX], "readwrite", async (stores) => {
+    await withTransaction([STORES.ORDERS, STORES.OUTBOX, STORES.RESERVATIONS], "readwrite", async (stores) => {
+      const pools = await toPromise(stores[STORES.RESERVATIONS].getAll());
+      for (const [field, series] of [["reserved_invoice_no", "invoice"], ["reserved_token_no", "order_token"]]) {
+        const pool = selectPool(pools || [], series);
+        if (!pool) continue;
+        const { pool: updated, number } = consume(pool);
+        if (number === null) continue;
+        localOrder[field] = number;
+        await toPromise(stores[STORES.RESERVATIONS].put(updated));
+        const idx = (pools || []).findIndex((row) => row.reservation_id === pool.reservation_id);
+        if (idx >= 0) pools[idx] = updated;
+      }
+      if (localOrder.reserved_invoice_no !== null || localOrder.reserved_token_no !== null) {
+        operation.payload = { ...operation.payload, reserved_invoice_no: localOrder.reserved_invoice_no, reserved_token_no: localOrder.reserved_token_no };
+      }
       await toPromise(stores[STORES.ORDERS].put(localOrder));
       await toPromise(stores[STORES.OUTBOX].put(operation));
     });
 
     return localOrder;
+  },
+
+  async saveNumberReservation(reservation) {
+    const pool = toPoolRecord(reservation || {});
+    if (!pool) return null;
+    return withTransaction([STORES.RESERVATIONS], "readwrite", async (stores) => {
+      const existing = await toPromise(stores[STORES.RESERVATIONS].get(pool.reservation_id));
+      if (existing && Number(existing.next || existing.start) > pool.next) return existing;
+      await toPromise(stores[STORES.RESERVATIONS].put({ ...existing, ...pool, next: existing ? Math.max(Number(existing.next || pool.next), pool.next) : pool.next }));
+      return pool;
+    });
+  },
+
+  async listNumberReservations() {
+    return withTransaction([STORES.RESERVATIONS], "readonly", async (stores) => {
+      const rows = await toPromise(stores[STORES.RESERVATIONS].getAll());
+      return [...(rows || [])].sort((a, b) => Number(a.cached_at || 0) - Number(b.cached_at || 0));
+    });
+  },
+
+  async getNumberReservation(reservationId) {
+    return withTransaction([STORES.RESERVATIONS], "readonly", async (stores) => {
+      const row = await toPromise(stores[STORES.RESERVATIONS].get(reservationId));
+      return row || null;
+    });
+  },
+
+  async queueVoidOrder(input = {}) {
+    const rows = await this.getOutboxRows();
+    const operation = buildVoidOrderOperation({ ...input, rows });
+    await withTransaction([STORES.OUTBOX], "readwrite", async (stores) => {
+      await toPromise(stores[STORES.OUTBOX].put(operation));
+    });
+    return operation;
+  },
+
+  async queueVoidOrderItem(input = {}) {
+    const rows = await this.getOutboxRows();
+    const operation = buildVoidOrderItemOperation({ ...input, rows });
+    await withTransaction([STORES.OUTBOX], "readwrite", async (stores) => {
+      await toPromise(stores[STORES.OUTBOX].put(operation));
+    });
+    return operation;
   },
 
   /**
@@ -412,7 +476,7 @@ export const posStore = {
    */
   async clearLocalData() {
     return withTransaction(
-      [STORES.ORDERS, STORES.OUTBOX, STORES.CONFLICTS, STORES.MASTER],
+      [STORES.ORDERS, STORES.OUTBOX, STORES.CONFLICTS, STORES.MASTER, STORES.RESERVATIONS, STORES.META],
       "readwrite",
       async (stores) => {
         await Promise.all([
@@ -420,7 +484,11 @@ export const posStore = {
           toPromise(stores[STORES.OUTBOX].clear()),
           toPromise(stores[STORES.CONFLICTS].clear()),
           toPromise(stores[STORES.MASTER].clear()),
+          toPromise(stores[STORES.RESERVATIONS].clear()),
         ]);
+        await toPromise(stores[STORES.META].delete(META_KEYS.HYDRATED));
+        await toPromise(stores[STORES.META].delete(META_KEYS.HYDRATED_AT));
+        await toPromise(stores[STORES.META].delete(META_KEYS.SNAPSHOT_TOKEN));
         return true;
       }
     );

@@ -1,18 +1,15 @@
 /**
  * API layer of the customer portal.
  *
- * The customer portal is a SEPARATE surface from the staff app, so it uses its
- * own axios instance:
- *   - it never sends the staff cookies (`withCredentials` stays off), so a
- *     stale staff session can never shadow the customer token,
- *   - it sends the customer token in the `Authorization` header.
+ * The customer portal is a SEPARATE surface from the staff app, so it never
+ * sends the staff cookies (`withCredentials` stays off), so a stale staff
+ * session can never shadow the customer token.
  *
- * Reads go through SWR, writes go through the same instance.
+ * Reads go through SWR, writes go through the shared client.
  */
 
-import axios from "axios";
 import useSWR from "swr";
-import { API } from "../../../config/config";
+import ApiClient from "../../../helpers/ApiClient";
 
 /** Where the customer session is kept in the browser. */
 export const CUSTOMER_TOKEN_KEY = "restropro_customer_token";
@@ -61,21 +58,35 @@ export function clearSession() {
 }
 
 /**
- * The axios instance of the customer portal.
+ * The client of the customer portal (a wrapper over the shared client).
  *
  * `withCredentials` is deliberately OFF: the portal must not send the staff
- * session cookie of the dashboard.
+ * session cookie of the dashboard. The customer token is sent in the
+ * `Authorization` header.
  */
-export const customerClient = axios.create({ baseURL: API, withCredentials: false });
-
-customerClient.interceptors.request.use((config) => {
+function customerRequest(method, url, payload, config = {}) {
   const { token } = readSession();
-  if (token) {
-    config.headers = config.headers || {};
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
+  return ApiClient.request({
+    ...config,
+    method,
+    url,
+    data: payload,
+    withCredentials: false,
+    skipCsrf: true,
+    headers: {
+      ...(config.headers || {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+}
+
+export const customerClient = {
+  get: (url, config) => customerRequest("get", url, undefined, config),
+  post: (url, payload, config) => customerRequest("post", url, payload, config),
+  put: (url, payload, config) => customerRequest("put", url, payload, config),
+  patch: (url, payload, config) => customerRequest("patch", url, payload, config),
+  delete: (url, config) => customerRequest("delete", url, undefined, config),
+};
 
 const fetcher = (url) => customerClient.get(url).then((res) => res.data);
 

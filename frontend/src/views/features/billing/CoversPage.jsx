@@ -4,8 +4,7 @@ import useSWR from "swr";
 import { toast } from "react-hot-toast";
 import Page from "../../../components/Page";
 import "../../../i18n/features/billing";
-import { fetcher, formatMinor, errorMessage } from "./api";
-import ApiClient from "../../../helpers/ApiClient";
+import { fetcher, formatMinor, errorMessage, coversApi } from "./api";
 import {
   Card,
   EmptyState,
@@ -57,7 +56,7 @@ export default function CoversPage() {
   const sell = async () => {
     setBusySell(true);
     try {
-      await ApiClient.post("/covers/sell", {
+      await coversApi.sell({
         amount_minor: Math.round(Number(amount || 0) * 100),
         guests: Number(guests || 1),
         guest_name: guestName || null,
@@ -78,7 +77,7 @@ export default function CoversPage() {
   const redeem = async () => {
     setBusyRedeem(true);
     try {
-      const { data: result } = await ApiClient.post("/covers/redeem", {
+      const { data: result } = await coversApi.redeem({
         code: (code || "").trim().toUpperCase(),
         invoice_id: invoiceId ? Number(invoiceId) : null,
         order_id: orderId ? Number(orderId) : null,

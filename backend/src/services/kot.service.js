@@ -176,6 +176,111 @@ function waitLevel(elapsedSeconds, warnMinutes = 10, criticalMinutes = 20) {
   return "normal";
 }
 
+/** Default cap on open tickets per station before new fires are held. */
+const DEFAULT_MAX_TICKETS_PER_STATION = 50;
+/** Fallback prep estimate (seconds) when a station has no completed history. */
+const DEFAULT_AVG_PREP_SECONDS = 300;
+
+/**
+ * Pure: nearest-rank percentile of an ascending-sorted list.
+ * @param {number[]} sorted
+ * @param {number} p 0-100
+ */
+function percentile(sorted, p) {
+  if (!sorted || !sorted.length) return null;
+  const index = Math.min(sorted.length - 1, Math.max(0, Math.floor((p / 100) * sorted.length)));
+  return sorted[index];
+}
+
+/**
+ * Pure: summarise a list of prep times (seconds) into count + avg + p50 + p95.
+ */
+function summarizePrepTimes(values) {
+  const sorted = (values || [])
+    .filter((value) => Number.isFinite(Number(value)))
+    .map(Number)
+    .sort((a, b) => a - b);
+  if (!sorted.length) {
+    return { count: 0, avg: null, p50: null, p95: null, min: null, max: null };
+  }
+  const avg = Math.round(sorted.reduce((sum, v) => sum + v, 0) / sorted.length);
+  return {
+    count: sorted.length,
+    avg,
+    p50: percentile(sorted, 50),
+    p95: percentile(sorted, 95),
+    min: sorted[0],
+    max: sorted[sorted.length - 1],
+  };
+}
+
+/**
+ * Pure: should a new fire be held because the station is at its cap?
+ */
+function shouldHoldTicket(openCount, limit) {
+  const cap = Number(limit) || DEFAULT_MAX_TICKETS_PER_STATION;
+  return Number(openCount || 0) >= cap;
+}
+
+/** Pure: resolve the throttle cap from options / env / default. */
+function resolveThrottleLimit(options = {}) {
+  const fromOption = options.maxTicketsPerStation ?? options.max_tickets_per_station;
+  if (Number.isInteger(fromOption) && fromOption > 0) return fromOption;
+  const env = Number(process.env.KOT_MAX_TICKETS_PER_STATION);
+  if (Number.isInteger(env) && env > 0) return env;
+  return DEFAULT_MAX_TICKETS_PER_STATION;
+}
+
+/**
+ * Pure: promised-ready estimate = now + own prep + backlog (pending x avg).
+ * @returns {{promised_ready_at: Date, eta_seconds: number, eta_minutes: number}}
+ */
+function computePromisedReadyAt({ now, prepSecondsTotal, pendingCount = 0, avgPrepSeconds } = {}) {
+  const base = now instanceof Date ? now : new Date(now ?? Date.now());
+  const own = Math.max(0, Math.round(Number(prepSecondsTotal) || 0));
+  const pending = Math.max(0, Number(pendingCount) || 0);
+  let avg = Number(avgPrepSeconds);
+  if (!Number.isFinite(avg) || avg <= 0) avg = own > 0 ? own : DEFAULT_AVG_PREP_SECONDS;
+  avg = Math.round(avg);
+  const etaSeconds = own > 0 || pending > 0 ? own + pending * avg : avg;
+  const at = new Date(base.getTime() + etaSeconds * 1000);
+  return {
+    promised_ready_at: at,
+    eta_seconds: etaSeconds,
+    eta_minutes: Math.max(1, Math.ceil(etaSeconds / 60)),
+  };
+}
+
+/**
+ * Count open (pending+preparing) tickets for a station, pool- or conn-aware.
+ */
+async function countOpenTickets(runner, tenantId, stationId) {
+  const rows = await stationService.runQuery(
+    runner,
+    `SELECT COUNT(*) AS open_count FROM kot_batches
+      WHERE tenant_id = ? AND station_id = ? AND status IN ('pending','preparing')`,
+    [tenantId, stationId]
+  );
+  return Number(rows[0]?.open_count || 0);
+}
+
+/** Recent average prep seconds for a station (null when no history). */
+async function stationAvgPrepSeconds(runner, tenantId, stationId, limit = 50) {
+  const rows = await stationService.runQuery(
+    runner,
+    `SELECT TIMESTAMPDIFF(SECOND, sent_at, ready_at) AS prep_seconds
+       FROM kot_batches
+      WHERE tenant_id = ? AND station_id = ? AND ready_at IS NOT NULL AND sent_at IS NOT NULL
+      ORDER BY sent_at DESC LIMIT ?`,
+    [tenantId, stationId, limit]
+  );
+  const values = rows
+    .map((row) => Number(row.prep_seconds))
+    .filter((value) => Number.isFinite(value) && value >= 0);
+  if (!values.length) return null;
+  return Math.round(values.reduce((sum, v) => sum + v, 0) / values.length);
+}
+
 /**
  * Resolve the business day of the tenant (open business day, else today).
  * @param {object} conn transaction connection
@@ -349,8 +454,23 @@ async function fireOrderToKitchen(tenantId, orderId, options = {}) {
 
       const sendState = deriveSendState(station);
       const status = sendState.kotStatus;
-      const startedAt = sendState.readyAtEqualsSentAt ? now : null;
-      const readyAt = sendState.readyAtEqualsSentAt ? now : null;
+      // Throttling (FEA-03): made_on_send tickets never occupy the preparing
+      // queue, so only normal stations can be held. A held fire still creates
+      // its KOT batch, but its order items stay "held" (uses the existing
+      // order_items 'held' enum — no schema change), no print job is queued,
+      // and the batch is flagged throttled until the station drains.
+      const openCount = await countOpenTickets(conn, tenantId, station.id);
+      const throttleLimit = resolveThrottleLimit(options);
+      const held = !sendState.readyAtEqualsSentAt && shouldHoldTicket(openCount, throttleLimit);
+      const avgPrep = await stationAvgPrepSeconds(conn, tenantId, station.id);
+      const eta = computePromisedReadyAt({
+        now,
+        prepSecondsTotal: group.prepSecondsTotal,
+        pendingCount: openCount,
+        avgPrepSeconds: avgPrep,
+      });
+      const startedAt = held ? null : sendState.readyAtEqualsSentAt ? now : null;
+      const readyAt = held ? null : sendState.readyAtEqualsSentAt ? now : null;
 
       const [insert] = await conn.query(
         `INSERT INTO kot_batches
@@ -402,8 +522,11 @@ async function fireOrderToKitchen(tenantId, orderId, options = {}) {
           ]
         );
 
-        const orderItemStatus =
-          sendState.orderItemStatus === "held" ? "preparing" : sendState.orderItemStatus;
+        const orderItemStatus = held
+          ? "held"
+          : sendState.orderItemStatus === "held"
+            ? "preparing"
+            : sendState.orderItemStatus;
         await conn.query(
           `UPDATE order_items SET status = ? WHERE id = ? AND tenant_id = ?`,
           [orderItemStatus, item.id, tenantId]
@@ -419,6 +542,14 @@ async function fireOrderToKitchen(tenantId, orderId, options = {}) {
         kot_number: kotNumber,
         status,
         priority,
+        held,
+        throttled: held,
+        throttle_limit: throttleLimit,
+        pending_before: openCount,
+        avg_prep_seconds: avgPrep,
+        promised_ready_at: eta.promised_ready_at,
+        eta_seconds: eta.eta_seconds,
+        eta_minutes: eta.eta_minutes,
         business_date: businessDate,
         sent_at: now,
         started_at: startedAt,
@@ -455,15 +586,34 @@ async function fireOrderToKitchen(tenantId, orderId, options = {}) {
       kot_number: batch.kot_number,
       priority: batch.priority,
       status: batch.status,
+      held: Boolean(batch.held),
+      promised_ready_at: batch.promised_ready_at,
       sent_at: batch.sent_at,
     });
+    if (batch.held) {
+      events.emit("kot.held", {
+        tenant_id: tenantId,
+        batch_id: batch.id,
+        order_id: batch.order_id,
+        station_id: batch.station_id,
+        station_name: batch.station_name,
+        kot_number: batch.kot_number,
+        throttle_limit: batch.throttle_limit,
+        pending_before: batch.pending_before,
+        promised_ready_at: batch.promised_ready_at,
+      });
+    }
   }
 
   // Multi-stage prep workflow (opt-in): seed stage rows only when the station
-  // has a stage route. Failures never block the fire path.
+  // has a stage route. Failures never block the fire path. Held (throttled)
+  // tickets are excluded until the station drains.
   try {
     const prepStages = require("./prep_stage.service");
-    await prepStages.seedBatchStages(tenantId, created.batches);
+    await prepStages.seedBatchStages(
+      tenantId,
+      created.batches.filter((batch) => !batch.held)
+    );
   } catch (error) {
     console.error("[kot] prep stage seeding failed:", error.message);
   }
@@ -472,6 +622,7 @@ async function fireOrderToKitchen(tenantId, orderId, options = {}) {
     try {
       const printJobService = require("./print_job.service");
       for (const batch of created.batches) {
+        if (batch.held) continue;
         await printJobService.queueKotPrint(tenantId, batch, {
           createdBy: options.createdBy,
           priority: batch.priority,
@@ -589,14 +740,39 @@ async function listBatches(tenantId, filters = {}) {
 
   const settings = await getDisplaySettings(tenantId, filters.stationId || null);
 
+  // Derived promised_ready_at per ticket: closed tickets use the actual
+  // ready time; open tickets are queued behind earlier open tickets on the
+  // same station (position-in-queue x own prep estimate). No column needed.
+  const queuePosition = new Map();
   return rows.map((row) => {
     const elapsed = secondsBetween(row.sent_at, new Date());
+    let promisedReadyAt = null;
+    let etaSeconds = null;
+    if (row.ready_at) {
+      promisedReadyAt = row.ready_at;
+      etaSeconds = secondsBetween(row.sent_at, row.ready_at);
+    } else {
+      const stationKey = Number(row.station_id);
+      const position = queuePosition.get(stationKey) || 0;
+      queuePosition.set(stationKey, position + 1);
+      const eta = computePromisedReadyAt({
+        now: row.sent_at || new Date(),
+        prepSecondsTotal: row.prep_seconds_total,
+        pendingCount: position,
+        avgPrepSeconds: row.prep_seconds_total,
+      });
+      promisedReadyAt = eta.promised_ready_at;
+      etaSeconds = eta.eta_seconds;
+    }
     return {
       ...row,
       items: itemsByBatch.get(Number(row.id)) || [],
       elapsed_seconds: elapsed,
       wait_level: waitLevel(elapsed, settings.wait_warn_minutes, settings.wait_critical_minutes),
       prep_seconds: secondsBetween(row.sent_at, row.ready_at),
+      promised_ready_at: promisedReadyAt,
+      eta_seconds: etaSeconds,
+      eta_minutes: etaSeconds === null ? null : Math.max(1, Math.ceil(etaSeconds / 60)),
     };
   });
 }
@@ -629,12 +805,93 @@ async function getBatch(tenantId, batchId) {
     [tenantId, batchId]
   );
 
+  // Derived promised_ready_at: actual ready time when closed, else queued
+  // behind earlier open tickets on the same station.
+  let promisedReadyAt = null;
+  let etaSeconds = null;
+  if (row.ready_at) {
+    promisedReadyAt = row.ready_at;
+    etaSeconds = secondsBetween(row.sent_at, row.ready_at);
+  } else {
+    const pendingRows = await query(
+      `SELECT COUNT(*) AS ahead FROM kot_batches
+        WHERE tenant_id = ? AND station_id = ? AND status IN ('pending','preparing')
+          AND sent_at < ?`,
+      [tenantId, row.station_id, row.sent_at]
+    );
+    const ahead = Number(pendingRows[0]?.ahead || 0);
+    const eta = computePromisedReadyAt({
+      now: row.sent_at || new Date(),
+      prepSecondsTotal: row.prep_seconds_total,
+      pendingCount: ahead,
+      avgPrepSeconds: row.prep_seconds_total,
+    });
+    promisedReadyAt = eta.promised_ready_at;
+    etaSeconds = eta.eta_seconds;
+  }
+
   return {
     ...row,
     items: items.map((item) => ({ ...item, addons: parseAddonIds(item.addons) })),
     elapsed_seconds: secondsBetween(row.sent_at, new Date()),
     prep_seconds: secondsBetween(row.sent_at, row.ready_at),
+    promised_ready_at: promisedReadyAt,
+    eta_seconds: etaSeconds,
+    eta_minutes: etaSeconds === null ? null : Math.max(1, Math.ceil(etaSeconds / 60)),
   };
+}
+
+/**
+ * Promote held (throttled) tickets back to "preparing" once the station has
+ * drained below its cap. Order items in the existing 'held' status flip to
+ * 'preparing' and a `kot.released` event is emitted per ticket.
+ *
+ * @param {number} tenantId
+ * @param {number} stationId
+ * @returns {Promise<{released: number}>}
+ */
+async function releaseHeldTickets(tenantId, stationId) {
+  try {
+    const { query } = db();
+    const throttleLimit = resolveThrottleLimit({});
+    const openRows = await query(
+      `SELECT COUNT(*) AS open_count FROM kot_batches
+        WHERE tenant_id = ? AND station_id = ? AND status IN ('pending','preparing')`,
+      [tenantId, stationId]
+    );
+    const open = Number(openRows[0]?.open_count || 0);
+    if (open >= throttleLimit) return { released: 0 };
+    const slots = throttleLimit - open;
+
+    const heldBatches = await query(
+      `SELECT DISTINCT kb.id FROM kot_batches kb
+         JOIN kot_batch_items kbi ON kbi.batch_id = kb.id AND kbi.tenant_id = kb.tenant_id
+         JOIN order_items oi ON oi.id = kbi.order_item_id AND oi.tenant_id = kb.tenant_id
+        WHERE kb.tenant_id = ? AND kb.station_id = ? AND kb.status = 'pending' AND oi.status = 'held'
+        ORDER BY kb.sent_at ASC LIMIT ?`,
+      [tenantId, stationId, slots]
+    );
+    let released = 0;
+    for (const batch of heldBatches) {
+      await query(
+        `UPDATE order_items oi
+           JOIN kot_batch_items kbi ON kbi.order_item_id = oi.id
+           SET oi.status = 'preparing'
+         WHERE kbi.batch_id = ? AND oi.tenant_id = ? AND oi.status = 'held'`,
+        [batch.id, tenantId]
+      );
+      released += 1;
+      events.emit("kot.released", {
+        tenant_id: tenantId,
+        batch_id: batch.id,
+        station_id: stationId,
+      });
+    }
+    return { released };
+  } catch (error) {
+    console.error("[kot] release held tickets failed:", error.message);
+    return { released: 0 };
+  }
 }
 
 /**
@@ -741,6 +998,11 @@ async function updateBatchStatus(tenantId, batchId, status, options = {}) {
     });
   }
 
+  // A ticket leaving the open set frees a throttle slot: release held fires.
+  if (status === "ready" || status === "served" || status === "cancelled") {
+    await releaseHeldTickets(tenantId, batch.station_id);
+  }
+
   return batch;
 }
 
@@ -751,7 +1013,7 @@ async function updateBatchStatus(tenantId, batchId, status, options = {}) {
  */
 async function completeAllOpen(tenantId, stationId) {
   const { withTransaction } = db();
-  return withTransaction(async (conn) => {
+  const result = await withTransaction(async (conn) => {
     const [rows] = await conn.query(
       `SELECT id, station_id, order_id, kot_number, status, sent_at, started_at
          FROM kot_batches
@@ -773,6 +1035,8 @@ async function completeAllOpen(tenantId, stationId) {
     }
     return rows.map((row) => ({ id: row.id, kot_number: row.kot_number, status: "ready" }));
   });
+  await releaseHeldTickets(tenantId, stationId);
+  return result;
 }
 
 /**
@@ -780,7 +1044,7 @@ async function completeAllOpen(tenantId, stationId) {
  */
 async function markAllServed(tenantId, stationId) {
   const { withTransaction } = db();
-  return withTransaction(async (conn) => {
+  const result = await withTransaction(async (conn) => {
     const [rows] = await conn.query(
       `SELECT id, station_id, order_id, kot_number, status, sent_at, started_at, ready_at
          FROM kot_batches
@@ -809,6 +1073,8 @@ async function markAllServed(tenantId, stationId) {
     }
     return rows.map((row) => ({ id: row.id, kot_number: row.kot_number, status: "served" }));
   });
+  await releaseHeldTickets(tenantId, stationId);
+  return result;
 }
 
 /**
@@ -974,20 +1240,166 @@ async function getAnalytics(tenantId, options = {}) {
     { total: 0, prepSum: 0, prepCount: 0 }
   );
 
+  // p50 / p95 per station: list each completed ticket's prep time and reduce
+  // in JS so every MySQL version supports it (no window functions needed).
+  let percentileMap = new Map();
+  try {
+    const ticketClauses = [...clauses, "kb.tenant_id = ?", "kb.ready_at IS NOT NULL", "kb.sent_at IS NOT NULL"];
+    const ticketParams = [...params, tenantId];
+    const ticketRows = await query(
+      `SELECT kb.station_id, TIMESTAMPDIFF(SECOND, kb.sent_at, kb.ready_at) AS prep_seconds
+         FROM kot_batches kb
+        WHERE ${ticketClauses.join(" AND ")}
+        ORDER BY kb.station_id ASC, prep_seconds ASC`,
+      ticketParams
+    );
+    for (const ticket of ticketRows) {
+      const key = Number(ticket.station_id);
+      if (!percentileMap.has(key)) percentileMap.set(key, []);
+      const value = Number(ticket.prep_seconds);
+      if (Number.isFinite(value) && value >= 0) percentileMap.get(key).push(value);
+    }
+  } catch (error) {
+    // Percentiles are best-effort; aggregates above still describe the window.
+    percentileMap = new Map();
+  }
+
   return {
-    stations: rows.map((row) => ({
-      ...row,
-      total: Number(row.total) || 0,
-      ready_count: Number(row.ready_count) || 0,
-      served_count: Number(row.served_count) || 0,
-      cancelled_count: Number(row.cancelled_count) || 0,
-      recalled_count: Number(row.recalled_count) || 0,
-      avg_prep_seconds: row.avg_prep_seconds === null ? null : Math.round(Number(row.avg_prep_seconds)),
-      min_prep_seconds: row.min_prep_seconds === null ? null : Number(row.min_prep_seconds),
-      max_prep_seconds: row.max_prep_seconds === null ? null : Number(row.max_prep_seconds),
-    })),
+    stations: rows.map((row) => {
+      const summary = summarizePrepTimes(percentileMap.get(Number(row.station_id)));
+      return {
+        ...row,
+        total: Number(row.total) || 0,
+        ready_count: Number(row.ready_count) || 0,
+        served_count: Number(row.served_count) || 0,
+        cancelled_count: Number(row.cancelled_count) || 0,
+        recalled_count: Number(row.recalled_count) || 0,
+        avg_prep_seconds: row.avg_prep_seconds === null ? null : Math.round(Number(row.avg_prep_seconds)),
+        min_prep_seconds: row.min_prep_seconds === null ? null : Number(row.min_prep_seconds),
+        max_prep_seconds: row.max_prep_seconds === null ? null : Number(row.max_prep_seconds),
+        p50_prep_seconds: summary.count ? summary.p50 : null,
+        p95_prep_seconds: summary.count ? summary.p95 : null,
+        completed_count: summary.count,
+      };
+    }),
     total_tickets: overall.total,
     avg_prep_seconds: overall.prepCount ? Math.round(overall.prepSum / overall.prepCount) : null,
+  };
+}
+
+/**
+ * Station throughput for a window: completed-ticket count + avg + p50 + p95
+ * prep seconds per station, plus the live pending backlog.
+ *
+ * @param {number} tenantId
+ * @param {object} [options]
+ * @param {number} [options.stationId]
+ * @param {string} [options.from] inclusive lower bound (defaults to month start)
+ * @param {string} [options.to]   inclusive upper bound
+ * @param {number} [options.windowHours] rolling window when `from` is omitted
+ */
+async function getStationThroughput(tenantId, options = {}) {
+  const { query } = db();
+  const params = [tenantId];
+  const clauses = ["kb.tenant_id = ?", "kb.ready_at IS NOT NULL", "kb.sent_at IS NOT NULL"];
+  if (options.stationId) {
+    clauses.push("kb.station_id = ?");
+    params.push(options.stationId);
+  }
+  let from = options.from;
+  if (!from && options.windowHours) {
+    from = new Date(Date.now() - Number(options.windowHours) * 3600000)
+      .toISOString()
+      .slice(0, 19)
+      .replace("T", " ");
+  }
+  if (!from) {
+    const now = new Date();
+    from = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01 00:00:00`;
+  }
+  clauses.push("kb.sent_at >= ?");
+  params.push(from);
+  if (options.to) {
+    clauses.push("kb.sent_at <= ?");
+    params.push(options.to);
+  }
+
+  const rows = await query(
+    `SELECT kb.station_id, ks.name AS station_name, ks.color AS station_color,
+            TIMESTAMPDIFF(SECOND, kb.sent_at, kb.ready_at) AS prep_seconds
+       FROM kot_batches kb
+       JOIN kitchen_stations ks ON ks.id = kb.station_id AND ks.tenant_id = kb.tenant_id
+      WHERE ${clauses.join(" AND ")}
+      ORDER BY kb.station_id ASC, prep_seconds ASC`,
+    params
+  );
+
+  const pendingRows = await query(
+    `SELECT station_id, COUNT(*) AS pending_count
+       FROM kot_batches
+      WHERE tenant_id = ? AND status IN ('pending','preparing')
+      GROUP BY station_id`,
+    [tenantId]
+  );
+  const pendingMap = new Map(
+    pendingRows.map((row) => [Number(row.station_id), Number(row.pending_count) || 0])
+  );
+
+  const grouped = new Map();
+  for (const row of rows) {
+    const key = Number(row.station_id);
+    if (!grouped.has(key)) {
+      grouped.set(key, {
+        station_id: key,
+        station_name: row.station_name || null,
+        station_color: row.station_color || null,
+        values: [],
+      });
+    }
+    const value = Number(row.prep_seconds);
+    if (Number.isFinite(value) && value >= 0) grouped.get(key).values.push(value);
+  }
+
+  const stations = [...grouped.values()]
+    .map((entry) => {
+      const summary = summarizePrepTimes(entry.values);
+      return {
+        station_id: entry.station_id,
+        station_name: entry.station_name,
+        station_color: entry.station_color,
+        count: summary.count,
+        avg_prep_seconds: summary.avg,
+        p50_prep_seconds: summary.p50,
+        p95_prep_seconds: summary.p95,
+        min_prep_seconds: summary.min,
+        max_prep_seconds: summary.max,
+        pending_count: pendingMap.get(entry.station_id) || 0,
+      };
+    })
+    .sort((a, b) => a.station_id - b.station_id);
+
+  // Stations with open backlog but no completions in the window still show up.
+  for (const [stationId, pending] of pendingMap.entries()) {
+    if (!stations.some((station) => station.station_id === stationId)) {
+      stations.push({
+        station_id: stationId,
+        station_name: null,
+        station_color: null,
+        count: 0,
+        avg_prep_seconds: null,
+        p50_prep_seconds: null,
+        p95_prep_seconds: null,
+        min_prep_seconds: null,
+        max_prep_seconds: null,
+        pending_count: pending,
+      });
+    }
+  }
+
+  return {
+    from,
+    to: options.to || null,
+    stations: stations.sort((a, b) => a.station_id - b.station_id),
   };
 }
 
@@ -1096,5 +1508,16 @@ module.exports = {
   getDisplaySettings,
   updateDisplaySettings,
   getAnalytics,
+  getStationThroughput,
   getDishTally,
+  releaseHeldTickets,
+  percentile,
+  summarizePrepTimes,
+  shouldHoldTicket,
+  resolveThrottleLimit,
+  computePromisedReadyAt,
+  countOpenTickets,
+  stationAvgPrepSeconds,
+  DEFAULT_MAX_TICKETS_PER_STATION,
+  DEFAULT_AVG_PREP_SECONDS,
 };

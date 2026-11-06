@@ -30,6 +30,8 @@ import {
 } from "./conflictPolicy";
 import { OUTBOX_STATUS, selectReadyRows } from "./outbox";
 import * as client from "./syncClient";
+import { PROTOCOL_VERSION, SCHEMA_VERSION } from "./syncClient";
+import { reservationIdFor, NUMBER_SERIES } from "./numberPool";
 
 /** The phases the worker goes through. */
 export const SYNC_PHASE = Object.freeze({
@@ -142,9 +144,25 @@ export async function hydrateSnapshot() {
 
     const page = await client.snapshot({
       terminal_id: terminalId,
+      protocol_version: PROTOCOL_VERSION,
+      schema_version: SCHEMA_VERSION,
       limit: 200,
       resume_token: resumeToken || undefined,
     });
+
+    const serverProtocol = page?.protocol_version;
+    const serverSchema = page?.schema_version;
+    if (
+      (serverProtocol !== undefined && serverProtocol !== null && Number(serverProtocol) !== PROTOCOL_VERSION) ||
+      (serverSchema !== undefined && serverSchema !== null && Number(serverSchema) !== SCHEMA_VERSION)
+    ) {
+      await posStore.clearLocalData();
+      const error = new Error(
+        `Sync version mismatch (server protocol ${serverProtocol} schema ${serverSchema}, terminal protocol ${PROTOCOL_VERSION} schema ${SCHEMA_VERSION}). Local cache cleared; resync required.`
+      );
+      error.code = "SYNC_VERSION_MISMATCH";
+      throw error;
+    }
 
     const records = page?.page?.records || [];
     if (records.length && page?.page?.table) {
@@ -154,24 +172,51 @@ export async function hydrateSnapshot() {
     resumeToken = page?.resume_token || null;
     complete = page?.complete === true;
     await posStore.setMeta(META_KEYS.SNAPSHOT_TOKEN, resumeToken);
+    if (serverProtocol !== undefined && serverProtocol !== null) {
+      await posStore.setMeta(META_KEYS.PROTOCOL_VERSION, Number(serverProtocol));
+    }
+    if (serverSchema !== undefined && serverSchema !== null) {
+      await posStore.setMeta(META_KEYS.SCHEMA_VERSION, Number(serverSchema));
+    }
   }
 
   await posStore.setMeta(META_KEYS.HYDRATED, true);
+  await posStore.setMeta(META_KEYS.HYDRATED_AT, new Date().toISOString());
   return complete;
 }
 
+/** Is the cached snapshot stale (never hydrated, wrong version, or expired)? */
+export async function isSnapshotStale(options = {}) {
+  const maxAgeMs = options.maxAgeMs ?? 24 * 60 * 60 * 1000;
+  const hydrated = await posStore.getMeta(META_KEYS.HYDRATED);
+  if (!hydrated) return true;
+  const protocol = await posStore.getMeta(META_KEYS.PROTOCOL_VERSION);
+  const schema = await posStore.getMeta(META_KEYS.SCHEMA_VERSION);
+  if (protocol !== null && Number(protocol) !== PROTOCOL_VERSION) return true;
+  if (schema !== null && Number(schema) !== SCHEMA_VERSION) return true;
+  const hydratedAt = await posStore.getMeta(META_KEYS.HYDRATED_AT);
+  if (!hydratedAt) return true;
+  return Date.now() - new Date(hydratedAt).getTime() > maxAgeMs;
+}
+
 /**
- * Reserve the number ranges this terminal needs.
- * @returns {Promise<object|null>}
+ * Reserve the number ranges this terminal needs (invoice + order_token).
+ * @returns {Promise<object>}
  */
 export async function reserveNumbers() {
   const terminalId = await posStore.getTerminalId();
-  return client.reserveNumbers({
-    terminal_id: terminalId,
-    series: "invoice",
-    count: 50,
-    reservation_id: `${terminalId}:invoice:${new Date().toISOString().slice(0, 10)}`,
-  });
+  const reservations = {};
+  for (const series of NUMBER_SERIES.filter((s) => s === "invoice" || s === "order_token")) {
+    const reservation = await client.reserveNumbers({
+      terminal_id: terminalId,
+      series,
+      count: 50,
+      reservation_id: reservationIdFor(terminalId, series),
+    });
+    await posStore.saveNumberReservation(reservation);
+    reservations[series] = reservation;
+  }
+  return reservations;
 }
 
 /**
@@ -409,13 +454,24 @@ export async function discardConflict(operationId) {
 }
 
 /**
- * Start the worker: probe now, then keep a slow heartbeat.
- * @param {object} [options] {intervalMs}
+ * Start the worker: probe now, hydrate when the cache is stale, then keep a
+ * slow heartbeat. Hydrating only from the manual "Sync now" button left a
+ * fresh terminal with no menu until an operator pressed it.
+ * @param {object} [options] {intervalMs, maxSnapshotAgeMs}
  */
 export async function start(options = {}) {
   const intervalMs = options.intervalMs || 30_000;
 
   await refreshConnectivity();
+
+  try {
+    if (allowsSync(state.connectivity) && (await isSnapshotStale({ maxAgeMs: options.maxSnapshotAgeMs }))) {
+      await hydrateSnapshot();
+      await reserveNumbers().catch(() => null);
+    }
+  } catch (error) {
+    publish({ lastError: error?.message || String(error) });
+  }
 
   if (timer) clearInterval(timer);
   timer = setInterval(() => {

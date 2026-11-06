@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import toast from "react-hot-toast";
 import Seo from "../../components/marketing/Seo";
-import ApiClient from "../../helpers/ApiClient";
+import { submitContact } from "../features/platform/api";
 import { MARKETING_ROUTES, useMarketingTranslation } from "../../components/marketing";
 
 /**
@@ -34,7 +34,7 @@ export default function MarketingContactPage() {
     }
     setBusy(true);
     try {
-      await ApiClient.post("/support/contact", {
+      await submitContact({
         name: form.name,
         email: form.email,
         phone: form.phone,

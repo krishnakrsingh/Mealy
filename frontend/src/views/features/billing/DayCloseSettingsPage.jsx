@@ -4,8 +4,7 @@ import useSWR from "swr";
 import { toast } from "react-hot-toast";
 import Page from "../../../components/Page";
 import "../../../i18n/features/billing";
-import { fetcher, formatMinor, errorMessage } from "./api";
-import ApiClient from "../../../helpers/ApiClient";
+import { fetcher, formatMinor, errorMessage, closingCyclesApi } from "./api";
 import {
   Card,
   ErrorState,
@@ -55,7 +54,7 @@ export default function DayCloseSettingsPage() {
   const save = async () => {
     setBusy(true);
     try {
-      await ApiClient.put("/closing-cycles/config", {
+      await closingCyclesApi.saveConfig({
         outlet_id: value.outlet_id ? Number(value.outlet_id) : null,
         start_time: String(value.start_time).slice(0, 5),
         end_time: String(value.end_time).slice(0, 5),
@@ -82,7 +81,7 @@ export default function DayCloseSettingsPage() {
   const startClosing = async () => {
     setBusy(true);
     try {
-      await ApiClient.post("/closing-cycles/start-closing", {
+      await closingCyclesApi.startClosing({
         outlet_id: value?.outlet_id ? Number(value.outlet_id) : null,
       });
       toast.success(t("day_close_settings.closing_started"));
@@ -97,7 +96,7 @@ export default function DayCloseSettingsPage() {
   const runAutoClose = async (dryRun) => {
     setBusy(true);
     try {
-      const { data: result } = await ApiClient.post("/closing-cycles/complete-close", {
+      const { data: result } = await closingCyclesApi.completeClose({
         outlet_id: value?.outlet_id ? Number(value.outlet_id) : null,
         dry_run: dryRun,
       });

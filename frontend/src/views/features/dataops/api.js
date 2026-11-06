@@ -94,6 +94,9 @@ export const downloadReport = (reportId, params = {}) =>
     responseType: "blob",
   });
 
+export const getReportData = (reportId, params = {}) =>
+  ApiClient.get(`/reports/${encodeURIComponent(reportId)}`, { params });
+
 /* -------------------------------------------------------------------------- */
 /* Files                                                                        */
 /* -------------------------------------------------------------------------- */

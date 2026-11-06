@@ -379,6 +379,25 @@ export const payrollApi = {
   labourCostExportUrl: (params = {}) => `/payroll/labour-cost/export${toQuery(params)}`,
 };
 
+export const commissionsApi = {
+  saveRate: (data) => ApiClient.post("/commissions/rates", data),
+  calculate: (data) => ApiClient.post("/commissions/calculate", data),
+  createPayout: (data) => ApiClient.post("/commissions/payouts", data),
+  approvePayout: (id) => ApiClient.post(`/commissions/payouts/${id}/approve`),
+  payPayout: (id, data) => ApiClient.post(`/commissions/payouts/${id}/pay`, data),
+};
+
+export const contractsApi = {
+  create: (data) => ApiClient.post("/contracts", data),
+  update: (id, data) => ApiClient.put(`/contracts/${id}`, data),
+  uploadDocument: (id, data) => ApiClient.post(`/contracts/${id}/documents`, data),
+  getTemplate: (id) => ApiClient.get(`/contracts/templates/${id}`),
+  saveTemplate: (id, data) => ApiClient.put(`/contracts/templates/${id}`, data),
+  createTemplate: (data) => ApiClient.post("/contracts/templates", data),
+  installPreset: (data) => ApiClient.post("/contracts/templates/presets/install", data),
+  removeTemplate: (id) => ApiClient.delete(`/contracts/templates/${id}`),
+};
+
 export default {
   employeesApi,
   departmentsApi,
@@ -386,4 +405,6 @@ export default {
   scheduleApi,
   leaveApi,
   payrollApi,
+  commissionsApi,
+  contractsApi,
 };

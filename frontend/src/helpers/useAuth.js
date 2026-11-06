@@ -4,7 +4,8 @@ import {
   getUserDetailsInLocalStorage,
   saveUserDetailsInLocalStorage,
 } from "./UserDetails";
-import apiClient from "./ApiClient";
+import { refreshToken as refreshStaffToken } from "../controllers/auth.controller";
+import { refreshToken as refreshSuperAdminToken } from "../controllers/superadmin.controller";
 
 export default function useAuth() {
   const location = useLocation();
@@ -16,9 +17,9 @@ export default function useAuth() {
   const safeRefresh = async () => {
     try {
       if (role == "superadmin") {
-        await apiClient.post("/superadmin/refresh-token");
+        await refreshSuperAdminToken();
       } else {
-        const res = await apiClient.post("/auth/refresh-token");
+        const res = await refreshStaffToken();
         const user = res.data.userDetails;
         saveUserDetailsInLocalStorage(user);
       }

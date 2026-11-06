@@ -20,6 +20,22 @@ const migrate = require("../db/migrate");
 /** Requests slower than this are counted as "slow". */
 const SLOW_REQUEST_THRESHOLD_MS = 1000;
 
+/** Bounded per-route duration ring (_FE_net). */
+const PER_ROUTE_DURATIONS_CAP = 500;
+
+/**
+ * p95 budgets (ms) per POS interaction (FEA-09). Budgets enforced by
+ * scripts/load-test.js (--p95-ms) and surfaced here for CI/tests.
+ * Noisy-neighbour protection: already done in OPS-04 (per-tenant rate
+ * limiting in app.js / rate-limiter middleware) — cited, not duplicated.
+ */
+const PERF_BUDGETS = Object.freeze({
+  "GET /api/v1/pos/init": 1000, // sub-second menu load
+  "POST /api/v1/pos/checkout": 500,
+  "POST /api/v1/pos/create-order-and-invoice": 500,
+  "GET /api/v1/pos/qrorders": 500,
+});
+
 /* -------------------------------------------------------------------------- */
 /* Request metrics                                                             */
 /* -------------------------------------------------------------------------- */
@@ -66,6 +82,19 @@ function recordRequest({ method, route, statusCode, durationMs } = {}) {
 
   metricsState.durations.push(duration);
   if (metricsState.durations.length > 5000) metricsState.durations.splice(0, metricsState.durations.length - 5000);
+
+  // Per-route ring buffer (bounded) for p50/p95 per route.
+  if (!metricsState.byRouteDurations) metricsState.byRouteDurations = new Map();
+  const ring = metricsState.byRouteDurations.get(key) || [];
+  ring.push(duration);
+  if (ring.length > PER_ROUTE_DURATIONS_CAP) ring.splice(0, ring.length - PER_ROUTE_DURATIONS_CAP);
+  metricsState.byRouteDurations.set(key, ring);
+}
+
+function percentileOf(sortedAsc, p) {
+  if (!sortedAsc.length) return 0;
+  const index = Math.min(sortedAsc.length - 1, Math.floor((p / 100) * sortedAsc.length));
+  return sortedAsc[index];
 }
 
 /**
@@ -126,13 +155,18 @@ function getRequestMetrics() {
     p95DurationMs: percentile(95),
     byStatus: Object.fromEntries(metricsState.byStatus),
     byRoute: [...metricsState.byRoute.values()]
-      .map((entry) => ({
-        route: entry.route,
-        count: entry.count,
-        errors: entry.errors,
-        slow: entry.slow,
-        averageDurationMs: entry.count ? Math.round(entry.totalDurationMs / entry.count) : 0,
-      }))
+      .map((entry) => {
+        const ring = (metricsState.byRouteDurations?.get(entry.route) || []).slice().sort((a, b) => a - b);
+        return {
+          route: entry.route,
+          count: entry.count,
+          errors: entry.errors,
+          slow: entry.slow,
+          averageDurationMs: entry.count ? Math.round(entry.totalDurationMs / entry.count) : 0,
+          p50DurationMs: percentileOf(ring, 50),
+          p95DurationMs: percentileOf(ring, 95),
+        };
+      })
       .sort((a, b) => b.count - a.count)
       .slice(0, 50),
   };
@@ -149,6 +183,7 @@ function resetMetrics() {
   metricsState.byRoute.clear();
   metricsState.byStatus.clear();
   metricsState.durations = [];
+  if (metricsState.byRouteDurations) metricsState.byRouteDurations.clear();
   metricsState.startedAt = Date.now();
 }
 
@@ -518,4 +553,7 @@ module.exports = {
   listAuditLogs,
   getUsage,
   getMetrics,
+  PERF_BUDGETS,
+  PER_ROUTE_DURATIONS_CAP,
+  percentileOf,
 };

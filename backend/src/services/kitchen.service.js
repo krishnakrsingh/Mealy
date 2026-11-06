@@ -227,6 +227,13 @@ exports.getKdsAnalyticsDB = async (tenantId, filters = {}) => {
 };
 
 /**
+ * Station throughput (count + avg + p50 + p95 prep time per station).
+ */
+exports.getStationThroughputDB = async (tenantId, filters = {}) => {
+  return kotService.getStationThroughput(tenantId, filters);
+};
+
+/**
  * "All dishes" tally for the kitchen.
  */
 exports.getKdsTallyDB = async (tenantId, filters = {}) => {

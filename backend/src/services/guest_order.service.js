@@ -164,8 +164,9 @@ async function runIdempotent(tenantId, scope, key, fn, { store = dbIdempotencySt
 
 /**
  * @param {object} row
+ * @param {object} [extras] derived fields (ETA) computed by the callers
  */
-function mapOrder(row) {
+function mapOrder(row, extras = {}) {
   if (!row) return null;
   return {
     id: Number(row.id),
@@ -187,6 +188,94 @@ function mapOrder(row) {
     tax_total_minor: pricing.toMinor(row.tax_total),
     service_charge_minor: pricing.toMinor(row.service_charge),
     total_minor: pricing.toMinor(row.total_amount),
+    // FEA-03: promised-ready ETA derived from KOT batches (never persisted here).
+    promised_ready_at: extras.promised_ready_at ?? row.promised_ready_at ?? null,
+    eta_seconds: extras.eta_seconds ?? row.eta_seconds ?? null,
+    eta_minutes: extras.eta_minutes ?? row.eta_minutes ?? null,
+  };
+}
+
+/**
+ * Derive the promised-ready ETA for a guest order from its KOT batches.
+ *
+ * Each open ticket contributes `sent_at + prep estimate + station backlog`,
+ * reusing the KOT ETA formula; the order is ready when its slowest ticket
+ * is ready. Returns null when the order has no kitchen tickets yet.
+ *
+ * @param {number} tenantId
+ * @param {number} orderId
+ * @returns {Promise<null|{promised_ready_at: Date|null, eta_seconds: number|null, eta_minutes: number|null, open: number, ready: boolean}>}
+ */
+async function deriveEtaForOrder(tenantId, orderId) {
+  const batches = await query(
+    `SELECT id, station_id, status, sent_at, ready_at, prep_seconds_total
+       FROM kot_batches
+      WHERE tenant_id = ? AND order_id = ?
+      ORDER BY sent_at ASC`,
+    [tenantId, orderId]
+  );
+  if (!batches.length) return null;
+
+  const openBatches = batches.filter((batch) => !batch.ready_at);
+  if (!openBatches.length) {
+    const maxReady = new Date(Math.max(...batches.map((batch) => new Date(batch.ready_at).getTime())));
+    return { promised_ready_at: maxReady, eta_seconds: null, eta_minutes: null, open: 0, ready: true };
+  }
+
+  let kotService = null;
+  try {
+    kotService = require("./kot.service");
+  } catch (error) {
+    kotService = null;
+  }
+
+  let maxAt = null;
+  for (const batch of openBatches) {
+    const aheadRow = await queryOne(
+      `SELECT COUNT(*) AS ahead FROM kot_batches
+        WHERE tenant_id = ? AND station_id = ? AND status IN ('pending','preparing') AND sent_at < ?`,
+      [tenantId, batch.station_id, batch.sent_at]
+    );
+    const ahead = Number(aheadRow?.ahead || 0);
+    const avgRows = await query(
+      `SELECT TIMESTAMPDIFF(SECOND, sent_at, ready_at) AS prep_seconds
+         FROM kot_batches
+        WHERE tenant_id = ? AND station_id = ? AND ready_at IS NOT NULL AND sent_at IS NOT NULL
+        ORDER BY sent_at DESC LIMIT 50`,
+      [tenantId, batch.station_id]
+    );
+    const values = avgRows
+      .map((row) => Number(row.prep_seconds))
+      .filter((value) => Number.isFinite(value) && value >= 0);
+    const avgPrep = values.length
+      ? Math.round(values.reduce((sum, v) => sum + v, 0) / values.length)
+      : Number(batch.prep_seconds_total) || null;
+
+    const eta = kotService && typeof kotService.computePromisedReadyAt === "function"
+      ? kotService.computePromisedReadyAt({
+          now: batch.sent_at || new Date(),
+          prepSecondsTotal: batch.prep_seconds_total,
+          pendingCount: ahead,
+          avgPrepSeconds: avgPrep,
+        })
+      : {
+          promised_ready_at: new Date(new Date(batch.sent_at).getTime() + Math.max(0, Number(batch.prep_seconds_total) || 0) * 1000),
+          eta_seconds: Math.max(0, Number(batch.prep_seconds_total) || 0),
+          eta_minutes: Math.ceil((Math.max(0, Number(batch.prep_seconds_total) || 0)) / 60),
+        };
+
+    if (!maxAt || eta.promised_ready_at.getTime() > maxAt.getTime()) maxAt = eta.promised_ready_at;
+  }
+
+  const etaSeconds = maxAt
+    ? Math.max(0, Math.round((maxAt.getTime() - Date.now()) / 1000))
+    : null;
+  return {
+    promised_ready_at: maxAt,
+    eta_seconds: etaSeconds,
+    eta_minutes: etaSeconds === null ? null : Math.max(1, Math.ceil(etaSeconds / 60)),
+    open: openBatches.length,
+    ready: false,
   };
 }
 
@@ -516,11 +605,26 @@ async function getGuestOrder(tenantId, orderId, sessionToken) {
   );
   const timeline = await getOrderTimeline(tenantId, orderId);
 
+  // FEA-03: the guest sees a promised-ready ETA, not just a polling status.
+  let eta = null;
+  try {
+    eta = await deriveEtaForOrder(tenantId, Number(orderId));
+  } catch (error) {
+    eta = null;
+  }
+
   return {
-    order: mapOrder(order),
+    order: mapOrder(order, {
+      promised_ready_at: eta ? eta.promised_ready_at : null,
+      eta_seconds: eta ? eta.eta_seconds : null,
+      eta_minutes: eta ? eta.eta_minutes : null,
+    }),
     items: itemRows.map(mapOrderItem),
     timeline,
     status: deriveGuestStatus(timeline),
+    promised_ready_at: eta ? eta.promised_ready_at : null,
+    eta_seconds: eta ? eta.eta_seconds : null,
+    eta_minutes: eta ? eta.eta_minutes : null,
   };
 }
 
@@ -541,10 +645,23 @@ async function listGuestOrders(tenantId, sessionToken) {
   const orders = [];
   for (const row of rows) {
     const timeline = await getOrderTimeline(tenantId, Number(row.id));
+    let eta = null;
+    try {
+      eta = await deriveEtaForOrder(tenantId, Number(row.id));
+    } catch (error) {
+      eta = null;
+    }
     orders.push({
-      ...mapOrder(row),
+      ...mapOrder(row, {
+        promised_ready_at: eta ? eta.promised_ready_at : null,
+        eta_seconds: eta ? eta.eta_seconds : null,
+        eta_minutes: eta ? eta.eta_minutes : null,
+      }),
       status: deriveGuestStatus(timeline),
       timeline,
+      promised_ready_at: eta ? eta.promised_ready_at : null,
+      eta_seconds: eta ? eta.eta_seconds : null,
+      eta_minutes: eta ? eta.eta_minutes : null,
     });
   }
   return orders;
@@ -1418,6 +1535,49 @@ async function handlePaymentWebhook(tenantId, gatewayName, { rawBody, signature 
   return { ok: true, matched: true, event: eventName };
 }
 
+/**
+ * Kitchen → guest ready push (FEA-03).
+ *
+ * When a KOT batch goes ready/served the guest order is advanced through the
+ * existing `setGuestOrderStatus` path, which emits
+ * `guest_order.status_changed` — the channel the guest clients poll today and
+ * the one the socket bridge should forward. Failures never break the kitchen.
+ */
+function registerKotReadyBridge() {
+  const bridge = async (payload, target) => {
+    try {
+      const tenantId = payload?.tenant_id ?? payload?.tenantId;
+      const orderId = payload?.order_id ?? payload?.orderId;
+      if (!tenantId || !orderId) return;
+      const order = await queryOne(
+        "SELECT * FROM qr_orders WHERE id = ? AND tenant_id = ? LIMIT 1",
+        [orderId, tenantId]
+      );
+      if (!order) return;
+      const timeline = await getOrderTimeline(tenantId, Number(orderId));
+      const status = deriveGuestStatus(timeline);
+      if (status === "ready" || status === "served" || status === "cancelled") return;
+      await setGuestOrderStatus(tenantId, Number(orderId), target, {
+        actor: "Kitchen",
+        actorRole: "kitchen",
+      });
+    } catch (error) {
+      console.error("[guest_order] kot ready bridge failed:", error.message);
+    }
+  };
+
+  events.on("kot.ready", (payload) => bridge(payload, "ready"), {
+    name: "guest-kot-ready-bridge",
+  });
+  events.on("kot.served", (payload) => bridge(payload, "served"), {
+    name: "guest-kot-served-bridge",
+  });
+}
+
+if (!process.env.NODE_TEST_CONTEXT && process.env.NODE_ENV !== "test") {
+  registerKotReadyBridge();
+}
+
 module.exports = {
   GUEST_STATUSES,
   EDITABLE_STATUSES,
@@ -1431,6 +1591,8 @@ module.exports = {
   setGuestOrderStatus,
   getOrderTimeline,
   deriveGuestStatus,
+  deriveEtaForOrder,
+  registerKotReadyBridge,
   callWaiter,
   holdGuestOrder,
   listHeldOrders,

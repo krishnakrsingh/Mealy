@@ -155,4 +155,138 @@ router.delete(
   controller.deleteOutlet
 );
 
+/* -------------------------------------------------------------------------- */
+/* FEA-08: franchise / HQ publish, margins, royalties                         */
+/* -------------------------------------------------------------------------- */
+
+const franchiseTenantId = (req) => req.user.tenant_id;
+
+const franchiseFail = (next) => (error) => {
+  if (error && error.status) return next(error);
+  console.error(error);
+  return null;
+};
+
+router.post(
+  "/franchise/publish",
+  isLoggedIn,
+  isAuthenticated,
+  isSubscriptionActive,
+  authorize([SCOPES.SETTINGS]),
+  validate([
+    body("payloadType").optional({ values: "falsy" }).isIn(["recipe", "price"]),
+    body("outletIds").isArray({ min: 1, max: 500 }),
+    body("itemIds").optional({ values: "falsy" }).isArray({ max: 500 }),
+  ]),
+  async (req, res, next) => {
+    try {
+      const franchise = require("../services/franchise.service");
+      const type = String((req.body.payloadType || req.body.payload_type || "recipe")).toLowerCase();
+      const fn = type === "price" ? franchise.publishPriceListDB : franchise.publishRecipeToOutletsDB;
+      const row = await fn(franchiseTenantId(req), {
+        outletIds: req.body.outletIds || req.body.outlet_ids,
+        itemIds: req.body.itemIds || req.body.item_ids,
+        payload: req.body.payload || null,
+        publishedBy: req.user.username || null,
+      });
+      return res.status(201).json({ success: true, data: row });
+    } catch (error) {
+      const r = franchiseFail(next)(error);
+      if (r) return r;
+      return res.status(500).json({ success: false, code: "INTERNAL_ERROR", message: "Something went wrong" });
+    }
+  }
+);
+
+router.get(
+  "/franchise/publish",
+  isLoggedIn,
+  isAuthenticated,
+  isSubscriptionActive,
+  authorize(READ_SCOPES),
+  validate([query("payload_type").optional({ values: "falsy" }).isIn(["recipe", "price"])]),
+  async (req, res, next) => {
+    try {
+      const franchise = require("../services/franchise.service");
+      const data = await franchise.listFranchisePublishHistoryDB(franchiseTenantId(req), {
+        payload_type: req.query.payload_type,
+      });
+      return res.status(200).json({ success: true, data });
+    } catch (error) {
+      const r = franchiseFail(next)(error);
+      if (r) return r;
+      return res.status(500).json({ success: false, code: "INTERNAL_ERROR", message: "Something went wrong" });
+    }
+  }
+);
+
+router.get(
+  "/franchise/margins",
+  isLoggedIn,
+  isAuthenticated,
+  isSubscriptionActive,
+  authorize(READ_SCOPES),
+  async (req, res, next) => {
+    try {
+      const franchise = require("../services/franchise.service");
+      const data = await franchise.getOutletMarginCompareDB(franchiseTenantId(req), {
+        from: req.query.from,
+        to: req.query.to,
+      });
+      return res.status(200).json({ success: true, data });
+    } catch (error) {
+      const r = franchiseFail(next)(error);
+      if (r) return r;
+      return res.status(500).json({ success: false, code: "INTERNAL_ERROR", message: "Something went wrong" });
+    }
+  }
+);
+
+router.post(
+  "/franchise/agreements",
+  isLoggedIn,
+  isAuthenticated,
+  isSubscriptionActive,
+  authorize([SCOPES.SETTINGS]),
+  validate([
+    body("outletId").isInt({ min: 1 }),
+    body("royaltyRate").optional({ values: "falsy" }).isFloat({ min: 0, max: 100 }),
+  ]),
+  async (req, res, next) => {
+    try {
+      const franchise = require("../services/franchise.service");
+      const data = await franchise.createFranchiseAgreementDB(franchiseTenantId(req), req.body || {});
+      return res.status(201).json({ success: true, data });
+    } catch (error) {
+      const r = franchiseFail(next)(error);
+      if (r) return r;
+      return res.status(500).json({ success: false, code: "INTERNAL_ERROR", message: "Something went wrong" });
+    }
+  }
+);
+
+router.post(
+  "/franchise/royalty/compute",
+  isLoggedIn,
+  isAuthenticated,
+  isSubscriptionActive,
+  authorize([SCOPES.SETTINGS]),
+  validate([
+    body("outletId").isInt({ min: 1 }),
+    body("periodStart").isISO8601(),
+    body("periodEnd").isISO8601(),
+  ]),
+  async (req, res, next) => {
+    try {
+      const franchise = require("../services/franchise.service");
+      const data = await franchise.computeRoyaltyInvoiceDB(franchiseTenantId(req), req.body || {});
+      return res.status(200).json({ success: true, data });
+    } catch (error) {
+      const r = franchiseFail(next)(error);
+      if (r) return r;
+      return res.status(500).json({ success: false, code: "INTERNAL_ERROR", message: "Something went wrong" });
+    }
+  }
+);
+
 module.exports = router;

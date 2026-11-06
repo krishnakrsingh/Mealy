@@ -164,6 +164,20 @@ export default function OpsHealthPage() {
         </Card>
       </div>
 
+      <Card className="mt-6" title="Per-route latency (p50 / p95)">
+        <SimpleTable
+          emptyMessage={t("analytics.ops.noData")}
+          columns={[
+            { key: "route", label: "Route" },
+            { key: "count", label: "Count" },
+            { key: "errors", label: "Errors" },
+            { key: "p50DurationMs", label: "p50 (ms)", render: (row) => `${row.p50DurationMs ?? 0}` },
+            { key: "p95DurationMs", label: "p95 (ms)", render: (row) => `${row.p95DurationMs ?? 0}` },
+          ]}
+          rows={metrics?.requests?.byRoute || []}
+        />
+      </Card>
+
       <Card className="mt-6" title={t("analytics.ops.jobs")}>
         <SimpleTable
           emptyMessage={t("analytics.ops.noData")}

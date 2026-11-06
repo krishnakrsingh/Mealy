@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { usePlatformTranslation } from "../../../i18n/features/platform";
-import { useIdleTimeout } from "./api";
+import { useIdleTimeout, refreshSession } from "./api";
 
 /**
  * The idle timer of the front-end.
@@ -66,9 +66,7 @@ export default function IdleLock({ locked, onUnlock, children }) {
     setBusy(true);
     setError(null);
     try {
-      // eslint-disable-next-line no-undef
-      const ApiClient = (await import("../../../helpers/ApiClient")).default;
-      await ApiClient.post("/auth/refresh-token");
+      await refreshSession();
       onUnlock();
     } catch (err) {
       console.error(err);

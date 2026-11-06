@@ -14,6 +14,11 @@ export function useStoreSettings() {
   };
 }
 
+export async function getStoreSettings() {
+  const response = await ApiClient.get(`/settings/store-setting`);
+  return response;
+}
+
 export async function saveStoreSettings(storeName, address, phone, email, currency, image, isQRMenuEnabled , isQROrderEnabled, isFeedbackEnabled) {
   try {
     const response = await ApiClient.post("/settings/store-setting", {

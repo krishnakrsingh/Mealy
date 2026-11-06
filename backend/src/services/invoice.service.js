@@ -2,7 +2,7 @@ const { getMySqlPromiseConnection } = require("../config/mysql.db")
 const { query, queryOne, withTransaction, lockRows } = require("../db/pool");
 const { AppError } = require("../utils/errors");
 const money = require("../utils/money");
-const { computeGst } = require("./gst.service");
+const { computeGst, generateIrn, isValidGstin } = require("./gst.service");
 const numberPolicy = require("./number_policy.service");
 
 exports.getInvoicesDB = async (type, from, to, tenantId) => {
@@ -537,11 +537,36 @@ exports.createInvoiceRecordDB = async (tenantId, data = {}) => {
       }
     }
 
+    /* FEA-07: B2B invoices (customer_gstin present & valid) get a deterministic
+       IRN — best-effort persist, never fatal when the irn column is unmigrated. */
+    let irn = null;
+    if (isValidGstin(customer_gstin)) {
+      irn = generateIrn({
+        invoice_number: number,
+        invoice_date: business_date || created_at || new Date(),
+        supplier_gstin: gstin || "",
+        recipient_gstin: customer_gstin,
+        invoice_value_minor: computedTotal,
+      });
+      try {
+        await conn.query(`UPDATE invoices SET irn = ? WHERE id = ? AND tenant_id = ?`, [
+          irn,
+          invoiceId,
+          tenantId,
+        ]);
+      } catch (error) {
+        if (!/unknown column|ER_BAD_FIELD_ERROR/i.test(error?.message || "") && error?.code !== "ER_BAD_FIELD_ERROR") {
+          /* surface real DB errors; swallow only the missing-column case */
+          if (!/irn/i.test(error?.message || "")) throw error;
+        }
+      }
+    }
+
     const [rows] = await conn.query(`SELECT * FROM invoices WHERE id = ? AND tenant_id = ?`, [
       invoiceId,
       tenantId,
     ]);
-    return rows[0];
+    return { ...rows[0], irn };
   });
 };
 

@@ -127,6 +127,101 @@ router.post(
   controller.updateOrderStatus
 );
 
+/* -------------------------------------------------------------------------- */
+/* FEA-05: 86 — mark out of stock (fan-out to every channel) + payouts         */
+/* -------------------------------------------------------------------------- */
+
+router.post(
+  "/integrations/86",
+  writeLimiter,
+  ...staff,
+  manage,
+  validate([body("menu_item_id").isInt({ min: 1 })]),
+  async (req, res, next) => {
+    try {
+      const marketplaceService = require("../services/marketplace.service");
+      const result = await marketplaceService.markItemOutOfStockDB(req.user.tenant_id, Number(req.body.menu_item_id));
+      return res.status(200).json({ success: true, ...result });
+    } catch (error) {
+      if (error && error.status) return next(error);
+      console.error(error);
+      return res.status(500).json({ success: false, code: "INTERNAL_ERROR", message: "Something went wrong" });
+    }
+  }
+);
+
+router.post(
+  "/payouts",
+  writeLimiter,
+  ...staff,
+  manage,
+  validate([
+    body("provider").isString({ min: 1 }).trim(),
+    body("period_start").isISO8601(),
+    body("period_end").isISO8601(),
+    body("gross_amount").optional().isFloat({ min: 0 }),
+    body("expected_commission").optional().isFloat({ min: 0 }),
+    body("expected_fees").optional().isFloat({ min: 0 }),
+    body("expected_net").optional().isFloat({ min: 0 }),
+    body("actual_received").optional().isFloat({ min: 0 }),
+    body("integration_id").optional().isInt({ min: 1 }),
+  ]),
+  async (req, res, next) => {
+    try {
+      const payoutService = require("../services/aggregator_payout.service");
+      const row = await payoutService.recordAggregatorPayoutDB(req.user.tenant_id, req.body || {});
+      return res.status(201).json({ success: true, data: row });
+    } catch (error) {
+      if (error && error.status) return next(error);
+      console.error(error);
+      return res.status(500).json({ success: false, code: "INTERNAL_ERROR", message: "Something went wrong" });
+    }
+  }
+);
+
+router.get(
+  "/payouts/variance",
+  ...staff,
+  view,
+  async (req, res, next) => {
+    try {
+      const payoutService = require("../services/aggregator_payout.service");
+      const report = await payoutService.getPayoutVarianceReportDB(req.user.tenant_id, {
+        provider: req.query.provider,
+        from: req.query.from,
+        to: req.query.to,
+      });
+      return res.status(200).json({ success: true, data: report });
+    } catch (error) {
+      if (error && error.status) return next(error);
+      console.error(error);
+      return res.status(500).json({ success: false, code: "INTERNAL_ERROR", message: "Something went wrong" });
+    }
+  }
+);
+
+router.get(
+  "/payouts",
+  ...staff,
+  view,
+  async (req, res, next) => {
+    try {
+      const payoutService = require("../services/aggregator_payout.service");
+      const rows = await payoutService.listAggregatorPayoutsDB(req.user.tenant_id, {
+        provider: req.query.provider,
+        from: req.query.from,
+        to: req.query.to,
+        limit: req.query.limit,
+      });
+      return res.status(200).json({ success: true, data: rows });
+    } catch (error) {
+      if (error && error.status) return next(error);
+      console.error(error);
+      return res.status(500).json({ success: false, code: "INTERNAL_ERROR", message: "Something went wrong" });
+    }
+  }
+);
+
 router.get(
   "/events",
   ...staff,

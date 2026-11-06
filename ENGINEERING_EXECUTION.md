@@ -1,6 +1,6 @@
 # Engineering Execution — RestroPro launch gates
 
-_Updated: 2026-11-06. Launch bar = 16 gates in `RestroPro-Fix-Plan.xlsx` (Launch Gate) — **all closed**._
+_Updated: 2026-11-06. Launch bar = 16 gates in `RestroPro-Fix-Plan.xlsx` (Launch Gate) — **all closed**. Backlog **40/40 Done** (batches 1–2)._
 
 ## Verified launch gates — 16/16 (ALL GATES CLOSED)
 
@@ -15,6 +15,16 @@ G-01 … G-15 plus **G-16** (below). The launch barrier has no remaining gate.
 | G-16 | financial parity |
 
 ## This session — verified work
+
+### Backlog batch 2 — all remaining tickets (2026-11-06, 5 subagents + main integration)
+- **ARC-01** single HTTP client (ApiClient only; `api:check` gate, 434 files); **ARC-02** POSPage 2219→286 lines (cart reducer + hooks/components, dialogs controlled, ≤400/file); **ARC-03** reports split into 12 family modules (facade 453 lines, 87 builders byte-identical golden parity) with SQL/money allowlists re-keyed.
+- **FEA-02** reserved numbers + versioned snapshots + boot hydrate + offline void; 500-sale/24h soak, zero duplicates, disjoint ranges.
+- **FEA-03** per-station p50/p95 + throttling (held) + guest ETA + ready push (socket bridge in index.js); **FEA-04** margin cockpit (top-5 losers + why + simulation + matrix).
+- **FEA-05** 86 fan-out + payout variance; **FEA-06** WhatsApp loop wired (auto-bill, feedback→loyalty via `feedback.saved` emit in qrmenu, win-back job, per-campaign repeat report); **FEA-08** HQ publish + outlet margins + royalty invoicing (monthly job).
+- **FEA-07** IRN + GSTR-1 B2B/validation + GSTR-3B + HSN checks + e-way adapter (**live portal filing needs credentials — adapter mock until then**); **FEA-09** per-route p50/p95 + OpsHealth table + budgets + hot indexes.
+- Migration `2026_11_06_001_batch2_features.sql` (040) applied + verified live: `invoices.irn`, `eway_bills`, `aggregator_payouts`, `franchise_*`, KOT throttle/ETA cols, FEA-09 indexes (40 migrations).
+- Verification: full suite **2062 pass / 0 fail / 1 skipped**; lint 727 OK; tenant scan 302 tables clean; SQL scan clean; G-16 parity re-run paisa-exact (29 816 177); vite build green; frontend gates (api/cart/offline) pass. Three post-integration fixes: `validate()` on 2 new POST routes, stale authz exception line, register test scanning split POS files.
+- Workbook: **40/40 backlog Done**, Roadmap all phases Done (idempotent updater). Still open by design: Open Questions Q-01–Q-06 (business decisions, need operator) and Feature Bets (product Ideas).
 
 ### Offsite backup sync — GPG + rclone (2026-11-06, operator decision)
 - Operator picked **GPG + rclone to cloud**. New `offsite-sync` compose service (profile `ops`, `rclone/rclone` image) runs `tools/offsite-sync.sh`: copies every `*.gpg` to `BACKUP_RCLONE_REMOTE`, prunes the remote with the same `BACKUP_RETAIN_DAYS`, retries transients, and **stays idle with zero rclone calls when unconfigured**.

@@ -1,9 +1,6 @@
-import axios from "axios";
-import { API } from "../config/config";
 import apiClient from "../helpers/ApiClient";
 
 export async function getPlans() {
-    axios.defaults.withCredentials = true;
     try {
         const response = await apiClient.get(`/plans`);
         return response;
@@ -13,7 +10,6 @@ export async function getPlans() {
 }
 
 export async function getPlanById(id) {
-    axios.defaults.withCredentials = true;
     try {
         const response = await apiClient.get(`/plans/${id}`);
         return response;
@@ -23,7 +19,6 @@ export async function getPlanById(id) {
 }
 
 export async function getSubscriptionHistory(id) {
-    axios.defaults.withCredentials = true;
     try {
         const response = await apiClient.get(`/plans/subscription-history/${id}`);
         return response;
@@ -33,7 +28,6 @@ export async function getSubscriptionHistory(id) {
 }
 
 export async function addPlan(payload) {
-    // axios.defaults.withCredentials = true;
     try {
         const response = await apiClient.post(`/plans/`, payload);
         return response;
@@ -79,7 +73,6 @@ export async function getPaystackManageSubscriptionLink(paymentCustomerId) {
 }
 
 export async function updatePlan(id, payload) {
-    axios.defaults.withCredentials = true;
     try {
         const response = await apiClient.put(`/plans/${id}`, payload);
         return response;
@@ -89,7 +82,6 @@ export async function updatePlan(id, payload) {
 }
 
 export async function deletePlan(id) {
-    axios.defaults.withCredentials = true;
     try {
         const response = await apiClient.delete(`/plans/${id}`);
         return response;
@@ -100,7 +92,6 @@ export async function deletePlan(id) {
 
 // Paystack: delete a plan on Paystack
 export async function deletePaystackPlan(id) {
-    axios.defaults.withCredentials = true;
     try {
         const response = await apiClient.delete(`/plans/paystack/delete-plan/${id}`);
         return response;
@@ -111,7 +102,6 @@ export async function deletePaystackPlan(id) {
 
 // Paystack: update a plan on Paystack
 export async function updatePaystackPlan(id, payload) {
-    axios.defaults.withCredentials = true;
     try {
         const response = await apiClient.put(`/plans/paystack/update-plan/${id}`, payload);
         return response;
@@ -122,7 +112,6 @@ export async function updatePaystackPlan(id, payload) {
 
 // Paystack: create a plan on Paystack
 export async function createPaystackPlan(payload) {
-    axios.defaults.withCredentials = true;
     try {
         const response = await apiClient.post(`/plans/paystack/create-plan`, payload);
         return response;
@@ -133,7 +122,6 @@ export async function createPaystackPlan(payload) {
 
 // Paystack: create a payment link 
 export async function createPaystackPaymentLink(planId) {
-    axios.defaults.withCredentials = true;
     try {
         const response = await apiClient.post(`/plans/paystack/create-payment-link`, {
             id: planId,

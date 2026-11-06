@@ -39,6 +39,26 @@ router.post(
 );
 
 router.get("/analytics", ...auth, getAnalytics);
+router.get(
+  "/throughput",
+  ...auth,
+  async (req, res, next) => {
+    try {
+      const tenantId = req.user.tenant_id;
+      const kotService = require("../services/kot.service");
+      const data = await kotService.getStationThroughput(tenantId, {
+        stationId: req.query.station_id ? Number(req.query.station_id) : undefined,
+        from: req.query.from,
+        to: req.query.to,
+        windowHours: req.query.window_hours ? Number(req.query.window_hours) : undefined,
+      });
+      return res.status(200).json({ success: true, data });
+    } catch (error) {
+      console.error("[kot] throughput failed:", error.message);
+      return next(error);
+    }
+  }
+);
 router.get("/tally", ...auth, getTally);
 router.get("/settings", ...auth, getSettings);
 router.put(

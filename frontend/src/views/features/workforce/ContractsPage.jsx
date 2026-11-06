@@ -4,8 +4,7 @@ import useSWR from "swr";
 import { toast } from "react-hot-toast";
 import Page from "../../../components/Page";
 import "../../../i18n/features/workforce";
-import { fetcher, formatMinor, errorMessage } from "./api";
-import ApiClient from "../../../helpers/ApiClient";
+import { fetcher, formatMinor, errorMessage, contractsApi } from "./api";
 import {
   Card,
   EmptyState,
@@ -49,7 +48,7 @@ export default function ContractsPage() {
   const create = async () => {
     setBusy(true);
     try {
-      await ApiClient.post("/contracts", {
+      await contractsApi.create({
         employee_id: Number(employeeId),
         kind,
         payment_structure: paymentStructure || null,
@@ -70,7 +69,7 @@ export default function ContractsPage() {
 
   const changeField = async (patch) => {
     try {
-      const { data: result } = await ApiClient.put(`/contracts/${selected}`, patch);
+      const { data: result } = await contractsApi.update(selected, patch);
       toast.success(t("contracts.changed", { version: result?.data?.version || "" }));
       mutateDetail();
       mutate();
@@ -98,7 +97,7 @@ export default function ContractsPage() {
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
-      await ApiClient.post(`/contracts/${selected}/documents`, {
+      await contractsApi.uploadDocument(selected, {
         file_name: file.name,
         mime_type: file.type || "application/pdf",
         file_data: base64,

@@ -9,7 +9,7 @@
  */
 
 const DB_NAME = "restropro-terminal";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 /** The object stores of the terminal database. */
 export const STORES = Object.freeze({
@@ -18,6 +18,7 @@ export const STORES = Object.freeze({
   CONFLICTS: "conflicts",
   MASTER: "master",
   META: "meta",
+  RESERVATIONS: "reservations",
 });
 
 let dbPromise = null;
@@ -73,6 +74,10 @@ export function openDatabase(name = DB_NAME) {
       }
       if (!db.objectStoreNames.contains(STORES.META)) {
         db.createObjectStore(STORES.META, { keyPath: "key" });
+      }
+      if (!db.objectStoreNames.contains(STORES.RESERVATIONS)) {
+        const reservations = db.createObjectStore(STORES.RESERVATIONS, { keyPath: "reservation_id" });
+        reservations.createIndex("by_series", "series", { unique: false });
       }
     };
 

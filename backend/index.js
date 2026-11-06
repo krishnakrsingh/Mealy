@@ -113,6 +113,26 @@ events.on("menu.updated", (payload) => {
   io.to(String(payload.tenant_id)).emit("menu_updated", { tenant_id: payload.tenant_id });
 });
 
+/* FEA-03: push kitchen-ready transitions to guest status pages. Before this,
+   guests only learned "ready" via the 15s poll; now the server pushes it. */
+events.on("guest_order.status_changed", (payload) => {
+  if (!payload || !payload.tenant_id) return;
+  io.to(String(payload.tenant_id)).emit("order_update", {
+    tenant_id: payload.tenant_id,
+    order_id: payload.order_id ?? null,
+    status: payload.status ?? null,
+  });
+});
+events.on("kot.ready", (payload) => {
+  if (!payload || !payload.tenant_id) return;
+  io.to(String(payload.tenant_id)).emit("order_update", {
+    tenant_id: payload.tenant_id,
+    order_id: payload.order_id ?? null,
+    kot_number: payload.kot_number ?? null,
+    status: "ready",
+  });
+});
+
 httpServer.listen(PORT, () => {
   console.log(`RestroPro API listening on port ${PORT}`);
 });

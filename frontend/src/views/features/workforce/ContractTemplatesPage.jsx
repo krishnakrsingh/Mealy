@@ -4,8 +4,7 @@ import useSWR from "swr";
 import { toast } from "react-hot-toast";
 import Page from "../../../components/Page";
 import "../../../i18n/features/workforce";
-import { fetcher, errorMessage } from "./api";
-import ApiClient from "../../../helpers/ApiClient";
+import { fetcher, errorMessage, contractsApi } from "./api";
 import {
   Card,
   EmptyState,
@@ -54,11 +53,11 @@ export default function ContractTemplatesPage() {
     setBusy(true);
     try {
       if (editingId) {
-        await ApiClient.put(`/contracts/templates/${editingId}`, {
+        await contractsApi.saveTemplate(editingId, {
           country, name: name.trim(), body, is_default: isDefault,
         });
       } else {
-        await ApiClient.post("/contracts/templates", {
+        await contractsApi.createTemplate({
           country, name: name.trim(), body, is_default: isDefault,
         });
       }
@@ -78,7 +77,7 @@ export default function ContractTemplatesPage() {
   const installPreset = async () => {
     setBusy(true);
     try {
-      await ApiClient.post("/contracts/templates/presets/install", { country: presetCountry });
+      await contractsApi.installPreset({ country: presetCountry });
       toast.success(t("contract_templates.installed"));
       mutate();
     } catch (err) {
@@ -90,7 +89,7 @@ export default function ContractTemplatesPage() {
 
   const remove = async (id) => {
     try {
-      await ApiClient.delete(`/contracts/templates/${id}`);
+      await contractsApi.removeTemplate(id);
       toast.success(t("contract_templates.deleted"));
       if (editingId === id) setEditingId(null);
       mutate();
@@ -230,7 +229,7 @@ export default function ContractTemplatesPage() {
                         <GhostButton
                           type="button"
                           onClick={async () => {
-                            const response = await ApiClient.get(`/contracts/templates/${template.id}`);
+                            const response = await contractsApi.getTemplate(template.id);
                             const templateData = response.data?.data || {};
                             setEditingId(templateData.id);
                             setName(templateData.name || "");

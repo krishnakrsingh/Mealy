@@ -346,3 +346,6 @@ export function useOfflineBranding() {
   const { data, error, isLoading, mutate } = useSWR(url, fetcher);
   return { data: data?.data || null, error, isLoading, mutate, url };
 }
+
+export const refreshSession = () => ApiClient.post("/auth/refresh-token");
+export const submitContact = (payload) => ApiClient.post("/support/contact", payload);

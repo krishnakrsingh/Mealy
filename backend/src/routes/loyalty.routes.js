@@ -308,4 +308,32 @@ router.post(
   controller.grantBirthdayBonus
 );
 
+/* -------------------------------------------------------------------------- */
+/* FEA-06: feedback -> auto-join loyalty + earn backfill                      */
+/* -------------------------------------------------------------------------- */
+
+router.post(
+  "/members/auto-join-feedback",
+  ...staff,
+  view,
+  validate([
+    body("phone").isString({ min: 1 }).trim(),
+    body("name").optional().isString({ max: 200 }),
+    body("email").optional().isEmail(),
+    body("order_id").optional().isInt({ min: 1 }),
+    body("invoice_id").optional().isInt({ min: 1 }),
+  ]),
+  async (req, res, next) => {
+    try {
+      const loyaltyService = require("../services/loyalty.service");
+      const result = await loyaltyService.autoJoinLoyaltyOnFeedbackDB(req.user.tenant_id, req.body || {});
+      return res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      if (error && error.status) return next(error);
+      console.error(error);
+      return res.status(500).json({ success: false, code: "INTERNAL_ERROR", message: "Something went wrong" });
+    }
+  }
+);
+
 module.exports = router;
