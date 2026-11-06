@@ -10,6 +10,7 @@ backups/
 
 # Logs and editor noise
 *.log
+*.out
 .DS_Store
 .idea
 .vscode/*
