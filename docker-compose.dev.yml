@@ -1,0 +1,46 @@
+name: restropro-dev
+
+# Development stack without MySQL: the backend runs the in-memory stub, the
+# frontend runs Vite with HMR. Both directories are bind-mounted, so the host
+# needs no node_modules.
+services:
+  backend:
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm ci && npm run stub"
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+    volumes:
+      - ./backend:/app
+      - backend_node_modules:/app/node_modules
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+
+  frontend:
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173 --strictPort"
+    environment:
+      VITE_BACKEND: http://localhost:3000/api/v1
+      VITE_BACKEND_SOCKET_IO: http://localhost:3000
+      VITE_BACKEND_IMAGES_BASE_URL: http://localhost:3000
+      VITE_FRONTEND_DOMAIN: http://localhost:5173
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    ports:
+      - "5173:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  backend_node_modules:
+  frontend_node_modules:

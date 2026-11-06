@@ -1,0 +1,10 @@
+node_modules
+log
+tmp
+/public/**
+!public/.gitkeep
+
+# Local environment files — they hold secrets, never commit them.
+.env
+.env.*
+!.env.example

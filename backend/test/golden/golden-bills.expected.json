@@ -1,0 +1,693 @@
+{
+  "_meta": {
+    "pattern": "R3 golden-bill regression",
+    "note": "Committed expectations for the golden-bill suite. Regenerate with `node scripts/regenerate-golden.js` — REVIEW THE DIFF before committing.",
+    "fixtures": [
+      "dine_in_variant_addon_tax_inclusive",
+      "takeaway_flat_packing_charge",
+      "discount_needs_manager_approval",
+      "takeaway_service_charge_tip_rounding",
+      "split_payment_two_methods",
+      "gst_cgst_sgst_two_rates",
+      "cancelled_item_removed",
+      "complimentary_item",
+      "partial_refund_after_payment"
+    ]
+  },
+  "fixtures": {
+    "dine_in_variant_addon_tax_inclusive": {
+      "name": "dine_in_variant_addon_tax_inclusive",
+      "now": "2026-03-15T12:30:00.000Z",
+      "items": [
+        {
+          "id": "L1",
+          "title": "Paneer Tikka",
+          "quantity": 2,
+          "unit_price_minor": 21000,
+          "addons": "Extra gravy: 3000"
+        },
+        {
+          "id": "L2",
+          "title": "Veg Burger",
+          "quantity": 1,
+          "unit_price_minor": 22000,
+          "addons": "Fries: 4000"
+        }
+      ],
+      "discounts_applied": [],
+      "needs_approval": false,
+      "packing": {
+        "applied": false,
+        "charge_minor": 0,
+        "tax_minor": 0
+      },
+      "tax_lines": [
+        {
+          "name": "CGST 5%",
+          "amount_minor": 1550
+        },
+        {
+          "name": "SGST 5%",
+          "amount_minor": 1550
+        }
+      ],
+      "totals": {
+        "subtotal_minor": 64000,
+        "discount_minor": 0,
+        "tax_minor": 3100,
+        "cgst_minor": 1550,
+        "sgst_minor": 1550,
+        "igst_minor": 0,
+        "taxable_minor": 62000,
+        "service_charge_minor": 0,
+        "packing_charge_minor": 0,
+        "tip_minor": 0,
+        "rounding_minor": 0,
+        "total_minor": 67100,
+        "paid_minor": 67100,
+        "change_minor": 0
+      },
+      "cancelled": [],
+      "receipt_lines": [
+        "Golden Diner",
+        "12 Butter Lane",
+        "Mumbai 400001",
+        "Ph: 9876543210  GSTIN: 27AAAGD0000A1Z5",
+        "------------------------------------------",
+        "Token: 101                     Table: T-04",
+        "Date: 15/03/2026 12:30           By: radha",
+        "Customer: Asha Verma",
+        "------------------------------------------",
+        "2 x Paneer Tikka (Half)             420.00",
+        "  + Extra gravy                      30.00",
+        "1 x Veg Burger                      220.00",
+        "  + Fries                            40.00",
+        "------------------------------------------",
+        "Subtotal                            640.00",
+        "Tax CGST 5%                          15.50",
+        "Tax SGST 5%                          15.50",
+        "TOTAL                               671.00",
+        "------------------------------------------",
+        "Paid by                               CASH",
+        "Thank you - visit again!"
+      ]
+    },
+    "takeaway_flat_packing_charge": {
+      "name": "takeaway_flat_packing_charge",
+      "now": "2026-03-15T12:30:00.000Z",
+      "items": [
+        {
+          "id": "L1",
+          "title": "Butter Naan",
+          "quantity": 3,
+          "unit_price_minor": 9000,
+          "addons": ""
+        }
+      ],
+      "discounts_applied": [],
+      "needs_approval": false,
+      "packing": {
+        "applied": true,
+        "charge_minor": 1000,
+        "tax_minor": 50
+      },
+      "tax_lines": [
+        {
+          "name": "CGST 5%",
+          "amount_minor": 700
+        },
+        {
+          "name": "SGST 5%",
+          "amount_minor": 700
+        }
+      ],
+      "totals": {
+        "subtotal_minor": 27000,
+        "discount_minor": 0,
+        "tax_minor": 1400,
+        "cgst_minor": 700,
+        "sgst_minor": 700,
+        "igst_minor": 0,
+        "taxable_minor": 28000,
+        "service_charge_minor": 0,
+        "packing_charge_minor": 1000,
+        "tip_minor": 0,
+        "rounding_minor": 0,
+        "total_minor": 29400,
+        "paid_minor": 29400,
+        "change_minor": 0
+      },
+      "cancelled": [],
+      "receipt_lines": [
+        "Golden Diner",
+        "12 Butter Lane",
+        "Mumbai 400001",
+        "Ph: 9876543210  GSTIN: 27AAAGD0000A1Z5",
+        "------------------------------------------",
+        "Token: 102",
+        "Date: 15/03/2026 12:30           By: radha",
+        "------------------------------------------",
+        "3 x Butter Naan                     270.00",
+        "------------------------------------------",
+        "Subtotal                            270.00",
+        "Tax CGST 5%                           7.00",
+        "Tax SGST 5%                           7.00",
+        "TOTAL                               294.00",
+        "------------------------------------------",
+        "Paid by                                UPI",
+        "Ref                               UPI-9871",
+        "Thank you - visit again!"
+      ]
+    },
+    "discount_needs_manager_approval": {
+      "name": "discount_needs_manager_approval",
+      "now": "2026-03-15T12:30:00.000Z",
+      "items": [
+        {
+          "id": "L1",
+          "title": "Dal Makhani",
+          "quantity": 1,
+          "unit_price_minor": 40000,
+          "addons": ""
+        },
+        {
+          "id": "L2",
+          "title": "Jeera Rice",
+          "quantity": 2,
+          "unit_price_minor": 15000,
+          "addons": ""
+        }
+      ],
+      "discounts_applied": [
+        {
+          "name": "Manager courtesy 18%",
+          "amount_minor": 12600,
+          "needs_approval": true,
+          "complimentary": false
+        }
+      ],
+      "needs_approval": true,
+      "packing": {
+        "applied": false,
+        "charge_minor": 0,
+        "tax_minor": 0
+      },
+      "tax_lines": [
+        {
+          "name": "CGST 5%",
+          "amount_minor": 1435
+        },
+        {
+          "name": "SGST 5%",
+          "amount_minor": 1435
+        }
+      ],
+      "totals": {
+        "subtotal_minor": 70000,
+        "discount_minor": 12600,
+        "tax_minor": 2870,
+        "cgst_minor": 1435,
+        "sgst_minor": 1435,
+        "igst_minor": 0,
+        "taxable_minor": 57400,
+        "service_charge_minor": 0,
+        "packing_charge_minor": 0,
+        "tip_minor": 0,
+        "rounding_minor": 0,
+        "total_minor": 60270,
+        "paid_minor": 60270,
+        "change_minor": 0
+      },
+      "cancelled": [],
+      "receipt_lines": [
+        "Golden Diner",
+        "12 Butter Lane",
+        "Mumbai 400001",
+        "Ph: 9876543210  GSTIN: 27AAAGD0000A1Z5",
+        "------------------------------------------",
+        "Token: 103                     Table: T-11",
+        "Date: 15/03/2026 12:30            By: amit",
+        "------------------------------------------",
+        "1 x Dal Makhani                     400.00",
+        "2 x Jeera Rice                      300.00",
+        "------------------------------------------",
+        "Subtotal                            700.00",
+        "Discount                           -126.00",
+        "Tax CGST 5%                          14.35",
+        "Tax SGST 5%                          14.35",
+        "TOTAL                               602.70",
+        "------------------------------------------",
+        "Paid by                               CASH",
+        "Thank you - visit again!"
+      ]
+    },
+    "takeaway_service_charge_tip_rounding": {
+      "name": "takeaway_service_charge_tip_rounding",
+      "now": "2026-03-15T12:30:00.000Z",
+      "items": [
+        {
+          "id": "L1",
+          "title": "Paneer Butter Masala",
+          "quantity": 1,
+          "unit_price_minor": 34900,
+          "addons": ""
+        },
+        {
+          "id": "L2",
+          "title": "Mushroom Risotto",
+          "quantity": 1,
+          "unit_price_minor": 54900,
+          "addons": ""
+        },
+        {
+          "id": "L3",
+          "title": "Masala Papad",
+          "quantity": 1,
+          "unit_price_minor": 19900,
+          "addons": ""
+        }
+      ],
+      "discounts_applied": [],
+      "needs_approval": false,
+      "packing": {
+        "applied": false,
+        "charge_minor": 0,
+        "tax_minor": 0
+      },
+      "tax_lines": [
+        {
+          "name": "CGST 5%",
+          "amount_minor": 2744
+        },
+        {
+          "name": "SGST 5%",
+          "amount_minor": 2741
+        }
+      ],
+      "totals": {
+        "subtotal_minor": 109700,
+        "discount_minor": 0,
+        "tax_minor": 5485,
+        "cgst_minor": 2744,
+        "sgst_minor": 2741,
+        "igst_minor": 0,
+        "taxable_minor": 109700,
+        "service_charge_minor": 5000,
+        "packing_charge_minor": 0,
+        "tip_minor": 2000,
+        "rounding_minor": 15,
+        "total_minor": 122200,
+        "paid_minor": 130000,
+        "change_minor": 7800
+      },
+      "cancelled": [],
+      "receipt_lines": [
+        "Golden Diner",
+        "12 Butter Lane",
+        "Mumbai 400001",
+        "Ph: 9876543210  GSTIN: 27AAAGD0000A1Z5",
+        "------------------------------------------",
+        "Token: 104",
+        "Date: 15/03/2026 12:30           By: radha",
+        "------------------------------------------",
+        "1 x Paneer Butter Masala            349.00",
+        "1 x Mushroom Risotto                549.00",
+        "1 x Masala Papad                    199.00",
+        "------------------------------------------",
+        "Subtotal                          1,097.00",
+        "Service Charge                       50.00",
+        "Tax CGST 5%                          27.44",
+        "Tax SGST 5%                          27.41",
+        "TOTAL                             1,222.00",
+        "------------------------------------------",
+        "Paid by                               CASH",
+        "Thank you - visit again!"
+      ]
+    },
+    "split_payment_two_methods": {
+      "name": "split_payment_two_methods",
+      "now": "2026-03-15T12:30:00.000Z",
+      "items": [
+        {
+          "id": "L1",
+          "title": "Chicken Biryani",
+          "quantity": 1,
+          "unit_price_minor": 38000,
+          "addons": ""
+        },
+        {
+          "id": "L2",
+          "title": "Gulab Jamun",
+          "quantity": 2,
+          "unit_price_minor": 12000,
+          "addons": ""
+        }
+      ],
+      "discounts_applied": [],
+      "needs_approval": false,
+      "packing": {
+        "applied": false,
+        "charge_minor": 0,
+        "tax_minor": 0
+      },
+      "tax_lines": [
+        {
+          "name": "CGST 5%",
+          "amount_minor": 1550
+        },
+        {
+          "name": "SGST 5%",
+          "amount_minor": 1550
+        }
+      ],
+      "totals": {
+        "subtotal_minor": 62000,
+        "discount_minor": 0,
+        "tax_minor": 3100,
+        "cgst_minor": 1550,
+        "sgst_minor": 1550,
+        "igst_minor": 0,
+        "taxable_minor": 62000,
+        "service_charge_minor": 0,
+        "packing_charge_minor": 0,
+        "tip_minor": 0,
+        "rounding_minor": 0,
+        "total_minor": 65100,
+        "paid_minor": 65100,
+        "change_minor": 0
+      },
+      "cancelled": [],
+      "receipt_lines": [
+        "Golden Diner",
+        "12 Butter Lane",
+        "Mumbai 400001",
+        "Ph: 9876543210  GSTIN: 27AAAGD0000A1Z5",
+        "------------------------------------------",
+        "Token: 105                     Table: T-07",
+        "Date: 15/03/2026 12:30            By: amit",
+        "------------------------------------------",
+        "1 x Chicken Biryani                 380.00",
+        "2 x Gulab Jamun                     240.00",
+        "------------------------------------------",
+        "Subtotal                            620.00",
+        "Tax CGST 5%                          15.50",
+        "Tax SGST 5%                          15.50",
+        "TOTAL                               651.00",
+        "------------------------------------------",
+        "Thank you - visit again!"
+      ]
+    },
+    "gst_cgst_sgst_two_rates": {
+      "name": "gst_cgst_sgst_two_rates",
+      "now": "2026-03-15T12:30:00.000Z",
+      "items": [
+        {
+          "id": "L1",
+          "title": "Masala Dosa",
+          "quantity": 2,
+          "unit_price_minor": 24000,
+          "addons": ""
+        },
+        {
+          "id": "L2",
+          "title": "Filter Coffee",
+          "quantity": 1,
+          "unit_price_minor": 8000,
+          "addons": ""
+        }
+      ],
+      "discounts_applied": [],
+      "needs_approval": false,
+      "packing": {
+        "applied": false,
+        "charge_minor": 0,
+        "tax_minor": 0
+      },
+      "tax_lines": [
+        {
+          "name": "CGST 2.50%",
+          "amount_minor": 600
+        },
+        {
+          "name": "CGST 5%",
+          "amount_minor": 200
+        },
+        {
+          "name": "SGST 2.50%",
+          "amount_minor": 600
+        },
+        {
+          "name": "SGST 5%",
+          "amount_minor": 200
+        }
+      ],
+      "totals": {
+        "subtotal_minor": 56000,
+        "discount_minor": 0,
+        "tax_minor": 1600,
+        "cgst_minor": 800,
+        "sgst_minor": 800,
+        "igst_minor": 0,
+        "taxable_minor": 56000,
+        "service_charge_minor": 0,
+        "packing_charge_minor": 0,
+        "tip_minor": 0,
+        "rounding_minor": 0,
+        "total_minor": 57600,
+        "paid_minor": 57600,
+        "change_minor": 0
+      },
+      "cancelled": [],
+      "receipt_lines": [
+        "Golden Diner",
+        "12 Butter Lane",
+        "Mumbai 400001",
+        "Ph: 9876543210  GSTIN: 27AAAGD0000A1Z5",
+        "------------------------------------------",
+        "Token: 106                     Table: T-02",
+        "Date: 15/03/2026 12:30           By: radha",
+        "------------------------------------------",
+        "2 x Masala Dosa                     480.00",
+        "1 x Filter Coffee                    80.00",
+        "------------------------------------------",
+        "Subtotal                            560.00",
+        "Tax CGST 2.50%                        6.00",
+        "Tax CGST 5%                           2.00",
+        "Tax SGST 2.50%                        6.00",
+        "Tax SGST 5%                           2.00",
+        "TOTAL                               576.00",
+        "------------------------------------------",
+        "Paid by                               CASH",
+        "Thank you - visit again!"
+      ]
+    },
+    "cancelled_item_removed": {
+      "name": "cancelled_item_removed",
+      "now": "2026-03-15T12:30:00.000Z",
+      "items": [
+        {
+          "id": "L1",
+          "title": "Prawn Koliwada",
+          "quantity": 1,
+          "unit_price_minor": 50000,
+          "addons": ""
+        },
+        {
+          "id": "L2",
+          "title": "Appam",
+          "quantity": 2,
+          "unit_price_minor": 13000,
+          "addons": ""
+        }
+      ],
+      "discounts_applied": [],
+      "needs_approval": false,
+      "packing": {
+        "applied": false,
+        "charge_minor": 0,
+        "tax_minor": 0
+      },
+      "tax_lines": [
+        {
+          "name": "CGST 5%",
+          "amount_minor": 1900
+        },
+        {
+          "name": "SGST 5%",
+          "amount_minor": 1900
+        }
+      ],
+      "totals": {
+        "subtotal_minor": 76000,
+        "discount_minor": 0,
+        "tax_minor": 3800,
+        "cgst_minor": 1900,
+        "sgst_minor": 1900,
+        "igst_minor": 0,
+        "taxable_minor": 76000,
+        "service_charge_minor": 0,
+        "packing_charge_minor": 0,
+        "tip_minor": 0,
+        "rounding_minor": 0,
+        "total_minor": 79800,
+        "paid_minor": 79900,
+        "change_minor": 100
+      },
+      "cancelled": [
+        "L3"
+      ],
+      "receipt_lines": [
+        "Golden Diner",
+        "12 Butter Lane",
+        "Mumbai 400001",
+        "Ph: 9876543210  GSTIN: 27AAAGD0000A1Z5",
+        "------------------------------------------",
+        "Token: 107                     Table: T-09",
+        "Date: 15/03/2026 12:30            By: amit",
+        "------------------------------------------",
+        "1 x Prawn Koliwada                  500.00",
+        "2 x Appam                           260.00",
+        "------------------------------------------",
+        "Subtotal                            760.00",
+        "Tax CGST 5%                          19.00",
+        "Tax SGST 5%                          19.00",
+        "TOTAL                               798.00",
+        "------------------------------------------",
+        "Paid by                               CASH",
+        "Thank you - visit again!"
+      ]
+    },
+    "complimentary_item": {
+      "name": "complimentary_item",
+      "now": "2026-03-15T12:30:00.000Z",
+      "items": [
+        {
+          "id": "L1",
+          "title": "Special Thali",
+          "quantity": 1,
+          "unit_price_minor": 60000,
+          "addons": ""
+        }
+      ],
+      "discounts_applied": [
+        {
+          "name": "Complementary thali",
+          "amount_minor": 60000,
+          "needs_approval": false,
+          "complimentary": true
+        }
+      ],
+      "needs_approval": false,
+      "packing": {
+        "applied": false,
+        "charge_minor": 0,
+        "tax_minor": 0
+      },
+      "tax_lines": [],
+      "totals": {
+        "subtotal_minor": 60000,
+        "discount_minor": 60000,
+        "tax_minor": 0,
+        "cgst_minor": 0,
+        "sgst_minor": 0,
+        "igst_minor": 0,
+        "taxable_minor": 0,
+        "service_charge_minor": 0,
+        "packing_charge_minor": 0,
+        "tip_minor": 0,
+        "rounding_minor": 0,
+        "total_minor": 0,
+        "paid_minor": 0,
+        "change_minor": 0
+      },
+      "cancelled": [],
+      "receipt_lines": [
+        "Golden Diner",
+        "12 Butter Lane",
+        "Mumbai 400001",
+        "Ph: 9876543210  GSTIN: 27AAAGD0000A1Z5",
+        "------------------------------------------",
+        "Token: 108                     Table: T-14",
+        "Date: 15/03/2026 12:30           By: radha",
+        "Type: Regular",
+        "------------------------------------------",
+        "1 x Special Thali                   600.00",
+        "------------------------------------------",
+        "Subtotal                            600.00",
+        "Discount                           -600.00",
+        "TOTAL                                 0.00",
+        "------------------------------------------",
+        "Paid by                               CASH",
+        "Thank you - visit again!"
+      ]
+    },
+    "partial_refund_after_payment": {
+      "name": "partial_refund_after_payment",
+      "now": "2026-03-15T12:30:00.000Z",
+      "items": [
+        {
+          "id": "L1",
+          "title": "Sizzler",
+          "quantity": 1,
+          "unit_price_minor": 75000,
+          "addons": ""
+        }
+      ],
+      "discounts_applied": [],
+      "needs_approval": false,
+      "packing": {
+        "applied": false,
+        "charge_minor": 0,
+        "tax_minor": 0
+      },
+      "tax_lines": [
+        {
+          "name": "CGST 5%",
+          "amount_minor": 1875
+        },
+        {
+          "name": "SGST 5%",
+          "amount_minor": 1875
+        }
+      ],
+      "totals": {
+        "subtotal_minor": 75000,
+        "discount_minor": 0,
+        "tax_minor": 3750,
+        "cgst_minor": 1875,
+        "sgst_minor": 1875,
+        "igst_minor": 0,
+        "taxable_minor": 75000,
+        "service_charge_minor": 0,
+        "packing_charge_minor": 0,
+        "tip_minor": 0,
+        "rounding_minor": 0,
+        "total_minor": 78750,
+        "net_minor": 63750,
+        "refunded_minor": 15000,
+        "paid_minor": 80000,
+        "change_minor": 1250
+      },
+      "cancelled": [],
+      "receipt_lines": [
+        "Golden Diner",
+        "12 Butter Lane",
+        "Mumbai 400001",
+        "Ph: 9876543210  GSTIN: 27AAAGD0000A1Z5",
+        "------------------------------------------",
+        "Token: 109                     Table: T-21",
+        "Date: 15/03/2026 12:30            By: amit",
+        "------------------------------------------",
+        "1 x Sizzler                         750.00",
+        "------------------------------------------",
+        "Subtotal                            750.00",
+        "Tax CGST 5%                          18.75",
+        "Tax SGST 5%                          18.75",
+        "TOTAL                               787.50",
+        "------------------------------------------",
+        "Paid by                               CASH",
+        "Thank you - visit again!"
+      ]
+    }
+  }
+}

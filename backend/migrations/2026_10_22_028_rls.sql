@@ -1,0 +1,25 @@
+-- ============================================================================
+-- 028 - Row-level security: intentionally a no-op.
+--
+-- The original migration created ~280 views of the form:
+--
+--   CREATE OR REPLACE VIEW `v_orders` AS
+--     SELECT * FROM `orders` WHERE `tenant_id` = @app_tenant_id;
+--
+-- MySQL rejects that statement: a view's SELECT may not contain a user
+-- variable or parameter (ER_VIEW_SELECT_VARIABLE, error 1351). The migration
+-- therefore could not be applied to a real MySQL 8 server at all.
+--
+-- The matching "views" enforcement mode in src/config/mysql.db.js was inert in
+-- a second way: no query in the application ever selected from a `v_<table>`
+-- view, so setting `@app_tenant_id` on checkout changed nothing.
+--
+-- Tenant isolation is enforced in the application layer: every tenant-owned
+-- query filters on `tenant_id`, and scripts/scan-tenant-scoping.js plus the
+-- cross-tenant tests guard that pattern. A database-level control would need a
+-- schema per tenant (or a proxy that injects predicates); MySQL views cannot
+-- provide it.
+--
+-- The file is kept as a no-op so the migration order and schema_migrations
+-- history stay stable.
+-- ============================================================================

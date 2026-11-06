@@ -1,0 +1,954 @@
+import React, { useContext, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import {
+  IconArmchair2,
+  IconBellRinging,
+  IconBuildingWarehouse,
+  IconChartArea,
+  IconChefHat,
+  IconChevronDown,
+  IconChevronLeft,
+  IconChevronRight,
+  IconCoin,
+  IconDeviceIpadHorizontal,
+  IconFileInvoice,
+  IconFriends,
+  IconLayoutDashboard,
+  IconSettings2,
+  IconShieldCheck,
+  IconStars,
+  IconToolsKitchen3,
+  IconTruckDelivery,
+  IconUsersGroup,
+} from "@tabler/icons-react";
+import { clsx } from "clsx";
+import Logo from "../assets/logo.svg";
+import LogoDark from "../assets/LogoDark.svg";
+import AvatarImg from "../assets/avatar.svg";
+import { iconStroke } from "../config/config";
+import { getUserDetailsInLocalStorage } from "../helpers/UserDetails";
+import { NavbarContext } from "../contexts/NavbarContext";
+import { toggleNavbar } from "../helpers/NavbarSettings";
+import { PLAN_FEATURES, SCOPES } from "../config/scopes";
+import { useTranslation } from "react-i18next";
+import { useTheme } from "../contexts/ThemeContext";
+import { FEATURE_ROUTES } from "../config/featureRoutes";
+
+/**
+ * The navigation of the application.
+ *
+ * An item is one of:
+ *
+ * - `{ type: "text" }` â€” a section title,
+ * - `{ type: "link" }` â€” a single screen,
+ * - `{ type: "group" }` â€” a group of screens with a landing page.
+ *
+ * Every item carries the `scopes` (the staff permissions) and the `features`
+ * (the plan entitlements) it needs. The items that the current user may not
+ * see are filtered out.
+ */
+export const getNavbarItems = (t) => [
+  {
+    type: "link",
+    text: t("navbar.dashboard"),
+    icon: <IconLayoutDashboard stroke={iconStroke} />,
+    path: "/dashboard/home",
+    scopes: [SCOPES.DASHBOARD],
+    features: [PLAN_FEATURES.DASHBOARD],
+  },
+  {
+    type: "link",
+    text: t("navbar.pos"),
+    icon: <IconDeviceIpadHorizontal stroke={iconStroke} />,
+    path: "/dashboard/pos",
+    scopes: [SCOPES.POS],
+    features: [PLAN_FEATURES.POS],
+  },
+  {
+    type: "link",
+    text: t("navbar.orders"),
+    icon: <IconToolsKitchen3 stroke={iconStroke} />,
+    path: "/dashboard/orders",
+    scopes: [
+      SCOPES.POS,
+      SCOPES.ORDERS,
+      SCOPES.ORDER_STATUS,
+      SCOPES.ORDER_STATUS_DISPLAY,
+    ],
+    features: [PLAN_FEATURES.POS],
+  },
+  {
+    type: "link",
+    text: t("navbar.kitchen"),
+    icon: <IconChefHat stroke={iconStroke} />,
+    path: "/dashboard/kitchen",
+    scopes: [SCOPES.KITCHEN, SCOPES.KITCHEN_DISPLAY],
+    features: [PLAN_FEATURES.KITCHEN],
+  },
+  {
+    type: "text",
+    text: t("navbar.offerings"),
+  },
+  {
+    type: "link",
+    text: t("navbar.reservation"),
+    icon: <IconArmchair2 stroke={iconStroke} />,
+    path: "/dashboard/reservation",
+    scopes: [
+      SCOPES.RESERVATIONS,
+      SCOPES.VIEW_RESERVATIONS,
+      SCOPES.MANAGE_RESERVATIONS,
+    ],
+    features: [PLAN_FEATURES.RESERVATIONS],
+  },
+  {
+    type: "link",
+    text: t("navbar.customers"),
+    icon: <IconFriends stroke={iconStroke} />,
+    path: "/dashboard/customers",
+    scopes: [
+      SCOPES.CUSTOMERS,
+      SCOPES.VIEW_CUSTOMERS,
+      SCOPES.MANAGE_CUSTOMERS,
+    ],
+    features: [PLAN_FEATURES.CUSTOMERS],
+  },
+  {
+    type: "link",
+    text: t("navbar.invoices"),
+    icon: <IconFileInvoice stroke={iconStroke} />,
+    path: "/dashboard/invoices",
+    scopes: [SCOPES.INVOICES],
+    features: [PLAN_FEATURES.INVOICES],
+  },
+  {
+    type: "group",
+    text: t("navbar.inventory"),
+    icon: <IconBuildingWarehouse stroke={iconStroke} />,
+    path: FEATURE_ROUTES.inventory.locations,
+    scopes: [SCOPES.INVENTORY, SCOPES.VIEW_INVENTORY, SCOPES.MANAGE_INVENTORY],
+    features: [PLAN_FEATURES.INVENTORY],
+    children: [
+      {
+        text: t("navbar.inventory_overview"),
+        path: "/dashboard/inventory",
+        scopes: [SCOPES.INVENTORY],
+        features: [PLAN_FEATURES.INVENTORY],
+      },
+      {
+        text: t("navbar.suppliers"),
+        path: FEATURE_ROUTES.inventory.suppliers,
+        scopes: [SCOPES.INVENTORY],
+        features: [PLAN_FEATURES.INVENTORY],
+      },
+      {
+        text: t("navbar.purchase_orders"),
+        path: FEATURE_ROUTES.inventory.purchaseOrders,
+        scopes: [SCOPES.INVENTORY],
+        features: [PLAN_FEATURES.INVENTORY],
+      },
+      {
+        text: t("navbar.stock_transfers"),
+        path: FEATURE_ROUTES.inventory.stockTransfers,
+        scopes: [SCOPES.INVENTORY],
+        features: [PLAN_FEATURES.INVENTORY],
+      },
+      {
+        text: t("navbar.locations"),
+        path: FEATURE_ROUTES.inventory.locations,
+        scopes: [SCOPES.INVENTORY],
+        features: [PLAN_FEATURES.INVENTORY],
+      },
+      {
+        text: t("navbar.stock_counts"),
+        path: FEATURE_ROUTES.inventory.stockCounts,
+        scopes: [SCOPES.INVENTORY],
+        features: [PLAN_FEATURES.INVENTORY],
+      },
+      {
+        text: t("navbar.wastage"),
+        path: FEATURE_ROUTES.inventory.wastage,
+        scopes: [SCOPES.INVENTORY],
+        features: [PLAN_FEATURES.INVENTORY],
+      },
+      {
+        text: t("navbar.recipe_cost"),
+        path: FEATURE_ROUTES.inventory.recipeCost,
+        scopes: [SCOPES.INVENTORY],
+        features: [PLAN_FEATURES.INVENTORY],
+      },
+      {
+        text: t("navbar.reorder"),
+        path: FEATURE_ROUTES.inventory.reorder,
+        scopes: [SCOPES.INVENTORY],
+        features: [PLAN_FEATURES.INVENTORY],
+      },
+    ],
+  },
+  {
+    type: "text",
+    text: t("navbar.back_office"),
+  },
+  {
+    type: "group",
+    text: t("navbar.billing"),
+    icon: <IconCoin stroke={iconStroke} />,
+    path: FEATURE_ROUTES.billing.discounts,
+    scopes: [SCOPES.POS, SCOPES.SETTINGS],
+    features: [PLAN_FEATURES.POS, PLAN_FEATURES.SETTINGS],
+    children: [
+      {
+        text: t("navbar.discounts"),
+        path: FEATURE_ROUTES.billing.discounts,
+        scopes: [SCOPES.POS],
+        features: [PLAN_FEATURES.POS],
+      },
+      {
+        text: t("navbar.coupons"),
+        path: FEATURE_ROUTES.billing.coupons,
+        scopes: [SCOPES.POS],
+        features: [PLAN_FEATURES.POS],
+      },
+      {
+        text: t("navbar.payment_methods"),
+        path: FEATURE_ROUTES.billing.paymentMethods,
+        scopes: [SCOPES.POS],
+        features: [PLAN_FEATURES.POS],
+      },
+      {
+        text: t("navbar.cash_session"),
+        path: FEATURE_ROUTES.billing.cashSession,
+        scopes: [SCOPES.POS],
+        features: [PLAN_FEATURES.POS],
+      },
+      {
+        text: t("navbar.shift"),
+        path: FEATURE_ROUTES.billing.shift,
+        scopes: [SCOPES.POS],
+        features: [PLAN_FEATURES.POS],
+      },
+      {
+        text: t("navbar.day_close"),
+        path: FEATURE_ROUTES.billing.dayClose,
+        scopes: [SCOPES.POS],
+        features: [PLAN_FEATURES.POS],
+      },
+      {
+        text: t("navbar.split_bill"),
+        path: FEATURE_ROUTES.billing.splitBill,
+        scopes: [SCOPES.POS],
+        features: [PLAN_FEATURES.POS],
+      },
+      {
+        text: t("navbar.refunds"),
+        path: FEATURE_ROUTES.billing.refunds,
+        scopes: [SCOPES.POS],
+        features: [PLAN_FEATURES.POS],
+      },
+      {
+        text: t("navbar.tips"),
+        path: FEATURE_ROUTES.billing.tips,
+        scopes: [SCOPES.POS],
+        features: [PLAN_FEATURES.POS],
+      },
+      {
+        text: t("navbar.gst_settings"),
+        path: FEATURE_ROUTES.billing.gstSettings,
+        scopes: [SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.SETTINGS],
+      },
+      {
+        text: t("navbar.number_policies"),
+        path: FEATURE_ROUTES.billing.numberPolicies,
+        scopes: [SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.SETTINGS],
+      },
+    ],
+  },
+  {
+    type: "group",
+    text: t("navbar.kitchen_printing"),
+    icon: <IconChefHat stroke={iconStroke} />,
+    path: FEATURE_ROUTES.kitchen.stations,
+    scopes: [SCOPES.KITCHEN, SCOPES.KITCHEN_DISPLAY, SCOPES.SETTINGS],
+    features: [PLAN_FEATURES.KITCHEN, PLAN_FEATURES.SETTINGS],
+    children: [
+      {
+        text: t("navbar.kitchen_stations"),
+        path: FEATURE_ROUTES.kitchen.stations,
+        scopes: [SCOPES.KITCHEN, SCOPES.KITCHEN_DISPLAY],
+        features: [PLAN_FEATURES.KITCHEN],
+      },
+      {
+        text: t("navbar.print_jobs"),
+        path: FEATURE_ROUTES.kitchen.printJobs,
+        scopes: [SCOPES.KITCHEN, SCOPES.SETTINGS, SCOPES.ORDERS],
+        features: [PLAN_FEATURES.KITCHEN, PLAN_FEATURES.SETTINGS],
+      },
+      {
+        text: t("navbar.print_templates"),
+        path: FEATURE_ROUTES.kitchen.printTemplates,
+        scopes: [SCOPES.SETTINGS, SCOPES.KITCHEN],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.KITCHEN],
+      },
+      {
+        text: t("navbar.printers"),
+        path: FEATURE_ROUTES.kitchen.printers,
+        scopes: [SCOPES.SETTINGS, SCOPES.KITCHEN],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.KITCHEN],
+      },
+      {
+        text: t("navbar.kds_settings"),
+        path: FEATURE_ROUTES.kitchen.kdsSettings,
+        scopes: [SCOPES.KITCHEN, SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.KITCHEN, PLAN_FEATURES.SETTINGS],
+      },
+    ],
+  },
+  {
+    type: "group",
+    text: t("navbar.workforce"),
+    icon: <IconUsersGroup stroke={iconStroke} />,
+    path: FEATURE_ROUTES.workforce.employees,
+    scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+    features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
+    children: [
+      {
+        text: t("navbar.employees"),
+        path: FEATURE_ROUTES.workforce.employees,
+        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
+      },
+      {
+        text: t("navbar.departments"),
+        path: FEATURE_ROUTES.workforce.departments,
+        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
+      },
+      {
+        text: t("navbar.attendance"),
+        path: FEATURE_ROUTES.workforce.attendance,
+        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
+      },
+      {
+        text: t("navbar.roster"),
+        path: FEATURE_ROUTES.workforce.roster,
+        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
+      },
+      {
+        text: t("navbar.holidays"),
+        path: FEATURE_ROUTES.workforce.holidays,
+        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
+      },
+      {
+        text: t("navbar.leave"),
+        path: FEATURE_ROUTES.workforce.leave,
+        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
+      },
+      {
+        text: t("navbar.leave_types"),
+        path: FEATURE_ROUTES.workforce.leaveTypes,
+        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
+      },
+      {
+        text: t("navbar.pay_profiles"),
+        path: FEATURE_ROUTES.workforce.payProfiles,
+        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
+      },
+      {
+        text: t("navbar.payroll"),
+        path: FEATURE_ROUTES.workforce.payroll,
+        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
+      },
+      {
+        text: t("navbar.labour_cost"),
+        path: FEATURE_ROUTES.workforce.labourCost,
+        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
+      },
+      {
+        text: t("navbar.tip_distribution"),
+        path: FEATURE_ROUTES.workforce.tipDistribution,
+        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
+      },
+    ],
+  },
+  {
+    type: "group",
+    text: t("navbar.dining"),
+    icon: <IconArmchair2 stroke={iconStroke} />,
+    path: FEATURE_ROUTES.dining.floors,
+    scopes: [SCOPES.SETTINGS, SCOPES.ORDERS, SCOPES.POS, SCOPES.RESERVATIONS, SCOPES.MEMBERSHIP],
+    features: [
+      PLAN_FEATURES.SETTINGS,
+      PLAN_FEATURES.ORDERS,
+      PLAN_FEATURES.POS,
+      PLAN_FEATURES.RESERVATIONS,
+      PLAN_FEATURES.MEMBERSHIP,
+    ],
+    children: [
+      {
+        text: t("navbar.floors"),
+        path: FEATURE_ROUTES.dining.floors,
+        scopes: [SCOPES.SETTINGS, SCOPES.ORDERS, SCOPES.POS],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.ORDERS, PLAN_FEATURES.POS],
+      },
+      {
+        text: t("navbar.floor_plan"),
+        path: FEATURE_ROUTES.dining.floorPlan,
+        scopes: [SCOPES.SETTINGS, SCOPES.ORDERS, SCOPES.POS],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.ORDERS, PLAN_FEATURES.POS],
+      },
+      {
+        text: t("navbar.table_map"),
+        path: FEATURE_ROUTES.dining.tableMap,
+        scopes: [SCOPES.SETTINGS, SCOPES.ORDERS, SCOPES.POS],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.ORDERS, PLAN_FEATURES.POS],
+      },
+      {
+        text: t("navbar.waitlist"),
+        path: FEATURE_ROUTES.dining.waitlist,
+        scopes: [SCOPES.RESERVATIONS, SCOPES.MANAGE_RESERVATIONS],
+        features: [PLAN_FEATURES.RESERVATIONS],
+      },
+      {
+        text: t("navbar.loyalty"),
+        path: FEATURE_ROUTES.dining.loyalty,
+        scopes: [SCOPES.MEMBERSHIP, SCOPES.CUSTOMERS],
+        features: [PLAN_FEATURES.MEMBERSHIP, PLAN_FEATURES.CUSTOMERS],
+      },
+      {
+        text: t("navbar.loyalty_members"),
+        path: FEATURE_ROUTES.dining.loyaltyMembers,
+        scopes: [SCOPES.MEMBERSHIP, SCOPES.CUSTOMERS],
+        features: [PLAN_FEATURES.MEMBERSHIP, PLAN_FEATURES.CUSTOMERS],
+      },
+      {
+        text: t("navbar.gift_cards"),
+        path: FEATURE_ROUTES.dining.giftCards,
+        scopes: [SCOPES.MEMBERSHIP, SCOPES.POS],
+        features: [PLAN_FEATURES.MEMBERSHIP, PLAN_FEATURES.POS],
+      },
+    ],
+  },
+  {
+    type: "group",
+    text: t("navbar.delivery"),
+    icon: <IconTruckDelivery stroke={iconStroke} />,
+    path: FEATURE_ROUTES.delivery.board,
+    scopes: [SCOPES.ORDERS, SCOPES.SETTINGS],
+    features: [PLAN_FEATURES.ORDERS, PLAN_FEATURES.SETTINGS],
+    children: [
+      {
+        text: t("navbar.delivery_board"),
+        path: FEATURE_ROUTES.delivery.board,
+        scopes: [SCOPES.ORDERS, SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.ORDERS, PLAN_FEATURES.SETTINGS],
+      },
+      {
+        text: t("navbar.delivery_zones"),
+        path: FEATURE_ROUTES.delivery.zones,
+        scopes: [SCOPES.ORDERS, SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.ORDERS, PLAN_FEATURES.SETTINGS],
+      },
+      {
+        text: t("navbar.couriers"),
+        path: FEATURE_ROUTES.delivery.couriers,
+        scopes: [SCOPES.ORDERS, SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.ORDERS, PLAN_FEATURES.SETTINGS],
+      },
+    ],
+  },
+  {
+    type: "group",
+    text: t("navbar.analytics"),
+    icon: <IconBellRinging stroke={iconStroke} />,
+    path: FEATURE_ROUTES.analytics.notifications,
+    scopes: [SCOPES.SETTINGS, SCOPES.REPORTS, SCOPES.CUSTOMERS],
+    features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS, PLAN_FEATURES.CUSTOMERS],
+    children: [
+      {
+        text: t("navbar.notifications"),
+        path: FEATURE_ROUTES.analytics.notifications,
+        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
+      },
+      {
+        text: t("navbar.notification_templates"),
+        path: FEATURE_ROUTES.analytics.notificationTemplates,
+        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
+      },
+      {
+        text: t("navbar.campaigns"),
+        path: FEATURE_ROUTES.analytics.campaigns,
+        scopes: [SCOPES.SETTINGS, SCOPES.CUSTOMERS],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.CUSTOMERS],
+      },
+      {
+        text: t("navbar.report_subscriptions"),
+        path: FEATURE_ROUTES.analytics.reportSubscriptions,
+        scopes: [SCOPES.REPORTS, SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.REPORTS, PLAN_FEATURES.SETTINGS],
+      },
+      {
+        text: t("navbar.ops_health"),
+        path: FEATURE_ROUTES.analytics.opsHealth,
+        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
+      },
+      {
+        text: t("navbar.integrations"),
+        path: FEATURE_ROUTES.analytics.integrations,
+        scopes: [SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.SETTINGS],
+      },
+    ],
+  },
+  {
+    type: "group",
+    text: t("navbar.platform"),
+    icon: <IconShieldCheck stroke={iconStroke} />,
+    path: FEATURE_ROUTES.core.outlets,
+    scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+    features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
+    children: [
+      {
+        text: t("navbar.outlets"),
+        path: FEATURE_ROUTES.core.outlets,
+        scopes: [SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.SETTINGS],
+      },
+      {
+        text: t("navbar.roles"),
+        path: FEATURE_ROUTES.core.roles,
+        scopes: [SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.SETTINGS],
+      },
+      {
+        text: t("navbar.feature_flags"),
+        path: FEATURE_ROUTES.core.featureFlags,
+        scopes: [SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.SETTINGS],
+      },
+      {
+        text: t("navbar.staff_invites"),
+        path: FEATURE_ROUTES.core.staffInvites,
+        scopes: [SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.SETTINGS],
+      },
+      {
+        text: t("navbar.audit_log"),
+        path: FEATURE_ROUTES.core.auditLog,
+        scopes: [SCOPES.REPORTS, SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.REPORTS, PLAN_FEATURES.SETTINGS],
+      },
+    ],
+  },
+  {
+    type: "link",
+    text: t("navbar.feedbacks"),
+    icon: <IconStars stroke={iconStroke} />,
+    path: "/dashboard/feedbacks",
+    scopes: [SCOPES.FEEDBACK],
+    features: [PLAN_FEATURES.FEEDBACK],
+  },
+  {
+    type: "link",
+    text: t("navbar.users"),
+    icon: <IconUsersGroup stroke={iconStroke} />,
+    path: "/dashboard/users",
+    scopes: [],
+    features: [PLAN_FEATURES.USER],
+  },
+  {
+    type: "link",
+    text: t("navbar.reports"),
+    icon: <IconChartArea stroke={iconStroke} />,
+    path: "/dashboard/reports",
+    scopes: [SCOPES.REPORTS],
+    features: [PLAN_FEATURES.REPORTS],
+  },
+  {
+    type: "link",
+    text: t("navbar.settings"),
+    icon: <IconSettings2 stroke={iconStroke} />,
+    path: "/dashboard/settings",
+    scopes: [SCOPES.SETTINGS],
+    features: [PLAN_FEATURES.SETTINGS],
+  },
+];
+
+/**
+ * `true` when the user may see the item.
+ *
+ * @param {{scopes?: string[], features?: string[]}} item
+ * @param {object} user
+ */
+export function canSeeItem(item, user) {
+  const { role: userRole, scope, planFeautures } = user || {};
+  const userScopes = scope?.split(",") || [];
+  const userPlanFeatures = Array.isArray(planFeautures)
+    ? planFeautures
+    : planFeautures?.split(",") || [];
+
+  const requiredFeatures = item.features || [];
+  if (requiredFeatures.length > 0 && !requiredFeatures.some((feature) => userPlanFeatures.includes(feature))) {
+    return false;
+  }
+
+  if (userRole === "admin") return true;
+
+  const requiredScopes = item.scopes || [];
+  if (requiredScopes.length === 0) return true;
+
+  return requiredScopes.some((itemScope) => userScopes.includes(itemScope));
+}
+
+/**
+ * Remove the items the user may not see.
+ *
+ * @param {Array<object>} items
+ * @param {object} user
+ * @returns {Array<object>}
+ */
+export function filterNavbarItems(items, user) {
+  return items
+    .filter((item) => {
+      if (item.type === "text") return true;
+      if (item.type === "group") {
+        const children = (item.children || []).filter((child) => canSeeItem(child, user));
+        return children.length > 0;
+      }
+      return canSeeItem(item, user);
+    })
+    .map((item) =>
+      item.type === "group"
+        ? { ...item, children: (item.children || []).filter((child) => canSeeItem(child, user)) }
+        : item
+    );
+}
+
+export default function Navbar() {
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const user = getUserDetailsInLocalStorage();
+  const { theme } = useTheme();
+  const [isNavbarCollapsed, setIsNavbarCollapsed] = useContext(NavbarContext);
+  const [openGroups, setOpenGroups] = useState({});
+  const [openFlyout, setOpenFlyout] = useState(null);
+
+  const navbarItems = filterNavbarItems(getNavbarItems(t), user);
+
+  /**
+   * A group is open when the user opened it, and by default when the screen
+   * that is displayed belongs to the group.
+   *
+   * @param {object} group
+   */
+  const isGroupOpen = (group) => {
+    if (openGroups[group.path] !== undefined) return openGroups[group.path];
+    return (group.children || []).some((child) => pathname.startsWith(child.path));
+  };
+
+  const toggleGroup = (group) => {
+    const next = !isGroupOpen(group);
+    setOpenGroups((current) => ({ ...current, [group.path]: next }));
+  };
+
+  const btnToggleNavbar = () => {
+    const isNavCollapsed = toggleNavbar();
+    if (isNavCollapsed) {
+      setIsNavbarCollapsed(true);
+    } else {
+      setIsNavbarCollapsed(false);
+    }
+  };
+
+  const isActive = (path) => pathname.includes(path);
+
+  if (isNavbarCollapsed) {
+    return (
+      <div className="flex flex-col items-start gap-4 h-screen px-5 py-6 overflow-y-auto fixed left-0 top-0 bg-restro-green-light">
+
+        <img src={theme === "dark" ? LogoDark : Logo} alt="logo" className="w-12 block mb-6" />
+        {navbarItems.filter(item => {
+          if (item.type === "text") return false;
+          return true;
+        }).map((item, index) => {
+          if (item.type === "text") {
+            return null;
+          }
+
+          if (item.type === "group") {
+            const isOpen = openFlyout === item.path;
+            return (
+              <div key={`${item.path}-${index}`} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setOpenFlyout(isOpen ? null : item.path)}
+                  aria-expanded={isOpen}
+                  aria-label={item.text}
+                  className={clsx(
+                    `w-12 h-12 flex items-center justify-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green motion-reduce:transition-none`,
+                    {
+                      "bg-restro-bg-hover-dark-mode font-medium text-white": theme === 'dark' && isActive(item.path),
+                      "bg-restro-border-green-light font-medium text-black": theme !== 'black' && isActive(item.path),
+                      "hover:bg-restro-bg-hover-dark-mode": theme === 'dark' && !isActive(item.path),
+                      "hover:bg-restro-border-green-light": theme !== 'black' && !isActive(item.path),
+                    }
+                  )}
+                >
+                  {React.cloneElement(item.icon, {
+                    className: clsx(
+                      "transition-colors text-current",
+                      {
+                        'text-white': theme === 'dark' && isActive(item.path),
+                        'text-black': theme !== 'black' && isActive(item.path),
+                      }
+                    ),
+                  })}
+                </button>
+
+                {isOpen ? (
+                  <div className="absolute left-14 top-0 z-50 w-56 rounded-2xl border border-restro-border-green bg-background p-2 shadow-xl">
+                    <p className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-restro-text">
+                      {item.text}
+                    </p>
+                    {item.children.map((child) => (
+                      <Link
+                        key={child.path}
+                        to={child.path}
+                        onClick={() => setOpenFlyout(null)}
+                        className={clsx(
+                          "block rounded-xl px-3 py-2 text-sm transition hover:bg-restro-bg-gray",
+                          isActive(child.path) ? "font-semibold text-restro-green" : "text-restro-text"
+                        )}
+                      >
+                        {child.text}
+                      </Link>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            );
+          }
+
+          return (
+            <Link
+              key={index}
+              className={clsx(
+                `w-12 h-12 flex items-center justify-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green motion-reduce:transition-none`,
+                {
+                  "bg-restro-bg-hover-dark-mode font-medium text-white": theme === 'dark' && pathname.includes(item.path),
+                  "bg-restro-border-green-light font-medium text-black": theme !== 'black' && pathname.includes(item.path),
+                  "hover:bg-restro-bg-hover-dark-mode": theme === 'dark' && !pathname.includes(item.path),
+                  "hover:bg-restro-border-green-light": theme !== 'black' && !pathname.includes(item.path),
+                }
+              )}
+              to={item.path}
+              aria-label={item.text}
+            >
+              {React.cloneElement(item.icon, {
+                className: clsx(
+                  "transition-colors text-current",
+                  {
+                    'text-white': theme === 'dark' && pathname.includes(item.path),
+                    'text-black': theme !== 'black' && pathname.includes(item.path),
+                  }
+                ),
+              })}
+            </Link>
+          );
+        })}
+
+        <button
+          onClick={btnToggleNavbar}
+          aria-label="Expand the navigation"
+          className="w-12 h-12 flex items-center justify-center rounded-full transitionborder border-restro-green-light hover:bg-restro-border-green text-restro-text focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+        >
+          <IconChevronRight stroke={iconStroke} />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative h-screen">
+      <div className="flex flex-col items-start gap-2 md:w-72  md:gap-3 h-screen px-5 py-6 overflow-y-auto fixed left-0 top-0 bg-restro-green-light">
+        <img src={theme === 'dark' ? LogoDark : Logo} alt="logo" className="block w-12 md:w-auto md:h-14 mb-2 md:mb-6" />
+
+        <div className="hidden md:flex items-center gap-2 w-full md:mb-6">
+          <img
+            src={AvatarImg}
+            alt="avatar"
+            className="md:w-12 md:h-12 rounded-full block"
+          />
+          <div>
+            <p className="font-medium">{user.name}</p>
+            <p className="text-xs text-gray-500">
+              {new String(user.role).toUpperCase()}
+              {user.designation && <span>, {user.designation}</span>}
+            </p>
+          </div>
+        </div>
+
+        {
+          navbarItems.map((item, index) => {
+            if (item.type == "text") {
+              return (
+                <p key={`section-${item.text}-${index}`} className="font-bold hidden md:block">
+                  {item.text}
+                </p>
+              );
+            }
+
+            if (item.type == "group") {
+              const isOpen = isGroupOpen(item);
+              const groupActive = isActive(item.path);
+
+              return (
+                <div key={`group-${item.path}-${index}`} className="w-full">
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(item)}
+                    aria-expanded={isOpen}
+                    aria-controls={`nav-group-${index}`}
+                    className={clsx(
+                      `w-12 h-12 md:w-full flex justify-center md:justify-normal items-center md:gap-1 md:px-4 md:py-3 rounded-full transition group focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green motion-reduce:transition-none`,
+                      {
+                        'bg-restro-border-green-light font-medium': theme !== 'black' && groupActive,
+                        'bg-restro-bg-hover-dark-mode font-medium text-white': theme === 'dark' && groupActive,
+                        'hover:bg-restro-bg-hover-dark-mode hover:text-white': theme === 'dark' && !groupActive,
+                        'hover:bg-restro-border-green-light': theme !== 'black' && !groupActive,
+                        'text-white': theme === 'dark' && !groupActive,
+                        'text-black': theme === 'dark' && groupActive,
+                        'text-restro-text-light-mode hover:text-black': theme !== 'black',
+                      }
+                    )}
+                  >
+                    {React.cloneElement(item.icon, {
+                      className: clsx(
+                        'transition-colors',
+                        {
+                          'text-white group-hover:text-white hover:text-white': theme === 'dark',
+                          'text-black': theme !== 'black',
+                        }
+                      ),
+                    })}
+                    <p
+                      className={clsx(
+                        'hidden md:block transition-colors',
+                        {
+                          'text-white group-hover:text-white hover:text-white': theme === 'dark',
+                          'text-gray-900 group-hover:text-black': theme !== 'black',
+                          'text-black': theme !== 'black' && groupActive,
+                        }
+                      )}
+                    >
+                      {item.text}
+                    </p>
+                    <IconChevronDown
+                      stroke={iconStroke}
+                      size={16}
+                      aria-hidden="true"
+                      className={clsx(
+                        "hidden md:block ml-auto transition-transform",
+                        isOpen && "rotate-180"
+                      )}
+                    />
+                  </button>
+
+                  <ul
+                    id={`nav-group-${index}`}
+                    hidden={!isOpen}
+                    className="hidden md:block mt-1 ml-4 border-l border-restro-border-green pl-2"
+                  >
+                    {item.children.map((child) => (
+                      <li key={child.path}>
+                        <Link
+                          to={child.path}
+                          className={clsx(
+                            "block rounded-lg px-3 py-2 text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green",
+                            isActive(child.path)
+                              ? theme === 'dark'
+                                ? "bg-restro-bg-hover-dark-mode font-semibold text-white"
+                                : "bg-restro-border-green-light font-semibold text-restro-green-dark"
+                              : theme === 'dark'
+                                ? "text-restro-text hover:bg-restro-bg-hover-dark-mode hover:text-white"
+                                : "text-restro-text hover:bg-restro-border-green-light hover:text-restro-green-dark"
+                          )}
+                        >
+                          {child.text}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            }
+
+            return (
+
+              <Link
+                key={index}
+                to={item.path}
+                className={clsx(
+                  `w-12 h-12 md:w-full flex justify-center md:justify-normal items-center md:gap-1 md:px-4 md:py-3 rounded-full transition group focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green motion-reduce:transition-none`,
+                  {
+                    'bg-restro-border-green-light font-medium': theme !== 'black' && pathname.includes(item.path),
+                    'bg-restro-bg-hover-dark-mode font-medium text-white': theme === 'dark' && pathname.includes(item.path),
+                    'hover:bg-restro-bg-hover-dark-mode hover:text-white': theme === 'dark' && !pathname.includes(item.path),
+                    'hover:bg-restro-border-green-light': theme !== 'black' && !pathname.includes(item.path),
+                    'text-white': theme === 'dark' && !pathname.includes(item.path),
+                    'text-black': theme === 'dark' && pathname.includes(item.path),
+                    'text-restro-text-light-mode hover:text-black': theme !== 'black',
+                  }
+                )}
+              >
+                {React.cloneElement(item.icon, {
+                  className: clsx(
+                    'transition-colors',
+                    {
+                      'text-white group-hover:text-white hover:text-white': theme === 'dark',
+                      'text-black': theme !== 'black',
+                    }
+                  ),
+                })}
+                <p
+                  className={clsx(
+                    'hidden md:block transition-colors',
+                    {
+                      'text-white group-hover:text-white hover:text-white': theme === 'dark',
+                      'text-gray-900 group-hover:text-black': theme !== 'black',
+                      'text-black': theme !== 'black' && pathname.includes(item.path),
+                    }
+                  )}
+                >
+                  {item.text}
+                </p>
+              </Link>
+
+            );
+          })
+        }
+      </div>
+
+      <button
+        onClick={btnToggleNavbar}
+        aria-label="Collapse the navigation"
+        className="w-9 h-9 hidden md:flex items-center justify-center rounded-full border transition bg-restro-green-light border-restro-border-green dark:bg-restro-gray hover:bg-gray-100 dark:hover:bg-restro-button-hover text-gray-500 fixed bottom-4 left-[17.5rem] -translate-x-1/2 focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+      >
+        <IconChevronLeft stroke={iconStroke} size={18} />
+      </button>
+    </div>
+  );
+}

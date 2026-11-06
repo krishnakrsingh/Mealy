@@ -1,0 +1,742 @@
+﻿import React, { Suspense, useEffect, useState } from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
+import { IconLoader2 } from "@tabler/icons-react";
+import PrivateRoute from "./helpers/PrivateRoute";
+import LoginPage from "./views/LoginPage";
+import DashboardLayout from "./views/DashboardLayout";
+import DashboardPage from "./views/DashboardPage";
+import POSPage from "./views/POSPage";
+import OrdersPage from "./views/OrdersPage";
+import KitchenPage from "./views/KitchenPage";
+import ReservationPage from "./views/ReservationPage";
+import CustomersPage from "./views/CustomersPage";
+import InvoicesPage from "./views/InvoicesPage";
+import UsersPage from "./views/UsersPage";
+import ReportsPage from "./views/ReportsPage";
+import SettingsPage from "./views/SettingsPage";
+import SettingDetailsPage from "./views/SettingsViews/SettingDetailsPage";
+import PrintSettingsPage from "./views/SettingsViews/PrintSettingsPage";
+import TablesSettingsPage from "./views/SettingsViews/TableSettingsPage";
+import MenuItemsSettingsPage from "./views/SettingsViews/MenuItemsSettingsPage";
+import TaxSetupPage from "./views/SettingsViews/TaxSetupPage";
+import PaymentTypesPage from "./views/SettingsViews/PaymentTypesPage";
+import DevicesPage from "./views/SettingsViews/DevicesPage";
+import ContactSupport from "./views/SettingsViews/ContactSupportPage";
+import CategoriesPage from "./views/SettingsViews/CategoriesPage";
+import MenuItemViewPage from "./views/SettingsViews/MenuItemViewPage";
+import { NavbarContext } from "./contexts/NavbarContext";
+import { getIsNavbarCollapsed } from "./helpers/NavbarSettings";
+import PrintReceiptPage from "./views/PrintReceiptPage";
+import PrintTokenPage from "./views/PrintTokenPage";
+import NoAccessPage from "./views/NoAccessPage";
+import ProfilePage from "./views/ProfilePage";
+import { SCOPES } from "./config/scopes";
+import ScopeProtectedRoute from "./helpers/ScopeProtectedRoute";
+import { SocketProvider } from "./contexts/SocketContext";
+import RegistrationPage from "./views/RegistrationPage";
+import ForgotPasswordPage from "./views/ForgotPasswordPage";
+import InActiveSubscriptionPage from "./views/InActiveSubscriptionPage";
+import PaymentSuccessPage from "./views/PaymentSuccessPage";
+import PaymentCancelledPage from "./views/PaymentCancelledPage";
+import ResetPasswordPage from "./views/ResetPasswordPage";
+import QRMenuPage from "./views/QRMenuPage";
+import SuperAdminProtectedRoute from "./helpers/SuperAdminProtectedRoute";
+import SuperAdminLoginPage from "./views/SuperAdmin/LoginPage";
+import SuperAdminDashboadLayout from "./views/SuperAdmin/SuperAdminDashboadLayout";
+import SuperAdminDashboardPage from "./views/SuperAdmin/SuperAdminDashboardPage";
+import SuperAdminContactSupportPage from "./views/SuperAdmin/SuperAdminContactSupportPage";
+import SuperAdminTenantsPage from "./views/SuperAdmin/SuperAdminTenantsPage";
+import SuperAdminReportsPage from "./views/SuperAdmin/SuperAdminReportsPage";
+import SuperAdminTenantSubscriptionHistoryPage from "./views/SuperAdmin/SuperAdminTenantSubscriptionHistoryPage";
+import CartPage from "./views/CartPage";
+import OrderSuccessPage from "./views/OrderSuccessPage";
+import OrderFailedPage from "./views/OrderFailedPage";
+import CustomersImportPage from "./views/CustomersImportPage";
+import FeedbackCollectPage from "./views/FeedbackCollectPage";
+import FeedbackCollectSuccessPage from "./views/FeedbackCollectSuccessPage";
+import FeedbackPage from "./views/FeedbackPage";
+import LanguagePage from "./views/LanguagePage";
+import InventoryPage from "./views/InventoryPage";
+import InventoryLogsPage from "./views/InventoryLogsPage";
+import InventoryDashboardPage from "./views/InventoryDashboard";
+import { ThemeProvider } from "./contexts/ThemeContext";
+import MyToaster from "./components/MyToaster";
+import SuperAdminPlansPage from "./views/SuperAdmin/SuperAdminPlansPage";
+import SuperAdminPlanDetails from "./views/SuperAdmin/SuperAdminPlanDetails";
+import SuperAdminPaymentGatewaysPage from "./views/SuperAdmin/SuperAdminPaymentGatewaysPage";
+import RefreshPage from "./views/RefreshPage";
+import { TenantCurrencyProvider } from "./helpers/TenantCurrencyProvider";
+import { FEATURE_ROUTES } from "./config/featureRoutes";
+
+/* -------------------------------------------------------------------------
+ * Feature areas â€” every screen is mounted from the index of its area.
+ *
+ * The screens are loaded on demand: the POS must start fast and none of the
+ * feature screens is needed for the first paint.
+ * ---------------------------------------------------------------------- */
+import {
+  OutletsPage,
+  RolesPage,
+  FeatureFlagsPage,
+  StaffInvitesPage,
+  AuditLogPage,
+  DiscountsPage,
+  CouponsPage,
+  PaymentMethodsPage,
+  CashSessionPage,
+  ShiftPage,
+  DayClosePage,
+  SplitBillPage,
+  RefundsPage,
+  GstSettingsPage,
+  NumberPoliciesPage,
+  TipsPage,
+  CoversPage,
+  DayCloseSettingsPage,
+  KitchenStationsPage,
+  PrintJobsPage,
+  PrintTemplatesPage,
+  KdsSettingsPage,
+  PrepStagesPage,
+  KitchenMessagesPage,
+  LabelDesignerPage,
+  LabelPrintPage,
+  PrintersManagerPage,
+  SuppliersPage,
+  PurchaseOrdersPage,
+  PurchaseOrderDetailPage,
+  GoodsReceiptPage,
+  StockTransfersPage,
+  LocationsPage,
+  WastagePage,
+  StockCountPage,
+  RecipeCostPage,
+  ReorderPage,
+  SerialNumbersPage,
+  ProductionPage,
+  BuffetPage,
+  BarCountPage,
+  KegsPage,
+  LiquorRegisterPage,
+  RequisitionsPage,
+  QuotationsPage,
+  QuotationComparePage,
+  CentralKitchenPage,
+  EmployeesPage,
+  EmployeeDetailPage,
+  DepartmentsPage,
+  AttendancePage,
+  RosterPage,
+  HolidaysPage,
+  LeavePage,
+  LeaveTypesPage,
+  PayProfilesPage,
+  PayrollRunsPage,
+  PayrollRunDetailPage,
+  LabourCostPage,
+  TipDistributionPage,
+  CommissionsPage,
+  ContractsPage,
+  ContractTemplatesPage,
+  FloorsPage,
+  FloorPlanPage,
+  TableMapPage,
+  WaitlistPage,
+  LoyaltyPage,
+  LoyaltyMembersPage,
+  GiftCardsPage,
+  DeliveryBoardPage,
+  DeliveryZonesPage,
+  CouriersPage,
+  PublicReservationPage,
+  PublicBookingPage,
+  TokenBoardPage,
+  QrSheetPage,
+  MarketplacePage,
+  DeliveryBannersPage,
+  NotificationsPage,
+  NotificationTemplatesPage,
+  CampaignsPage,
+  ReportSubscriptionsPage,
+  OpsHealthPage,
+  IntegrationsPage,
+  GuestOrderStatusPage,
+  GuestOrderHistoryPage,
+  GuestCheckoutPage,
+  /* --- accounting (B1) --- */
+  ChartOfAccountsPage,
+  JournalEntriesPage,
+  JournalEntryPage,
+  TrialBalancePage,
+  ProfitLossPage,
+  BalanceSheetPage,
+  CashFlowPage,
+  AgedReceivablesPage,
+  AgedPayablesPage,
+  PaymentEntriesPage,
+  BankAccountsPage,
+  BankReconciliationPage,
+  BudgetsPage,
+  FiscalYearsPage,
+  PeriodClosingPage,
+  ExpensesPage,
+  AccountingAuditPage,
+  AccountMappingPage,
+  /* --- payments & comms (B2) --- */
+  GatewaysPage,
+  PosProfilesPage,
+  PaymentMethodDiscountsPage,
+  EmailTemplatesPage,
+  EmailSettingsPage,
+  SocialPostsPage,
+  SocialIntegrationsPage,
+  /* --- data ops (B5) --- */
+  ImportPage,
+  ImportJobsPage,
+  ExportPage,
+  FileManagerPage,
+  TenantDataPage,
+  /* --- platform (B8) --- */
+  SetupWizardPage,
+  StorageUsagePage,
+  SupportPage,
+  SupportAccessPage,
+  AnnouncementsPage,
+  AgencyPage,
+  SecurityAlertsPage,
+  ClientErrorsPage,
+  TwoFactorPage,
+  AccountSwitcher,
+  CustomizerPage,
+  /* --- channels (B7) --- */
+  MenusPage,
+  MenuItemsMapPage,
+  BrandingPage,
+  KioskSettingsPage,
+  TakeawayBoardPage,
+  /* --- offline (B3) --- */
+  SyncStatusPage,
+  OfflineSalesPage,
+  ConflictQueuePage,
+  /* --- customer portal (B6) --- */
+  CustomerLoginPage,
+  CustomerRegisterPage,
+  CustomerVerifyPage,
+  CustomerPortalPage,
+  CustomerOrdersPage,
+  CustomerProfilePage,
+  CustomerLoyaltyPage,
+  CustomerGiftCardsPage,
+  CustomerDisplayPage,
+  /* --- AI (B4) --- */
+  AiAssistantPage,
+  AiReportPage,
+  AiImportPage,
+  AiRecipeImportPage,
+  AiProposalsPage,
+  AiUsagePage,
+  AiWarningsPage,
+  WaiterPage,
+  KioskPage,
+} from "./views/features/ui/lazyAreas";
+import {
+  GuestCallWaiterRoute,
+  PublicBookingRoute,
+  PublicReservationRoute,
+} from "./views/features/ui/PublicRoutes";
+
+/**
+ * The placeholder shown while a screen is being downloaded.
+ */
+const RouteFallback = () => (
+  <div
+    role="status"
+    aria-live="polite"
+    className="flex min-h-[40vh] w-full flex-col items-center justify-center gap-3 text-restro-text"
+  >
+    <IconLoader2 className="animate-spin text-restro-green" size={36} stroke={1.5} />
+    <span className="text-sm">Loadingâ€¦</span>
+  </div>
+);
+
+/**
+ * Wrap a screen into a suspense boundary, so that a lazily loaded screen
+ * never breaks the layout while it is being downloaded.
+ *
+ * @param {React.ReactNode} children
+ */
+const withSuspense = (children) => (
+  <Suspense fallback={<RouteFallback />}>{children}</Suspense>
+);
+
+/**
+ * A route that is protected by a set of scopes.
+ *
+ * @param {string[]} scopes
+ * @param {React.ReactNode} children
+ */
+const scoped = (scopes, children) => (
+  <ScopeProtectedRoute scopes={scopes}>{withSuspense(children)}</ScopeProtectedRoute>
+);
+
+export default function App() {
+  const [isNavbarCollapsed, setIsNavbarCollapsed] = useState(
+    getIsNavbarCollapsed()
+  );
+
+  return (
+    <SocketProvider>
+    <ThemeProvider>
+    <NavbarContext.Provider value={[isNavbarCollapsed, setIsNavbarCollapsed]}>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<LoginPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegistrationPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/print-receipt" element={<PrintReceiptPage />} />
+          <Route path="/print-token" element={<PrintTokenPage />} />
+          <Route path="/no-access" element={<NoAccessPage />} />
+          <Route path="/success" element={<PaymentSuccessPage />} />
+          <Route path="/cancelled-payment" element={<PaymentCancelledPage />} />
+          <Route path="/refresh" element={<RefreshPage/>} />
+
+          <Route path="/dashboard/inactive-subscription" element={<InActiveSubscriptionPage />} />
+
+          {/* ----------------------------------------------------------------
+           * Public â€” guest (QR) routes
+           * -------------------------------------------------------------- */}
+          <Route path={FEATURE_ROUTES.public.menu} element={<QRMenuPage />} />
+          <Route path={FEATURE_ROUTES.public.cart} element={<CartPage />} />
+          <Route path="/m/order-success" element={<OrderSuccessPage />} />
+          <Route path="/m/order-failed" element={<OrderFailedPage />} />
+
+          <Route path="/m/:qrcode/feedback" element={<FeedbackCollectPage />} />
+          <Route path="/m/:qrcode/feedback/success" element={<FeedbackCollectSuccessPage />} />
+
+          {/* guest order tracking, calling the waiter and self order checkout */}
+          <Route path={FEATURE_ROUTES.public.orderStatus} element={withSuspense(<GuestOrderStatusPage />)} />
+          <Route path={FEATURE_ROUTES.public.orderHistory} element={withSuspense(<GuestOrderHistoryPage />)} />
+          <Route path={FEATURE_ROUTES.public.callWaiter} element={withSuspense(<GuestCallWaiterRoute />)} />
+          <Route path={FEATURE_ROUTES.public.checkout} element={withSuspense(<GuestCheckoutPage />)} />
+
+          {/* public booking and reservation (guest facing links) */}
+          <Route path={FEATURE_ROUTES.public.booking} element={withSuspense(<PublicBookingRoute />)} />
+          <Route path={FEATURE_ROUTES.public.bookingIndex} element={withSuspense(<PublicBookingPage />)} />
+          <Route path={FEATURE_ROUTES.public.reservation} element={withSuspense(<PublicReservationRoute />)} />
+          <Route path={FEATURE_ROUTES.public.reservationIndex} element={withSuspense(<PublicReservationPage />)} />
+{/* --- Customer portal & display (B6) --- */}
+<Route path="/portal" element={withSuspense(<CustomerPortalPage />)} />
+<Route path="/portal/login" element={withSuspense(<CustomerLoginPage />)} />
+<Route path="/portal/register" element={withSuspense(<CustomerRegisterPage />)} />
+<Route path="/portal/verify" element={withSuspense(<CustomerVerifyPage />)} />
+<Route path="/portal/orders" element={withSuspense(<CustomerOrdersPage />)} />
+<Route path="/portal/profile" element={withSuspense(<CustomerProfilePage />)} />
+<Route path="/portal/loyalty" element={withSuspense(<CustomerLoyaltyPage />)} />
+<Route path="/portal/gift-cards" element={withSuspense(<CustomerGiftCardsPage />)} />
+<Route path="/display/:outletId" element={withSuspense(<CustomerDisplayPage />)} />
+<Route path="/display/:outletId/now-serving" element={withSuspense(<CustomerDisplayPage nowServing />)} />
+
+          {/* app routes */}
+          <Route
+            path="/dashboard"
+            element={
+              <PrivateRoute>
+                <TenantCurrencyProvider>
+                  <DashboardLayout />
+                </TenantCurrencyProvider>
+              </PrivateRoute>
+            }
+          >
+            <Route
+              path=""
+              element={
+                <ScopeProtectedRoute scopes={[SCOPES.DASHBOARD]}>
+                  <DashboardPage />
+                </ScopeProtectedRoute>
+              }
+            />
+            <Route
+              path="home"
+              element={
+                <ScopeProtectedRoute scopes={[SCOPES.DASHBOARD]}>
+                  <DashboardPage />
+                </ScopeProtectedRoute>
+              }
+            />
+            <Route path="profile" element={<ProfilePage />} />
+
+            <Route
+              path="pos"
+              element={
+                <ScopeProtectedRoute scopes={[SCOPES.POS]}>
+                  <POSPage />
+                </ScopeProtectedRoute>
+              }
+            />
+            <Route path="waiter" element={scoped([SCOPES.POS], <WaiterPage />)} />
+            <Route path="kiosk" element={scoped([SCOPES.POS], <KioskPage />)} />
+            <Route
+              path="orders"
+              element={
+                <ScopeProtectedRoute
+                  scopes={[
+                    SCOPES.POS,
+                    SCOPES.ORDERS,
+                    SCOPES.ORDER_STATUS,
+                    SCOPES.ORDER_STATUS_DISPLAY,
+                  ]}
+                >
+                  <OrdersPage />
+                </ScopeProtectedRoute>
+              }
+            />
+            <Route
+              path="kitchen"
+              element={
+                <ScopeProtectedRoute scopes={[SCOPES.KITCHEN, SCOPES.KITCHEN_DISPLAY]}>
+                  <KitchenPage />
+                </ScopeProtectedRoute>
+              }
+            />
+            <Route
+              path="reservation"
+              element={
+                <ScopeProtectedRoute
+                  scopes={[
+                    SCOPES.RESERVATIONS,
+                    SCOPES.VIEW_RESERVATIONS,
+                    SCOPES.MANAGE_RESERVATIONS,
+                  ]}
+                >
+                  <ReservationPage />
+                </ScopeProtectedRoute>
+              }
+            />
+            <Route
+              path="customers"
+              element={
+                <ScopeProtectedRoute
+                  scopes={[
+                    SCOPES.CUSTOMERS,
+                    SCOPES.VIEW_CUSTOMERS,
+                    SCOPES.MANAGE_CUSTOMERS,
+                  ]}
+                >
+                  <CustomersPage />
+                </ScopeProtectedRoute>
+              }
+            />
+            <Route
+              path="customers/import"
+              element={
+                <ScopeProtectedRoute
+                  scopes={[
+                    SCOPES.CUSTOMERS,
+                    SCOPES.VIEW_CUSTOMERS,
+                    SCOPES.MANAGE_CUSTOMERS,
+                  ]}
+                >
+                  <CustomersImportPage />
+                </ScopeProtectedRoute>
+              }
+            />
+            <Route
+              path="invoices"
+              element={
+                <ScopeProtectedRoute scopes={[SCOPES.INVOICES]}>
+                  <InvoicesPage />
+                </ScopeProtectedRoute>
+              }
+            />
+            <Route
+              path="inventory"
+              element={
+                <ScopeProtectedRoute scopes={[SCOPES.INVENTORY]}>
+                  <InventoryPage/>
+                </ScopeProtectedRoute>
+              }
+            />
+            <Route
+              path="inventory/dashboard"
+              element={
+                <ScopeProtectedRoute scopes={[SCOPES.INVENTORY]}>
+                  <InventoryDashboardPage/>
+                </ScopeProtectedRoute>
+              }
+            />
+            <Route
+              path="inventory/stock-movements"
+              element={
+                <ScopeProtectedRoute scopes={[SCOPES.INVENTORY]}>
+                  <InventoryLogsPage />
+                </ScopeProtectedRoute>
+              }
+            />
+            <Route path="users" element={<ScopeProtectedRoute scopes={[SCOPES.USER]}><UsersPage /></ScopeProtectedRoute>} />
+            <Route
+              path="reports"
+              element={
+                <ScopeProtectedRoute scopes={[SCOPES.REPORTS]}>
+                  <ReportsPage />
+                </ScopeProtectedRoute>
+              }
+            />
+            <Route
+              path="reports/:reportId"
+              element={
+                <ScopeProtectedRoute scopes={[SCOPES.REPORTS]}>
+                  <ReportsPage />
+                </ScopeProtectedRoute>
+              }
+            />
+
+            <Route
+              path="feedbacks"
+              element={
+                <ScopeProtectedRoute scopes={[SCOPES.FEEDBACK]}>
+                  <FeedbackPage />
+                </ScopeProtectedRoute>
+              }
+            />
+
+            <Route path="devices" element={<DevicesPage />} />
+            <Route path="contact-support" element={<ContactSupport />} />
+            <Route path="language" element={<LanguagePage />} />
+
+            {/* ----------------------------------------------------------------
+             * Core platform
+             * -------------------------------------------------------------- */}
+            <Route path="outlets" element={scoped([SCOPES.SETTINGS], <OutletsPage />)} />
+            <Route path="roles" element={scoped([SCOPES.SETTINGS], <RolesPage />)} />
+            <Route path="feature-flags" element={scoped([SCOPES.SETTINGS], <FeatureFlagsPage />)} />
+            <Route path="staff-invites" element={scoped([SCOPES.SETTINGS], <StaffInvitesPage />)} />
+            <Route path="audit-log" element={scoped([SCOPES.REPORTS, SCOPES.SETTINGS], <AuditLogPage />)} />
+
+            {/* ----------------------------------------------------------------
+             * Billing, discounts and payments
+             * -------------------------------------------------------------- */}
+            <Route path="billing/discounts" element={scoped([SCOPES.POS], <DiscountsPage />)} />
+            <Route path="billing/coupons" element={scoped([SCOPES.POS], <CouponsPage />)} />
+            <Route path="billing/payment-methods" element={scoped([SCOPES.POS], <PaymentMethodsPage />)} />
+            <Route path="billing/cash-session" element={scoped([SCOPES.POS], <CashSessionPage />)} />
+            <Route path="billing/shifts" element={scoped([SCOPES.POS], <ShiftPage />)} />
+            <Route path="billing/day-close" element={scoped([SCOPES.POS], <DayClosePage />)} />
+            <Route path="billing/split-bill" element={scoped([SCOPES.POS], <SplitBillPage />)} />
+            <Route path="billing/refunds" element={scoped([SCOPES.POS], <RefundsPage />)} />
+            <Route path="billing/tips" element={scoped([SCOPES.POS], <TipsPage />)} />
+            <Route path="billing/gst" element={scoped([SCOPES.SETTINGS], <GstSettingsPage />)} />
+            <Route path="billing/number-policies" element={scoped([SCOPES.SETTINGS], <NumberPoliciesPage />)} />
+            <Route path="billing/covers" element={scoped([SCOPES.POS], <CoversPage />)} />
+            <Route path="billing/day-close-settings" element={scoped([SCOPES.SETTINGS], <DayCloseSettingsPage />)} />
+
+            {/* ----------------------------------------------------------------
+             * Kitchen, KDS and printing
+             * -------------------------------------------------------------- */}
+            <Route path="kitchen/stations" element={scoped([SCOPES.KITCHEN, SCOPES.KITCHEN_DISPLAY], <KitchenStationsPage />)} />
+            <Route path="kitchen/print-jobs" element={scoped([SCOPES.KITCHEN, SCOPES.SETTINGS, SCOPES.ORDERS], <PrintJobsPage />)} />
+            <Route path="kitchen/print-templates" element={scoped([SCOPES.SETTINGS, SCOPES.KITCHEN], <PrintTemplatesPage />)} />
+            <Route path="kitchen/kds-settings" element={scoped([SCOPES.KITCHEN, SCOPES.SETTINGS], <KdsSettingsPage />)} />
+            <Route path="kitchen/printers" element={scoped([SCOPES.SETTINGS, SCOPES.KITCHEN], <PrintersManagerPage />)} />
+            <Route path="kitchen/prep-stages" element={scoped([SCOPES.KITCHEN, SCOPES.SETTINGS], <PrepStagesPage />)} />
+            <Route path="kitchen/messages" element={scoped([SCOPES.KITCHEN, SCOPES.ORDERS, SCOPES.POS], <KitchenMessagesPage />)} />
+            <Route path="kitchen/label-designer" element={scoped([SCOPES.SETTINGS, SCOPES.KITCHEN, SCOPES.INVENTORY], <LabelDesignerPage />)} />
+            <Route path="kitchen/label-print" element={scoped([SCOPES.INVENTORY, SCOPES.SETTINGS], <LabelPrintPage />)} />
+
+            {/* ----------------------------------------------------------------
+             * Inventory and procurement
+             * -------------------------------------------------------------- */}
+            <Route path="inventory/suppliers" element={scoped([SCOPES.INVENTORY], <SuppliersPage />)} />
+            <Route path="inventory/purchase-orders" element={scoped([SCOPES.INVENTORY], <PurchaseOrdersPage />)} />
+            <Route path="inventory/purchase-orders/:id" element={scoped([SCOPES.INVENTORY], <PurchaseOrderDetailPage />)} />
+            <Route path="inventory/goods-receipt/:id" element={scoped([SCOPES.INVENTORY], <GoodsReceiptPage />)} />
+            <Route path="inventory/stock-transfers" element={scoped([SCOPES.INVENTORY], <StockTransfersPage />)} />
+            <Route path="inventory/locations" element={scoped([SCOPES.INVENTORY], <LocationsPage />)} />
+            <Route path="inventory/wastage" element={scoped([SCOPES.INVENTORY], <WastagePage />)} />
+            <Route path="inventory/stock-counts" element={scoped([SCOPES.INVENTORY], <StockCountPage />)} />
+            <Route path="inventory/recipe-cost" element={scoped([SCOPES.INVENTORY], <RecipeCostPage />)} />
+            <Route path="inventory/reorder" element={scoped([SCOPES.INVENTORY], <ReorderPage />)} />
+            <Route path="inventory/serials" element={scoped([SCOPES.INVENTORY], <SerialNumbersPage />)} />
+            <Route path="inventory/production" element={scoped([SCOPES.INVENTORY], <ProductionPage />)} />
+            <Route path="inventory/buffet" element={scoped([SCOPES.INVENTORY], <BuffetPage />)} />
+            <Route path="inventory/bar-count" element={scoped([SCOPES.INVENTORY], <BarCountPage />)} />
+            <Route path="inventory/kegs" element={scoped([SCOPES.INVENTORY], <KegsPage />)} />
+            <Route path="inventory/liquor-register" element={scoped([SCOPES.INVENTORY, SCOPES.REPORTS], <LiquorRegisterPage />)} />
+            <Route path="inventory/requisitions" element={scoped([SCOPES.INVENTORY], <RequisitionsPage />)} />
+            <Route path="inventory/quotations" element={scoped([SCOPES.INVENTORY], <QuotationsPage />)} />
+            <Route path="inventory/quotation-compare" element={scoped([SCOPES.INVENTORY], <QuotationComparePage />)} />
+            <Route path="inventory/central-kitchen" element={scoped([SCOPES.INVENTORY], <CentralKitchenPage />)} />
+
+            {/* ----------------------------------------------------------------
+             * Workforce
+             * -------------------------------------------------------------- */}
+            <Route path="workforce/employees" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <EmployeesPage />)} />
+            <Route path="workforce/employees/:id" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <EmployeeDetailPage />)} />
+            <Route path="workforce/departments" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <DepartmentsPage />)} />
+            <Route path="workforce/attendance" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <AttendancePage />)} />
+            <Route path="workforce/roster" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <RosterPage />)} />
+            <Route path="workforce/holidays" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <HolidaysPage />)} />
+            <Route path="workforce/leave" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <LeavePage />)} />
+            <Route path="workforce/leave-types" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <LeaveTypesPage />)} />
+            <Route path="workforce/pay-profiles" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <PayProfilesPage />)} />
+            <Route path="workforce/payroll" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <PayrollRunsPage />)} />
+            <Route path="workforce/payroll/:id" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <PayrollRunDetailPage />)} />
+            <Route path="workforce/labour-cost" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <LabourCostPage />)} />
+            <Route path="workforce/tip-distribution" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <TipDistributionPage />)} />
+            <Route path="workforce/commissions" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <CommissionsPage />)} />
+            <Route path="workforce/contracts" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <ContractsPage />)} />
+            <Route path="workforce/contract-templates" element={scoped([SCOPES.SETTINGS], <ContractTemplatesPage />)} />
+
+            {/* ----------------------------------------------------------------
+             * Dining
+             * -------------------------------------------------------------- */}
+            <Route path="dining/floors" element={scoped([SCOPES.SETTINGS, SCOPES.ORDERS, SCOPES.POS], <FloorsPage />)} />
+            <Route path="dining/floor-plan" element={scoped([SCOPES.SETTINGS, SCOPES.ORDERS, SCOPES.POS], <FloorPlanPage />)} />
+            <Route path="dining/table-map" element={scoped([SCOPES.SETTINGS, SCOPES.ORDERS, SCOPES.POS], <TableMapPage />)} />
+            <Route path="dining/waitlist" element={scoped([SCOPES.RESERVATIONS, SCOPES.MANAGE_RESERVATIONS], <WaitlistPage />)} />
+            <Route path="dining/loyalty" element={scoped([SCOPES.MEMBERSHIP, SCOPES.CUSTOMERS], <LoyaltyPage />)} />
+            <Route path="dining/loyalty/members" element={scoped([SCOPES.MEMBERSHIP, SCOPES.CUSTOMERS], <LoyaltyMembersPage />)} />
+            <Route path="dining/gift-cards" element={scoped([SCOPES.MEMBERSHIP, SCOPES.POS], <GiftCardsPage />)} />
+            <Route path="dining/token-board" element={scoped([SCOPES.ORDERS, SCOPES.POS], <TokenBoardPage />)} />
+            <Route path="dining/qr-sheet" element={scoped([SCOPES.SETTINGS], <QrSheetPage />)} />
+
+            {/* delivery */}
+            <Route path="delivery/board" element={scoped([SCOPES.ORDERS, SCOPES.SETTINGS], <DeliveryBoardPage />)} />
+            <Route path="delivery/zones" element={scoped([SCOPES.ORDERS, SCOPES.SETTINGS], <DeliveryZonesPage />)} />
+            <Route path="delivery/couriers" element={scoped([SCOPES.ORDERS, SCOPES.SETTINGS], <CouriersPage />)} />
+            <Route path="delivery/marketplace" element={scoped([SCOPES.SETTINGS, SCOPES.ORDERS], <MarketplacePage />)} />
+            <Route path="delivery/banners" element={scoped([SCOPES.SETTINGS], <DeliveryBannersPage />)} />
+
+            {/* ----------------------------------------------------------------
+             * Analytics and automation
+             * -------------------------------------------------------------- */}
+            <Route path="analytics/notifications" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <NotificationsPage />)} />
+            <Route path="analytics/notification-templates" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <NotificationTemplatesPage />)} />
+            <Route path="analytics/campaigns" element={scoped([SCOPES.SETTINGS, SCOPES.CUSTOMERS], <CampaignsPage />)} />
+            <Route path="analytics/report-subscriptions" element={scoped([SCOPES.REPORTS, SCOPES.SETTINGS], <ReportSubscriptionsPage />)} />
+            <Route path="analytics/ops-health" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <OpsHealthPage />)} />
+            <Route path="analytics/integrations" element={scoped([SCOPES.SETTINGS], <IntegrationsPage />)} />
+{/* --- Accounting (B1) --- */}
+<Route path="accounting/chart-of-accounts" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <ChartOfAccountsPage />)} />
+<Route path="accounting/journal-entries" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <JournalEntriesPage />)} />
+<Route path="accounting/journal-entries/:id" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <JournalEntryPage />)} />
+<Route path="accounting/trial-balance" element={scoped([SCOPES.REPORTS], <TrialBalancePage />)} />
+<Route path="accounting/profit-loss" element={scoped([SCOPES.REPORTS], <ProfitLossPage />)} />
+<Route path="accounting/balance-sheet" element={scoped([SCOPES.REPORTS], <BalanceSheetPage />)} />
+<Route path="accounting/cash-flow" element={scoped([SCOPES.REPORTS], <CashFlowPage />)} />
+<Route path="accounting/aged-receivables" element={scoped([SCOPES.REPORTS], <AgedReceivablesPage />)} />
+<Route path="accounting/aged-payables" element={scoped([SCOPES.REPORTS], <AgedPayablesPage />)} />
+<Route path="accounting/payment-entries" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <PaymentEntriesPage />)} />
+<Route path="accounting/bank-accounts" element={scoped([SCOPES.SETTINGS], <BankAccountsPage />)} />
+<Route path="accounting/bank-reconciliation" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <BankReconciliationPage />)} />
+<Route path="accounting/budgets" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <BudgetsPage />)} />
+<Route path="accounting/fiscal-years" element={scoped([SCOPES.SETTINGS], <FiscalYearsPage />)} />
+<Route path="accounting/period-closing" element={scoped([SCOPES.SETTINGS], <PeriodClosingPage />)} />
+<Route path="accounting/expenses" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <ExpensesPage />)} />
+            <Route path="accounting/audit" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <AccountingAuditPage />)} />
+            <Route path="accounting/account-mapping" element={scoped([SCOPES.SETTINGS], <AccountMappingPage />)} />
+{/* --- Payments & communications (B2) --- */}
+<Route path="payments/gateways" element={scoped([SCOPES.SETTINGS], <GatewaysPage />)} />
+<Route path="payments/pos-profiles" element={scoped([SCOPES.SETTINGS, SCOPES.POS], <PosProfilesPage />)} />
+<Route path="payments/payment-method-discounts" element={scoped([SCOPES.SETTINGS, SCOPES.POS], <PaymentMethodDiscountsPage />)} />
+<Route path="payments/email-templates" element={scoped([SCOPES.SETTINGS], <EmailTemplatesPage />)} />
+<Route path="payments/email-settings" element={scoped([SCOPES.SETTINGS], <EmailSettingsPage />)} />
+<Route path="payments/social-posts" element={scoped([SCOPES.SETTINGS], <SocialPostsPage />)} />
+<Route path="payments/social-integrations" element={scoped([SCOPES.SETTINGS], <SocialIntegrationsPage />)} />
+{/* --- Data operations (B5) --- */}
+<Route path="dataops/import" element={scoped([SCOPES.SETTINGS], <ImportPage />)} />
+<Route path="dataops/import-jobs" element={scoped([SCOPES.SETTINGS], <ImportJobsPage />)} />
+<Route path="dataops/export" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <ExportPage />)} />
+<Route path="dataops/files" element={scoped([SCOPES.SETTINGS], <FileManagerPage />)} />
+<Route path="dataops/tenant-data" element={scoped([SCOPES.SETTINGS], <TenantDataPage />)} />
+{/* --- Platform (B8) --- */}
+<Route path="platform/setup-wizard" element={scoped([SCOPES.SETTINGS], <SetupWizardPage />)} />
+<Route path="platform/storage" element={scoped([SCOPES.SETTINGS], <StorageUsagePage />)} />
+<Route path="platform/support" element={<SupportPage />} />
+<Route path="platform/support-access" element={scoped([SCOPES.SETTINGS], <SupportAccessPage />)} />
+<Route path="platform/announcements" element={scoped([SCOPES.SETTINGS], <AnnouncementsPage />)} />
+<Route path="platform/agency" element={scoped([SCOPES.SETTINGS], <AgencyPage />)} />
+<Route path="platform/security-alerts" element={scoped([SCOPES.SETTINGS], <SecurityAlertsPage />)} />
+<Route path="platform/client-errors" element={scoped([SCOPES.SETTINGS], <ClientErrorsPage />)} />
+<Route path="platform/two-factor" element={<TwoFactorPage />} />
+<Route path="platform/customizer" element={scoped([SCOPES.SETTINGS], <CustomizerPage />)} />
+{/* --- Channels (B7) --- */}
+<Route path="channels/menus" element={scoped([SCOPES.SETTINGS], <MenusPage />)} />
+<Route path="channels/menu-items" element={scoped([SCOPES.SETTINGS], <MenuItemsMapPage />)} />
+<Route path="channels/branding" element={scoped([SCOPES.SETTINGS], <BrandingPage />)} />
+<Route path="channels/kiosk-settings" element={scoped([SCOPES.SETTINGS], <KioskSettingsPage />)} />
+<Route path="channels/takeaway" element={scoped([SCOPES.ORDERS, SCOPES.POS], <TakeawayBoardPage />)} />
+{/* --- Offline & sync (B3) --- */}
+<Route path="offline/sync-status" element={scoped([SCOPES.POS, SCOPES.SETTINGS], <SyncStatusPage />)} />
+<Route path="offline/sales" element={scoped([SCOPES.POS], <OfflineSalesPage />)} />
+<Route path="offline/conflicts" element={scoped([SCOPES.POS, SCOPES.SETTINGS], <ConflictQueuePage />)} />
+{/* --- AI (B4) --- */}
+<Route path="ai/assistant" element={scoped([SCOPES.DASHBOARD, SCOPES.REPORTS, SCOPES.SETTINGS], <AiAssistantPage />)} />
+<Route path="ai/import" element={scoped([SCOPES.SETTINGS, SCOPES.INVENTORY], <AiImportPage />)} />
+<Route path="ai/recipe-import" element={scoped([SCOPES.SETTINGS, SCOPES.INVENTORY], <AiRecipeImportPage />)} />
+<Route path="ai/proposals" element={scoped([SCOPES.SETTINGS], <AiProposalsPage />)} />
+<Route path="ai/usage" element={scoped([SCOPES.SETTINGS], <AiUsagePage />)} />
+<Route path="ai/warnings" element={scoped([SCOPES.REPORTS, SCOPES.SETTINGS], <AiWarningsPage />)} />
+            <Route path="ai/report" element={scoped([SCOPES.REPORTS, SCOPES.SETTINGS], <AiReportPage />)} />
+
+            <Route
+              path="settings"
+              element={
+                <ScopeProtectedRoute scopes={[SCOPES.SETTINGS]}>
+                  <SettingsPage />
+                </ScopeProtectedRoute>
+              }
+            >
+              <Route path="" element={<SettingDetailsPage />} />
+              <Route path="details" element={<SettingDetailsPage />} />
+              <Route path="print-settings" element={<PrintSettingsPage />} />
+              <Route path="tables" element={<TablesSettingsPage />} />
+              <Route path="menu-items" element={<MenuItemsSettingsPage />} />
+              <Route path="menu-items/:id" element={<MenuItemViewPage />} />
+              <Route
+                path="menu-items/categories"
+                element={<CategoriesPage />}
+              />
+              <Route path="tax-setup" element={<TaxSetupPage />} />
+              <Route path="payment-types" element={<PaymentTypesPage />} />
+              <Route path="devices" element={<DevicesPage />} />
+              <Route path="contact-support" element={<ContactSupport />} />
+            </Route>
+          </Route>
+          {/* app routes */}
+
+
+          {/* superadmin routes */}
+          <Route path="/superadmin" element={<SuperAdminLoginPage />} />
+          <Route path="/superadmin/login" element={<SuperAdminLoginPage />} />
+          <Route path="/superadmin/dashboard" element={<PrivateRoute><SuperAdminDashboadLayout/></PrivateRoute>}>
+            <Route path="" element={<SuperAdminProtectedRoute><SuperAdminDashboardPage /></SuperAdminProtectedRoute>} />
+            <Route path="home" element={<SuperAdminProtectedRoute><SuperAdminDashboardPage /></SuperAdminProtectedRoute>} />
+            <Route path="plans" element={<SuperAdminProtectedRoute><SuperAdminPlansPage /></SuperAdminProtectedRoute>} />
+            <Route path="payment-gateways" element={<SuperAdminProtectedRoute><SuperAdminPaymentGatewaysPage /></SuperAdminProtectedRoute>} />
+            <Route path="tenants" element={<SuperAdminProtectedRoute><SuperAdminTenantsPage /></SuperAdminProtectedRoute>} />
+            <Route path="tenants/:id/subscription-history" element={<SuperAdminProtectedRoute><SuperAdminTenantSubscriptionHistoryPage /></SuperAdminProtectedRoute>} />
+            <Route path="plans/:id" element={<SuperAdminProtectedRoute><SuperAdminPlanDetails /></SuperAdminProtectedRoute>} />
+            <Route path="reports" element={<SuperAdminProtectedRoute><SuperAdminReportsPage /></SuperAdminProtectedRoute>} />
+            <Route path="contact-support" element={<SuperAdminProtectedRoute><SuperAdminContactSupportPage /></SuperAdminProtectedRoute>} />
+            <Route path="language" element={<LanguagePage />} />
+          </Route>
+          {/* superadmin routes */}
+
+
+        </Routes>
+        {/* <Toaster  /> */}
+        <MyToaster />
+      </BrowserRouter>
+    </NavbarContext.Provider>
+    </ThemeProvider>
+    </SocketProvider>
+  );
+}
+
+
+
+
+

@@ -1,0 +1,19 @@
+# Deployment secrets
+.env
+.env.*
+!.env.example
+backup-offsite.env
+
+# Local database dumps produced by the container
+db_data/
+backups/
+
+# Logs and editor noise
+*.log
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# Local database dumps produced by the container
+db_data/

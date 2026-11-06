@@ -1,0 +1,197 @@
+const fs = require("node:fs");
+const { CONFIG } = require("./index")
+
+const mySqlPromise = require("mysql2/promise");
+const { AsyncLocalStorage } = require("node:async_hooks");
+
+const DEFAULT_MYSQL_PORT = 3306;
+
+/**
+ * Normalise the TLS mode.
+ *
+ *   verify  (default) — encrypted and the server certificate is checked
+ *                       against the system trust store or `DB_SSL_CA`.
+ *   require           — encrypted, certificate not verified. Only for a
+ *                       private network whose database uses a self-signed
+ *                       certificate (the bundled compose stack).
+ *   disable           — no TLS. Local development only.
+ *
+ * @param {string|undefined} raw
+ * @returns {"verify"|"require"|"disable"}
+ */
+function normaliseSslMode(raw) {
+  const value = String(raw === undefined || raw === null ? "" : raw).trim().toLowerCase();
+  if (["", "verify", "verify-full", "verify-identity", "on", "true", "1", "yes"].includes(value)) {
+    return "verify";
+  }
+  if (["require", "required", "no-verify", "insecure"].includes(value)) {
+    return "require";
+  }
+  if (["disable", "disabled", "off", "false", "0", "no"].includes(value)) {
+    return "disable";
+  }
+  throw new Error(`Unknown DB_SSL_MODE "${raw}". Use verify, require or disable.`);
+}
+
+/**
+ * Read a trust anchor from either a PEM string or a file path.
+ * @param {string} value
+ * @returns {string}
+ */
+function readCertificate(value) {
+  const text = String(value || "").trim();
+  if (!text) return "";
+  if (text.includes("BEGIN CERTIFICATE")) return text;
+  return fs.readFileSync(text, "utf8");
+}
+
+/**
+ * Build the mysql2 pool options from a connection URL.
+ *
+ * Everything security-relevant is explicit: stacked statements are off, the
+ * TLS mode is a documented switch instead of a hardcoded query parameter, and
+ * the invalid `acquireTimeout` option is gone.
+ *
+ * @param {string} databaseUrl
+ * @param {NodeJS.ProcessEnv} [env]
+ * @returns {object}
+ */
+function buildPoolConfig(databaseUrl, env = process.env) {
+  if (!databaseUrl) {
+    throw new Error("DATABASE_URL is not set; cannot create the MySQL pool");
+  }
+
+  const url = new URL(databaseUrl);
+  if (url.protocol !== "mysql:" && url.protocol !== "mysql2:") {
+    throw new Error(`DATABASE_URL must use the mysql:// scheme (got ${url.protocol})`);
+  }
+
+  const database = decodeURIComponent(url.pathname.replace(/^\/+/, ""));
+  if (!database) {
+    throw new Error("DATABASE_URL must name a database");
+  }
+
+  const config = {
+    host: url.hostname,
+    port: url.port ? Number(url.port) : DEFAULT_MYSQL_PORT,
+    user: decodeURIComponent(url.username),
+    password: decodeURIComponent(url.password),
+    database,
+    multipleStatements: false,
+    dateStrings: false,
+    waitForConnections: true,
+    connectionLimit: Number(env.DB_POOL_SIZE) || 99,
+    enableKeepAlive: true,
+    keepAliveInitialDelay: 10000,
+    connectTimeout: Number(env.DB_CONNECT_TIMEOUT) || 10000,
+  };
+
+  // Keep harmless URL parameters (charset, timezone) that callers already use.
+  for (const [key, value] of url.searchParams) {
+    if (["charset", "timezone"].includes(key)) config[key] = value;
+  }
+
+  const mode = normaliseSslMode(env.DB_SSL_MODE === undefined ? env.DB_SSL : env.DB_SSL_MODE);
+  if (mode === "disable") {
+    config.ssl = undefined;
+  } else {
+    const ca = readCertificate(env.DB_SSL_CA);
+    config.ssl = { rejectUnauthorized: mode === "verify", ...(ca ? { ca } : {}) };
+  }
+
+  return config;
+}
+
+let pool = null;
+
+/**
+ * Create the pool on first use. Keeping it lazy means importing this module
+ * (for the tenant context, or in a test) does not require a live database.
+ * @returns {import("mysql2/promise").Pool}
+ */
+function getPool() {
+  if (!pool) {
+    pool = mySqlPromise.createPool(buildPoolConfig(CONFIG.DATABASE_URL, process.env));
+    console.log(`DB Pool Created.`);
+  }
+  return pool;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Per-request tenant context                                                 */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * `AsyncLocalStorage` keeps the tenant bound to the asynchronous execution
+ * context of the request that owns it, so two concurrent requests can never see
+ * each other's tenant — a module-level variable would race.
+ *
+ * Tenant isolation itself is enforced by the `tenant_id` predicate on every
+ * tenant-owned query. This context is the place to hang request-scoped tenant
+ * metadata (audit logs, diagnostics); it is not a security boundary on its own.
+ * MySQL has no row-level security, and views cannot read session variables
+ * (ER_VIEW_SELECT_VARIABLE), so there is deliberately no "RLS views" layer.
+ */
+const tenantStorage = new AsyncLocalStorage();
+
+/**
+ * Run `fn` with the given tenant bound to the async context.
+ * @param {number|null|undefined} tenantId
+ * @param {Function} fn
+ */
+function runWithTenantContext(tenantId, fn) {
+  const normalised =
+    tenantId === null || tenantId === undefined ? null : Number(tenantId);
+  return tenantStorage.run({ tenantId: Number.isFinite(normalised) ? normalised : null }, fn);
+}
+
+/**
+ * The tenant bound to the current async context (or null).
+ * @returns {number|null}
+ */
+function getTenantContext() {
+  const store = tenantStorage.getStore();
+  return store && store.tenantId !== null && store.tenantId !== undefined
+    ? store.tenantId
+    : null;
+}
+
+/**
+ * Test seam.
+ *
+ * When a factory is installed the pool hands out the connection it returns
+ * instead of a real MySQL connection. This lets the integration tests boot the
+ * real Express app without a database. It is inert in production: the
+ * variable is never set, so the behaviour is unchanged.
+ */
+let connectionFactory = null;
+
+/**
+ * Install (or clear) the connection factory used by the tests.
+ * @param {(() => Promise<object>)|null} factory
+ */
+exports.setConnectionFactory = (factory) => {
+  connectionFactory = factory || null;
+};
+
+exports.getMySqlPromiseConnection = async () => {
+  let conn;
+  if (connectionFactory) {
+    conn = await connectionFactory();
+  } else {
+    try {
+      conn = await getPool().getConnection();
+    } catch (error) {
+      console.error("Pool Connection Error: =======>");
+      console.error(error);
+      throw error;
+    }
+  }
+
+  return conn;
+};
+
+exports.runWithTenantContext = runWithTenantContext;
+exports.getTenantContext = getTenantContext;
+exports.buildPoolConfig = buildPoolConfig;
+exports.normaliseSslMode = normaliseSslMode;

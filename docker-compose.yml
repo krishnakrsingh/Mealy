@@ -1,0 +1,147 @@
+name: restropro
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      # binlog for point-in-time recovery: keep a week, and the db_data volume
+      # carries them. Restore with mysqldump + binlog replay (DEPLOYMENT.md).
+      - --log-bin=mysql-bin
+      - --binlog-expire-logs-seconds=604800
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-restropro}
+      MYSQL_USER: ${MYSQL_USER:-restropro}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-restropro}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-restropro-root}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-restropro-root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+
+  # Applies backend/migrations before the API starts. A fresh volume is created
+  # empty, so this is the only thing that gives it a schema.
+  migrate:
+    build:
+      context: ./backend
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql://${MYSQL_USER:-restropro}:${MYSQL_PASSWORD:-restropro}@db:3306/${MYSQL_DATABASE:-restropro}
+      # The bundled MySQL serves a self-signed certificate. `require` keeps
+      # the connection encrypted without failing on the unknown CA; a real
+      # CA should use `verify` + DB_SSL_CA. Never set `disable` for anything
+      # reachable from outside this host.
+      DB_SSL_MODE: ${DB_SSL_MODE:-require}
+    command: ["node", "src/db/migrate.js"]
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: mysql://${MYSQL_USER:-restropro}:${MYSQL_PASSWORD:-restropro}@db:3306/${MYSQL_DATABASE:-restropro}
+      # Same TLS policy as the migrate service: encrypted by default.
+      DB_SSL_MODE: ${DB_SSL_MODE:-require}
+      # No fallback: a default deployment must never start with a secret that
+      # is in the repository. Generate with `openssl rand -hex 32`.
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required - generate one with openssl rand -hex 32}
+      JWT_EXPIRY: ${JWT_EXPIRY:-1h}
+      JWT_EXPIRY_REFRESH: ${JWT_EXPIRY_REFRESH:-7d}
+      COOKIE_EXPIRY: ${COOKIE_EXPIRY:-3600000}
+      COOKIE_EXPIRY_REFRESH: ${COOKIE_EXPIRY_REFRESH:-604800000}
+      FRONTEND_DOMAIN: ${FRONTEND_DOMAIN:-http://localhost:8080}
+      FRONTEND_DOMAIN_COOKIE: ${FRONTEND_DOMAIN_COOKIE:-localhost}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?ENCRYPTION_KEY is required - generate one with openssl rand -hex 32}
+      CREDENTIAL_ENCRYPTION_KEY: ${CREDENTIAL_ENCRYPTION_KEY:-}
+      STRIPE_SECRET: ${STRIPE_SECRET:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_EMAIL: ${SMTP_EMAIL:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    ports:
+      - "${BACKEND_PORT:-3000}:3000"
+
+  # Optional nightly logical backup (OPS-05). Opt in explicitly:
+  #   docker compose --profile ops up -d backup
+  # Point ./backups at synced, encrypted offsite storage. The dump runs inside
+  # a mysql:8.4 container so the client tools match the server.
+  backup:
+    image: mysql:8.4
+    restart: unless-stopped
+    profiles: ["ops"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MYSQL_HOST: db
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ${MYSQL_ROOT_PASSWORD:-restropro-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-restropro}
+      BACKUP_DIR: /backups
+      BACKUP_RETAIN_DAYS: ${BACKUP_RETAIN_DAYS:-14}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+      BACKUP_GPG_RECIPIENT: ${BACKUP_GPG_RECIPIENT:-}
+    volumes:
+      - ./backups:/backups:rw
+      - ./tools/backup.sh:/backup.sh:ro
+    entrypoint: ["sh", "/backup.sh"]
+
+  # Optional offsite sync for the encrypted dumps. Opt in explicitly AFTER
+  # configuring ./backup-offsite.env (git-ignored RCLONE_CONFIG_* variables):
+  #   docker compose --profile ops up -d offsite-sync
+  # Only *.gpg artefacts are ever uploaded — plaintext dumps never leave the
+  # host, even if this service is misconfigured.
+  offsite-sync:
+    image: rclone/rclone:latest
+    restart: unless-stopped
+    profiles: ["ops"]
+    environment:
+      BACKUP_DIR: /backups
+      BACKUP_RCLONE_REMOTE: ${BACKUP_RCLONE_REMOTE:-}
+      BACKUP_RETAIN_DAYS: ${BACKUP_RETAIN_DAYS:-14}
+      BACKUP_SYNC_INTERVAL_SECONDS: ${BACKUP_SYNC_INTERVAL_SECONDS:-3600}
+    env_file:
+      - path: ./backup-offsite.env
+        required: false
+    volumes:
+      - ./backups:/backups:ro
+      - ./tools/offsite-sync.sh:/offsite-sync.sh:ro
+    entrypoint: ["sh", "/offsite-sync.sh"]
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_BACKEND: ${VITE_BACKEND:-http://localhost:3000/api/v1}
+        VITE_BACKEND_SOCKET_IO: ${VITE_BACKEND_SOCKET_IO:-http://localhost:3000}
+        VITE_BACKEND_IMAGES_BASE_URL: ${VITE_BACKEND_IMAGES_BASE_URL:-http://localhost:3000}
+        VITE_FRONTEND_DOMAIN: ${VITE_FRONTEND_DOMAIN:-http://localhost:8080}
+        VITE_STRIPE_PRODUCT_SUBSCRIPTION_KEY: ${VITE_STRIPE_PRODUCT_SUBSCRIPTION_KEY:-}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+
+volumes:
+  db_data:

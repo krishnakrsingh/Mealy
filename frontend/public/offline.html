@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RestroPro — You are offline</title>
+    <meta name="theme-color" content="#70B56A" />
+    <link rel="icon" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <style>
+      :root {
+        --green: #70b56a;
+        --green-dark: #243922;
+        --green-light: #ecf1eb;
+        --border: #dce7db;
+        --text: #6b7280;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: var(--green-light);
+        color: var(--text);
+        font-family: Nunito, "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 460px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 40px 32px;
+        text-align: center;
+        box-shadow: 0 18px 40px rgba(36, 57, 34, 0.08);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 999px;
+        background: rgba(112, 181, 106, 0.12);
+        color: var(--green-dark);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 6px 12px;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+
+      h1 {
+        margin: 18px 0 8px;
+        font-size: 26px;
+        line-height: 1.2;
+        color: var(--green-dark);
+      }
+
+      p {
+        margin: 0 0 24px;
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      button {
+        appearance: none;
+        border: none;
+        border-radius: 12px;
+        background: var(--green);
+        color: #fff;
+        font: inherit;
+        font-weight: 700;
+        padding: 12px 22px;
+        cursor: pointer;
+        transition: background-color 0.15s ease, transform 0.15s ease;
+      }
+
+      button:hover {
+        background: #629c5d;
+      }
+
+      button:active {
+        transform: scale(0.97);
+      }
+
+      button:focus-visible {
+        outline: 3px solid rgba(112, 181, 106, 0.55);
+        outline-offset: 2px;
+      }
+
+      ul {
+        list-style: none;
+        margin: 24px 0 0;
+        padding: 0;
+        text-align: left;
+        font-size: 14px;
+      }
+
+      li {
+        border-top: 1px solid var(--border);
+        padding: 10px 0;
+      }
+
+      li:first-child {
+        border-top: none;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <span class="badge"><span class="dot"></span> Offline</span>
+      <h1>You are offline</h1>
+      <p>
+        RestroPro could not reach the server. The screens you have already opened keep working,
+        everything else needs a connection.
+      </p>
+      <button type="button" onclick="window.location.reload()">Try again</button>
+      <ul>
+        <li>Open orders and the order history stay available.</li>
+        <li>The POS needs a connection to send an order to the kitchen.</li>
+        <li>Your changes are sent as soon as the connection is back.</li>
+      </ul>
+    </main>
+  </body>
+</html>

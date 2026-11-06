@@ -1,0 +1,329 @@
+﻿const { getUserDB } = require("../services/user.service");
+const { verifyToken, generateAccessToken, generateRefreshToken } = require("../utils/jwt");
+const { ROLES } = require("../config/user.config");
+const { getAdminUserDB } = require("../services/superadmin.service");
+const { getTenantById, addRefreshTokenDB } = require("../services/auth.service");
+const { CONFIG } = require("../config");
+const { clearCookieOptions } = require("../utils/cookie");
+const { runWithTenantContext } = require("../config/mysql.db");
+
+exports.isLoggedIn = (req, res, next) => {
+    let token;
+   
+
+    if(req.cookies.accessToken || 
+        (req.headers.authorization && req.headers.authorization.startsWith('Bearer'))
+    ) {
+        token = req.cookies.accessToken || req.headers.authorization.split(" ")[1];
+    }
+
+    if(!token) {
+        return res.status(401).json({
+            success: false,
+            message: req.__("login_again_to_access")
+        });
+    }
+    req.token = token;
+    next();
+} 
+
+exports.isAuthenticated = async (req, res, next) => {
+  try {
+    const accessToken = req.token || req.cookies.accessToken;
+    if (!accessToken) throw new Error("No token");
+
+    let decoded = verifyToken(accessToken, "access");
+
+    // Defence in depth: a 2FA challenge token is minted with its own audience,
+    // so this should already be unreachable. Assert it anyway — the flag means
+    // "password checked, second factor not yet", and such a principal must
+    // never be treated as signed in.
+    if (decoded.pending_two_factor) {
+      return res.status(401).json({
+        success: false,
+        code: "TWO_FACTOR_REQUIRED",
+        message: req.__("operation_not_allowed"),
+      });
+    }
+    // Enforce tenant existence and token version. Without this, a deleted or
+    // deactivated tenant — or a token minted before a password change / forced
+    // logout — keeps working until the token expires on its own.
+    if (decoded.tenant_id) {
+      const tenant = await getTenantById(decoded.tenant_id);
+      if (!tenant) {
+        return res.status(401).json({
+          success: false,
+          code: "TENANT_NOT_FOUND",
+          message: req.__("operation_not_allowed"),
+        });
+      }
+
+      const tokenVersion = Number(decoded.tokenVersion ?? 0);
+      const tenantTokenVersion = Number(tenant.token_version ?? 0);
+
+      if (tokenVersion !== tenantTokenVersion) {
+        return res.status(401).json({
+          success: false,
+          code: "TOKEN_VERSION_MISMATCH",
+          message: req.__("operation_not_allowed"),
+        });
+      }
+    }
+
+    req.user = decoded;
+
+    // The activity of an authenticated request restarts the idle clock. The
+    // write is throttled to one per minute, so it is cheap.
+    try {
+      const idleTimeout = require("../services/idle_timeout.service");
+      idleTimeout.touchUserActivity(decoded.tenant_id || null, decoded.username || null);
+    } catch (error) {
+      console.error("[auth] could not record the session activity:", error.message);
+    }
+
+    // Bind the tenant to the asynchronous context of this request so request
+    // scoped code (audit logs, diagnostics) can read it. Tenant isolation
+    // itself is the tenant_id predicate on each query; see
+    // src/config/mysql.db.js.
+    return runWithTenantContext(decoded.tenant_id || null, () => next());
+  } catch (error) {
+    return res.status(401).json({
+      success: false,
+      message: req.__("operation_not_allowed"),
+    });
+  }
+};
+
+
+exports.isSubscriptionActive = async (req, res, next) => {
+    const user = req.user;
+
+    // Fetch fresh tenant/subscription info
+    const tenant = await getTenantById(user.tenant_id);
+    if(tenant?.is_active == 1) {
+        return next();
+    } else {
+        // The tenant is locked (trial expired, payment failed, locked by the
+        // platform). The reason is returned so the UI can show the lock
+        // screen with the right message.
+        let reason = null;
+        try {
+            const trialEnforcement = require("../services/trial_enforcement.service");
+            const lock = await trialEnforcement.getTenantLock(user.tenant_id);
+            reason = lock ? lock.reason : null;
+        } catch (error) {
+            console.error("[auth] could not read the tenant lock:", error.message);
+        }
+
+        return res.status(402).json({
+            success: false,
+            code: "SUBSCRIPTION_INACTIVE",
+            lockReason: reason,
+            message: req.__("subscription_cancelled_no_longer_charged")
+        });
+    }
+};
+
+exports.hasRefreshToken = (req, res, next) => {
+    const token =
+        req.cookies.refreshToken ||
+        req.headers["x-refresh-token"] ||
+        req.body?.refreshToken;
+
+    if(!token) {
+        return res.status(401).json({
+            success: false,
+            message: req.__("login_again_to_access")
+        });
+    }
+    try {
+        // A refresh token is only accepted where a refresh token is expected.
+        const decodedToken = verifyToken(token, "refresh");
+        req.user = decodedToken;
+        req.refreshToken = token;
+
+        next();
+    } catch (error) {
+        console.error(error);
+
+        res.clearCookie('accessToken', clearCookieOptions());
+        res.clearCookie('refreshToken', clearCookieOptions());
+        res.clearCookie('restro__authenticated', {
+            ...clearCookieOptions(),
+            httpOnly: false,
+        });
+
+        return res.status(401).json({
+            success: false,
+            message: req.__("operation_not_allowed")
+        });
+    }
+} 
+
+/**
+ * Parse a scope/feature list that may arrive as a JSON array string, a JSON object
+ * with a `features` key, a CSV string, or an actual array.
+ *
+ * `plans.features` is a TEXT column holding `JSON.stringify([...])`, so it MUST be
+ * parsed before use. Treating it as an array makes `.includes()` a substring match,
+ * which silently grants `CUSTOMERS` to a `VIEW_CUSTOMERS`-only plan.
+ */
+const parseScopeList = (raw) => {
+  if (Array.isArray(raw)) return raw.map((s) => String(s).trim()).filter(Boolean);
+  if (raw === null || raw === undefined || raw === "") return [];
+  if (typeof raw === "object") {
+    if (Array.isArray(raw.features)) return raw.features.map((s) => String(s).trim()).filter(Boolean);
+    return [];
+  }
+  const str = String(raw).trim();
+  if (str.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(str);
+      if (Array.isArray(parsed)) return parsed.map((s) => String(s).trim()).filter(Boolean);
+    } catch (e) {
+      /* fall through to CSV parse */
+    }
+  }
+  if (str.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(str);
+      return parseScopeList(parsed);
+    } catch (e) {
+      /* fall through to CSV parse */
+    }
+  }
+  return str.split(",").map((s) => s.trim()).filter(Boolean);
+};
+
+exports.parseScopeList = parseScopeList;
+
+/**
+ * Authorize a request against BOTH the tenant's plan entitlements and the staff
+ * member's granted scopes.
+ *
+ * - The plan check always applies (even to admins): a tenant without the paid
+ *   feature must not reach the feature, regardless of staff role.
+ * - The staff-scope check applies to non-admin users.
+ */
+exports.authorize = (requiredScopes) => {
+    const required = Array.isArray(requiredScopes) ? requiredScopes : [requiredScopes];
+    return async (req, res, next) => {
+        try {
+            const { username, tenant_id } = req.user;
+
+            if (!username || !tenant_id) {
+                return res.status(401).json({
+                    success: false,
+                    code: "UNAUTHENTICATED",
+                    message: req.__("login_again_to_access"),
+                });
+            }
+
+            const user = await getUserDB(username, tenant_id);
+
+            if (!user) {
+                return res.status(401).json({
+                    success: false,
+                    code: "UNAUTHENTICATED",
+                    message: req.__("login_again_to_access"),
+                });
+            }
+
+            // 1) Plan entitlement check (applies to every role).
+            const planFeatures = parseScopeList(user.plan_features);
+            const hasPlanAccess = required.some((scope) => planFeatures.includes(scope));
+
+            if (!hasPlanAccess) {
+                return res.status(403).json({
+                    success: false,
+                    code: "FEATURE_NOT_IN_PLAN",
+                    message: req.__("operation_not_allowed"),
+                });
+            }
+
+            // 2) Admin bypass for staff-scope checks only.
+            if (user.role === ROLES.ADMIN) {
+                return next();
+            }
+
+            // 3) Staff scope check. A NULL/empty scope list means "no permissions",
+            //    never "all permissions" â€” it must deny, not crash.
+            const userScopes = parseScopeList(user.scope);
+            const isOperationAllowed = required.some((scope) => userScopes.includes(scope));
+
+            if (!isOperationAllowed) {
+                return res.status(403).json({
+                    success: false,
+                    code: "INSUFFICIENT_SCOPE",
+                    message: req.__("operation_not_allowed"),
+                });
+            }
+
+            return next();
+        } catch (error) {
+            console.error("[authorize]", error);
+            return res.status(500).json({
+                success: false,
+                code: "INTERNAL_ERROR",
+                message: req.__("something_went_wrong_try_later"),
+            });
+        }
+    };
+};
+
+/**
+ * Platform-only guard.
+ *
+ * Privilege is decided by the token, not by a username lookup. A tenant token
+ * and a superadmin token are minted by different controllers and carry
+ * different claims: a superadmin token has `role: "superadmin"` and no
+ * `tenant_id`, a tenant token always has a `tenant_id`.
+ *
+ * Previously this looked the username up in `superadmins` and granted access if
+ * a row existed. A tenant user whose username happened to equal a superadmin
+ * e-mail therefore passed, which is a full platform takeover.
+ */
+exports.isSuperAdmin = async (req, res, next) => {
+    try {
+        const { username, role, tenant_id } = req.user || {};
+
+        // 1) The principal itself must be a platform principal. A tenant token
+        //    is rejected on the claim, before any database work happens.
+        if (role !== "superadmin" || tenant_id) {
+            return res.status(403).json({
+                success: false,
+                code: "NOT_SUPERADMIN",
+                message: req.__("operation_not_allowed")
+            });
+        }
+
+        if (!username) {
+            return res.status(401).json({
+                success: false,
+                message: req.__("operation_not_allowed")
+            });
+        }
+
+        // 2) The account must still exist. This is a revocation check, not an
+        //    authorisation check: a deleted superadmin's token stops working.
+        const user = await getAdminUserDB(username);
+
+        if(!user) {
+            return res.status(401).json({
+                success: false, 
+                message: req.__("operation_not_allowed")
+            });
+        }
+
+        req.adminUser = { email: user.email, name: user.name };
+
+        return next();
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            success: false,
+            message: req.__("something_went_wrong_try_later")
+        });
+    }
+}

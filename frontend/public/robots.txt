@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+
+# The public marketing site.
+Allow: /features
+Allow: /pricing
+Allow: /about
+Allow: /contact
+Allow: /legal
+
+# The application itself needs an account.
+Disallow: /dashboard
+Disallow: /m/
+Disallow: /book/
+Disallow: /reservation/
+Disallow: /api/
+
+Sitemap: /sitemap.xml

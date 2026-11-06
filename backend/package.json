@@ -1,0 +1,55 @@
+{
+  "name": "restropro-saas-backend",
+  "version": "2.0.0",
+  "description": "RestroPro — multi-tenant QR restaurant POS API",
+  "main": "index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "nodemon index.js",
+    "start": "node index.js",
+    "stub": "node scripts/dev-stub-server.js",
+    "load:test": "node scripts/load-test.js",
+    "test": "node --test \"test/**/*.test.js\"",
+    "test:watch": "node --test --watch \"test/**/*.test.js\"",
+    "test:security": "node --test \"test/security/**/*.test.js\"",
+    "lint": "node scripts/lint.js",
+    "migrate": "node src/db/migrate.js",
+    "migrate:status": "node src/db/migrate.js --status",
+    "seed:dev": "node scripts/seed-dev.js",
+    "migrate:dry-run": "node src/db/migrate.js --dry-run",
+    "migrate:validate": "node src/db/migrate.js --validate-order",
+    "migrate:check": "node scripts/check-migration-order.js",
+    "scan:sql": "node scripts/scan-sql-interpolation.js",
+    "scan:tenant": "node scripts/scan-tenant-scoping.js",
+    "scan:routes": "node scripts/scan-routes.js",
+    "preflight": "node scripts/preflight.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-fileupload": "^1.5.0",
+    "express-rate-limit": "^7.1.5",
+    "express-useragent": "^1.0.15",
+    "express-validator": "^7.0.1",
+    "i18n": "^0.15.1",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.6.1",
+    "nanoid": "^3.3.7",
+    "nodemailer": "^10.2.0",
+    "otplib": "^12.0.1",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.7.5",
+    "stripe": "^15.9.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.3"
+  }
+}

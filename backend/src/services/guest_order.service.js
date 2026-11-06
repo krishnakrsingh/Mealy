@@ -1,0 +1,1449 @@
+/**
+ * Guest order lifecycle for QR ordering.
+ *
+ * - placing an order (idempotent, server priced),
+ * - the guest facing status timeline (received → preparing → ready → served),
+ * - editing / cancelling an order before it is served,
+ * - order history scoped to the guest session,
+ * - "call waiter" requests,
+ * - hold / restore (parked carts).
+ */
+
+const crypto = require("crypto");
+const { query, queryOne, withTransaction } = require("../db/pool");
+const { AppError } = require("../utils/errors");
+const events = require("./events.service");
+const audit = require("./audit.service");
+const pricing = require("./pricing.service");
+const guestSession = require("./guest_session.service");
+const qrmenu = require("./qrmenu.service");
+const {
+  PAYMENT_STATUS,
+  SANDBOX_NOTICE,
+  resolveProviderForTenant,
+} = require("./payment_provider.service");
+
+const GUEST_STATUSES = ["received", "preparing", "ready", "served", "cancelled"];
+const EDITABLE_STATUSES = ["received", "preparing"];
+
+/* -------------------------------------------------------------------------- */
+/* Idempotency                                                                */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Store backed by the shared `idempotency_keys` table.
+ *
+ * Contract:
+ *   claim(tenantId, scope, key) -> { state: "claimed" | "completed" | "in_progress", body?, statusCode? }
+ *   complete(tenantId, scope, key, { body, statusCode })
+ *   release(tenantId, scope, key)
+ */
+function createDbIdempotencyStore() {
+  const parseBody = (raw) => {
+    if (raw === null || raw === undefined) return null;
+    if (typeof raw === "object") return raw;
+    try {
+      return JSON.parse(raw);
+    } catch (error) {
+      return null;
+    }
+  };
+
+  return {
+    async claim(tenantId, scope, key) {
+      try {
+        await query(
+          `INSERT INTO idempotency_keys (tenant_id, scope, idempotency_key, locked_at, expires_at)
+           VALUES (?, ?, ?, NOW(), DATE_ADD(NOW(), INTERVAL 24 HOUR))`,
+          [tenantId, scope, key]
+        );
+        return { state: "claimed" };
+      } catch (error) {
+        if (error.code !== "ER_DUP_ENTRY") throw error;
+      }
+
+      const row = await queryOne(
+        `SELECT response_body, status_code, locked_at
+           FROM idempotency_keys
+          WHERE tenant_id = ? AND scope = ? AND idempotency_key = ?
+          LIMIT 1`,
+        [tenantId, scope, key]
+      );
+
+      if (!row) return { state: "claimed" };
+
+      if (row.response_body !== null && row.response_body !== undefined) {
+        return {
+          state: "completed",
+          body: parseBody(row.response_body),
+          statusCode: row.status_code || 200,
+        };
+      }
+
+      const lockedAt = row.locked_at ? new Date(row.locked_at) : null;
+      const stale = lockedAt && Date.now() - lockedAt.getTime() > 60 * 1000;
+      if (stale) {
+        await query(
+          `UPDATE idempotency_keys SET locked_at = NOW()
+            WHERE tenant_id = ? AND scope = ? AND idempotency_key = ?`,
+          [tenantId, scope, key]
+        );
+        return { state: "claimed" };
+      }
+
+      return { state: "in_progress" };
+    },
+
+    async complete(tenantId, scope, key, { body, statusCode = 200 } = {}) {
+      await query(
+        `UPDATE idempotency_keys
+            SET response_body = ?, status_code = ?, locked_at = NOW(),
+                expires_at = DATE_ADD(NOW(), INTERVAL 24 HOUR)
+          WHERE tenant_id = ? AND scope = ? AND idempotency_key = ?`,
+        [body === undefined ? null : JSON.stringify(body), statusCode, tenantId, scope, key]
+      );
+    },
+
+    async release(tenantId, scope, key) {
+      await query(
+        `DELETE FROM idempotency_keys
+          WHERE tenant_id = ? AND scope = ? AND idempotency_key = ? AND response_body IS NULL`,
+        [tenantId, scope, key]
+      );
+    },
+  };
+}
+
+const dbIdempotencyStore = createDbIdempotencyStore();
+
+/**
+ * Run `fn` at most once per (tenant, scope, key).
+ *
+ * @param {number} tenantId
+ * @param {string} scope
+ * @param {string|null} key
+ * @param {() => Promise<any>} fn
+ * @param {{store?: object}} [opts]
+ * @returns {Promise<{replayed: boolean, result: any}>}
+ */
+async function runIdempotent(tenantId, scope, key, fn, { store = dbIdempotencyStore } = {}) {
+  const idempotencyKey = key ? String(key).trim().slice(0, 191) : null;
+  if (!idempotencyKey) {
+    return { replayed: false, result: await fn() };
+  }
+
+  const claim = await store.claim(tenantId, scope, idempotencyKey);
+
+  if (claim.state === "completed") {
+    return { replayed: true, result: claim.body };
+  }
+  if (claim.state === "in_progress") {
+    throw AppError.conflict(
+      "REQUEST_IN_PROGRESS",
+      "An identical request is already being processed"
+    );
+  }
+
+  try {
+    const result = await fn();
+    await store.complete(tenantId, scope, idempotencyKey, { body: result, statusCode: 200 });
+    return { replayed: false, result };
+  } catch (error) {
+    try {
+      await store.release(tenantId, scope, idempotencyKey);
+    } catch (releaseError) {
+      console.error("[guest_order] could not release idempotency key:", releaseError.message);
+    }
+    throw error;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Helpers                                                                     */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * @param {object} row
+ */
+function mapOrder(row) {
+  if (!row) return null;
+  return {
+    id: Number(row.id),
+    date: row.date,
+    delivery_type: row.delivery_type,
+    customer_type: row.customer_type,
+    customer_id: row.customer_id,
+    table_id: row.table_id === null ? null : Number(row.table_id),
+    status: row.status,
+    payment_status: row.payment_status,
+    order_source: row.order_source || "qr",
+    session_token: row.session_token || null,
+    subtotal: row.subtotal,
+    tax_total: row.tax_total,
+    service_charge: row.service_charge,
+    total_amount: row.total_amount,
+    currency: row.currency || "INR",
+    subtotal_minor: pricing.toMinor(row.subtotal),
+    tax_total_minor: pricing.toMinor(row.tax_total),
+    service_charge_minor: pricing.toMinor(row.service_charge),
+    total_minor: pricing.toMinor(row.total_amount),
+  };
+}
+
+/**
+ * @param {object} row
+ */
+function mapOrderItem(row) {
+  if (!row) return null;
+  let addons = [];
+  if (row.addons) {
+    try {
+      const parsed = typeof row.addons === "string" ? JSON.parse(row.addons) : row.addons;
+      addons = Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      addons = [];
+    }
+  }
+  return {
+    id: Number(row.id),
+    order_id: Number(row.order_id),
+    item_id: row.item_id === null ? null : Number(row.item_id),
+    variant_id: row.variant_id === null ? null : Number(row.variant_id),
+    title: row.item_title,
+    variant_title: row.variant_title,
+    quantity: Number(row.quantity),
+    unit_price: row.unit_price,
+    price: row.price,
+    line_total: row.line_total,
+    tax_amount: row.tax_amount,
+    tax_rate: row.tax_rate,
+    tax_type: row.tax_type,
+    notes: row.notes,
+    status: row.status,
+    addons,
+  };
+}
+
+/**
+ * Record a lifecycle event.
+ * @param {number} tenantId
+ * @param {object} event
+ * @param {import('mysql2/promise').PoolConnection} [conn]
+ */
+async function recordOrderEvent(tenantId, event = {}, conn = null) {
+  const sql = `INSERT INTO order_events
+      (tenant_id, order_id, order_item_id, invoice_id, event_type, actor, actor_role,
+       reason, before_data, after_data, request_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+  const params = [
+    tenantId,
+    event.orderId ?? null,
+    event.orderItemId ?? null,
+    event.invoiceId ?? null,
+    event.eventType,
+    event.actor ?? null,
+    event.actorRole ?? null,
+    event.reason ?? null,
+    event.before ? JSON.stringify(event.before) : null,
+    event.after ? JSON.stringify(event.after) : null,
+    event.requestId ?? null,
+  ];
+
+  if (conn) {
+    await conn.execute(sql, params);
+  } else {
+    await query(sql, params);
+  }
+}
+
+/**
+ * Timeline of a guest order.
+ * @param {number} tenantId
+ * @param {number} orderId
+ */
+async function getOrderTimeline(tenantId, orderId) {
+  const rows = await query(
+    `SELECT id, event_type, actor, actor_role, reason, created_at
+       FROM order_events
+      WHERE tenant_id = ? AND order_id = ?
+      ORDER BY id`,
+    [tenantId, orderId]
+  );
+
+  return rows.map((row) => ({
+    id: Number(row.id),
+    status: row.event_type,
+    event_type: row.event_type,
+    actor: row.actor,
+    actor_role: row.actor_role,
+    reason: row.reason,
+    at: row.created_at,
+  }));
+}
+
+/**
+ * Derive the current guest facing status from the timeline.
+ * @param {object[]} timeline
+ */
+function deriveGuestStatus(timeline = []) {
+  let status = "received";
+  for (const entry of timeline) {
+    if (GUEST_STATUSES.includes(entry.status)) status = entry.status;
+  }
+  return status;
+}
+
+/**
+ * Load an order and assert it belongs to the guest session.
+ * @param {number} tenantId
+ * @param {number} orderId
+ * @param {string|null} sessionToken
+ */
+async function loadGuestOrder(tenantId, orderId, sessionToken) {
+  const order = await queryOne(
+    "SELECT * FROM qr_orders WHERE id = ? AND tenant_id = ? LIMIT 1",
+    [orderId, tenantId]
+  );
+  if (!order) {
+    throw AppError.notFound("ORDER_NOT_FOUND", "Order not found");
+  }
+  if (sessionToken && order.session_token && order.session_token !== sessionToken) {
+    throw AppError.forbidden("ORDER_FORBIDDEN", "This order belongs to a different session");
+  }
+  return order;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Place order                                                                 */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Place a guest order.
+ *
+ * The cart is ALWAYS repriced on the server — the client never decides what a
+ * dish costs.
+ *
+ * @param {number} tenantId
+ * @param {object} params
+ * @returns {Promise<{order:object, totals:object, replayed:boolean}>}
+ */
+async function placeGuestOrder(tenantId, params = {}) {
+  const {
+    sessionToken = null,
+    items = [],
+    customer = {},
+    tableId = null,
+    idempotencyKey = null,
+    clientRequestId = null,
+    qrCode = null,
+    source = "qr",
+    allowNewSession = false,
+    channel = null,
+    store = dbIdempotencyStore,
+  } = params;
+
+  const key = idempotencyKey || clientRequestId;
+  const scope = "guest.order";
+
+  // B12 (8.9): a delivery checkout reprices against the delivery menu — the
+  // channel-aware loader is injected into the repricer through its deps seam.
+  const activeChannel = channel ? qrmenu.normalizeChannel(channel) : null;
+  const repriceDeps = activeChannel
+    ? {
+        loadMenuData: (tenantId, requested, opts) =>
+          qrmenu.loadChannelMenuData(tenantId, requested, { ...opts, channel: activeChannel }),
+      }
+    : undefined;
+
+  const outcome = await runIdempotent(
+    tenantId,
+    scope,
+    key,
+    async () => {
+      const session = await guestSession.createOrResumeSession(tenantId, {
+        sessionToken,
+        qrCode,
+        tableId,
+        createIfExpired: allowNewSession,
+        guestName: customer?.name || null,
+        guestPhone: customer?.phone || null,
+      });
+
+      const storeConfig = await qrmenu.getStoreConfig(tenantId);
+      const currency = storeConfig.currency;
+
+      const priced = await pricing.repriceCart(
+        tenantId,
+        {
+          items,
+          currency,
+          serviceChargePercent: storeConfig.service_charge_percent,
+        },
+        repriceDeps
+      );
+
+      const resolvedTableId = tableId ?? session.table_id ?? null;
+      const customerType = customer?.phone ? "CUSTOMER" : "WALKIN";
+      const customerPhone = customer?.phone ? String(customer.phone).slice(0, 20) : null;
+      const customerName = customer?.name ? String(customer.name).slice(0, 200) : null;
+
+      const orderId = await withTransaction(async (conn) => {
+        const [orderResult] = await conn.execute(
+          `INSERT INTO qr_orders
+             (delivery_type, customer_type, customer_id, table_id, status, payment_status,
+              tenant_id, session_token, guest_session_id, client_request_id,
+              subtotal, tax_total, service_charge, total_amount, currency, order_source)
+           VALUES (?, ?, ?, ?, 'created', 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            params.deliveryType || null,
+            customerType,
+            customerPhone,
+            resolvedTableId,
+            tenantId,
+            session.session_token,
+            session.id,
+            clientRequestId || null,
+            pricing.toMajor(priced.totals.items_total_minor, currency),
+            pricing.toMajor(priced.totals.tax_total_minor, currency),
+            pricing.toMajor(priced.totals.service_charge_minor, currency),
+            pricing.toMajor(priced.totals.payable_total_minor, currency),
+            currency,
+            source,
+          ]
+        );
+
+        const newOrderId = orderResult.insertId;
+
+        for (const line of priced.lines) {
+          const unitMinor = line.unit_base_minor + line.unit_addon_minor;
+          await conn.execute(
+            `INSERT INTO qr_order_items
+               (order_id, item_id, variant_id, price, quantity, notes, addons, tenant_id,
+                item_title, variant_title, unit_price, line_total, tax_amount, tax_rate, tax_type)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+              newOrderId,
+              line.item_id,
+              line.variant_id,
+              pricing.toMajor(unitMinor, currency),
+              line.quantity,
+              line.notes,
+              JSON.stringify(line.addons || []),
+              tenantId,
+              line.title,
+              line.variant_title,
+              pricing.toMajor(unitMinor, currency),
+              pricing.toMajor(line.line_total_minor, currency),
+              pricing.toMajor(line.tax_minor, currency),
+              line.tax_rate,
+              line.tax_type,
+            ]
+          );
+        }
+
+        await recordOrderEvent(
+          tenantId,
+          {
+            orderId: newOrderId,
+            eventType: "received",
+            actor: customerName || "Guest",
+            actorRole: "guest",
+            after: { totals: priced.totals },
+          },
+          conn
+        );
+
+        if (customerPhone) {
+          await conn.execute(
+            `INSERT INTO customers (phone, name, tenant_id)
+             VALUES (?, ?, ?)
+             ON DUPLICATE KEY UPDATE name = COALESCE(VALUES(name), name)`,
+            [customerPhone, customerName || "Guest", tenantId]
+          );
+        }
+
+        return newOrderId;
+      });
+
+      await guestSession.clearCart(tenantId, session.session_token, orderId);
+
+      events.emit("order.created", {
+        tenant_id: tenantId,
+        order_id: orderId,
+        source: "guest",
+        totals: priced.totals,
+      });
+      events.emit("guest_order.created", {
+        tenant_id: tenantId,
+        order_id: orderId,
+        table_id: resolvedTableId,
+        session_token: session.session_token,
+      });
+
+      const order = await queryOne(
+        "SELECT * FROM qr_orders WHERE id = ? AND tenant_id = ? LIMIT 1",
+        [orderId, tenantId]
+      );
+
+      return {
+        order: mapOrder(order),
+        totals: pricing.toMoneyPayload({ ...priced, currency }),
+        rejected: priced.rejected,
+        session_token: session.session_token,
+      };
+    },
+    { store }
+  );
+
+  return { ...outcome.result, replayed: outcome.replayed };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Read                                                                        */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * @param {number} tenantId
+ * @param {number} orderId
+ * @param {string|null} sessionToken
+ */
+async function getGuestOrder(tenantId, orderId, sessionToken) {
+  const order = await loadGuestOrder(tenantId, orderId, sessionToken);
+
+  const itemRows = await query(
+    "SELECT * FROM qr_order_items WHERE order_id = ? AND tenant_id = ? ORDER BY id",
+    [orderId, tenantId]
+  );
+  const timeline = await getOrderTimeline(tenantId, orderId);
+
+  return {
+    order: mapOrder(order),
+    items: itemRows.map(mapOrderItem),
+    timeline,
+    status: deriveGuestStatus(timeline),
+  };
+}
+
+/**
+ * Orders placed from a guest session.
+ * @param {number} tenantId
+ * @param {string} sessionToken
+ */
+async function listGuestOrders(tenantId, sessionToken) {
+  const rows = await query(
+    `SELECT * FROM qr_orders
+      WHERE tenant_id = ? AND session_token = ?
+      ORDER BY id DESC
+      LIMIT 50`,
+    [tenantId, sessionToken]
+  );
+
+  const orders = [];
+  for (const row of rows) {
+    const timeline = await getOrderTimeline(tenantId, Number(row.id));
+    orders.push({
+      ...mapOrder(row),
+      status: deriveGuestStatus(timeline),
+      timeline,
+    });
+  }
+  return orders;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Update / cancel                                                             */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Replace the items of a guest order (only before it is served).
+ * @param {number} tenantId
+ * @param {number} orderId
+ * @param {string} sessionToken
+ * @param {{items:Array, notes?:string|null}} payload
+ */
+async function updateGuestOrder(tenantId, orderId, sessionToken, payload = {}) {
+  const order = await loadGuestOrder(tenantId, orderId, sessionToken);
+  const timeline = await getOrderTimeline(tenantId, orderId);
+  const status = deriveGuestStatus(timeline);
+
+  if (!EDITABLE_STATUSES.includes(status)) {
+    throw AppError.conflict(
+      "ORDER_NOT_EDITABLE",
+      `An order that is "${status}" can no longer be edited`
+    );
+  }
+
+  const storeConfig = await qrmenu.getStoreConfig(tenantId);
+  const currency = storeConfig.currency;
+
+  const priced = await pricing.repriceCart(tenantId, {
+    items: payload.items,
+    currency,
+    serviceChargePercent: storeConfig.service_charge_percent,
+  });
+
+  const before = {
+    subtotal: order.subtotal,
+    tax_total: order.tax_total,
+    service_charge: order.service_charge,
+    total_amount: order.total_amount,
+  };
+
+  await withTransaction(async (conn) => {
+    await conn.execute(
+      "DELETE FROM qr_order_items WHERE order_id = ? AND tenant_id = ?",
+      [orderId, tenantId]
+    );
+
+    for (const line of priced.lines) {
+      const unitMinor = line.unit_base_minor + line.unit_addon_minor;
+      await conn.execute(
+        `INSERT INTO qr_order_items
+           (order_id, item_id, variant_id, price, quantity, notes, addons, tenant_id,
+            item_title, variant_title, unit_price, line_total, tax_amount, tax_rate, tax_type)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          orderId,
+          line.item_id,
+          line.variant_id,
+          pricing.toMajor(unitMinor, currency),
+          line.quantity,
+          line.notes,
+          JSON.stringify(line.addons || []),
+          tenantId,
+          line.title,
+          line.variant_title,
+          pricing.toMajor(unitMinor, currency),
+          pricing.toMajor(line.line_total_minor, currency),
+          pricing.toMajor(line.tax_minor, currency),
+          line.tax_rate,
+          line.tax_type,
+        ]
+      );
+    }
+
+    await conn.execute(
+      `UPDATE qr_orders
+          SET subtotal = ?, tax_total = ?, service_charge = ?, total_amount = ?
+        WHERE id = ? AND tenant_id = ?`,
+      [
+        pricing.toMajor(priced.totals.items_total_minor, currency),
+        pricing.toMajor(priced.totals.tax_total_minor, currency),
+        pricing.toMajor(priced.totals.service_charge_minor, currency),
+        pricing.toMajor(priced.totals.payable_total_minor, currency),
+        orderId,
+        tenantId,
+      ]
+    );
+
+    await recordOrderEvent(
+      tenantId,
+      {
+        orderId,
+        eventType: "order.updated",
+        actor: "Guest",
+        actorRole: "guest",
+        before,
+        after: { totals: priced.totals },
+      },
+      conn
+    );
+  });
+
+  events.emit("guest_order.updated", { tenant_id: tenantId, order_id: orderId });
+
+  return getGuestOrder(tenantId, orderId, sessionToken);
+}
+
+/**
+ * Cancel a guest order (only before it is served).
+ * @param {number} tenantId
+ * @param {number} orderId
+ * @param {string} sessionToken
+ * @param {{reason?:string|null}} [opts]
+ */
+async function cancelGuestOrder(tenantId, orderId, sessionToken, { reason = null } = {}) {
+  const order = await loadGuestOrder(tenantId, orderId, sessionToken);
+  const timeline = await getOrderTimeline(tenantId, orderId);
+  const status = deriveGuestStatus(timeline);
+
+  if (!EDITABLE_STATUSES.includes(status)) {
+    throw AppError.conflict(
+      "ORDER_NOT_CANCELLABLE",
+      `An order that is "${status}" can no longer be cancelled`
+    );
+  }
+
+  await withTransaction(async (conn) => {
+    await conn.execute(
+      "UPDATE qr_orders SET status = 'cancelled' WHERE id = ? AND tenant_id = ?",
+      [orderId, tenantId]
+    );
+    await recordOrderEvent(
+      tenantId,
+      {
+        orderId,
+        eventType: "cancelled",
+        actor: "Guest",
+        actorRole: "guest",
+        reason,
+      },
+      conn
+    );
+  });
+
+  events.emit("guest_order.cancelled", { tenant_id: tenantId, order_id: orderId });
+  return getGuestOrder(tenantId, orderId, sessionToken);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Status transitions (staff)                                                  */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Advance a guest order to the next stage.
+ * @param {number} tenantId
+ * @param {number} orderId
+ * @param {string} status
+ * @param {{actor?:string|null, actorRole?:string|null, reason?:string|null}} [opts]
+ */
+async function setGuestOrderStatus(tenantId, orderId, status, opts = {}) {
+  if (!GUEST_STATUSES.includes(status)) {
+    throw AppError.badRequest("INVALID_STATUS", `Unknown order status "${status}"`);
+  }
+
+  const order = await queryOne(
+    "SELECT * FROM qr_orders WHERE id = ? AND tenant_id = ? LIMIT 1",
+    [orderId, tenantId]
+  );
+  if (!order) throw AppError.notFound("ORDER_NOT_FOUND", "Order not found");
+
+  const orderStatus = status === "served" ? "completed" : status === "cancelled" ? "cancelled" : "created";
+
+  await withTransaction(async (conn) => {
+    await conn.execute(
+      "UPDATE qr_orders SET status = ? WHERE id = ? AND tenant_id = ?",
+      [orderStatus, orderId, tenantId]
+    );
+    await recordOrderEvent(
+      tenantId,
+      {
+        orderId,
+        eventType: status,
+        actor: opts.actor || null,
+        actorRole: opts.actorRole || "staff",
+        reason: opts.reason || null,
+      },
+      conn
+    );
+  });
+
+  events.emit("guest_order.status_changed", {
+    tenant_id: tenantId,
+    order_id: orderId,
+    status,
+  });
+  events.emit("order.status_changed", { tenant_id: tenantId, order_id: orderId, status });
+
+  return getGuestOrder(tenantId, orderId, null);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Call waiter                                                                 */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Guest asks for a waiter.
+ * @param {number} tenantId
+ * @param {{sessionToken?:string|null, tableId?:number|null, orderId?:number|null,
+ *          note?:string|null, idempotencyKey?:string|null}} params
+ */
+async function callWaiter(tenantId, params = {}) {
+  const {
+    sessionToken = null,
+    tableId = null,
+    orderId = null,
+    note = null,
+    idempotencyKey = null,
+    store = dbIdempotencyStore,
+  } = params;
+
+  const outcome = await runIdempotent(
+    tenantId,
+    "guest.call_waiter",
+    idempotencyKey,
+    async () => {
+      let session = null;
+      if (sessionToken) {
+        session = await guestSession.requireSession(tenantId, sessionToken);
+      }
+
+      const resolvedTableId = tableId ?? session?.table_id ?? null;
+      const table = resolvedTableId
+        ? await queryOne(
+            "SELECT id, table_title FROM store_tables WHERE id = ? AND tenant_id = ? LIMIT 1",
+            [resolvedTableId, tenantId]
+          )
+        : null;
+
+      const tableLabel = table?.table_title ? `Table ${table.table_title}` : "A table";
+
+      await withTransaction(async (conn) => {
+        if (orderId) {
+          await recordOrderEvent(
+            tenantId,
+            {
+              orderId,
+              eventType: "call_waiter",
+              actor: session?.guest_name || "Guest",
+              actorRole: "guest",
+              reason: note,
+            },
+            conn
+          );
+        }
+
+        await conn.execute(
+          `INSERT INTO notifications
+             (tenant_id, recipient_username, recipient_role, type, severity, title, body,
+              entity_type, entity_id)
+           VALUES (?, NULL, 'staff', 'call_waiter', 'warning', ?, ?, ?, ?)`,
+          [
+            tenantId,
+            `${tableLabel} called a waiter`,
+            note ? String(note).slice(0, 250) : `${tableLabel} requested assistance.`,
+            "store_table",
+            resolvedTableId === null ? null : String(resolvedTableId),
+          ]
+        );
+      });
+
+      events.emit("guest.call_waiter", {
+        tenant_id: tenantId,
+        table_id: resolvedTableId,
+        order_id: orderId,
+        note,
+      });
+
+      return {
+        ok: true,
+        table_id: resolvedTableId,
+        order_id: orderId,
+        requested_at: new Date().toISOString(),
+      };
+    },
+    { store }
+  );
+
+  return { ...outcome.result, replayed: outcome.replayed };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Hold / restore                                                              */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Park the current cart so the guest can come back to it later.
+ * @param {number} tenantId
+ * @param {{sessionToken:string, payload:Array, title?:string|null, idempotencyKey?:string|null}} params
+ */
+async function holdGuestOrder(tenantId, params = {}) {
+  const { sessionToken, payload = [], title = null, idempotencyKey = null, store = dbIdempotencyStore } = params;
+
+  const outcome = await runIdempotent(
+    tenantId,
+    "guest.hold",
+    idempotencyKey,
+    async () => {
+      const session = await guestSession.requireSession(tenantId, sessionToken);
+      const sanitized = guestSession.sanitizeCartPayload(payload);
+      const expiresAt = new Date(Date.now() + 2 * 60 * 60 * 1000);
+
+      const result = await query(
+        `INSERT INTO held_orders
+           (tenant_id, table_id, customer_id, title, payload, status, expires_at, created_by, session_token)
+         VALUES (?, ?, ?, ?, ?, 'held', ?, ?, ?)`,
+        [
+          tenantId,
+          session.table_id,
+          session.guest_phone,
+          title ? String(title).slice(0, 150) : null,
+          JSON.stringify({ items: sanitized }),
+          expiresAt,
+          session.guest_name || "Guest",
+          session.session_token,
+        ]
+      );
+
+      return { held_order_id: Number(result.insertId), expires_at: expiresAt, items: sanitized };
+    },
+    { store }
+  );
+
+  return { ...outcome.result, replayed: outcome.replayed };
+}
+
+/**
+ * Holds of a guest session.
+ * @param {number} tenantId
+ * @param {string} sessionToken
+ */
+async function listHeldOrders(tenantId, sessionToken) {
+  const rows = await query(
+    `SELECT id, title, payload, status, expires_at, created_at
+       FROM held_orders
+      WHERE tenant_id = ? AND session_token = ? AND status = 'held'
+      ORDER BY id DESC
+      LIMIT 20`,
+    [tenantId, sessionToken]
+  );
+
+  return rows.map((row) => {
+    let items = [];
+    try {
+      const parsed = typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload;
+      items = Array.isArray(parsed?.items) ? parsed.items : [];
+    } catch (error) {
+      items = [];
+    }
+    return {
+      id: Number(row.id),
+      title: row.title,
+      items,
+      status: row.status,
+      expires_at: row.expires_at,
+      created_at: row.created_at,
+    };
+  });
+}
+
+/**
+ * Restore a hold back into the guest cart.
+ * @param {number} tenantId
+ * @param {number} heldOrderId
+ * @param {string} sessionToken
+ */
+async function restoreHeldOrder(tenantId, heldOrderId, sessionToken) {
+  const row = await queryOne(
+    "SELECT * FROM held_orders WHERE id = ? AND tenant_id = ? AND session_token = ? LIMIT 1",
+    [heldOrderId, tenantId, sessionToken]
+  );
+  if (!row) throw AppError.notFound("HELD_ORDER_NOT_FOUND", "Hold not found");
+  if (row.status !== "held") {
+    throw AppError.conflict("HOLD_NOT_ACTIVE", "This hold is no longer active");
+  }
+  if (row.expires_at && new Date(row.expires_at).getTime() < Date.now()) {
+    await query(
+      "UPDATE held_orders SET status = 'expired' WHERE id = ? AND tenant_id = ?",
+      [heldOrderId, tenantId]
+    );
+    throw AppError.conflict("HOLD_EXPIRED", "This hold has expired");
+  }
+
+  let items = [];
+  try {
+    const parsed = typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload;
+    items = Array.isArray(parsed?.items) ? parsed.items : [];
+  } catch (error) {
+    items = [];
+  }
+
+  await withTransaction(async (conn) => {
+    await conn.execute(
+      "UPDATE held_orders SET status = 'restored', restored_at = NOW() WHERE id = ? AND tenant_id = ?",
+      [heldOrderId, tenantId]
+    );
+    await conn.execute(
+      `UPDATE guest_sessions
+          SET cart_payload = ?, cart_updated_at = NOW(), last_seen_at = NOW()
+        WHERE session_token = ? AND tenant_id = ?`,
+      [JSON.stringify(items), sessionToken, tenantId]
+    );
+  });
+
+  return { held_order_id: Number(heldOrderId), items };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Self-order checkout                                                         */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Public projection of a checkout row.
+ * @param {object} row
+ */
+function mapCheckout(row) {
+  if (!row) return null;
+  const isSandbox = Number(row.is_sandbox) === 1;
+  return {
+    checkout_token: row.checkout_token,
+    status: row.status,
+    payment_status: row.payment_status || PAYMENT_STATUS.INITIATED,
+    settlement_status: row.settlement_status || "pending",
+    is_sandbox: isSandbox,
+    gateway: row.gateway,
+    gateway_payment_id: row.gateway_payment_id,
+    total_amount: row.total_amount,
+    total_minor: pricing.toMinor(row.total_amount),
+    currency: row.currency,
+    order_id: row.order_id === null ? null : Number(row.order_id),
+    invoice_id: row.invoice_id === null ? null : Number(row.invoice_id),
+    failure_reason: row.failure_reason,
+    client_payload: row.client_payload,
+    notice: isSandbox ? SANDBOX_NOTICE : null,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+  };
+}
+
+/**
+ * @param {number} tenantId
+ * @param {string} checkoutToken
+ */
+async function loadCheckout(tenantId, checkoutToken) {
+  const row = await queryOne(
+    "SELECT * FROM self_order_checkouts WHERE tenant_id = ? AND checkout_token = ? LIMIT 1",
+    [tenantId, String(checkoutToken || "")]
+  );
+  if (!row) throw AppError.notFound("CHECKOUT_NOT_FOUND", "Checkout not found");
+  return row;
+}
+
+/**
+ * Create a self-order checkout and its payment intent.
+ *
+ * The cart is repriced on the server; the amount sent to the gateway is the
+ * server computed total, never a client supplied one.
+ *
+ * @param {number} tenantId
+ * @param {{sessionToken?:string|null, items?:Array, idempotencyKey?:string|null,
+ *          gateway?:string|null, qrCode?:string|null, tableId?:number|null, customer?:object}} params
+ */
+async function createSelfOrderCheckout(tenantId, params = {}) {
+  const {
+    sessionToken = null,
+    items = [],
+    idempotencyKey = null,
+    gateway = null,
+    qrCode = null,
+    tableId = null,
+    customer = {},
+    channel = null,
+    store = dbIdempotencyStore,
+  } = params;
+
+  const outcome = await runIdempotent(
+    tenantId,
+    "guest.checkout",
+    idempotencyKey,
+    async () => {
+      const session = await guestSession.createOrResumeSession(tenantId, {
+        sessionToken,
+        qrCode,
+        tableId,
+        guestName: customer?.name || null,
+        guestPhone: customer?.phone || null,
+      });
+
+      const storeConfig = await qrmenu.getStoreConfig(tenantId);
+      const currency = storeConfig.currency;
+
+      // B12 (8.9): the delivery checkout sees the delivery menu.
+      const activeChannel = channel ? qrmenu.normalizeChannel(channel) : null;
+      const repriceDeps = activeChannel
+        ? {
+            loadMenuData: (tenantIdInner, requested, opts) =>
+              qrmenu.loadChannelMenuData(tenantIdInner, requested, { ...opts, channel: activeChannel }),
+          }
+        : undefined;
+
+      const priced = await pricing.repriceCart(
+        tenantId,
+        {
+          items,
+          currency,
+          serviceChargePercent: storeConfig.service_charge_percent,
+        },
+        repriceDeps
+      );
+
+      const resolved = await resolveProviderForTenant(
+        tenantId,
+        gateway ? { gateway } : {}
+      );
+
+      const intent = await resolved.provider.createPaymentIntent({
+        amountMinor: priced.totals.payable_total_minor,
+        currency,
+        receipt: `guest_${session.id}_${Date.now()}`,
+        notes: { tenant_id: String(tenantId), session_id: String(session.id) },
+      });
+
+      const checkoutToken = `co_${crypto.randomBytes(16).toString("hex")}`;
+
+      try {
+        await query(
+          `INSERT INTO self_order_checkouts
+             (tenant_id, session_token, table_id, checkout_token, idempotency_key, status,
+              total_amount, currency, gateway, gateway_payment_id, payload,
+              payment_status, settlement_status, is_sandbox, client_payload)
+           VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
+          [
+            tenantId,
+            session.session_token,
+            session.table_id,
+            checkoutToken,
+            idempotencyKey ? String(idempotencyKey).slice(0, 191) : null,
+            pricing.toMajor(priced.totals.payable_total_minor, currency),
+            currency,
+            resolved.gateway,
+            intent.intentId || null,
+            JSON.stringify({
+              requested_items: pricing.normalizeRequestedItems(items),
+              totals: priced.totals,
+            }),
+            intent.status || PAYMENT_STATUS.INITIATED,
+            resolved.sandbox ? 1 : 0,
+            JSON.stringify(intent.clientPayload || {}),
+          ]
+        );
+      } catch (insertError) {
+        if (insertError.code !== "ER_DUP_ENTRY" || !idempotencyKey) throw insertError;
+
+        // The key was already used by an earlier attempt: return that checkout
+        // instead of creating (and paying for) a second one.
+        const existing = await queryOne(
+          "SELECT * FROM self_order_checkouts WHERE tenant_id = ? AND idempotency_key = ? LIMIT 1",
+          [tenantId, String(idempotencyKey).slice(0, 191)]
+        );
+        if (!existing) throw insertError;
+
+        return {
+          checkout_token: existing.checkout_token,
+          payment_status: existing.payment_status || PAYMENT_STATUS.INITIATED,
+          settlement_status: existing.settlement_status || "pending",
+          is_sandbox: Number(existing.is_sandbox) === 1,
+          gateway: existing.gateway,
+          mode: Number(existing.is_sandbox) === 1 ? "sandbox" : "live",
+          totals: pricing.toMoneyPayload({ ...priced, currency }),
+          client_payload: existing.client_payload || {},
+          notice: Number(existing.is_sandbox) === 1 ? SANDBOX_NOTICE : null,
+        };
+      }
+
+      events.emit("guest.checkout.created", {
+        tenant_id: tenantId,
+        checkout_token: checkoutToken,
+        gateway: resolved.gateway,
+        sandbox: resolved.sandbox,
+      });
+
+      return {
+        checkout_token: checkoutToken,
+        payment_status: intent.status || PAYMENT_STATUS.INITIATED,
+        settlement_status: "pending",
+        is_sandbox: resolved.sandbox,
+        gateway: resolved.gateway,
+        mode: resolved.mode,
+        totals: pricing.toMoneyPayload({ ...priced, currency }),
+        client_payload: intent.clientPayload || {},
+        notice: resolved.sandbox ? SANDBOX_NOTICE : null,
+      };
+    },
+    { store }
+  );
+
+  return { ...outcome.result, replayed: outcome.replayed };
+}
+
+/**
+ * Read a checkout.
+ * @param {number} tenantId
+ * @param {string} checkoutToken
+ */
+async function getSelfOrderCheckout(tenantId, checkoutToken) {
+  return mapCheckout(await loadCheckout(tenantId, checkoutToken));
+}
+
+/**
+ * Capture the payment of a checkout and import the order into the POS.
+ * @param {number} tenantId
+ * @param {string} checkoutToken
+ * @param {{paymentId?:string|null, signature?:string|null}} [opts]
+ */
+async function confirmSelfOrderCheckout(tenantId, checkoutToken, opts = {}) {
+  const checkout = await loadCheckout(tenantId, checkoutToken);
+
+  if (checkout.payment_status === PAYMENT_STATUS.SETTLED && checkout.status === "imported") {
+    return mapCheckout(checkout);
+  }
+  if (checkout.payment_status === PAYMENT_STATUS.INITIATED) {
+    const resolved = await resolveProviderForTenant(tenantId, {
+      gateway: checkout.gateway === "mock" ? "mock" : checkout.gateway,
+    });
+    const capture = await resolved.provider.capturePayment(
+      opts.paymentId || checkout.gateway_payment_id,
+      pricing.toMinor(checkout.total_amount)
+    );
+
+    const clientPayload = { ...(checkout.client_payload || {}) };
+    if (opts.paymentId) clientPayload.payment_id = opts.paymentId;
+
+    await query(
+      `UPDATE self_order_checkouts
+          SET payment_status = ?, status = 'paid', client_payload = ?, failure_reason = NULL
+        WHERE tenant_id = ? AND checkout_token = ?`,
+      [capture.status, JSON.stringify(clientPayload), tenantId, checkoutToken]
+    );
+
+    events.emit("payment.captured", {
+      tenant_id: tenantId,
+      checkout_token: checkoutToken,
+      gateway: resolved.gateway,
+      sandbox: resolved.sandbox,
+      amount_minor: pricing.toMinor(checkout.total_amount),
+    });
+  }
+
+  await importCheckoutToPos(tenantId, checkoutToken);
+  return mapCheckout(await loadCheckout(tenantId, checkoutToken));
+}
+
+/**
+ * Import a paid checkout into the POS (creates the QR order).
+ *
+ * A failure never loses the payment: the row is marked `failed` and can be
+ * retried — this is the "paid but not in POS" recovery path.
+ *
+ * @param {number} tenantId
+ * @param {string} checkoutToken
+ */
+async function importCheckoutToPos(tenantId, checkoutToken) {
+  const checkout = await loadCheckout(tenantId, checkoutToken);
+
+  if (checkout.status === "imported" && checkout.order_id) {
+    return mapCheckout(checkout);
+  }
+  if (checkout.payment_status === PAYMENT_STATUS.INITIATED) {
+    throw AppError.conflict(
+      "PAYMENT_NOT_CAPTURED",
+      "The payment has not been captured yet — nothing can be imported into the POS"
+    );
+  }
+
+  let payload = {};
+  try {
+    payload = typeof checkout.payload === "string" ? JSON.parse(checkout.payload) : checkout.payload || {};
+  } catch (error) {
+    payload = {};
+  }
+
+  try {
+    const order = await placeGuestOrder(tenantId, {
+      sessionToken: checkout.session_token,
+      items: payload.requested_items || [],
+      source: "self_order",
+      idempotencyKey: `checkout:${checkoutToken}`,
+      tableId: checkout.table_id,
+      allowNewSession: true,
+    });
+
+    await query(
+      `UPDATE self_order_checkouts
+          SET status = 'imported', order_id = ?, failure_reason = NULL, retried_at = NOW()
+        WHERE tenant_id = ? AND checkout_token = ?`,
+      [order.order.id, tenantId, checkoutToken]
+    );
+
+    events.emit("self_order.imported", {
+      tenant_id: tenantId,
+      checkout_token: checkoutToken,
+      order_id: order.order.id,
+    });
+
+    return mapCheckout(await loadCheckout(tenantId, checkoutToken));
+  } catch (error) {
+    await query(
+      `UPDATE self_order_checkouts
+          SET status = 'failed', failure_reason = ?, retried_at = NOW()
+        WHERE tenant_id = ? AND checkout_token = ?`,
+      [String(error.message || "Import failed").slice(0, 500), tenantId, checkoutToken]
+    );
+    events.emit("self_order.import_failed", {
+      tenant_id: tenantId,
+      checkout_token: checkoutToken,
+      reason: error.message,
+    });
+    throw error;
+  }
+}
+
+/**
+ * Retry a failed POS import.
+ * @param {number} tenantId
+ * @param {string} checkoutToken
+ */
+async function retryCheckoutImport(tenantId, checkoutToken) {
+  const checkout = await loadCheckout(tenantId, checkoutToken);
+  if (checkout.status !== "failed") {
+    throw AppError.conflict("CHECKOUT_NOT_FAILED", "This checkout does not need a retry");
+  }
+  await query(
+    `UPDATE self_order_checkouts SET status = 'paid', failure_reason = NULL WHERE tenant_id = ? AND checkout_token = ?`,
+    [tenantId, checkoutToken]
+  );
+
+  await audit.record(
+    {
+      action: audit.ACTIONS.IMPORT,
+      entity: "self_order_checkout",
+      entity_id: checkoutToken,
+      summary: "Guest checkout import retried",
+    },
+    { tenant_id: tenantId }
+  );
+
+  return importCheckoutToPos(tenantId, checkoutToken);
+}
+
+/**
+ * Explicitly settle a captured payment (staff action — used by the sandbox
+ * flow where no real gateway confirmation will ever arrive).
+ * @param {number} tenantId
+ * @param {string} checkoutToken
+ */
+async function settleSelfOrderCheckout(tenantId, checkoutToken) {
+  const checkout = await loadCheckout(tenantId, checkoutToken);
+
+  if (checkout.payment_status === PAYMENT_STATUS.INITIATED) {
+    throw AppError.conflict(
+      "PAYMENT_NOT_CAPTURED",
+      "The payment has not been captured yet"
+    );
+  }
+
+  const resolved = await resolveProviderForTenant(tenantId, {
+    gateway: checkout.gateway === "mock" ? "mock" : checkout.gateway,
+  });
+  const settlement = await resolved.provider.settlePayment(checkout.gateway_payment_id);
+
+  await query(
+    `UPDATE self_order_checkouts
+        SET payment_status = ?, settlement_status = 'settled'
+      WHERE tenant_id = ? AND checkout_token = ?`,
+    [settlement.status, tenantId, checkoutToken]
+  );
+
+  events.emit("payment.settled", {
+    tenant_id: tenantId,
+    checkout_token: checkoutToken,
+    gateway: resolved.gateway,
+    sandbox: resolved.sandbox,
+  });
+
+  await audit.record(
+    {
+      action: audit.ACTIONS.PAYMENT,
+      entity: "self_order_checkout",
+      entity_id: checkoutToken,
+      summary: "Guest checkout settled",
+      meta: {
+        gateway: resolved.gateway,
+        sandbox: resolved.sandbox,
+        amount_minor: pricing.toMinor(checkout.total_amount),
+      },
+    },
+    { tenant_id: tenantId }
+  );
+
+  return mapCheckout(await loadCheckout(tenantId, checkoutToken));
+}
+
+/**
+ * Handle a provider webhook.
+ * @param {number} tenantId
+ * @param {string} gatewayName
+ * @param {{rawBody:string|Buffer, signature?:string|null, payload?:object}} event
+ */
+async function handlePaymentWebhook(tenantId, gatewayName, { rawBody, signature = null, payload = null } = {}) {
+  const resolved = await resolveProviderForTenant(tenantId, { gateway: gatewayName });
+
+  const verified = await resolved.provider.verifyWebhookSignature({ rawBody, signature });
+  if (!verified) {
+    throw AppError.unauthorized("INVALID_WEBHOOK_SIGNATURE", "Invalid webhook signature");
+  }
+
+  const eventName = payload?.event || "";
+  const paymentId = payload?.payload?.payment?.entity?.id || payload?.payload?.order?.entity?.id || null;
+
+  let checkout = null;
+  if (paymentId) {
+    checkout = await queryOne(
+      `SELECT * FROM self_order_checkouts
+        WHERE tenant_id = ? AND gateway = ?
+          AND (gateway_payment_id = ? OR JSON_UNQUOTE(JSON_EXTRACT(client_payload, '$.payment_id')) = ?)
+        LIMIT 1`,
+      [tenantId, resolved.gateway, paymentId, paymentId]
+    );
+  }
+
+  if (!checkout) {
+    return { ok: true, matched: false, event: eventName };
+  }
+
+  if (eventName === "payment.captured" || eventName === "order.paid") {
+    await query(
+      `UPDATE self_order_checkouts
+          SET payment_status = 'captured', settlement_status = 'settled', status = IF(status = 'pending', 'paid', status)
+        WHERE tenant_id = ? AND checkout_token = ?`,
+      [tenantId, checkout.checkout_token]
+    );
+    events.emit("payment.captured", {
+      tenant_id: tenantId,
+      checkout_token: checkout.checkout_token,
+      gateway: resolved.gateway,
+      sandbox: resolved.sandbox,
+    });
+  }
+
+  if (eventName === "payment.failed" || eventName === "order.failed") {
+    await query(
+      `UPDATE self_order_checkouts
+          SET payment_status = 'failed', failure_reason = 'Gateway reported a failed payment'
+        WHERE tenant_id = ? AND checkout_token = ?`,
+      [tenantId, checkout.checkout_token]
+    );
+  }
+
+  return { ok: true, matched: true, event: eventName };
+}
+
+module.exports = {
+  GUEST_STATUSES,
+  EDITABLE_STATUSES,
+  createDbIdempotencyStore,
+  runIdempotent,
+  placeGuestOrder,
+  getGuestOrder,
+  listGuestOrders,
+  updateGuestOrder,
+  cancelGuestOrder,
+  setGuestOrderStatus,
+  getOrderTimeline,
+  deriveGuestStatus,
+  callWaiter,
+  holdGuestOrder,
+  listHeldOrders,
+  restoreHeldOrder,
+  recordOrderEvent,
+  mapOrder,
+  mapOrderItem,
+  createSelfOrderCheckout,
+  getSelfOrderCheckout,
+  confirmSelfOrderCheckout,
+  importCheckoutToPos,
+  retryCheckoutImport,
+  settleSelfOrderCheckout,
+  handlePaymentWebhook,
+  mapCheckout,
+};

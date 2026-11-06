@@ -1,0 +1,86 @@
+const { Router } = require("express");
+
+const {
+  isLoggedIn,
+  isAuthenticated,
+  isSubscriptionActive,
+  authorize,
+} = require("../middlewares/auth.middleware");
+const { SCOPES } = require("../config/user.config");
+const { validate, body, param, idParam, requiredString, optionalString } = require("../utils/validation");
+const {
+  fireOrder,
+  listBatches,
+  getBatch,
+  updateStatus,
+  completeAllOpen,
+  markAllServed,
+  recallBatch,
+  getAnalytics,
+  getTally,
+  getSettings,
+  updateSettings,
+} = require("../controllers/kot.controller");
+
+const router = Router();
+
+const auth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.KITCHEN, SCOPES.KITCHEN_DISPLAY])];
+
+router.post(
+  "/fire",
+  ...auth,
+  validate([
+    body("order_id").isInt({ min: 1 }).withMessage("must be a positive integer"),
+    body("priority").optional({ values: "falsy" }).isIn(["normal", "rush"]),
+    body("notes").optional({ values: "falsy" }).isLength({ max: 500 }),
+    body("print").optional({ values: "falsy" }).isBoolean(),
+  ]),
+  fireOrder
+);
+
+router.get("/analytics", ...auth, getAnalytics);
+router.get("/tally", ...auth, getTally);
+router.get("/settings", ...auth, getSettings);
+router.put(
+  "/settings",
+  ...auth,
+  validate([
+    body("station_id").optional({ values: "falsy" }).isInt({ min: 1 }),
+    body("wait_warn_minutes").optional({ values: "falsy" }).isInt({ min: 0, max: 1440 }),
+    body("wait_critical_minutes").optional({ values: "falsy" }).isInt({ min: 0, max: 1440 }),
+    body("sound_enabled").optional({ values: "falsy" }).isBoolean(),
+    body("sound_on_ready").optional({ values: "falsy" }).isBoolean(),
+    body("voice_announcements").optional({ values: "falsy" }).isBoolean(),
+    body("auto_bump").optional({ values: "falsy" }).isBoolean(),
+    body("show_notes").optional({ values: "falsy" }).isBoolean(),
+    body("group_by_station").optional({ values: "falsy" }).isBoolean(),
+    body("auto_refresh_seconds").optional({ values: "falsy" }).isInt({ min: 0, max: 3600 }),
+    body("tally_view").optional({ values: "falsy" }).isBoolean(),
+    body("show_prep_estimate").optional({ values: "falsy" }).isBoolean(),
+  ]),
+  updateSettings
+);
+
+router.post("/stations/:stationId/complete-all", ...auth, validate([idParam("stationId")]), completeAllOpen);
+router.post("/stations/:stationId/serve-all", ...auth, validate([idParam("stationId")]), markAllServed);
+
+router.get("/", ...auth, listBatches);
+router.get("/:id", ...auth, validate([idParam("id")]), getBatch);
+router.patch(
+  "/:id/status",
+  ...auth,
+  validate([
+    idParam("id"),
+    body("status").isIn(["pending", "preparing", "ready", "served", "cancelled", "recalled"]),
+    optionalString("reason", { max: 255 }),
+  ]),
+  updateStatus
+);
+router.post(
+  "/:id/recall",
+  ...auth,
+  validate([idParam("id"), optionalString("reason", { max: 255 })]),
+  recallBatch
+);
+
+module.exports = router;

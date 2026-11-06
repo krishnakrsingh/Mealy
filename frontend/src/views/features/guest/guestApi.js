@@ -1,0 +1,338 @@
+/**
+ * Guest (QR) API client.
+ *
+ * Every call goes through the shared `helpers/ApiClient` so the language
+ * parameter and the credentials handling stay in one place.
+ *
+ * The guest session token is stored per QR code: the cart and the order
+ * history of a table survive a reload and are shared by all devices that scan
+ * the same QR code.
+ */
+
+import apiClient from "../../../helpers/ApiClient";
+
+const SESSION_PREFIX = "RESTROPROSAAS__GUEST_SESSION__";
+
+/**
+ * @param {string} qrcode
+ * @returns {string|null}
+ */
+export function getStoredSessionToken(qrcode) {
+  if (!qrcode) return null;
+  try {
+    return window.localStorage.getItem(`${SESSION_PREFIX}${qrcode}`);
+  } catch (error) {
+    return null;
+  }
+}
+
+/**
+ * @param {string} qrcode
+ * @param {string} token
+ */
+export function storeSessionToken(qrcode, token) {
+  if (!qrcode || !token) return;
+  try {
+    window.localStorage.setItem(`${SESSION_PREFIX}${qrcode}`, token);
+  } catch (error) {
+    /* storage disabled — the session simply won't survive a reload */
+  }
+}
+
+/**
+ * @param {string} qrcode
+ */
+export function clearStoredSessionToken(qrcode) {
+  if (!qrcode) return;
+  try {
+    window.localStorage.removeItem(`${SESSION_PREFIX}${qrcode}`);
+  } catch (error) {
+    /* ignore */
+  }
+}
+
+/**
+ * @param {string|null} token
+ * @param {object} [extra]
+ */
+function authHeaders(token, extra = {}) {
+  const headers = { ...extra };
+  if (token) headers["x-guest-session"] = token;
+  return headers;
+}
+
+/**
+ * The guest API is mounted at `/api/v1/guest`. When the API gateway does not
+ * expose that mount yet, the same router is reachable through the QR router
+ * (`/api/v1/qrmenu/guest`). The first call decides which one works.
+ */
+let guestBase = "/guest";
+
+/**
+ * Perform a guest API request, transparently falling back to the
+ * compatibility mount when the primary mount is missing.
+ * @param {Function} method
+ * @param {string} path
+ * @param {object} [config]
+ */
+async function guestRequest(method, path, config = {}) {
+  const call = (base) => apiClient.request({ method, url: `${base}${path}`, ...config });
+
+  try {
+    return await call(guestBase);
+  } catch (error) {
+    const isNotFound = error?.response?.status === 404;
+    const alternative = guestBase === "/guest" ? "/qrmenu/guest" : "/guest";
+    if (!isNotFound) throw error;
+
+    try {
+      const response = await call(alternative);
+      guestBase = alternative;
+      return response;
+    } catch (fallbackError) {
+      throw error;
+    }
+  }
+}
+
+/**
+ * @param {string} qrcode
+ * @param {string} [tableId]
+ */
+export async function fetchGuestMenu(qrcode, tableId) {
+  const url = tableId
+    ? `/qrmenu/${encodeURIComponent(qrcode)}?tableId=${encodeURIComponent(tableId)}`
+    : `/qrmenu/${encodeURIComponent(qrcode)}`;
+  const response = await apiClient.get(url, { headers: authHeaders(getStoredSessionToken(qrcode)) });
+  if (response?.data?.session?.session_token) {
+    storeSessionToken(qrcode, response.data.session.session_token);
+  }
+  return response.data;
+}
+
+/**
+ * @param {string} qrcode
+ */
+export async function fetchGuestConfig(qrcode) {
+  const response = await apiClient.get(`/qrmenu/${encodeURIComponent(qrcode)}/config`);
+  return response.data;
+}
+
+/**
+ * @param {string} qrcode
+ * @param {{guest_name?:string, guest_phone?:string, device_id?:string}} [payload]
+ */
+export async function createGuestSession(qrcode, payload = {}) {
+  const response = await apiClient.post(
+    `/qrmenu/${encodeURIComponent(qrcode)}/session`,
+    payload,
+    { headers: authHeaders(getStoredSessionToken(qrcode)) }
+  );
+  if (response?.data?.session?.session_token) {
+    storeSessionToken(qrcode, response.data.session.session_token);
+  }
+  return response.data;
+}
+
+/**
+ * Persist the cart server-side.
+ * @param {string} qrcode
+ * @param {string} token
+ * @param {Array} items
+ */
+export async function saveGuestCart(qrcode, token, items) {
+  const response = await guestRequest(
+    "put",
+    `/sessions/${encodeURIComponent(token)}/cart?qrcode=${encodeURIComponent(qrcode)}`,
+    {
+      data: { items },
+      headers: authHeaders(token),
+    }
+  );
+  return response.data;
+}
+
+/**
+ * Price a cart on the server (no order is created).
+ * @param {string} qrcode
+ * @param {Array} items
+ */
+export async function quoteCart(qrcode, items) {
+  const token = getStoredSessionToken(qrcode);
+  const response = await apiClient.post(
+    `/qrmenu/${encodeURIComponent(qrcode)}/quote`,
+    { items },
+    { headers: authHeaders(token) }
+  );
+  return response.data;
+}
+
+/**
+ * @param {string} qrcode
+ * @param {Array} items
+ * @param {{name?:string, phone?:string}} [customer]
+ * @param {string} [idempotencyKey]
+ */
+export async function placeGuestOrder(qrcode, items, customer = {}, idempotencyKey) {
+  const token = getStoredSessionToken(qrcode);
+  const response = await apiClient.post(
+    `/qrmenu/${encodeURIComponent(qrcode)}/place-order`,
+    { items, customer },
+    {
+      headers: authHeaders(token, idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+    }
+  );
+  if (response?.data?.session_token) storeSessionToken(qrcode, response.data.session_token);
+  return response.data;
+}
+
+/**
+ * @param {string} qrcode
+ * @param {number|string} orderId
+ */
+export async function fetchGuestOrder(qrcode, orderId) {
+  const token = getStoredSessionToken(qrcode);
+  const response = await guestRequest("get", `/orders/${encodeURIComponent(orderId)}?qrcode=${encodeURIComponent(qrcode)}`, {
+    headers: authHeaders(token),
+  });
+  return response.data;
+}
+
+/**
+ * @param {string} qrcode
+ */
+export async function fetchGuestOrders(qrcode) {
+  const token = getStoredSessionToken(qrcode);
+  const response = await guestRequest("get", `/orders?qrcode=${encodeURIComponent(qrcode)}`, {
+    headers: authHeaders(token),
+  });
+  return response.data;
+}
+
+/**
+ * @param {string} qrcode
+ * @param {number|string} orderId
+ * @param {string} [reason]
+ */
+export async function cancelGuestOrder(qrcode, orderId, reason) {
+  const token = getStoredSessionToken(qrcode);
+  const response = await guestRequest("post", `/orders/${encodeURIComponent(orderId)}/cancel?qrcode=${encodeURIComponent(qrcode)}`, {
+    data: { reason },
+    headers: authHeaders(token),
+  });
+  return response.data;
+}
+
+/**
+ * @param {string} qrcode
+ * @param {{note?:string, order_id?:number}} [payload]
+ * @param {string} [idempotencyKey]
+ */
+export async function callWaiter(qrcode, payload = {}, idempotencyKey) {
+  const token = getStoredSessionToken(qrcode);
+  const response = await guestRequest("post", `/call-waiter?qrcode=${encodeURIComponent(qrcode)}`, {
+    data: payload,
+    headers: authHeaders(token, idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+  });
+  return response.data;
+}
+
+/**
+ * @param {string} qrcode
+ * @param {number|string} tableId
+ */
+export async function fetchTableStatus(qrcode, tableId) {
+  const response = await guestRequest("get", `/tables/${encodeURIComponent(tableId)}/status?qrcode=${encodeURIComponent(qrcode)}`);
+  return response.data;
+}
+
+/**
+ * @param {string} qrcode
+ * @param {number|string} tableId
+ * @param {string} pin
+ */
+export async function verifyTablePin(qrcode, tableId, pin) {
+  const response = await guestRequest("post", `/tables/${encodeURIComponent(tableId)}/pin/verify?qrcode=${encodeURIComponent(qrcode)}`, {
+    data: { pin },
+    headers: authHeaders(getStoredSessionToken(qrcode)),
+  });
+  return response.data;
+}
+
+/**
+ * @param {string} qrcode
+ * @param {Array} items
+ * @param {string} [idempotencyKey]
+ */
+export async function createCheckout(qrcode, items, idempotencyKey) {
+  const token = getStoredSessionToken(qrcode);
+  const response = await guestRequest("post", `/checkout?qrcode=${encodeURIComponent(qrcode)}`, {
+    data: { items },
+    headers: authHeaders(token, idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+  });
+  return response.data;
+}
+
+/**
+ * @param {string} qrcode
+ * @param {string} checkoutToken
+ */
+export async function fetchCheckout(qrcode, checkoutToken) {
+  const token = getStoredSessionToken(qrcode);
+  const response = await guestRequest("get", `/checkout/${encodeURIComponent(checkoutToken)}?qrcode=${encodeURIComponent(qrcode)}`, {
+    headers: authHeaders(token),
+  });
+  return response.data;
+}
+
+/**
+ * @param {string} qrcode
+ * @param {string} checkoutToken
+ * @param {{payment_id?:string, signature?:string}} [payload]
+ */
+export async function confirmCheckout(qrcode, checkoutToken, payload = {}) {
+  const token = getStoredSessionToken(qrcode);
+  const response = await guestRequest("post", `/checkout/${encodeURIComponent(checkoutToken)}/confirm?qrcode=${encodeURIComponent(qrcode)}`, {
+    data: payload,
+    headers: authHeaders(token),
+  });
+  return response.data;
+}
+
+/**
+ * @param {string} qrcode
+ * @param {Array} items
+ * @param {string} [idempotencyKey]
+ */
+export async function holdGuestOrder(qrcode, items, idempotencyKey) {
+  const token = getStoredSessionToken(qrcode);
+  const response = await guestRequest("post", `/holds?qrcode=${encodeURIComponent(qrcode)}`, {
+    data: { items },
+    headers: authHeaders(token, idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+  });
+  return response.data;
+}
+
+/**
+ * @param {string} qrcode
+ */
+export async function fetchHolds(qrcode) {
+  const token = getStoredSessionToken(qrcode);
+  const response = await guestRequest("get", `/holds?qrcode=${encodeURIComponent(qrcode)}`, {
+    headers: authHeaders(token),
+  });
+  return response.data;
+}
+
+/**
+ * Build a stable idempotency key for a client side action.
+ * @param {string} prefix
+ * @param {string} [seed]
+ */
+export function makeIdempotencyKey(prefix, seed) {
+  const random =
+    typeof window !== "undefined" && window.crypto?.randomUUID
+      ? window.crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  return `${prefix}:${seed || random}`;
+}
