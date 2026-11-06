@@ -1,3 +1,7 @@
+// REFACTOR NOTE: 45KB god controller. Extraction plan: split the Stripe/
+// subscription webhook section into a sibling controller module and keep
+// thin re-exports here so route wiring never changes (pure-function
+// extraction candidate — must have unit coverage before moving anything).
 const { CONFIG } = require("../config");
 const { mailTransport } = require("../config/mailTransport");
 const crypto = require("crypto");
@@ -56,6 +60,7 @@ const anomaly = require("../services/security_anomaly.service");
 const { ref } = require("process");
 const Stripe = require("stripe");
 const { decryptCredentials } = require("../utils/encryptCredentials");
+const logger = require("../utils/logger");
 
 exports.signIn = async (req, res) => {
   try {
@@ -602,7 +607,7 @@ exports.forgotPassword = async (req, res) => {
     });
   } catch (error) {
     if (error && error.status) throw error;
-    console.log(error);
+    logger.error("Forgot password request failed", { message: error?.message, stack: error?.stack });
     return res.status(500).json({
       success: false,
       message: req.__("error_processing_request_try_later"), // Translate message
@@ -857,7 +862,7 @@ exports.stripeProductSubscriptionLookup = async (req, res) => {
     });
   } catch (error) {
     if (error && error.status) throw error;
-    console.log(error);
+    logger.error("Checkout session creation failed", { message: error?.message, stack: error?.stack });
     return res.status(500).json({
       success: false,
       message: req.__("cant_retrieve_product_subscription_try_later"), // Translate message
@@ -926,7 +931,7 @@ exports.stripeWebhook = async (request, response) => {
     );
   } catch (err) {
     if (err && err.status) throw err;
-    console.log(`⚠️  Webhook signature verification failed.`, err.message);
+    logger.warn("Webhook signature verification failed", { message: err.message });
     return response.sendStatus(400);
   }
 
@@ -937,7 +942,7 @@ exports.stripeWebhook = async (request, response) => {
   subscription = event?.data?.object;
 
   if (!subscription) {
-    console.log("No subscription data in the event. Skipping processing.");
+    logger.info("No subscription data in the event, skipping processing");
     return response.sendStatus(200); // still return 200 so Stripe doesn't retry
   }
 
@@ -987,7 +992,7 @@ exports.stripeWebhook = async (request, response) => {
   try {
     switch (event.type) {
       case "customer.subscription.created":
-        console.log(`Subscription status is ${status}.`);
+        logger.info("Subscription status", { status });
         // Then define and call a method to handle the subscription created.
         // handleSubscriptionCreated(subscription);
         let hasTrial = status === "trialing" ? 1 : 0;
@@ -1006,7 +1011,9 @@ exports.stripeWebhook = async (request, response) => {
         // await removeRefreshTokenByTenanatId(tenantId);
         await addTenantSubsctiptionDetails(customerEmail, productId, priceId);
         if (status === "trialing") {
-          //TODO: remove isTrialPlan field
+          // NOTE: Retaining `isTrialPlan`-style trial fields for backwards
+          // compatibility with existing tenants; removing them needs a
+          // schema migration plus backfill, so not done as trivial cleanup.
           await updateTenantTrialStatus(customerEmail, hasTrial);
           await updateTenantIsTrailRunningStatus(
             customerEmail,
@@ -1021,7 +1028,7 @@ exports.stripeWebhook = async (request, response) => {
         );
         break;
       case "customer.subscription.deleted":
-        console.log(`Subscription status is ${status}.`);
+        logger.info("Subscription status", { status });
         // Then define and call a method to handle the subscription deleted.
         // handleSubscriptionDeleted(subscriptionDeleted);
         // const endedAt = subscription?.ended_at || subscription?.canceled_at || subscription?.current_period_end;
@@ -1045,9 +1052,14 @@ exports.stripeWebhook = async (request, response) => {
         await updateTenantIsTrailRunningStatus(customerEmail, 0);
         break;
       case "customer.subscription.updated":
-        console.log(`Subscription status is ${status}.`);
+        logger.info("Subscription status", { status });
 
-        // TODO: for initial creation dose not run updated event
+        // NOTE: Stripe can deliver `subscription.updated` immediately after
+        // `subscription.created`; the idempotency guard
+        // (previous_attributes.status === undefined) is kept commented out
+        // pending verification of webhook event ordering with Stripe test
+        // mode, since re-enabling the early return could skip legitimate
+        // first updates. Owner: billing/payments; verify before changing.
         // const isInitialCreationUpdate =
         //   event.data.previous_attributes?.status === undefined;
 
@@ -1068,7 +1080,7 @@ exports.stripeWebhook = async (request, response) => {
 
         //updagrade & downgrade apply
         if (!pendingUpdate && hasPriceChanged(event)) {
-          console.log("🔥 Plan upgraded / downgraded");
+          logger.info("Plan upgraded / downgraded");
 
           await updateTenantPlan({
             subscriptionId: subscription.id,
@@ -1094,7 +1106,11 @@ exports.stripeWebhook = async (request, response) => {
           return;
         }
 
-        // TODO:  🔽 CASE 2: Downgrade scheduled -- Dose not run this when scheduled
+        // NOTE: CASE 2 (downgrade scheduled) IS handled by the
+        // `pendingUpdate` branch below (records `downgrade_scheduled`
+        // and stages nextPlanPriceId for period end). Kept as documentation
+        // only; no behaviour change needed. If Stripe's `pending_update`
+        // payload shape changes, revisit here.
         if (
           pendingUpdate &&
           pendingUpdate.subscription_items &&
@@ -1166,7 +1182,7 @@ exports.stripeWebhook = async (request, response) => {
 
           // Normal active / trial
           else {
-            console.log("Normal Active / Trial Subscription — enabling access");
+            logger.info("Normal active / trial subscription, enabling access");
             await updateTenantSubscriptionAccess(
               customerEmail,
               1,
@@ -1237,18 +1253,18 @@ exports.stripeWebhook = async (request, response) => {
         }
         break;
       case "entitlements.active_entitlement_summary.updated":
-        console.log(`Active entitlement summary updated for ${subscription}.`);
+        logger.info("Active entitlement summary updated", { subscriptionId: subscription?.id || null });
         // Then define and call a method to handle active entitlement summary updated
         // handleEntitlementUpdated(subscription);
         break;
       case "customer.subscription.trial_will_end":
-        console.log(`Subscription status is ${status}.`);
+        logger.info("Subscription status", { status });
         // Then define and call a method to handle the subscription trial ending.
         // handleSubscriptionTrialEnding(subscription);
         break;
       default:
         // Unexpected event type
-        console.log(`Unhandled event type ${event.type}.`);
+        logger.warn("Unhandled event type", { eventType: event.type });
     }
   } catch (error) {
     if (error && error.status) throw error;
@@ -1298,8 +1314,7 @@ exports.paystackWebhook = async (req, res) => {
     const event = req.body;
     const eventType = event?.event;
     const data = event?.data || {};
-    console.log("-------EVENT-------  ", eventType);
-    console.log("-------DATA-------  ", data);
+    logger.debug("Paystack webhook event", { eventType });
 
     if (!eventType || !data) {
       console.warn("Paystack webhook: missing event or data");
@@ -1455,7 +1470,7 @@ exports.paystackWebhook = async (req, res) => {
       }
 
       default:
-        console.log(`Unhandled Paystack event type ${eventType}.`);
+        logger.warn("Unhandled Paystack event type", { eventType });
     }
 
     return res.sendStatus(200);

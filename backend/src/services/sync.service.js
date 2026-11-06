@@ -1,3 +1,7 @@
+// REFACTOR NOTE: 64KB god file. Extraction plan: separate the pure
+// payload shaping/validation helpers from the DB-touching sync functions
+// into a sibling module, leaving re-exports here (pure-function extraction
+// candidate — must have unit coverage before moving anything).
 /**
  * Terminal sync protocol (RestroPro).
  *

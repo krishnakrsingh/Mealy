@@ -40,6 +40,11 @@ router.post(
   isAuthenticated,
   isSubscriptionActive,
   authorize([SCOPES.POS]),
+  // Permissive: type-check the cart only when present; the controller's
+  // own empty-cart 400 is preserved (no required-field 422 here).
+  validate([
+    body("cart").optional().isArray(),
+  ]),
   createOrder
 );
 router.post(

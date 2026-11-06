@@ -410,8 +410,6 @@ exports.createOrderDB = async (tenantId, cartItems, deliveryType, customerType, 
 
     const today = new Date(tokenSequence[0]?.todays_date || Date.now()).toISOString().substring(0,10);
 
-    console.log(tokenLastUpdated, today);
-
 
 
     if(tokenLastUpdated != today) {
@@ -658,77 +656,9 @@ exports.cancelAllQROrdersDB = async (tenantId, status) => {
   }
 };
 
-/* ==========================================================================
- * POS init payload (agent B2).
- *
- * The payload of the POS screen carries the POS profile of the terminal and
- * the payment methods that the profile allows, so the cashier is never
- * offered a method the terminal may not use.
- *
- * When `base` is given the payload is enriched in place — the caller already
- * loaded the menu — otherwise the whole payload is loaded here.
- * ======================================================================== */
-
-exports.getPOSInitDataDB = async (tenantId, options = {}) => {
-  const { profileId = null, outletId = null, base = null } = options || {};
-
-  const posProfileService = require("./pos_profile.service");
-  const effective = await posProfileService.getAllowedPaymentMethods(profileId, tenantId);
-
-  let payload = base;
-
-  if (!payload) {
-    const settingsService = require("./settings.service");
-    const menuItemService = require("./menu_item.service");
-    const printerService = require("./printer.service");
-
-    const [categories, paymentTypes, printSettings, storeSettings, storeTables, serviceCharge, printerConfigs] =
-      await Promise.all([
-        settingsService.getCategoriesDB(tenantId),
-        settingsService.getPaymentTypesDB(true, tenantId),
-        settingsService.getPrintSettingDB(tenantId),
-        settingsService.getStoreSettingDB(tenantId),
-        settingsService.getStoreTablesDB(tenantId),
-        settingsService.getServiceChargeDB(tenantId),
-        printerService.getPrinterConfigsDB(tenantId),
-      ]);
-
-    const [menuItems, addons, variants, recipeItems] = await Promise.all([
-      menuItemService.getAllMenuItemsDB(tenantId),
-      menuItemService.getAllAddonsDB(tenantId),
-      menuItemService.getAllVariantsDB(tenantId),
-      menuItemService.getAllRecipeItemsDB(tenantId),
-    ]);
-
-    const formattedMenuItems = menuItems.map((item) => ({
-      ...item,
-      addons: addons.filter((addon) => addon.item_id == item.id),
-      variants: variants.filter((variant) => variant.item_id == item.id),
-      recipeItems: recipeItems.filter((recipeItem) => recipeItem.menu_item_id == item.id),
-    }));
-
-    payload = {
-      categories,
-      paymentTypes,
-      printSettings,
-      storeSettings,
-      storeTables,
-      menuItems: formattedMenuItems,
-      serviceCharge,
-      printerConfigs,
-    };
-  }
-
-  return {
-    ...payload,
-    pos_profile: effective.profile,
-    allowed_payment_methods: effective.allowed_payment_methods,
-    allow_refunds: effective.allow_refunds,
-    print_format: effective.print_format,
-    allow_negative_stock: effective.allow_negative_stock,
-    outlet_id: outletId ?? effective.profile?.outlet_id ?? null,
-  };
-};
+/* The canonical getPOSInitDataDB lives below (after getPOSChannelsDB).
+ * A duplicate profile-enriching variant formerly here was shadowed by it
+ * (last assignment wins) and has been removed to avoid drift. */
 
 /* ==========================================================================
  * Authoritative POS checkout (agent A3 — billing).

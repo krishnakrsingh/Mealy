@@ -1,3 +1,7 @@
+// REFACTOR NOTE: 58KB god file. Extraction plan: pull the pure
+// amount/status shaping helpers into a sibling module and leave
+// chainable re-exports here so existing callers never change
+// (pure-function extraction candidate — must have unit coverage first).
 /**
  * Guest order lifecycle for QR ordering.
  *

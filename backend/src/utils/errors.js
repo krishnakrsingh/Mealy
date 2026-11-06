@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Application error type + centralised error handler.
  * Services throw AppError; controllers may let it bubble to the handler.
  */
@@ -103,7 +103,7 @@ function errorHandler(overrideLogger) {
       });
 
       /* One request id, three trails: the log line above, the error
-         report, and the audit trail. Both writes are fire-and-forget —
+         report, and the audit trail. Both writes are fire-and-forget â€”
          they must never turn a 500 into a different failure. */
       const audit = require("../services/audit.service");
       const errorReport = require("../services/error_report.service");
@@ -123,11 +123,26 @@ function errorHandler(overrideLogger) {
     }
 
     // Localise known error codes when the request carries an i18n context.
-    if (req.__ && !err.expose) {
+    // Never localise 5xx: the client message must stay generic.
+    if (status < 500 && req.__ && !err.expose) {
       const translated = req.__(code);
       if (translated && translated !== code) message = translated;
     }
 
+    // Unexpected (non-AppError) 5xx are sanitized: the client only gets a
+    // generic message (code/requestId only) so internal messages, stack
+    // traces and SQL fragments never leak. Intentional AppError 5xx (e.g.
+    // 501/503 "not configured" service errors) carry controlled messages
+    // and are exposed verbatim â€” checked via err instanceof AppError.
+    if (status >= 500 && !(err instanceof AppError)) {
+      const rid = req.requestId || null;
+      return res.status(status).json({
+        success: false,
+        code,
+        message: "Internal server error",
+        ...(rid ? { requestId: rid } : {}),
+      });
+    }
     res.status(status).json({
       success: false,
       code,

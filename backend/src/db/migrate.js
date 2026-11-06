@@ -24,6 +24,8 @@ const path = require("path");
  */
 require("dotenv").config({ path: path.join(__dirname, "..", "..", ".env") });
 
+const logger = require("../utils/logger");
+
 /**
  * The MySQL connection factory is required lazily so that this module can be
  * imported (for the order validator and the unit tests) without opening a
@@ -228,7 +230,11 @@ function splitStatements(sql) {
   return statements;
 }
 
-async function applyPending({ dryRun = false, log = console.log } = {}) {
+const defaultLog = Object.assign((msg) => logger.info(msg), {
+  error: (msg) => logger.error(msg),
+});
+
+async function applyPending({ dryRun = false, log = defaultLog } = {}) {
   await ensureMigrationTable();
   const files = await listMigrationFiles();
   const applied = new Set(await appliedMigrations());
@@ -294,23 +300,23 @@ if (require.main === module) {
       const applied = await appliedMigrations();
       const result = validateMigrationOrder(applied);
       if (!result.ok) {
-        console.error("Migration order validation FAILED:");
-        result.violations.forEach((v) => console.error(`  - ${v.file}: ${v.reason}`));
+        logger.error("Migration order validation FAILED:");
+        result.violations.forEach((v) => logger.error(`  - ${v.file}: ${v.reason}`));
         process.exit(1);
       }
-      console.log(`Migration order OK (${result.applied.length} applied, ${result.files.length} on disk).`);
+      logger.info(`Migration order OK (${result.applied.length} applied, ${result.files.length} on disk).`);
       process.exit(0);
     }
     if (wantStatus) {
       const s = await status();
-      console.log("Applied:");
-      s.applied.forEach((f) => console.log(`  ✓ ${f}`));
-      console.log("Pending:");
-      s.pending.forEach((f) => console.log(`  · ${f}`));
+      logger.info("Applied:");
+      s.applied.forEach((f) => logger.info(`  ✓ ${f}`));
+      logger.info("Pending:");
+      s.pending.forEach((f) => logger.info(`  · ${f}`));
       process.exit(0);
     }
     const result = await applyPending({ dryRun });
-    console.log(
+    logger.info(
       result.applied.length
         ? `Applied ${result.applied.length} migration(s).`
         : "No pending migrations."
@@ -318,7 +324,7 @@ if (require.main === module) {
     process.exit(0);
   };
   run().catch((error) => {
-    console.error("Migration failed:", error.message);
+    logger.error("Migration failed:", { message: error.message });
     process.exit(1);
   });
 }

@@ -12,6 +12,15 @@
  * default, and sufficient as a noisy-neighbour guard when scaled (each
  * instance enforces the same per-tenant cap). Limits are tunable via env:
  *   TENANT_RATE_LIMIT_MAX (default 2000), TENANT_RATE_LIMIT_WINDOW_MS (60000)
+ *
+ * REDIS MIGRATION PATH (not implemented — optional dependency, no code
+ * change required today): when the deployment moves to multiple processes
+ * or instances sharing one quota, replace the in-memory `buckets` Map
+ * (see `check()`) with Redis INCR + EXPIRE per key
+ * (`tenant:<id>` / `ip:<addr>`) for the same window semantics. Redis is
+ * an optional dependency; this module intentionally does not require it —
+ * keep the in-memory implementation as the default and behind the same
+ * `createTenantRateLimiter` factory so callers never change.
  */
 
 "use strict";

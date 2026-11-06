@@ -1,3 +1,7 @@
+// REFACTOR NOTE: 67KB god file. Extraction plan: pull the pure
+// `(ctx, args)` tool functions into a sibling module and leave re-exports
+// here, so registry call sites never change (pure-function extraction
+// candidate — must have unit coverage before moving anything).
 /**
  * Read-only AI tool registry.
  *

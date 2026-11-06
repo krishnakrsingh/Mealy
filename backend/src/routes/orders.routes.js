@@ -17,6 +17,7 @@ const {
   payAndCompleteKitchenOrder,
   getInvoiceIdFromOrderId,
 } = require("../controllers/orders.controller");
+const { validate, body, param } = require("../utils/validation");
 
 const router = Router();
 
@@ -58,6 +59,12 @@ router.post(
     SCOPES.ORDER_STATUS,
     SCOPES.ORDER_STATUS_DISPLAY,
   ]),
+  // Permissive: param id follows the void-route precedent; status is
+  // type-checked only when present so the controller's 400 is preserved.
+  validate([
+    param("id").isInt({ min: 1 }),
+    body("status").optional().isString(),
+  ]),
   updateKitchenOrderItemStatus
 );
 router.post(
@@ -83,6 +90,11 @@ router.post(
     SCOPES.ORDERS,
     SCOPES.ORDER_STATUS,
     SCOPES.ORDER_STATUS_DISPLAY,
+  ]),
+  // Permissive: orderIds type-checked only when present; the controller's
+  // empty/missing 400 `invalid_request` is preserved.
+  validate([
+    body("orderIds").optional().isArray(),
   ]),
   completeKitchenOrder
 );

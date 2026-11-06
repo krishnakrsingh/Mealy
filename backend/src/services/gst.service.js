@@ -1,3 +1,7 @@
+// REFACTOR NOTE: 53KB god file. Extraction plan: extract the pure
+// GST math/formatting helpers (computeGst et al.) into a sibling module
+// and keep `exports.*` re-exports here so existing callers/tests are
+// unaffected (pure-function extraction candidate — coverage first).
 /**
  * India GST module.
  *

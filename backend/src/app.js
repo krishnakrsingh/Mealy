@@ -87,11 +87,20 @@ const publicLimiter = rateLimit({
   },
 });
 
+// Localhost origins are only trusted in non-production. In production the
+// API sits behind the frontend nginx, so localhost CORS entries would be
+// dead weight and a confusion risk.
+const isProduction = process.env.NODE_ENV === "production";
 const corsWhitelist = [
   CONFIG.FRONTEND_DOMAIN,
-  "http://localhost:5173",
-  "http://localhost:3000",
-  "http://127.0.0.1:5173",
+  ...(isProduction
+    ? []
+    : [
+        "http://localhost:5173",
+        "http://localhost:3000",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:3000",
+      ]),
 ].filter(Boolean);
 
 const corsOptions = {
@@ -113,7 +122,23 @@ i18n.configure({
   queryParameter: "lang",
 });
 
-app.set("trust proxy", 1);
+/**
+ * Resolve Express `trust proxy` from TRUST_PROXY.
+ * X-Forwarded-For is only trustworthy when the API sits behind a reverse
+ * proxy, so the default trusts exactly one hop. Set TRUST_PROXY=false (or
+ * 0) to disable, a number for N hops, or an IP/CIDR allowlist when the
+ * proxy topology requires it.
+ */
+function parseTrustProxy(value) {
+  if (value === undefined || value === null || value === "") return 1;
+  const v = String(value).trim().toLowerCase();
+  if (v === "false" || v === "0" || v === "no" || v === "off") return false;
+  if (v === "true") return 1;
+  if (/^\d+$/.test(v)) return Number(v);
+  return value;
+}
+
+app.set("trust proxy", parseTrustProxy(process.env.TRUST_PROXY));
 app.disable("x-powered-by");
 
 app.use(cors(corsOptions));
@@ -129,6 +154,14 @@ app.use((req, res, next) => {
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("Permissions-Policy", "geolocation=(), microphone=(), camera=()");
   res.setHeader("Cross-Origin-Resource-Policy", "same-site");
+  // Content-Security-Policy: the API is JSON-only; the SPA is served by the
+  // frontend nginx (which owns its own CSP). This pins the API origin to
+  // nothing renderable so a reflected/stored XSS payload can never execute
+  // here. It does not affect fetch/XHR clients.
+  res.setHeader(
+    "Content-Security-Policy",
+    "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; navigate-to 'none'"
+  );
   if (process.env.NODE_ENV === "production") {
     res.setHeader(
       "Strict-Transport-Security",
@@ -148,7 +181,13 @@ const rawBodyParser = (req, res, next) => {
     try {
       req.body = req.rawBody.length ? JSON.parse(req.rawBody.toString("utf8")) : {};
     } catch (e) {
-      req.body = {};
+      // Malformed JSON on the raw-body webhook paths must be a 400, not a
+      // silent {} that would let signature checks run over garbage.
+      return res.status(400).json({
+        success: false,
+        code: "INVALID_JSON",
+        message: "Request body is not valid JSON",
+      });
     }
     return next();
   });

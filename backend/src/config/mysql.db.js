@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const { CONFIG } = require("./index")
+const logger = require("../utils/logger");
 
 const mySqlPromise = require("mysql2/promise");
 const { AsyncLocalStorage } = require("node:async_hooks");
@@ -112,7 +113,7 @@ let pool = null;
 function getPool() {
   if (!pool) {
     pool = mySqlPromise.createPool(buildPoolConfig(CONFIG.DATABASE_URL, process.env));
-    console.log(`DB Pool Created.`);
+    logger.info("DB pool created");
   }
   return pool;
 }
