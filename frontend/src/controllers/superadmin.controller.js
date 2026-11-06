@@ -1,6 +1,7 @@
 import ApiClient from "../helpers/ApiClient";
 import { clearUserDetailsInLocalStorage } from "../helpers/UserDetails";
 import useSWR from "swr";
+import { evictOnLogout } from "../utils/logoutEviction";
 
 export async function signIn(username, password) {
   try {
@@ -20,9 +21,12 @@ export async function signOut() {
     const response = await ApiClient.post(`/superadmin/signout`);
 
     clearUserDetailsInLocalStorage();
+    await evictOnLogout();
 
     return response;
   } catch (error) {
+    clearUserDetailsInLocalStorage();
+    await evictOnLogout();
     throw error;
   }
 }

@@ -51,7 +51,7 @@ i18n
   .init({
     lng: getLanguage() || 'en', // default language
     fallbackLng: 'en', // fallback language
-    debug: true, // enable debug mode in development
+    debug: import.meta.env.VITE_I18N_DEBUG === 'true',
 
     // Load translations from JSON files
     backend: {

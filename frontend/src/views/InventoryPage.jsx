@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { iconStroke } from "../config/config";
 import { addInventoryItem, addInventoryItemStockMovement, deleteInventoryItem, updateInventoryItem, useInventoryItems } from "../controllers/inventory.controller";
 import toast from "react-hot-toast";
-import moment from "moment";
+import dayjs from "../utils/dayjs";
 import { clsx } from "clsx";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../contexts/ThemeContext";
@@ -580,7 +580,7 @@ export default function InventoryPage() {
                     </td>
                     <td>
                       {updated_at
-                        ? moment.utc(updated_at).local().format("DD/MM/YYYY, h:mm A")
+                        ? dayjs(updated_at).utc().local().format("DD/MM/YYYY, h:mm A")
                         : "-"}
                     </td>
                     <td>

@@ -6,7 +6,10 @@ export const FRONTEND_DOMAIN = import.meta.env.VITE_FRONTEND_DOMAIN
 export const iconStroke = 1.5;
 
 export const supportEmail = "hi@uiflow.in";
-export const appVersion = "2.1.0";
+// TODO: single-source the version from package.json (e.g. a Vite define in
+// vite.config.js or a generated version file) so this cannot drift again.
+// Aligned with package.json "version" for now.
+export const appVersion = "2.0.0";
 
 export const subscriptionAmount = 5;
 export const subscriptionPrice = subscriptionAmount;

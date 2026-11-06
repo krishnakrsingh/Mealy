@@ -84,7 +84,7 @@ export default function LoginPage() {
 
         const user = {
           ...result,
-          planFeautures: result.features ? JSON.parse(result.features) : null,
+          planFeatures: result.features ? JSON.parse(result.features) : null,
           features_description: result.features_description
             ? JSON.parse(result.features_description)
             : null,

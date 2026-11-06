@@ -18,7 +18,6 @@ import {
 } from "@tabler/icons-react";
 import { iconStroke, subscriptionPrice } from "../../config/config";
 import {
-  useSuperAdminTenantsData,
   getTenantsData,
   addTenant,
   updateTenant,
@@ -29,7 +28,6 @@ import {
 import { clsx } from "clsx";
 import { toast } from "react-hot-toast";
 import { validateEmail } from "../../utils/emailValidator";
-import { mutate } from "swr";
 import useDebounce from "../../utils/useDebounce";
 import { Link } from "react-router-dom";
 import { useTheme } from "../../contexts/ThemeContext";
@@ -90,13 +88,12 @@ export default function SuperAdminTenantsPage() {
     toDate: null,
   });
 
-  // const {
-  //   data: superAdminTenantsData,
-  //   error: superAdminTenantsError,
-  //   isLoading: superAdminTenantsLoading,
-  //   APIURL,
-  // } = useSuperAdminTenantsData(); //FIXME: convert to regular api call instead of swr
-
+  // Data loading uses regular ApiClient calls (fetchData below) rather than
+  // the SWR hook useSuperAdminTenantsData: this page needs imperative
+  // refetching after mutations (add/update/delete) plus combined
+  // pagination/filter state, so SWR caching would fight the local state.
+  // The SWR hook is kept in controllers/superadmin.controller.js for other
+  // screens but is intentionally not used here.
   const fetchData = async () => {
     try {
       const superAdminTenantsData = await getSuperAdminTenantsData();
@@ -326,7 +323,6 @@ export default function SuperAdminTenantsPage() {
         toast.success(res.data.message);
       }
     } catch (error) {
-      console.log(t('superadmin_tenants.something_went_wrong'), error);
       const message = error?.response?.data?.message || t('superadmin_tenants.something_went_wrong');
       console.error(error);
 
@@ -409,7 +405,7 @@ export default function SuperAdminTenantsPage() {
         toast.success(res.data.message);
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
       const message = error?.response?.data?.message || t('superadmin_tenants.something_went_wrong');
       console.error(error);
 

@@ -97,7 +97,7 @@ export default function FeedbackPage() {
         });
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
       setState({...state, loading: false});
     }
   }

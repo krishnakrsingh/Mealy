@@ -8,7 +8,13 @@ export function getUserDetailsInLocalStorage() {
     if (!userStr || userStr === "undefined") return null;
 
     try {
-        return JSON.parse(userStr);
+        const user = JSON.parse(userStr);
+        // J2 backward-compat: older sessions stored the misspelled
+        // `planFeautures` key; expose it under the fixed `planFeatures` name.
+        if (user && user.planFeatures == null && user.planFeautures != null) {
+            user.planFeatures = user.planFeautures;
+        }
+        return user;
     } catch {
         return null;
     }

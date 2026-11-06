@@ -16,11 +16,9 @@ export default function DashboardLayout() {
 
   //   useEffect(() => {
   //   const token = Cookies.get("accessToken");
-  //   console.log("DashboardLayout - token:", token);
   //   if (!token) return;
 
   //   const decoded = jwtDecode(token);
-  //   console.log(decoded);
 
   //   if (String(decoded.is_active) === "0") {
   //     navigate("/dashboard/inactive-subscription", { replace: true });

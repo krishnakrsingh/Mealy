@@ -186,7 +186,6 @@ export default function SuperAdminPaymentGatewaysPage() {
       return;
     }
 
-    console.log(payload)
 
 
     try {

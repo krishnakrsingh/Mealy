@@ -55,11 +55,11 @@ export default function AppBar() {
   }, []);
 
   const user = getUserDetailsInLocalStorage();
-  const { role: userRole, scope, planFeautures } = user;
+  const { role: userRole, scope, planFeatures } = user;
   const userScopes = scope?.split(",");
-  const userPlanFeatures = Array.isArray(planFeautures)
-  ? planFeautures
-  : planFeautures?.split(",") || [];
+  const userPlanFeatures = Array.isArray(planFeatures)
+  ? planFeatures
+  : planFeatures?.split(",") || [];
 
   const btnLogout = async () => {
     try {

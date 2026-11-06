@@ -163,45 +163,15 @@ export default defineConfig({
             options: { cacheName: "restropro-sync-protocol" },
           },
           {
-            // The API of the application: network first, the last known
-            // answer is served when the connection is gone.
-            urlPattern: ({ url, request }) =>
-              request.method === "GET" &&
-              url.pathname.startsWith("/api/v1/") &&
-              url.pathname.endsWith("/dashboard"),
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "restropro-api-dashboard",
-              networkTimeoutSeconds: 4,
-              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 12 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          {
-            // The reads of the API — network first, cached in the background.
-            urlPattern: ({ url, request }) =>
-              request.method === "GET" &&
-              url.pathname.startsWith("/api/v1/") &&
-              url.pathname.includes("/dashboard"),
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "restropro-api-reads",
-              networkTimeoutSeconds: 4,
-              expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          {
-            // Every other read of the API.
+            // N1: everything under /api/v1/ that is not master data is
+            // NetworkOnly. Dashboard/read responses are per-tenant personal
+            // data and must never be served from cache (stale or leaked
+            // across tenants on a shared terminal). Only master data
+            // (above), locales and static assets are cached.
             urlPattern: ({ url, request }) =>
               request.method === "GET" && url.pathname.startsWith("/api/v1/"),
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "restropro-api",
-              networkTimeoutSeconds: 5,
-              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
+            handler: "NetworkOnly",
+            options: { cacheName: "restropro-api-networkonly" },
           },
           {
             // The writes are never cached: they are authenticated and they

@@ -5,7 +5,6 @@ import { iconStroke } from "../config/config";
 import { Link } from "react-router-dom";
 import clsx from "clsx";
 import { useInventoryDashboard } from "../controllers/inventory.controller";
-import moment from "moment";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../contexts/ThemeContext";
 import "../i18n/features/inventory";

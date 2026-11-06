@@ -109,7 +109,7 @@ export default function MenuItemViewPage() {
         })
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   }
 

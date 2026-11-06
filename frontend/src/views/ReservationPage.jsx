@@ -429,7 +429,7 @@ export default function ReservationPage() {
         }
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
 
     }
   }
@@ -707,7 +707,6 @@ export default function ReservationPage() {
               updated_at,
             } = reservation;
 
-            console.log(date);
             
 
             const dateObj = new Date(date);

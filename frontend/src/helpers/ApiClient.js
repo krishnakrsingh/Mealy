@@ -68,68 +68,66 @@ apiClient.interceptors.request.use(
 
 let retryCounter = 0;
 
-// apiClient.interceptors.response.use(
-//   (response) => response,
-//   async (error) => {
-//     const originalRequest = error.config;
+/* Response interceptor (M1, restored): 401/403 triggers a single-flight
+ * token refresh and retries the original request once (_retry); after 3
+ * consecutive failures the user is signed out. A 402 means the tenant
+ * subscription is not active and redirects to the re-subscribe page.
+ * Refresh calls themselves are never retried, so a dead refresh token
+ * cannot loop. `useAuth` polling is kept as a second line of defence. */
+apiClient.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const status = error.response?.status;
+    const originalRequest = error.config;
+    if (!status || !originalRequest) {
+      return Promise.reject(error);
+    }
+    if (String(originalRequest.url || "").includes("refresh-token")) {
+      return Promise.reject(error);
+    }
 
-//     const user = getUserDetailsInLocalStorage();
-//     const role = user?.role || "";
+    const user = getUserDetailsInLocalStorage();
+    const role = user?.role || "";
 
-//     if(error.response.status === 402) { // payment required, subscription is not active
-//       window.location.href = "/dashboard/inactive-subscription"
-//       return;
-//     }
+    if (status === 402) {
+      // payment required, subscription is not active
+      if (typeof window !== "undefined") {
+        window.location.href = "/dashboard/inactive-subscription";
+      }
+      return Promise.reject(error);
+    }
 
-//     if ((error.response.status === 401 || error.response.status === 403) && !originalRequest._retry) {
-//       originalRequest._retry = true;
+    if ((status === 401 || status === 403) && !originalRequest._retry) {
+      originalRequest._retry = true;
 
-//       retryCounter+=1;
+      retryCounter += 1;
 
-//       if(retryCounter > 3) {
-//         Cookie.remove("restroprosaas__authenticated");
-//         if(role == "superadmin") {
-//           window.location.href = "/superadmin";
-//         } else {
-//           window.location.href = "/login";
-//         }
-//         return;
-//       }
+      if (retryCounter > 3) {
+        Cookie.remove("restroprosaas__authenticated");
+        if (typeof window !== "undefined") {
+          window.location.href = role === "superadmin" ? "/superadmin" : "/login";
+        }
+        return Promise.reject(error);
+      }
 
-//       try {
-//         let res;
-//         if(role == "superadmin") {
-//           res = await apiClient.post("/superadmin/refresh-token")
-//         } else {
-//           res = await apiClient.post("/auth/refresh-token")
-//         }
-
-//         const data = res.data;
-
-//         if(res.status == 401 || res.status == 403) {
-//           if(role == "superadmin") {
-//             window.location.href = "/superadmin";
-//           } else {
-//             window.location.href = "/login";
-//           }
-//           return;
-//         }
-//         retryCounter = 0;
-//         return apiClient(originalRequest);
-//       } catch (error) {
-//         // Handle refresh token error (e.g., redirect to login)
-//         console.error(error);
-//         if(role == "superadmin") {
-//           window.location.href = "/superadmin";
-//         } else {
-//           window.location.href = "/login";
-//         }
-//         return Promise.reject(error);
-//       }
-//     } else {
-//       return Promise.reject(error);
-//     }
-//   }
-// );
+      try {
+        if (role === "superadmin") {
+          await apiClient.post("/superadmin/refresh-token");
+        } else {
+          await apiClient.post("/auth/refresh-token");
+        }
+        retryCounter = 0;
+        return apiClient(originalRequest);
+      } catch (refreshError) {
+        // Handle refresh token error (e.g., redirect to login)
+        if (typeof window !== "undefined") {
+          window.location.href = role === "superadmin" ? "/superadmin" : "/login";
+        }
+        return Promise.reject(refreshError);
+      }
+    }
+    return Promise.reject(error);
+  }
+);
 
 export default apiClient;

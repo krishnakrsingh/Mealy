@@ -46,7 +46,7 @@ export default function CustomersImportPage() {
       const blob = new Blob([csvData], { type: "application/csv" });
       saveAs(blob, "customers-upload-template.csv");
     } catch (error) {
-      console.log(error);
+      console.error(error);
       toast.dismiss();
       toast.error(t("customers_import.error_downloading_file"));
     }
@@ -104,7 +104,7 @@ export default function CustomersImportPage() {
       }
 
     } catch (error) {
-      console.log(error);
+      console.error(error);
       const message = error?.response?.data?.message || t("customers_import.error_processing_request");
       toast.dismiss();
       toast.error(message);
@@ -145,6 +145,8 @@ export default function CustomersImportPage() {
         <div className="flex items-center justify-center text-center gap-2">
           <IconFileTypeCsv stroke={iconStroke} size={18} /> {t("customers_import.file_ready", { fileName })}
         </div>
+        {/* SECURITY (M3): html comes from the bundled i18n catalogue, not
+            tenant data; the only interpolation is `count`, a number. */}
         <p className="text-sm text-center" dangerouslySetInnerHTML={{ __html: t("customers_import.customers_count", { count: customers.length }) }}></p>
 
         <button onClick={btnProceed} className="btn btn-sm bg-restro-green hover:bg-restro-green-dark text-white w-full md:w-3/4 lg:w-1/2 mt-8">{t("customers_import.proceed_button")}</button>

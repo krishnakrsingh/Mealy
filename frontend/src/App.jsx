@@ -5,10 +5,10 @@ import { IconLoader2 } from "@tabler/icons-react";
 import PrivateRoute from "./helpers/PrivateRoute";
 import LoginPage from "./views/LoginPage";
 import DashboardLayout from "./views/DashboardLayout";
-import DashboardPage from "./views/DashboardPage";
-import POSPage from "./views/POSPage";
-import OrdersPage from "./views/OrdersPage";
-import KitchenPage from "./views/KitchenPage";
+const DashboardPage = React.lazy(() => import("./views/DashboardPage"));
+const POSPage = React.lazy(() => import("./views/POSPage"));
+const OrdersPage = React.lazy(() => import("./views/OrdersPage"));
+const KitchenPage = React.lazy(() => import("./views/KitchenPage"));
 import ReservationPage from "./views/ReservationPage";
 import CustomersPage from "./views/CustomersPage";
 import InvoicesPage from "./views/InvoicesPage";
@@ -44,7 +44,7 @@ import QRMenuPage from "./views/QRMenuPage";
 import TakeawayOrderPage from "./views/TakeawayOrderPage";
 import SuperAdminProtectedRoute from "./helpers/SuperAdminProtectedRoute";
 import SuperAdminLoginPage from "./views/SuperAdmin/LoginPage";
-import SuperAdminDashboadLayout from "./views/SuperAdmin/SuperAdminDashboadLayout";
+import SuperAdminDashboardLayout from "./views/SuperAdmin/SuperAdminDashboardLayout";
 import SuperAdminDashboardPage from "./views/SuperAdmin/SuperAdminDashboardPage";
 import SuperAdminContactSupportPage from "./views/SuperAdmin/SuperAdminContactSupportPage";
 import SuperAdminTenantsPage from "./views/SuperAdmin/SuperAdminTenantsPage";
@@ -357,7 +357,7 @@ export default function App() {
               path=""
               element={
                 <ScopeProtectedRoute scopes={[SCOPES.DASHBOARD]}>
-                  <DashboardPage />
+                  {withSuspense(<DashboardPage />)}
                 </ScopeProtectedRoute>
               }
             />
@@ -365,7 +365,7 @@ export default function App() {
               path="home"
               element={
                 <ScopeProtectedRoute scopes={[SCOPES.DASHBOARD]}>
-                  <DashboardPage />
+                  {withSuspense(<DashboardPage />)}
                 </ScopeProtectedRoute>
               }
             />
@@ -375,7 +375,7 @@ export default function App() {
               path="pos"
               element={
                 <ScopeProtectedRoute scopes={[SCOPES.POS]}>
-                  <POSPage />
+                  {withSuspense(<POSPage />)}
                 </ScopeProtectedRoute>
               }
             />
@@ -392,7 +392,7 @@ export default function App() {
                     SCOPES.ORDER_STATUS_DISPLAY,
                   ]}
                 >
-                  <OrdersPage />
+                  {withSuspense(<OrdersPage />)}
                 </ScopeProtectedRoute>
               }
             />
@@ -400,7 +400,7 @@ export default function App() {
               path="kitchen"
               element={
                 <ScopeProtectedRoute scopes={[SCOPES.KITCHEN, SCOPES.KITCHEN_DISPLAY]}>
-                  <KitchenPage />
+                  {withSuspense(<KitchenPage />)}
                 </ScopeProtectedRoute>
               }
             />
@@ -714,7 +714,7 @@ export default function App() {
           {/* superadmin routes */}
           <Route path="/superadmin" element={<SuperAdminLoginPage />} />
           <Route path="/superadmin/login" element={<SuperAdminLoginPage />} />
-          <Route path="/superadmin/dashboard" element={<PrivateRoute><SuperAdminDashboadLayout/></PrivateRoute>}>
+          <Route path="/superadmin/dashboard" element={<PrivateRoute><SuperAdminDashboardLayout/></PrivateRoute>}>
             <Route path="" element={<SuperAdminProtectedRoute><SuperAdminDashboardPage /></SuperAdminProtectedRoute>} />
             <Route path="home" element={<SuperAdminProtectedRoute><SuperAdminDashboardPage /></SuperAdminProtectedRoute>} />
             <Route path="plans" element={<SuperAdminProtectedRoute><SuperAdminPlansPage /></SuperAdminProtectedRoute>} />

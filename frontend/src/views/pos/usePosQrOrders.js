@@ -31,7 +31,7 @@ export function usePosQrOrders({
         openDialog("modal-qrorders");
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 
@@ -53,7 +53,7 @@ export function usePosQrOrders({
       }
     } catch (error) {
       const message = error?.response?.data?.message || t('pos.getting_issues');
-      console.log(error);
+      console.error(error);
       toast.dismiss();
       toast.error(message);
     }
@@ -79,13 +79,12 @@ export function usePosQrOrders({
       }
     } catch (error) {
       const message = error?.response?.data?.message || t('pos.getting_issues');
-      console.log(error);
+      console.error(error);
       toast.dismiss();
       toast.error(message);
     }
   }
   const btnSelectQROrder = (qrOrder) => {
-    console.log(qrOrder);
 
     if(qrOrder.table_id) {
       tableRef.current.value = qrOrder.table_id;

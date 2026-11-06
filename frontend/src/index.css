@@ -21,7 +21,7 @@
     --restro-red: #f87171;
     --restro-red-hover: #fee2e2;
     --restro-yellow: #f4d6a1;
-    --restro-bg-yellow: #a23ca6;
+    --restro-bg-primary: #a23ca6;
     --restro-yellow-hover: #e1920a;
     --restro-checkbox: #e5e6e8;
 
@@ -52,7 +52,7 @@
     --restro-red: #dc2626;
     --restro-red-hover: #fecaca;
     --restro-yellow: #f0a523;
-    --restro-bg-yellow: #fef9c3;
+    --restro-bg-primary: #fef9c3;
     --restro-yellow-hover: #dbb743;
     --restro-checkbox: #242526;
 

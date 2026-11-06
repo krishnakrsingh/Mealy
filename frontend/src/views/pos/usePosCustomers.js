@@ -47,7 +47,7 @@ export function usePosCustomers({
       }
 
     } catch (error) {
-      console.log(error);
+      console.error(error);
       const message = error.response.data.message || t('pos.error_getting_details');
       toast.dismiss();
       toast.error(message);
@@ -78,7 +78,7 @@ export function usePosCustomers({
         }
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   }
 

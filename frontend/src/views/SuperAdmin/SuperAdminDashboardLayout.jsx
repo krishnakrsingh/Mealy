@@ -6,7 +6,7 @@ import SuperAdminAppBar from '../../components/SuperAdminAppBar'
 import { NavbarContext } from '../../contexts/NavbarContext'
 import useAuth from '../../helpers/useAuth'
 
-export default function SuperAdminDashboadLayout() {
+export default function SuperAdminDashboardLayout() {
   useAuth();
   const [isNavbarCollapsed] = useContext(NavbarContext)
 

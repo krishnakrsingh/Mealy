@@ -387,7 +387,7 @@ export default function SuperAdminTenantsPage() {
         toast.success(res.data.message);
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
       const message =
         error?.response?.data?.message ||
         t("superadmin_plans.something_went_wrong");

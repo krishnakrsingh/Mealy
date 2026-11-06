@@ -164,28 +164,24 @@ export default function OrdersPage() {
     if (isSocketConnected) {
       socket.emit("authenticate", user.tenant_id);
       socket.on("new_order", (payload) => {
-        console.log(payload);
         // textToSpeech(`New order received, token number: ${payload}`)
         audio.play();
         refreshOrders();
       });
 
       socket.on("order_update", () => {
-        console.log("Order update");
         refreshOrders();
       });
     } else {
       initSocket();
       socket.emit("authenticate", user.tenant_id);
       socket.on("new_order", (payload) => {
-        console.log(payload);
         // textToSpeech(`New order received, token number: ${payload}`);
         audio.play();
         refreshOrders();
       });
 
       socket.on("order_update", () => {
-        console.log("Order update");
         refreshOrders();
       });
     }
@@ -1079,6 +1075,8 @@ export default function OrdersPage() {
             <img src={state.feedbackQRCode} alt={t('orders.feedback_qr_img_alt')} className="w-52 h-52 mx-auto border rounded-lg" />
           </div>
 
+          {/* SECURITY (M3): html comes from the bundled i18n catalogue, not
+              tenant data; no interpolation. */}
           <p className="text-center italic mb-10" dangerouslySetInnerHTML={{__html: t('orders.feedback_message')}}>
 
           </p>

@@ -23,7 +23,7 @@ export default {
         'restro-bg-red' : 'var(--restro-bg-red)',
         'restro-red-hover' : 'var(--restro-red-hover)',
         'restro-yellow' : 'var(--restro-yellow)',
-        'restro-bg-yellow' : 'var(--restro-bg-yellow)',
+        'restro-bg-primary' : 'var(--restro-bg-primary)',
         'restro-yellow-hover' : 'var(--restro-yellow-hover)',
         'restro-checkbox' : 'var(--restro-checkbox)',
 

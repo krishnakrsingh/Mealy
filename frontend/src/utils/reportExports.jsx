@@ -49,8 +49,8 @@ const buildTableRows = (table, currency) => (table.rows || []).map((row) => {
 });
 
 export async function exportReportToExcel(report, currency) {
-  const moduleName = "xlsx";
-  const XLSX = await import(/* @vite-ignore */ moduleName);
+  // xlsx ships from the npm registry; Vite bundles it (manualChunks 'sheets').
+  const XLSX = await import("xlsx");
   const { utils, writeFile } = XLSX;
   const workbook = utils.book_new();
   const store = report?.store || {};

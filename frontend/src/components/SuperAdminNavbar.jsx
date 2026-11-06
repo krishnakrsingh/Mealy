@@ -73,7 +73,6 @@ export default function SuperAdminNavbar() {
 
   const btnToggleNavbar = () => {
     const isNavCollapsed = toggleNavbar();
-    console.log(isNavCollapsed);
     if (isNavCollapsed) {
       setIsNavbarCollapsed(true);
     } else {

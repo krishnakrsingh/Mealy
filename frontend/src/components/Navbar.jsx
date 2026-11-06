@@ -594,11 +594,11 @@ export const getNavbarItems = (t) => [
  * @param {object} user
  */
 export function canSeeItem(item, user) {
-  const { role: userRole, scope, planFeautures } = user || {};
+  const { role: userRole, scope, planFeatures } = user || {};
   const userScopes = scope?.split(",") || [];
-  const userPlanFeatures = Array.isArray(planFeautures)
-    ? planFeautures
-    : planFeautures?.split(",") || [];
+  const userPlanFeatures = Array.isArray(planFeatures)
+    ? planFeatures
+    : planFeatures?.split(",") || [];
 
   const requiredFeatures = item.features || [];
   if (requiredFeatures.length > 0 && !requiredFeatures.some((feature) => userPlanFeatures.includes(feature))) {

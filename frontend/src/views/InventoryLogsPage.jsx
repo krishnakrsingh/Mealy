@@ -5,7 +5,7 @@ import { iconStroke } from "../config/config";
 import { Link } from "react-router-dom";
 import clsx from "clsx";
 import { useInventoryLogs } from "../controllers/inventory.controller";
-import moment from "moment";
+import dayjs from "../utils/dayjs";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../contexts/ThemeContext";
 import "../i18n/features/inventory";
@@ -71,7 +71,7 @@ export default function InventoryLogsPage() {
           unit:entry.unit || '',
           remarks: entry.note,
           updated_by: entry.created_by,
-          created_at: moment.utc(entry.created_at).local().format("YYYY-MM-DD HH:mm"),
+          created_at: dayjs(entry.created_at).utc().local().format("YYYY-MM-DD HH:mm"),
         }));
 
         const opts = {
@@ -273,7 +273,7 @@ export default function InventoryLogsPage() {
                           <span className="ml-1 text-xs text-gray-500">{reference_type}</span>
                         ) : null}
                       </td>
-                      <td>{created_at ? moment.utc(created_at).local().format("DD/MM/YYYY, h:mm A") : t("inventory.default_no_date")}</td>
+                      <td>{created_at ? dayjs(created_at).utc().local().format("DD/MM/YYYY, h:mm A") : t("inventory.default_no_date")}</td>
                       <td>
                         {note || t("inventory.default_no_remarks")}
                         {unit_cost && Number(unit_cost) > 0 ? (

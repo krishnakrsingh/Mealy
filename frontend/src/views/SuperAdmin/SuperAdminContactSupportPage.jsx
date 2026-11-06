@@ -16,6 +16,9 @@ export default function SuperAdminContactSupportPage() {
       <div className="mt-6 w-full lg:max-w-lg rounded-2xl px-4 py-3 border border-restro-bg-gray flex items-center gap-8 justify-between">
         <p className='text-2xl'>
           {t("superadmin_contact_support.need_help")}<br/>
+          {/* SECURITY (M3): html comes from the bundled i18n catalogue; the
+              only interpolation is `email`, the hardcoded support address
+              from src/config/config.jsx — never tenant-editable. */}
           <span className="text-base text-restro-text font-normal" dangerouslySetInnerHTML={{ __html: t("superadmin_contact_support.description", { email }) }} />
         </p>
 

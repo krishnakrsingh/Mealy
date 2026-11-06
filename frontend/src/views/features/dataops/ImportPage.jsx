@@ -22,7 +22,9 @@ export async function readTableFile(file) {
   const name = String(file.name || "").toLowerCase();
 
   if (name.endsWith(".xlsx") || name.endsWith(".xls")) {
-    const XLSX = await import(/* @vite-ignore */ "xlsx");
+    // xlsx now ships from the npm registry (package.json "xlsx"); Vite
+    // bundles it as its own chunk (see manualChunks 'sheets').
+    const XLSX = await import("xlsx");
     const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
     const sheet = workbook.Sheets[workbook.SheetNames[0]];
     const table = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: "" });

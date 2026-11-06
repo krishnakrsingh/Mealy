@@ -274,7 +274,7 @@ export default function CustomersPage() {
 
       saveAs(blob, "Customers.csv");
     } catch (error) {
-      console.log(error);
+      console.error(error);
       toast.dismiss();
     }
   }

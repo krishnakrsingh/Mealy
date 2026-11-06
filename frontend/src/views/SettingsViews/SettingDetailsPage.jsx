@@ -40,13 +40,12 @@ export default function SettingDetailsPage() {
   const isFeedbackEnabledRef = useRef();
   const { theme } = useTheme();
   const user = getUserDetailsInLocalStorage();
-  const { planFeautures } = user;
-  const userPlanFeatures = Array.isArray(planFeautures)
-    ? planFeautures
-    : planFeautures?.split(",") || [];
+  const { planFeatures } = user;
+  const userPlanFeatures = Array.isArray(planFeatures)
+    ? planFeatures
+    : planFeatures?.split(",") || [];
 
   const isQrMenuAccess = userPlanFeatures?.includes(PLAN_FEATURES?.QRMENU);
-  console.log(isQrMenuAccess);
 
   const { APIURL, data, error, isLoading } = useStoreSettings();
 
@@ -171,7 +170,6 @@ export default function SettingDetailsPage() {
     try {
       toast.loading(t("settings.please_wait"));
 
-      console.log(uniqueId);
 
       const res = await deleteStoreImage(uniqueId);
       if (res.status == 200) {

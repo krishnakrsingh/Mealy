@@ -137,7 +137,7 @@ export default function POSPage() {
         try {
           totalQROrders = await _getQROrdersCount();
         } catch (error) {
-          console.log(error);
+          console.error(error);
         }
 
         const savedView = sessionStorage.getItem('view') || 'detailed';
@@ -187,7 +187,7 @@ export default function POSPage() {
             qrOrdersCount: totalQROrders || 0
           }))
         } catch (error) {
-          console.log(error);
+          console.error(error);
         }
       })
     } else {
@@ -202,7 +202,7 @@ export default function POSPage() {
             qrOrdersCount: totalQROrders || 0
           }))
         } catch (error) {
-          console.log(error);
+          console.error(error);
         }
       })
     }
