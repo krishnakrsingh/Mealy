@@ -4,11 +4,20 @@
 body{font-family:system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1a1a1a;background:#fff}
 h1,h2{border-bottom:2px solid #222;padding-bottom:.3rem} h3{color:#b00}
 table{border-collapse:collapse} td,th{border:1px solid #bbb;padding:.3rem .6rem} th{background:#eee}
-li{margin:.25rem 0} .note{background:#fff7e0;padding:.6rem;border-left:4px solid #e8b400}
+li{margin:.4rem 0} .note{background:#fff7e0;padding:.6rem;border-left:4px solid #e8b400}
 code{background:#f0f0f0;padding:0 .3rem} a{color:#0645ad}
-</style></head><body>
+.mermaid{background:#fafafa;border:1px solid #ddd;border-radius:8px;padding:1rem;margin:1rem 0;overflow-x:auto}
+.skipnote{background:#eef6ff;padding:.6rem;border-left:4px solid #2a7}
+</style>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+mermaid.initialize({startOnLoad:true,theme:"neutral"});
+</script>
+</head><body>
 <h1>RestroPro — every single change, in plain words</h1>
 <p>Think of the old version as a <b>juice stall</b>: one counter, one menu, one notebook, and the stall owner wrote prices from memory. The new version is a <b>big restaurant company</b>: many counters, many shops, printed bills that always match, a kitchen that shouts "ready!", and a guest who orders from their phone. Nothing old was thrown away — everything new was <i>added</i> around it (0 files deleted in the app code).</p>
+<div class="skipnote"><b>How to read this page:</b> first the stories. Then the pictures. At the very end are two very long name lists. Those lists are for grown-up engineers. If you are 10, you can skip them. They are just name tags for workers. The stories and pictures are the real answer.</div>
+<div class="note"><b>What "justification" means:</b> for every change, we say <b>what changed</b>, and <b>why we did it</b>. Why = the problem before, and the bad thing that stops happening now. Short words. Short sentences.</div>
 
 <h2>1 · The big numbers (counted, not guessed)</h2>
 <table>
@@ -23,55 +32,55 @@ code{background:#f0f0f0;padding:0 .3rem} a{color:#0645ad}
 <tr><td>Timers (scheduled jobs)</td><td>0</td><td>15</td><td>Reminders, backups, expiry jobs now run themselves.</td></tr>
 </table>
 
-<h2>2 · Behaviour changes — the smallest things that changed how it *acts*</h2>
+<h2>2 · Behaviour changes — same counter, new rules. Each one says why.</h2>
 <p>These are the "same thing, different behaviour" list — the rule changes, not the new pages:</p>
 <ol>
-      <li>OLD: the till browser sent the final bill amount. NEW: the shop server works out the bill itself. The browser can never set the price now.</li>
-      <li>OLD: the order screen told the server which food ingredients to take out of the shelf. NEW: the server looks up the recipe by itself. A customer skipping the ingredient list can no longer cheat the shelf count.</li>
-      <li>OLD: paying 1 rupee on a 1,000 rupee bill marked it paid. NEW: partial payment keeps the order 'partially paid'. Paid means fully paid.</li>
-      <li>OLD: any cashier could give a manager-only discount, nobody signed it. NEW: the cashier is stopped with a 403 error unless a manager approves, and the approver's name is written down.</li>
-      <li>OLD: every restaurant had to invent a unique staff name, and two restaurants could never both have an 'admin'. NEW: each restaurant can have its own admin. No collisions.</li>
-      <li>OLD: a refresh token (long-lived) worked as a normal login token, and a 15-minute expiry meant nothing. NEW: refresh and login tokens have different shapes. Each one only works in its own place.</li>
-      <li>OLD: the half-typed 'check if user is super-admin' looked at a username list, so a staff user with the right name looked like a boss. NEW: the boss badge comes from the signed token itself, never from the name.</li>
-      <li>OLD: the 2FA 'almost logged in' token behaved like a full login. NEW: the half-login token only works on the 2FA screen and dies in 5 minutes.</li>
-      <li>OLD: any website could trick a logged-in cashier's browser into clicking buttons (CSRF). NEW: every button needs a matching secret token pair, cookies are Lax.</li>
-      <li>OLD: the shop started with factory passwords everyone knew (JWT_SECRET=change-me...). NEW: the shop refuses to open its doors with a factory password. No fallback in docker-compose.</li>
-      <li>OLD: one missing shelf filter could show another restaurant's customers' money. NEW: a scanner checks all 302 private tables, and a test proves a stranger's data stays hidden.</li>
-      <li>OLD: two identical tills both ran the same reminder job, doubling payment nudges. NEW: a database lock + 'already ran in the last interval' check means each interval runs once.</li>
-      <li>OLD: when a sale crashed you could not tell which bill it was. NEW: every request gets one ID that appears in the log, the error report, and the audit book — same ID, three places.</li>
-      <li>OLD: nobody proved the printed bill equals the dashboard number. NEW: 100 random carts are tested paisa-exact: bill = print = GST file = dashboard. Fails if off by 1 paisa.</li>
-      <li>OLD: one global speed limit for everyone behind the same internet box — one naughty restaurant slowed all others. NEW: each restaurant gets its own speed limit bucket; the naughty one gets 429, others are unaffected.</li>
-      <li>OLD: money handlers both threw errors AND answered them, hiding bugs behind random 500s. NEW: money handlers only throw; one central handler formats every error. A script in CI blocks answering inside catch blocks.</li>
-      <li>OLD: two different places wrote the shelf count, causing wrong stock. NEW: one writer (inventory.service) owns shelf + cost writes; a CI scan blocks anyone else touching inventory_items.</li>
-      <li>OLD: a sale left no paper trail. NEW: each sale writes one audit row in the same database transaction (a rolled-back sale leaves no trail).</li>
-      <li>OLD: two phones at one table shared one cart/session in the browser, and the cart was one global key for every restaurant you ever opened. NEW: each phone gets its own session; the cart key includes the restaurant QR; 'Start fresh' ends a shared-device session; orders placed by guest A are forbidden to guest B.</li>
-      <li>OLD: guest status page asked 'are we ready yet?' every 15 seconds. NEW: the server pushes the answer instantly over websocket to a private room that only that guest's session token can join; polling stays as backup.</li>
-      <li>OLD: backups lived on the same computer as the shop — one dead disk, everything gone. NEW: nightly dumps are GPG-encrypted and can sync to Cloudflare R2; plaintext dumps structurally cannot leave the machine.</li>
+      <li><b>Price.</b> OLD: the till browser sent the final bill amount. NEW: the shop server works out the bill itself. The browser can never set the price now. <b>Why:</b> a clever person could change the price to 1 rupee on their phone. Now the server is the boss of prices. Cheating stops.</li>
+      <li><b>Shelf.</b> OLD: the order screen told the server which food ingredients to take out of the shelf. NEW: the server looks up the recipe by itself. <b>Why:</b> if the screen forgot an ingredient, the shelf count went wrong. Now the server reads the recipe book itself. The shelf stays true.</li>
+      <li><b>Paid means paid.</b> OLD: paying 1 rupee on a 1,000 rupee bill marked it paid. NEW: partial payment keeps the order 'partially paid'. Paid means fully paid. <b>Why:</b> in the old shop a tiny payment closed the bill. The shop lost money. Now the bill stays open until the full money comes.</li>
+      <li><b>Manager stamp.</b> OLD: any cashier could give a manager-only discount, nobody signed it. NEW: the cashier is stopped unless a manager approves, and the approver's name is written down. <b>Why:</b> big discounts meant nothing if any cashier could press the button alone. Now a big gift needs a boss stamp. And we can see who stamped it.</li>
+      <li><b>Same name, many shops.</b> OLD: every restaurant had to invent a unique staff name, and two restaurants could never both have an 'admin'. NEW: each restaurant can have its own admin. No collisions. <b>Why:</b> think of two schools. Both can have a teacher named Rina. The old rule forced only one Rina in the whole country. Now each shop is its own school.</li>
+      <li><b>Two keys, two locks.</b> OLD: a refresh token (long-lived) worked as a normal login token, and a 15-minute expiry meant nothing. NEW: refresh and login tokens have different shapes. Each one only works in its own place. <b>Why:</b> like a house key and a car key. A car key should not open the house. Now each key opens only its own lock. And the short key really dies in 15 minutes.</li>
+      <li><b>Boss badge.</b> OLD: the 'check if user is super-admin' looked at a username list, so a staff user with the right name looked like a boss. NEW: the boss badge comes from the signed token itself, never from the name. <b>Why:</b> a name is easy to copy. A signed badge is hard to fake. Now you cannot pretend to be the boss by picking the boss's name.</li>
+      <li><b>Half login.</b> OLD: the 2FA 'almost logged in' token behaved like a full login. NEW: the half-login token only works on the 2FA screen and dies in 5 minutes. <b>Why:</b> step one of two-step login is NOT a full login. In the old shop it let you do everything. Now the half ticket opens only the code screen. It dies fast.</li>
+      <li><b>Secret pair for buttons.</b> OLD: any website could trick a logged-in cashier's browser into clicking buttons (CSRF). NEW: every button needs a matching secret token pair, cookies are Lax. <b>Why:</b> imagine a stranger shouting "click pay!" from a website. The browser should not listen. The secret pair is like a password between the button and the shop. No pair, no click.</li>
+      <li><b>Factory password.</b> OLD: the shop started with factory passwords everyone knew (JWT_SECRET=change-me...). NEW: the shop refuses to open its doors with a factory password. No fallback in docker-compose. <b>Why:</b> a factory password is like leaving the house key under the mat, and telling everyone. Now the shop checks the key on day one. If it is the factory key, it stays closed.</li>
+      <li><b>Private shelves.</b> OLD: one missing shelf filter could show another restaurant's customers' money. NEW: a scanner checks all 302 private tables, and a test proves a stranger's data stays hidden. <b>Why:</b> each restaurant must see only its own notebooks. Like school desks. You can open your desk, not mine. The scanner checks every desk by itself.</li>
+      <li><b>One bell, one ring.</b> OLD: two identical tills both ran the same reminder job, doubling payment nudges. NEW: a database lock + 'already ran in the last interval' check means each interval runs once. <b>Why:</b> two clocks both shouting "pay now!" means double messages. Annoying and messy. Now only one clock rings per time window.</li>
+      <li><b>Same ticket number.</b> OLD: when a sale crashed you could not tell which bill it was. NEW: every request gets one ID that appears in the log, the error report, and the audit book — same ID, three places. <b>Why:</b> like a token at a counter. The cook, the cashier, and the boss all read the same token. When something breaks, you find the exact bill in seconds.</li>
+      <li><b>Bills must match.</b> OLD: nobody proved the printed bill equals the dashboard number. NEW: 100 random carts are tested paisa-exact: bill = print = GST file = dashboard. Fails if off by 1 paisa. <b>Why:</b> the customer reads one number on paper. The boss reads another number on the screen. If they differ, someone lies or a bug hides. Now we test 100 times. Even 1 paisa off fails.</li>
+      <li><b>Each shop its own speed.</b> OLD: one global speed limit for everyone behind the same internet box — one naughty restaurant slowed all others. NEW: each restaurant gets its own speed limit bucket; the naughty one gets 429, others are unaffected. <b>Why:</b> like one slide for all kids. One very fast kid blocks the slide for all. Now each shop has its own slide.</li>
+      <li><b>One error voice.</b> OLD: money handlers both threw errors AND answered them, hiding bugs behind random 500s. NEW: money handlers only throw; one central handler formats every error. A script in CI blocks answering inside catch blocks. <b>Why:</b> if everyone shouts the answer, no one knows the true problem. Now money workers only throw the ball. One voice says the answer. Bugs show clearly.</li>
+      <li><b>One shelf writer.</b> OLD: two different places wrote the shelf count, causing wrong stock. NEW: one writer (inventory.service) owns shelf + cost writes; a CI scan blocks anyone else touching inventory_items. <b>Why:</b> two cooks writing the same stock book means the wrong number. Now only one hand writes the shelf book. The scanner blocks other hands.</li>
+      <li><b>Paper trail.</b> OLD: a sale left no paper trail. NEW: each sale writes one audit row in the same database transaction (a rolled-back sale leaves no trail). <b>Why:</b> money moves. We must remember who did what. Like a receipt for every sale. If the sale fails, no fake receipt is made.</li>
+      <li><b>Two phones, two carts.</b> OLD: two phones at one table shared one cart/session in the browser, and the cart was one global key for every restaurant you ever opened. NEW: each phone gets its own session; the cart key includes the restaurant QR; 'Start fresh' ends a shared-device session; orders placed by guest A are forbidden to guest B. <b>Why:</b> two friends at one table order on two phones. They must not mix carts. And a stranger must not see your order. Now each phone has its own basket with the shop name on it.</li>
+      <li><b>Instant ready shout.</b> OLD: guest status page asked 'are we ready yet?' every 15 seconds. NEW: the server pushes the answer instantly over websocket to a private room that only that guest's session token can join; polling stays as backup. <b>Why:</b> asking again and again wastes power and feels slow. Like the kitchen shouting "ready!" to your table, instead of you shouting "ready?" 20 times. Faster and quieter.</li>
+      <li><b>Safe copy in another city.</b> OLD: backups lived on the same computer as the shop — one dead disk, everything gone. NEW: nightly dumps are GPG-encrypted and can sync to Cloudflare R2; plaintext dumps structurally cannot leave the machine. <b>Why:</b> fire or a dead computer should not wipe the whole shop. Like copying your diary to a friend's house in a locked box. The box code is secret. Plain text never leaves the shop.</li>
 </ol>
 
-<h2>3 · New features — what you can do now that you could not before</h2>
+<h2>3 · New features — what you can do now that you could not before. Each one says why.</h2>
 <ol>
-      <li>QR dine-in: scan table code → menu → cart → order → live status → pay → WhatsApp bill → feedback → loyalty. (Old had menu only; now a full loop.)</li>
-      <li>Public takeaway: open /takeaway/:qrcode from any phone — no table needed. Browse takeaway menu, name+phone+pickup slot, packing charge, pay, live status.</li>
-      <li>Takeaway board for staff: Kanban new→preparing→ready→collected with name, phone, pickup time, ETA. Guest takeaways union with POS takeaways.</li>
-      <li>Kiosk self-order mode (takeaway menu, no staff needed).</li>
-      <li>Waiter mode, customer display, token board (now-serving), customer portal (login/register/orders/loyalty/gift cards), public booking + reservation pages.</li>
-      <li>Guest checkout with gateway intents (Stripe/Razorpay/PayPal drivers), sandbox honestly labelled.</li>
-      <li>Feedback → loyalty auto-join with earn backfill; win-back campaigns; repeat-visit attribution per campaign.</li>
-      <li>KOT lifecycle + stations + prep stages + per-station p50/p95 analytics + queue throttling (held pool) + promised-ready ETA + ready push to guest.</li>
-      <li>Print jobs/templates/labels — labels print QR or CODE128 barcodes.</li>
-      <li>Made-on-send stations, station routing, made-on-send prep, rush priorities.</li>
-      <li>Server-priced checkout with discounts, coupons, GST splitting, packing charges, payments, refunds, split bills, tips, cash sessions, shifts, day-close, closing cycles, held orders, bundles, bar tabs, vouchers.</li>
-      <li>Full accounting: journal entries, general ledger, trial balance, P&L, cash flow, budgets, bank reconciliation, aged receivables/payables, fiscal years, cost-change provenance.</li>
-      <li>GST depth: tax templates, HSN codes, GSTR-1 (B2B+B2CS+tables), GSTR-3B summary, IRN, e-way bills, HSN validation.</li>
-      <li>Recipe costing, margin per dish, stock transfers, locations, production, wastage, serials, purchase orders, suppliers, quotations, requisitions, central kitchen, bar counting, buffet, costing changes, valuation FIFO/WA.</li>
-      <li>Employees, attendance, schedule, leave, payroll (pay profiles, runs, tip distributions), contracts, commissions, staff meals, covers, deposits.</li>
-      <li>Terminal sync protocol: handshake versions, master-data snapshots, reserved order/invoice numbers, push/pull, conflicts, branch sync, offline cash sales, offline voids, 24h zero-duplicate soak proven.</li>
-      <li>Outlets (multi-outlet), roles, feature flags, staff invites, audit trail, setup wizard, 2FA (TOTP), licence, storage quotas, support access, client errors, announcements, agency, dashboard layouts, email templates, imports/exports, file manager, tenant data.</li>
-      <li>AI assistant + anomaly scan + AI menu/recipe image imports + usage tracking.</li>
-      <li>Franchise: HQ publish recipes/prices to outlets, outlet margin comparison, monthly royalty invoicing.</li>
-      <li>Aggregator outbound (5 providers) + inbound webhooks + 86 fan-out + payout variance vs commissions/fees.</li>
-      <li>Ops: /ready vs /health, scheduler watchdog, per-route p50/p95 + budgets dashboard, per-tenant rate limits, offsite encrypted backups + restore drills.</li>
+      <li><b>QR dine-in loop.</b> Scan table code → menu → cart → order → live status → pay → WhatsApp bill → feedback → loyalty. (Old had menu only; now a full loop.) <b>Why:</b> a guest should not need to call the waiter for every small thing. They scan, order, watch the kitchen cook, pay, and get the bill on WhatsApp. Shorter wait. Happier guest.</li>
+      <li><b>Public takeaway.</b> Open a link from any phone — no table needed. Browse takeaway menu, name+phone+pickup slot, packing charge, pay, live status. <b>Why:</b> takeaway customers are not sitting at a table. They need a simple link. Name, phone, and pickup time are enough. Packing cost is added honestly.</li>
+      <li><b>Takeaway board for staff.</b> New→preparing→ready→collected with name, phone, pickup time, ETA. Guest takeaways union with POS takeaways. <b>Why:</b> the counter needs one board, not two lists. Staff see every pickup in one place. No order gets lost.</li>
+      <li><b>Kiosk self-order.</b> Touch screen menu, no staff needed. <b>Why:</b> at rush hour the line is long. A kiosk lets guests type their own order. Staff can cook instead of typing.</li>
+      <li><b>Waiter, display, token board, portal, booking.</b> Waiter mode, customer display, token board (now-serving), customer portal (login/register/orders/loyalty/gift cards), public booking + reservation pages. <b>Why:</b> different jobs need different screens. The waiter needs tables. The TV needs big numbers. The customer needs their own account. Each screen is built for its job.</li>
+      <li><b>Guest checkout with real gateways.</b> Stripe/Razorpay/PayPal drivers, sandbox honestly labelled. <b>Why:</b> guests pay by card or UPI. The shop needs the real payment pipes. In test mode we say "sandbox" in big letters, so nobody thinks test money is real.</li>
+      <li><b>Feedback → loyalty.</b> Feedback makes the guest join loyalty by itself; earns points; win-back campaigns; repeat-visit tracking. <b>Why:</b> happy guests come back. Instead of asking them to fill a long form, we join them quietly when they give feedback. Win-back mesasges bring back guests who stopped coming.</li>
+      <li><b>KOT + stations + prep stages.</b> Kitchen tickets, stations, prep stages, per-station speed numbers, queue throttling (held pool), promised-ready ETA, ready push to guest. <b>Why:</b> the kitchen is not one counter. The tandoor and the dessert counter cook at different speeds. Stations tell each cook what to do. Throttling stops too many tickets at once. ETA tells the guest when food comes.</li>
+      <li><b>Print jobs, templates, labels.</b> Labels print QR or barcode. <b>Why:</b> bills, KOTs, and parcel labels need printing. Templates let the shop change the look. A QR on the parcel lets staff scan it fast.</li>
+      <li><b>Made-on-send stations.</b> Station routing, made-on-send prep, rush priorities. <b>Why:</b> some food must be cooked only when the table is almost ready. Not 10 minutes early. Made-on-send times the cooking. Rush flag jumps the queue for a hurried guest.</li>
+      <li><b>Full till money box.</b> Server-priced checkout with discounts, coupons, GST splitting, packing charges, payments, refunds, split bills, tips, cash sessions, shifts, day-close, closing cycles, held orders, bundles, bar tabs, vouchers. <b>Why:</b> real life is messy. Friends split a bill. Tips exist. Cash drawer must match the screen at day end. This box handles all of that in one place.</li>
+      <li><b>Full accounting.</b> Journal, ledger, trial balance, profit/loss, cash flow, budgets, bank matching, aged bills, fiscal years, cost-change history. <b>Why:</b> the shop owner must answer "did we make money? where did it go?" Accountants speak this language. Now the shop speaks it too, instead of only counting cash.</li>
+      <li><b>GST depth for India.</b> Tax templates, HSN codes, GSTR-1 (B2B+B2CS+tables), GSTR-3B summary, IRN, e-way bills, HSN check. <b>Why:</b> the tax office wants exact papers in exact shapes. IRN is a big bill number. E-way bill is a travel pass for goods. Now the shop makes these papers with one click.</li>
+      <li><b>Kitchen cost brain.</b> Recipe costing, margin per dish, stock transfers, locations, production, wastage, serials, purchase orders, suppliers, quotations, requisitions, central kitchen, bar counting, buffet, costing changes, valuation FIFO/WA. <b>Why:</b> a dish has a true cost. If paneer price rises, the margin shrinks. This brain watches every ingredient, every godown, every wastage. The owner knows which dish really earns money.</li>
+      <li><b>People manager.</b> Employees, attendance, schedule, leave, payroll (pay profiles, runs, tip sharing), contracts, commissions, staff meals, covers, deposits. <b>Why:</b> a restaurant is people. Who came? Who is on duty? Who is on leave? Who gets salary and tips? This manager answers all of that, so staff are paid fairly.</li>
+      <li><b>Sync for many tills.</b> Handshake versions, master-data snapshots, reserved order/invoice numbers, push/pull, conflicts, branch sync, offline cash sales, offline voids, 24h zero-duplicate soak proven. <b>Why:</b> many tills must agree on one number. If two tills both give order #100, the shop is confused. Reserved numbers stop fights. Offline mode lets cash sales continue when internet dies. On reconnect, sales sync with zero doubles.</li>
+      <li><b>Platform toolbox.</b> Multi-outlet, roles, feature flags, staff invites, audit trail, setup wizard, 2FA (TOTP), licence, storage quotas, support access, client errors, announcements, agency, dashboard layouts, email templates, imports/exports, file manager, tenant data. <b>Why:</b> one company, many shops. Each shop needs its own staff, its own on/off switches, its own storage limit. The toolbox gives the boss these switches. Setup wizard helps a new shop open in minutes.</li>
+      <li><b>AI helper.</b> AI assistant + anomaly scan + AI menu/recipe image imports + usage tracking. <b>Why:</b> typing 1,000 recipes is slow. The AI reads a photo of a menu and types it for you. Anomaly scan shouts when a number looks wrong, like a sudden big discount.</li>
+      <li><b>Franchise HQ.</b> HQ publish recipes/prices to outlets, outlet margin comparison, monthly royalty invoicing. <b>Why:</b> a brand with 20 shops must keep the same taste everywhere. HQ writes one recipe. All shops copy it. HQ also takes a fair monthly fee (royalty). Now this happens by itself.</li>
+      <li><b>Aggregator (Zomato/Swiggy) plug.</b> Outbound to 5 providers, inbound webhooks, 86 fan-out, payout variance vs commissions/fees. <b>Why:</b> orders come from apps. They also send money after cutting fees. Pausing the menu (86) must reach all apps in under 1 minute, else Douglas? Now it does. Payout CSV vs expected tells if money is missing.</li>
+      <li><b>Ops doctor.</b> /ready vs /health, scheduler watchdog, per-route p50/p95 + budgets dashboard, per-tenant rate limits, offsite encrypted backups + restore drills. <b>Why:</b> /health says "I am awake". /ready says "I can work". The watchdog is a night guard for timers. p50/p95 tells which button is slow. Backups + drills prove we can wake the shop after a crash.</li>
 </ol>
 
 <h2>4 · Who's who — the roles</h2>
@@ -116,8 +125,99 @@ code{background:#f0f0f0;padding:0 .3rem} a{color:#0645ad}
       <li>Backup: nightly dump → gzip verify → optional GPG → offsite sync (R2) → restore drill paisa-exact.</li>
 </ol>
 
+<h2>5B · Picture flows — old shop vs new company (Mermaid)</h2>
+<p>Read the boxes left to right. The first box is where the story starts. The last box is where it ends. The word "WHY" in yellow tells you why the new box is better. If the pictures do not load, read the words below them — the story is still there.</p>
+
+<h3>Online sale — till to kitchen to bill</h3>
+<pre class="mermaid">flowchart LR
+    A[Guest picks food] --> B[Till shows price]
+    B --> C[Pay money]
+    C --> D[Kitchen cooks]
+    D --> E[Print bill]
+    E --> F[Boss sees same number]
+</pre>
+<ol>
+<li>New rule: the <b>server</b> sets the price (see change 1). The till cannot lie.</li>
+<li>New rule: paid means fully paid (change 3). The bill stays open for partial.</li>
+<li>WHY: bill on the paper = bill on the screen = bill in the tax file. The 100-cart test proves it (change 14).</li>
+</ol>
+
+<h3>Offline sale — internet dies, cash still sells</h3>
+<pre class="mermaid">flowchart LR
+    A[Internet dies] --> B[Cash only mode]
+    B --> C[Sale saved in phone]
+    C --> D[Outbox waits]
+    D --> E[Internet comes back]
+    E --> F[Sync to server]
+    F --> G[Check: zero doubles]
+</pre>
+<ol>
+<li>WHY: lunch rush should not stop because Wi-Fi stopped. Cash keeps selling. Cards wait.</li>
+<li>WHY: reserved numbers stop two tills fighting (sync box). 500-sale soak proved zero doubles.</li>
+</ol>
+
+<h3>QR dine-in — guest phone to kitchen push</h3>
+<pre class="mermaid">flowchart LR
+    A[Scan QR] --> B[Own cart]
+    B --> C[Place order]
+    C --> D[Kitchen]
+    D --> E[Push: ready now]
+    E --> F[Pay + WhatsApp bill]
+</pre>
+<ol>
+<li>WHY: each phone has its own basket (change 19). No mixing. No peeking.</li>
+<li>WHY: instant push (change 20) beats asking "ready?" every 15 seconds.</li>
+</ol>
+
+<h3>Takeaway — no table, still order</h3>
+<pre class="mermaid">flowchart LR
+    A[Open link] --> B[Name + phone + time]
+    B --> C[Pay]
+    C --> D[Staff board]
+    D --> E[Ready shout]
+    E --> F[Pick up]
+</pre>
+<ol>
+<li>WHY: takeaway guests are not at a table. Name + pickup time is the table.</li>
+<li>WHY: one staff board (guest + POS together) means no lost parcel.</li>
+</ol>
+
+<h3>Day close — drawer to boss report</h3>
+<pre class="mermaid">flowchart LR
+    A[Shift ends] --> B[Cash session counted]
+    B --> C[Day close]
+    C --> D[Z report]
+    D --> E[Boss reads profit]
+</pre>
+<ol>
+<li>WHY: at night the drawer must match the screen. The Z report is the truth. Carry-forward brings yesterday's float to today.</li>
+</ol>
+
+<h3>Why 1,263 doors (endpoints) — in plain words</h3>
+<ol>
+<li><b>Money doors (about 200):</b> bills, discounts, coupons, payments, gateways, cash sessions, shifts, day-close, GST, tips, refunds. WHY: real money has many steps. Each step needs its own door so one mistake does not break the rest.</li>
+<li><b>Kitchen doors (about 90):</b> KOT tickets, stations, prep stages, printers, labels, bar, buffet. WHY: cooking is a factory. Each station needs its own door.</li>
+<li><b>Stock doors (about 160):</b> suppliers, purchase orders, transfers, locations, production, wastage, central kitchen. WHY: food moves from godown to kitchen to plate. Each move needs a signed door.</li>
+<li><b>People doors (about 85):</b> employees, attendance, schedule, leave, payroll. WHY: people need shifts, holidays, and fair pay. Each needs a door.</li>
+<li><b>Guest doors (about 100):</b> QR sessions, orders, holds, checkout, loyalty, wallet, delivery. WHY: guests need their own small doors that do not need a staff login.</li>
+<li><b>Boss doors (superadmin 17):</b> same 17 as before. WHY: the big boss view did not need to change. Only staff and guest sides grew.</li>
+</ol>
+
+<h3>Why 321 notebooks (tables) — in plain words</h3>
+<ol>
+<li><b>302 private notebooks</b> (one shelf per restaurant, checked by the scanner): orders, menu, inventory, staff, payroll, loyalty, marketing, files. WHY: each shop must see only its own data. The scanner checks every shelf.</li>
+<li><b>19 big lockers</b> (plans, tenants, platform): WHY: these belong to the whole company, not to one shop. Old shop had 33 notebooks total. New company needs 288 more to remember tax, staff, money, and guests properly.</li>
+</ol>
+
+<h3>Why 15 timers + 2,085 homework checks</h3>
+<ol>
+<li><b>15 timers (jobs):</b> recurring journals, batch expiry, win-back, royalty, trial, import workers, social publish, reservation reminders, marketplace retry, report digests, closing cycle, clockout, cover lapse, guest expiry, AI anomaly. WHY: these are boring daily jobs. A timer does them without forgetting. One ring per time (change 12).</li>
+<li><b>2,085 homework checks (tests):</b> 217 test files, 2084 pass, 0 fail, 1 skip. WHY: every night the shop does homework: Do the bills match? Is the shelf private? Is the discount stamped? If one answer is wrong, CI blocks the release. Old shop did no homework.</li>
+<li><b>8 CI gates:</b> backend, parity (100 carts paisa-exact), frontend build, security scans, migration order, quality (speed), e2e (real browser), docker. WHY: a locked door before release. Bad code cannot enter.</li>
+</ol>
+
 <h2>6 · Every new backend file (421) — the full list</h2>
-<p>Each file is one worker doing one job. New workers only:</p>
+<p>Each file is one worker doing one job. New workers only. <b>Kids can skip this list.</b> The worker name tells you its job. For example, <code>kitchen.service</code> is the kitchen helper. <code>greeting</code> names are plain English.</p>
 <ol>
       <li>config/features.js</li>
       <li>config/preflight.js</li>
@@ -594,6 +694,7 @@ code{background:#f0f0f0;padding:0 .3rem} a{color:#0645ad}
 </ol>
 
 <h2>8 · Every new frontend file (322) — the full list</h2>
+<p><b>Kids can skip this list too.</b> Each name is a screen you can tap. For example, <code>guest</code> means guest screen. <code>billing</code> means money screen. Bosses need the full list to count.</p>
 <ol>
       <li>components/ai/aiassistantwidget.jsx</li>
       <li>components/ai/aiproposalcard.jsx</li>
