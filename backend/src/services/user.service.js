@@ -1,4 +1,5 @@
 const { getMySqlPromiseConnection } = require("../config/mysql.db")
+const { AppError } = require("../utils/errors");
 
 exports.getUserDB = async (username, tenantId) => {
     const conn = await getMySqlPromiseConnection();
@@ -76,6 +77,21 @@ exports.doUserExistDB = async (username, tenantId) => {
 exports.addUserDB = async (tenantId, username, encryptedPassword, name, role, photo, designation, phone, email, scope) => {
     const conn = await getMySqlPromiseConnection();
     try {
+
+        /* Q-05 (operator decision 2026-11-06): a tenant username matching a
+           superadmin email is never allowed. SEC-01 already fixes
+           privilege by token principal; this removes the ambiguity at
+           creation time too. */
+        const [superadmins] = await conn.query(
+            `SELECT email FROM superadmins WHERE email = ? LIMIT 1`,
+            [username]
+        );
+        if (superadmins.length) {
+            throw AppError.conflict(
+                "USERNAME_RESERVED",
+                "That username is reserved and cannot be used for a tenant user"
+            );
+        }
 
         const sql = `
         INSERT INTO users
