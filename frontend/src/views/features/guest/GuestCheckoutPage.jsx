@@ -19,15 +19,28 @@ import {
 } from "./guestApi";
 import "../../../i18n/features/guest";
 
-const CART_KEY = "RESTROPROSAAS__CART";
+/* Phase 1: cart scoped to this QR code — no mixing across restaurants. */
+const CART_KEY_PREFIX = "RESTROPROSAAS__CART__";
 
-function readLocalCart() {
+function cartKey(qrcode) {
+  return `${CART_KEY_PREFIX}${qrcode || "default"}`;
+}
+
+function readLocalCart(qrcode) {
   try {
-    const raw = window.localStorage.getItem(CART_KEY);
+    const raw = window.localStorage.getItem(cartKey(qrcode));
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed : [];
   } catch (error) {
     return [];
+  }
+}
+
+function clearLocalCart(qrcode) {
+  try {
+    window.localStorage.removeItem(cartKey(qrcode));
+  } catch (error) {
+    /* storage disabled */
   }
 }
 
@@ -50,8 +63,8 @@ export default function GuestCheckoutPage({
 
   const items = useMemo(() => {
     if (Array.isArray(itemsProp) && itemsProp.length) return itemsProp;
-    return readLocalCart();
-  }, [itemsProp]);
+    return readLocalCart(qrcode);
+  }, [itemsProp, qrcode]);
 
   const [checkout, setCheckout] = useState(null);
   const [state, setState] = useState("loading"); // loading | ready | paying | success | error
@@ -100,6 +113,7 @@ export default function GuestCheckoutPage({
       setCheckout(updated);
       setState("success");
       toast.success(t("checkout.success"));
+      clearLocalCart(qrcode); // Phase 1: placed items must not resurrect
       if (onPaid) onPaid(updated);
     } catch (err) {
       setErrorMessage(err?.response?.data?.message || t("checkout.failed"));

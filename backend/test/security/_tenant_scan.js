@@ -33,7 +33,7 @@ const TENANT_TABLES = loadTenantTables();
 const ALLOWED_GLOBAL_STATEMENTS = {
   "src/services/auth.service.js:157":
     "checkEmailExistsDB — self-service sign-up deliberately keeps usernames globally unique so a reset link cannot be ambiguous. Login itself resolves the tenant from (tenant_id, username).",
-  "src/services/guest_session.service.js:283":
+  "src/services/guest_session.service.js:286":
     "System sweep: expires every expired guest session on the platform. It only narrows state and never reads tenant data.",
   "src/services/held_order.service.js:396":
     "Scheduler sweep: expires stale holds for every tenant when called without a tenantId. It only narrows state.",

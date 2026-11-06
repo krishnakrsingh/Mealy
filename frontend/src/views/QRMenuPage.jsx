@@ -27,17 +27,24 @@ import {
   fetchGuestMenu,
   getStoredSessionToken,
   saveGuestCart,
+  clearStoredSessionToken,
 } from "./features/guest/guestApi";
 import GuestCallWaiterPage from "./features/guest/GuestCallWaiterPage";
 import GuestOrderHistoryPage from "./features/guest/GuestOrderHistoryPage";
 import GuestOrderStatusPage from "./features/guest/GuestOrderStatusPage";
 import "../i18n/features/guest";
 
-const CART_KEY = "RESTROPROSAAS__CART";
+/* Phase 1: the cart is scoped to this QR code — a phone that visits two
+   restaurants must never blend their carts. */
+const CART_KEY_PREFIX = "RESTROPROSAAS__CART__";
 
-function readLocalCart() {
+function cartKey(qrcode) {
+  return `${CART_KEY_PREFIX}${qrcode || "default"}`;
+}
+
+function readLocalCart(qrcode) {
   try {
-    const raw = window.localStorage.getItem(CART_KEY);
+    const raw = window.localStorage.getItem(cartKey(qrcode));
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed : [];
   } catch (error) {
@@ -45,9 +52,9 @@ function readLocalCart() {
   }
 }
 
-function writeLocalCart(cart) {
+function writeLocalCart(qrcode, cart) {
   try {
-    window.localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    window.localStorage.setItem(cartKey(qrcode), JSON.stringify(cart));
   } catch (error) {
     /* storage disabled */
   }
@@ -93,7 +100,7 @@ export default function QRMenuPage() {
       const currencySymbol =
         CURRENCIES.find((c) => c.cc === data?.storeSettings?.currency)?.symbol || "";
 
-      const localCart = readLocalCart();
+      const localCart = readLocalCart(qrcode);
       const serverCart = data?.session?.cart || [];
 
       setState((prev) => ({
@@ -111,6 +118,7 @@ export default function QRMenuPage() {
 
       if (data?.session?.session_token) {
         writeLocalCart(
+          qrcode,
           mergeCarts(data.session.cart || [], localCart)
         );
       }
@@ -203,7 +211,7 @@ export default function QRMenuPage() {
 
   const persistCart = useCallback(
     (cart) => {
-      writeLocalCart(cart);
+      writeLocalCart(qrcode, cart);
       const token = getStoredSessionToken(qrcode);
       if (!token) return;
       if (cartSyncTimer.current) clearTimeout(cartSyncTimer.current);
@@ -299,6 +307,19 @@ export default function QRMenuPage() {
     } catch (error) {
       /* the user dismissed the share sheet */
     }
+  };
+
+  /* Phase 1: end this device's guest session (shared-device hygiene). The
+     next scan creates a fresh session — the previous guest's cart and
+     order history on this phone stay private. Table billing is unaffected. */
+  const btnStartFresh = () => {
+    clearStoredSessionToken(qrcode);
+    writeLocalCart(qrcode, []);
+    setState((prev) => ({ ...prev, cartItems: [], sessionToken: null }));
+    const dialog = document.getElementById("modal_store_details");
+    if (dialog) dialog.close();
+    toast.success(t("menu.start_fresh_done"));
+    loadMenu();
   };
 
   if (view === "waiter") {
@@ -666,6 +687,13 @@ export default function QRMenuPage() {
                 </form>
               </div>
             </div>
+            {/* Phase 1: shared-device hygiene — end this guest session */}
+            <button
+              className="btn btn-ghost btn-sm w-full mt-3 border border-restro-border-green"
+              onClick={btnStartFresh}
+            >
+              {t("menu.start_fresh")}
+            </button>
             <div className="flex flex-col items-center mb-4 mt-10 gap-1 md:gap-4">
               {storeImage && (
                 <img

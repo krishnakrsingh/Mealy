@@ -12,6 +12,7 @@
     "api:check": "node scripts/api-layer-check.cjs",
     "cart:check": "node scripts/cart-reducer-check.cjs",
     "offline:check": "node scripts/offline-reserve-void-check.cjs",
+    "guest:check": "node scripts/guest-isolation-check.cjs",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install --with-deps chromium"
   },

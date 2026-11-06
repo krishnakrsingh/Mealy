@@ -28,11 +28,16 @@ import {
 } from "./features/guest/guestApi";
 import "../i18n/features/guest";
 
-const CART_KEY = "RESTROPROSAAS__CART";
+/* Phase 1: cart scoped to this QR code — no mixing across restaurants. */
+const CART_KEY_PREFIX = "RESTROPROSAAS__CART__";
 
-function readLocalCart() {
+function cartKey(qrcode) {
+  return `${CART_KEY_PREFIX}${qrcode || "default"}`;
+}
+
+function readLocalCart(qrcode) {
   try {
-    const raw = window.localStorage.getItem(CART_KEY);
+    const raw = window.localStorage.getItem(cartKey(qrcode));
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed : [];
   } catch (error) {
@@ -40,9 +45,9 @@ function readLocalCart() {
   }
 }
 
-function writeLocalCart(cart) {
+function writeLocalCart(qrcode, cart) {
   try {
-    window.localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    window.localStorage.setItem(cartKey(qrcode), JSON.stringify(cart));
   } catch (error) {
     /* storage disabled */
   }
@@ -106,14 +111,14 @@ const CartPage = () => {
   );
 
   useEffect(() => {
-    const stored = readLocalCart();
+    const stored = readLocalCart(qrcode);
     setCartItems(stored);
     refreshQuote(stored);
   }, [refreshQuote]);
 
   const persistCart = useCallback(
     (items) => {
-      writeLocalCart(items);
+      writeLocalCart(qrcode, items);
       const token = getStoredSessionToken(qrcode);
       if (!token) return;
       saveGuestCart(qrcode, token, requestPayload(items)).catch(() => {
@@ -199,7 +204,7 @@ const CartPage = () => {
       );
       toast.dismiss();
       toast.success(t("cart.order_success"));
-      writeLocalCart([]);
+      writeLocalCart(qrcode, []);
       setCartItems([]);
       setQuote(null);
       setPlacedOrder(data);

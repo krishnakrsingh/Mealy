@@ -34,6 +34,8 @@
     "track_order": "Track order",
     "order_history": "Order history",
     "session_expired": "Your session expired. Please scan the QR code again.",
+    "start_fresh": "Start fresh as a new guest",
+    "start_fresh_done": "Fresh cart started. The previous guest session on this phone is done.",
     "prices_hidden": "Prices are not shown for this restaurant."
   },
   "cart": {

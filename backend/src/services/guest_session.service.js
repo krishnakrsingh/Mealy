@@ -3,7 +3,10 @@
  *
  * A guest session is created when a phone scans the restaurant QR (or a table
  * QR) and lives for one hour. The cart is stored server-side so it survives a
- * page reload and is shared by every device sitting at the same table.
+ * page reload — but sessions are PER DEVICE: each phone gets its own session
+ * token, its own cart, and its own order visibility. Two guests at the same
+ * table never share a session (Phase 1 isolation); table-level order
+ * aggregation for billing is unchanged.
  *
  * Abandoned sessions are expired by a recurring job (`guest.session.expire`).
  */
