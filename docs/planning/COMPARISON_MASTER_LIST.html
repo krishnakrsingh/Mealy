@@ -104,21 +104,78 @@ mermaid.initialize({startOnLoad:true,theme:"neutral"});
       <li><b>Ops doctor.</b> /ready vs /health, scheduler watchdog, per-route p50/p95 + budgets dashboard, per-tenant rate limits, offsite encrypted backups + restore drills. <b>Why:</b> /health says "I am awake". /ready says "I can work". The watchdog is a night guard for timers. p50/p95 tells which button is slow. Backups + drills prove we can wake the shop after a crash.</li>
 </ol>
 
-<h2>4 · Who's who — the roles</h2>
+<h2>4 · Who's who — old 2 roles vs new 7+ roles (every one, with why)</h2>
+<p><b>Old shop:</b> 2 name tags only: <code>admin</code> (boss) and <code>user</code> (everyone else). Plus 22 badges called scopes. Plus the platform boss (superadmin). A cashier and a chef shared the same <code>user</code> tag. You could only give or take badges by hand. No ready-made jobs.</p>
+<p><b>New shop:</b> same 2 name tags still work (nothing broke). Plus <b>7 ready-made jobs</b> every shop gets for free. Plus <b>fine split permissions</b> (like <code>orders.void</code>, <code>kitchen.kot.create</code>). Plus <b>3 new kinds of people</b> who were not people before: guest phone, customer account, delivery rider. WHY: a real restaurant has 7 jobs. One <code>user</code> tag cannot stop a waiter from voiding a bill or a chef from opening the cash drawer. Jobs stop that.</p>
+
+<h3>4A · The 7 ready-made staff jobs (seeded per shop)</h3>
 <ol>
-      <li>Guest (no login): scan QR or open takeaway link → order → track live → pay → feedback → loyalty.</li>
-      <li>Waiter: tables, floor plan, call-waiter, held orders, QR order handling.</li>
-      <li>Cashier: register (dine-in/delivery/takeaway), packing auto, tokens, offline cash, print.</li>
-      <li>Kitchen staff: KOT board, stations, prep stages, labels; held queue protects overload.</li>
-      <li>Manager: discount approvals, voids, stock adjustments, GST settings, staff/users, reports, audit.</li>
-      <li>Owner: dashboard revenue, margin cockpit (top-5 losers + why), menu-engineering matrix, outlet margins, franchise royalties.</li>
-      <li>Delivery staff: zones, couriers, banners, delivery board.</li>
-      <li>Superadmin: tenants, plans/subscriptions, gateways, platform health, support, licence — untouched surface (13 routes, same as before).</li>
-      <li>Franchise HQ: publish menu/price to outlets, benchmark margins, auto royalty invoices.</li>
-      <li>Customer-portal user: login/register/verify, orders, profile, loyalty, gift cards, wallet.</li>
-      <li>Customer-display / token board: public now-serving screen.</li>
-      <li>Public visitor: booking/reservation pages (no login).</li>
+<li><b>Owner (level 100).</b> Every badge, every permission, every outlet. WHY: the shop owner must never be locked out of their own shop.</li>
+<li><b>Manager (80).</b> Runs the whole day across all outlets. Till, orders, kitchen, stock, reports, customers, staff view/invite/roles, finance view, settings. WHY: day-to-day boss needs wide doors, but not owner-only like licence.</li>
+<li><b>Store Manager (60).</b> Runs one outlet only: stock, rota, customers, tables, reports. WHY: outlet head is not the company boss. One shop, full control of that shop.</li>
+<li><b>Accountant (50).</b> Money + reports only: payments, day-close, expenses, gains, inventory view. WHY: money needs a specialist. Accountant should not cook or staff.</li>
+<li><b>Cashier (40).</b> Till only: open till, make order, cancel, discount (limited), hold, table move, view orders, print. WHY: cashier takes money but must not approve big discounts or staff.</li>
+<li><b>Waiter (30).</b> Tables + orders only: open order, view, update, hold, transfer, customers view, KOT view. WHY: waiter serves tables. No cash drawer, no void, no stock edit.</li>
+<li><b>Chef / Kitchen (30).</b> Kitchen only: view board, tickets, update, recall, stations, inventory view. WHY: chef cooks. No till, no money, no staff.</li>
 </ol>
+<p><b>Custom jobs:</b> owner can make a new job (e.g. "Weekend helper"), tick fine permissions, give to staff. <code>roles.routes.js</code> 15 doors do this: list permissions, list roles, defaults, users, create/update/delete, seed defaults, assign role, grant/revoke. WHY: one size (<code>user</code>) never fits all. Small shops need small jobs.</p>
+
+<h3>4B · Fine split permissions (the catalogue)</h3>
+<p>Old had 22 flat badges (DASHBOARD, POS, KITCHEN, INVENTORY...). New adds a catalogue of small keys grouped by room: <code>pos.*</code> (access, order.create, order.cancel, discount.apply/override, complimentary, table.manage, held_orders, shift.close, cash_session), <code>orders.*</code> (view, view_all, create, update, cancel, void, refund, reprint, hold, transfer, split_bill, tips), <code>kitchen.*</code> (view, kot.view/create/update/recall, stations.manage, display, print), <code>inventory.*</code>, <code>finance.*</code>, <code>reports.*</code>, <code>settings.*</code>, <code>staff.*</code> (view, create, update, invite, roles.manage, shifts, attendance), <code>customers.*</code>. WHY: flat badge <code>POS</code> let a cashier reprint anything. Small key <code>orders.reprint</code> needs a reason. One small key, one job.</p>
+
+<h3>4C · New kinds of who (not staff at all)</h3>
+<ol>
+<li><b>Guest phone (no login).</b> Scan QR → own basket + session token (60 min, server cart). Sees only own order room (`guest_order:ID`). WHY: two phones at one table must not mix. Stranger must not peek.</li>
+<li><b>Customer account (<code>typ=customer</code>).</b> Free email+password, separate from staff. Sees own orders, points, gift cards, favourites, bookings. Staff JWT cannot enter. WHY: regulars need memory. Staff keys must not open customer data and vice versa.</li>
+<li><b>Delivery rider (courier).</b> Available toggle, jobs list, deliveries. No till. WHY: rider only needs the parcel + path. No money totals.</li>
+<li><b>Wall screens (display / token board).</b> Public, numbers + times only, secret screen code. WHY: everyone watches together, no private price/names.</li>
+<li><b>Kiosk terminal + till terminal.</b> Kiosk session (no staff). Sync terminal (`terminal_id + protocol 1 + outlet`) for offline/outbox. WHY: machines need their own keys. A till is not a person.</li>
+<li><b>Public visitor (booking).</b> No login pages for reservation. WHY: new guests book before they are customers.</li>
+</ol>
+
+<h3>4D · Old who is left (not thrown away)</h3>
+<ol>
+<li><b>Superadmin (boss of the company).</b> Same 13 doors. New guard: token must say <code>role=superadmin</code> + no shop id. WHY: old name-match let a shop worker copy the boss name and enter. Signed badge stops it.</li>
+<li><b>Manager discount stamp.</b> Cashier &gt;10% or manager-only discount needs boss stamp + reason. WHY: big gifts need a boss.</li>
+<li><b>Franchise HQ.</b> Publish recipe/price → outlets ack → margins → royalty invoices. WHY: same taste in every shop, fair fee.</li>
+<li><b>Agency / support agent.</b> Timed view grant (hours + reason + scope), instant revoke. WHY: help without giving house keys.</li>
+<li><b>Account holder (many shops).</b> One login, many companies. Switch shop without re-login. WHY: owners hate typing passwords 20 times.</li>
+</ol>
+
+<h3>4E · Picture — 2 tags vs 7 jobs + 3 new people</h3>
+<pre class="mermaid">flowchart LR
+    subgraph OLD["OLD - 2 tags"]
+        OA[admin: boss]
+        OB[user: everyone else]
+    end
+    subgraph NEW["NEW - 7 jobs + new people"]
+        NA[Owner 100]
+        NB[Manager 80]
+        NC[Store Manager 60]
+        ND[Accountant 50]
+        NE[Cashier 40]
+        NF[Waiter 30]
+        NG[Chef 30]
+        NH[Guest phone]
+        NI[Customer account]
+        NJ[Rider + Screens + Tills]
+    end
+    OLD -.grew into.-> NEW
+</pre>
+<div class="why"><b>Why this picture matters:</b> old <code>user</code> was one big room. New jobs are small rooms with small keys. A waiter cannot open the money room. A chef cannot open the till.</div>
+
+<p>Guest (no login): scan QR or open takeaway link → order → track live → pay → feedback → loyalty.</p>
+<p>Waiter: tables, floor plan, call-waiter, held orders, QR order handling.</p>
+<p>Cashier: register (dine-in/delivery/takeaway), packing auto, tokens, offline cash, print.</p>
+<p>Kitchen staff: KOT board, stations, prep stages, labels; held queue protects overload.</p>
+<p>Manager: discount approvals, voids, stock adjustments, GST settings, staff/users, reports, audit.</p>
+<p>Owner: dashboard revenue, margin cockpit (top-5 losers + why), menu-engineering matrix, outlet margins, franchise royalties.</p>
+<p>Delivery staff: zones, couriers, banners, delivery board.</p>
+<p>Superadmin: tenants, plans/subscriptions, gateways, platform health, support, licence — untouched surface (13 routes, same as before).</p>
+<p>Franchise HQ: publish menu/price to outlets, benchmark margins, auto royalty invoices.</p>
+<p>Customer-portal user: login/register/verify, orders, profile, loyalty, gift cards, wallet.</p>
+<p>Customer-display / token board: public now-serving screen.</p>
+<p>Public visitor: booking/reservation pages (no login).</p>
 
 <h2>5 · Journeys — story-style flows start to finish</h2>
 <ol>
