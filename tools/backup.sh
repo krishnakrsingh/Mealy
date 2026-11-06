@@ -65,6 +65,10 @@ while :; do
   mv "$tmp" "$out"
 
   if [ -n "$BACKUP_GPG_RECIPIENT" ]; then
+    # Fail loudly (exit 1) instead of silently leaving plaintext dumps on
+    # disk. The compose `backup` service builds tools/backup.Dockerfile
+    # (mysql:8.4 + gnupg), so gpg is present there; this guard only fires
+    # if someone overrides the image with a gpg-less one.
     if ! command -v gpg >/dev/null 2>&1; then
       echo "[backup] BACKUP_GPG_RECIPIENT is set but GPG is not installed in the image; failing loudly" >&2
       rm -f "$out"

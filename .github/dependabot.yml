@@ -1,0 +1,23 @@
+# Dependabot: keeps npm trees and GitHub Actions pins fresh.
+# Action versions are SHA-pinned in .github/workflows/*.yml (tag as trailing
+# comment); this config makes Dependabot propose updates to those pins.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/backend"
+    schedule:
+      interval: "monthly"
+
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "monthly"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps):"

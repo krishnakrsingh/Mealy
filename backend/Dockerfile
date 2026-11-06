@@ -4,6 +4,11 @@
 # RestroPro API. Render/Heroku-style images can run this file directly; the
 # only required runtime inputs are DATABASE_URL, JWT_SECRET and the public
 # frontend origin. Everything else has a safe default in src/config.
+#
+# Node 20 is the deployment target: backend/captain-definition pins node/20,
+# the frontend build pins node:20-alpine, and CI builds on both 20 and 22 to
+# catch incompatibilities. `engines` in package.json allows >=18, but 20 is
+# the supported, tested line — do not bump captain-definition alone.
 # ---------------------------------------------------------------------------
 FROM node:20-alpine AS deps
 WORKDIR /app

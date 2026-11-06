@@ -14,18 +14,27 @@ services:
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE:-restropro}
       MYSQL_USER: ${MYSQL_USER:-restropro}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-restropro}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-restropro-root}
+      # Required, no fallback: the compose file refuses to render without them.
+      # Generate with: openssl rand -hex 32
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD is required - generate one with openssl rand -hex 32}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD is required - generate one with openssl rand -hex 32}
+      # mysqladmin reads the password from this env var, so the healthcheck
+      # never needs the password on its command line (visible in `docker
+      # inspect` / process lists when passed as `-p...`).
+      MYSQL_PWD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD is required - generate one with openssl rand -hex 32}
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-restropro-root}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root"]
       interval: 5s
       timeout: 5s
       retries: 30
       start_period: 20s
     ports:
-      - "${MYSQL_PORT:-3306}:3306"
+      # Loopback-only: the database is reached from this host. Bind publicly
+      # only behind a firewall / reverse proxy. docker-compose.dev.yml is the
+      # exception (binds 0.0.0.0 for Vite HMR on the LAN).
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
 
   # Applies backend/migrations before the API starts. A fresh volume is created
   # empty, so this is the only thing that gives it a schema.
@@ -37,7 +46,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: mysql://${MYSQL_USER:-restropro}:${MYSQL_PASSWORD:-restropro}@db:3306/${MYSQL_DATABASE:-restropro}
+      DATABASE_URL: mysql://${MYSQL_USER:-restropro}:${MYSQL_PASSWORD:?MYSQL_PASSWORD is required - generate one with openssl rand -hex 32}@db:3306/${MYSQL_DATABASE:-restropro}
       # The bundled MySQL serves a self-signed certificate. `require` keeps
       # the connection encrypted without failing on the unknown CA; a real
       # CA should use `verify` + DB_SSL_CA. Never set `disable` for anything
@@ -57,7 +66,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      DATABASE_URL: mysql://${MYSQL_USER:-restropro}:${MYSQL_PASSWORD:-restropro}@db:3306/${MYSQL_DATABASE:-restropro}
+      DATABASE_URL: mysql://${MYSQL_USER:-restropro}:${MYSQL_PASSWORD:?MYSQL_PASSWORD is required - generate one with openssl rand -hex 32}@db:3306/${MYSQL_DATABASE:-restropro}
       # Same TLS policy as the migrate service: encrypted by default.
       DB_SSL_MODE: ${DB_SSL_MODE:-require}
       # No fallback: a default deployment must never start with a secret that
@@ -70,6 +79,9 @@ services:
       FRONTEND_DOMAIN: ${FRONTEND_DOMAIN:-http://localhost:8080}
       FRONTEND_DOMAIN_COOKIE: ${FRONTEND_DOMAIN_COOKIE:-localhost}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?ENCRYPTION_KEY is required - generate one with openssl rand -hex 32}
+      # Required at app boot (preflight fails loudly if empty/placeholder when
+      # gateway credentials are used). Keep empty only for payment-less dev;
+      # the app refuses to encrypt new credentials without a real key.
       CREDENTIAL_ENCRYPTION_KEY: ${CREDENTIAL_ENCRYPTION_KEY:-}
       STRIPE_SECRET: ${STRIPE_SECRET:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
@@ -78,14 +90,19 @@ services:
       SMTP_EMAIL: ${SMTP_EMAIL:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
     ports:
-      - "${BACKEND_PORT:-3000}:3000"
+      # Loopback-only (see db comment). docker-compose.dev.yml binds 0.0.0.0
+      # intentionally for local HMR.
+      - "127.0.0.1:${BACKEND_PORT:-3000}:3000"
 
   # Optional nightly logical backup (OPS-05). Opt in explicitly:
   #   docker compose --profile ops up -d backup
-  # Point ./backups at synced, encrypted offsite storage. The dump runs inside
-  # a mysql:8.4 container so the client tools match the server.
+  # Point ./backups at synced, encrypted offsite storage.
+  # Uses tools/backup.Dockerfile (mysql:8.4 + gnupg). Plain mysql:8.4 ships
+  # no gpg, so BACKUP_GPG_RECIPIENT would fail loudly instead of encrypting.
   backup:
-    image: mysql:8.4
+    build:
+      context: .
+      dockerfile: tools/backup.Dockerfile
     restart: unless-stopped
     profiles: ["ops"]
     depends_on:
@@ -94,7 +111,7 @@ services:
     environment:
       MYSQL_HOST: db
       MYSQL_USER: root
-      MYSQL_PASSWORD: ${MYSQL_ROOT_PASSWORD:-restropro-root}
+      MYSQL_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD is required - generate one with openssl rand -hex 32}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-restropro}
       BACKUP_DIR: /backups
       BACKUP_RETAIN_DAYS: ${BACKUP_RETAIN_DAYS:-14}
@@ -111,7 +128,7 @@ services:
   # Only *.gpg artefacts are ever uploaded — plaintext dumps never leave the
   # host, even if this service is misconfigured.
   offsite-sync:
-    image: rclone/rclone:latest
+    image: rclone/rclone:v1.68.2
     restart: unless-stopped
     profiles: ["ops"]
     environment:
@@ -131,6 +148,8 @@ services:
     build:
       context: ./frontend
       args:
+        # No prod defaults: VITE_BACKEND must be set explicitly in .env (the
+        # image build fails if it is empty). Local dev uses localhost URLs.
         VITE_BACKEND: ${VITE_BACKEND:-http://localhost:3000/api/v1}
         VITE_BACKEND_SOCKET_IO: ${VITE_BACKEND_SOCKET_IO:-http://localhost:3000}
         VITE_BACKEND_IMAGES_BASE_URL: ${VITE_BACKEND_IMAGES_BASE_URL:-http://localhost:3000}
@@ -141,7 +160,9 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "${FRONTEND_PORT:-8080}:80"
+      # Loopback-only (see db comment). Production fronting should go through
+      # a reverse proxy / TLS terminator.
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:80"
 
 volumes:
   db_data:

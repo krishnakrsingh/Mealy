@@ -15,6 +15,3 @@ backups/
 .idea
 .vscode/*
 !.vscode/extensions.json
-
-# Local database dumps produced by the container
-db_data/
