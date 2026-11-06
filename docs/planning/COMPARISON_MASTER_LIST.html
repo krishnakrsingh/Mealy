@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>RestroPro — every change, in simple words</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1a1a1a;background:#fff}
+h1,h2{border-bottom:2px solid #222;padding-bottom:.3rem} h3{color:#b00}
+table{border-collapse:collapse} td,th{border:1px solid #bbb;padding:.3rem .6rem} th{background:#eee}
+li{margin:.25rem 0} .note{background:#fff7e0;padding:.6rem;border-left:4px solid #e8b400}
+code{background:#f0f0f0;padding:0 .3rem} a{color:#0645ad}
+</style></head><body>
+<h1>RestroPro — every single change, in plain words</h1>
+<p>Think of the old version as a <b>juice stall</b>: one counter, one menu, one notebook, and the stall owner wrote prices from memory. The new version is a <b>big restaurant company</b>: many counters, many shops, printed bills that always match, a kitchen that shouts "ready!", and a guest who orders from their phone. Nothing old was thrown away — everything new was <i>added</i> around it (0 files deleted in the app code).</p>
+
+<h2>1 · The big numbers (counted, not guessed)</h2>
+<table>
+<tr><th>Thing</th><th>Old shop</th><th>New company</th><th>What it means</th></tr>
+<tr><td>API doors (endpoints)</td><td>155</td><td>1,274</td><td>Every button/menus the app can do. 8× more.</td></tr>
+<tr><td>Backend files</td><td>65</td><td>486</td><td>More helpers doing more jobs.</td></tr>
+<tr><td>Frontend screens</td><td>60</td><td>251</td><td>Many more pages to tap.</td></tr>
+<tr><td>Phone routes</td><td>62</td><td>224</td><td>Many more doors into the app.</td></tr>
+<tr><td>Data notebooks (tables)</td><td>33</td><td>321</td><td>Where all the info lives. 288 new notebooks.</td></tr>
+<tr><td>Setup steps (migrations)</td><td>1</td><td>41</td><td>Old shop used one big photocopy. New builds step by step.</td></tr>
+<tr><td>Homework checks (tests)</td><td>0</td><td>217 files, 2084 passing</td><td>Old shop never did homework. New does it every night.</td></tr>
+<tr><td>Timers (scheduled jobs)</td><td>0</td><td>15</td><td>Reminders, backups, expiry jobs now run themselves.</td></tr>
+</table>
+
+<h2>2 · Behaviour changes — the smallest things that changed how it *acts*</h2>
+<p>These are the "same thing, different behaviour" list — the rule changes, not the new pages:</p>
+<ol>
+      <li>OLD: the till browser sent the final bill amount. NEW: the shop server works out the bill itself. The browser can never set the price now.</li>
+      <li>OLD: the order screen told the server which food ingredients to take out of the shelf. NEW: the server looks up the recipe by itself. A customer skipping the ingredient list can no longer cheat the shelf count.</li>
+      <li>OLD: paying 1 rupee on a 1,000 rupee bill marked it paid. NEW: partial payment keeps the order 'partially paid'. Paid means fully paid.</li>
+      <li>OLD: any cashier could give a manager-only discount, nobody signed it. NEW: the cashier is stopped with a 403 error unless a manager approves, and the approver's name is written down.</li>
+      <li>OLD: every restaurant had to invent a unique staff name, and two restaurants could never both have an 'admin'. NEW: each restaurant can have its own admin. No collisions.</li>
+      <li>OLD: a refresh token (long-lived) worked as a normal login token, and a 15-minute expiry meant nothing. NEW: refresh and login tokens have different shapes. Each one only works in its own place.</li>
+      <li>OLD: the half-typed 'check if user is super-admin' looked at a username list, so a staff user with the right name looked like a boss. NEW: the boss badge comes from the signed token itself, never from the name.</li>
+      <li>OLD: the 2FA 'almost logged in' token behaved like a full login. NEW: the half-login token only works on the 2FA screen and dies in 5 minutes.</li>
+      <li>OLD: any website could trick a logged-in cashier's browser into clicking buttons (CSRF). NEW: every button needs a matching secret token pair, cookies are Lax.</li>
+      <li>OLD: the shop started with factory passwords everyone knew (JWT_SECRET=change-me...). NEW: the shop refuses to open its doors with a factory password. No fallback in docker-compose.</li>
+      <li>OLD: one missing shelf filter could show another restaurant's customers' money. NEW: a scanner checks all 302 private tables, and a test proves a stranger's data stays hidden.</li>
+      <li>OLD: two identical tills both ran the same reminder job, doubling payment nudges. NEW: a database lock + 'already ran in the last interval' check means each interval runs once.</li>
+      <li>OLD: when a sale crashed you could not tell which bill it was. NEW: every request gets one ID that appears in the log, the error report, and the audit book — same ID, three places.</li>
+      <li>OLD: nobody proved the printed bill equals the dashboard number. NEW: 100 random carts are tested paisa-exact: bill = print = GST file = dashboard. Fails if off by 1 paisa.</li>
+      <li>OLD: one global speed limit for everyone behind the same internet box — one naughty restaurant slowed all others. NEW: each restaurant gets its own speed limit bucket; the naughty one gets 429, others are unaffected.</li>
+      <li>OLD: money handlers both threw errors AND answered them, hiding bugs behind random 500s. NEW: money handlers only throw; one central handler formats every error. A script in CI blocks answering inside catch blocks.</li>
+      <li>OLD: two different places wrote the shelf count, causing wrong stock. NEW: one writer (inventory.service) owns shelf + cost writes; a CI scan blocks anyone else touching inventory_items.</li>
+      <li>OLD: a sale left no paper trail. NEW: each sale writes one audit row in the same database transaction (a rolled-back sale leaves no trail).</li>
+      <li>OLD: two phones at one table shared one cart/session in the browser, and the cart was one global key for every restaurant you ever opened. NEW: each phone gets its own session; the cart key includes the restaurant QR; 'Start fresh' ends a shared-device session; orders placed by guest A are forbidden to guest B.</li>
+      <li>OLD: guest status page asked 'are we ready yet?' every 15 seconds. NEW: the server pushes the answer instantly over websocket to a private room that only that guest's session token can join; polling stays as backup.</li>
+      <li>OLD: backups lived on the same computer as the shop — one dead disk, everything gone. NEW: nightly dumps are GPG-encrypted and can sync to Cloudflare R2; plaintext dumps structurally cannot leave the machine.</li>
+</ol>
+
+<h2>3 · New features — what you can do now that you could not before</h2>
+<ol>
+      <li>QR dine-in: scan table code → menu → cart → order → live status → pay → WhatsApp bill → feedback → loyalty. (Old had menu only; now a full loop.)</li>
+      <li>Public takeaway: open /takeaway/:qrcode from any phone — no table needed. Browse takeaway menu, name+phone+pickup slot, packing charge, pay, live status.</li>
+      <li>Takeaway board for staff: Kanban new→preparing→ready→collected with name, phone, pickup time, ETA. Guest takeaways union with POS takeaways.</li>
+      <li>Kiosk self-order mode (takeaway menu, no staff needed).</li>
+      <li>Waiter mode, customer display, token board (now-serving), customer portal (login/register/orders/loyalty/gift cards), public booking + reservation pages.</li>
+      <li>Guest checkout with gateway intents (Stripe/Razorpay/PayPal drivers), sandbox honestly labelled.</li>
+      <li>Feedback → loyalty auto-join with earn backfill; win-back campaigns; repeat-visit attribution per campaign.</li>
+      <li>KOT lifecycle + stations + prep stages + per-station p50/p95 analytics + queue throttling (held pool) + promised-ready ETA + ready push to guest.</li>
+      <li>Print jobs/templates/labels — labels print QR or CODE128 barcodes.</li>
+      <li>Made-on-send stations, station routing, made-on-send prep, rush priorities.</li>
+      <li>Server-priced checkout with discounts, coupons, GST splitting, packing charges, payments, refunds, split bills, tips, cash sessions, shifts, day-close, closing cycles, held orders, bundles, bar tabs, vouchers.</li>
+      <li>Full accounting: journal entries, general ledger, trial balance, P&L, cash flow, budgets, bank reconciliation, aged receivables/payables, fiscal years, cost-change provenance.</li>
+      <li>GST depth: tax templates, HSN codes, GSTR-1 (B2B+B2CS+tables), GSTR-3B summary, IRN, e-way bills, HSN validation.</li>
+      <li>Recipe costing, margin per dish, stock transfers, locations, production, wastage, serials, purchase orders, suppliers, quotations, requisitions, central kitchen, bar counting, buffet, costing changes, valuation FIFO/WA.</li>
+      <li>Employees, attendance, schedule, leave, payroll (pay profiles, runs, tip distributions), contracts, commissions, staff meals, covers, deposits.</li>
+      <li>Terminal sync protocol: handshake versions, master-data snapshots, reserved order/invoice numbers, push/pull, conflicts, branch sync, offline cash sales, offline voids, 24h zero-duplicate soak proven.</li>
+      <li>Outlets (multi-outlet), roles, feature flags, staff invites, audit trail, setup wizard, 2FA (TOTP), licence, storage quotas, support access, client errors, announcements, agency, dashboard layouts, email templates, imports/exports, file manager, tenant data.</li>
+      <li>AI assistant + anomaly scan + AI menu/recipe image imports + usage tracking.</li>
+      <li>Franchise: HQ publish recipes/prices to outlets, outlet margin comparison, monthly royalty invoicing.</li>
+      <li>Aggregator outbound (5 providers) + inbound webhooks + 86 fan-out + payout variance vs commissions/fees.</li>
+      <li>Ops: /ready vs /health, scheduler watchdog, per-route p50/p95 + budgets dashboard, per-tenant rate limits, offsite encrypted backups + restore drills.</li>
+</ol>
+
+<h2>4 · Who's who — the roles</h2>
+<ol>
+      <li>Guest (no login): scan QR or open takeaway link → order → track live → pay → feedback → loyalty.</li>
+      <li>Waiter: tables, floor plan, call-waiter, held orders, QR order handling.</li>
+      <li>Cashier: register (dine-in/delivery/takeaway), packing auto, tokens, offline cash, print.</li>
+      <li>Kitchen staff: KOT board, stations, prep stages, labels; held queue protects overload.</li>
+      <li>Manager: discount approvals, voids, stock adjustments, GST settings, staff/users, reports, audit.</li>
+      <li>Owner: dashboard revenue, margin cockpit (top-5 losers + why), menu-engineering matrix, outlet margins, franchise royalties.</li>
+      <li>Delivery staff: zones, couriers, banners, delivery board.</li>
+      <li>Superadmin: tenants, plans/subscriptions, gateways, platform health, support, licence — untouched surface (13 routes, same as before).</li>
+      <li>Franchise HQ: publish menu/price to outlets, benchmark margins, auto royalty invoices.</li>
+      <li>Customer-portal user: login/register/verify, orders, profile, loyalty, gift cards, wallet.</li>
+      <li>Customer-display / token board: public now-serving screen.</li>
+      <li>Public visitor: booking/reservation pages (no login).</li>
+</ol>
+
+<h2>5 · Journeys — story-style flows start to finish</h2>
+<ol>
+      <li>POS sale (online): cart → checkout → server prices → pay → KOT → print → dashboard + GST agree.</li>
+      <li>POS sale (offline): cash-only → local commit → outbox → sync on reconnect → zero duplicates (500-sale soak).</li>
+      <li>QR dine-in: scan → session → menu (channel) → quote → place → KOT → kitchen → status push + ETA → pay → WhatsApp bill → feedback → loyalty.</li>
+      <li>Public takeaway: /takeaway/:qrcode → takeaway menu → cart → name/phone/pickup → quote with packing → place → token → board → status push → pickup.</li>
+      <li>Counter takeaway: register dropdown → packing → token → board → collected.</li>
+      <li>Kiosk: terminal menu → order → KOT → board.</li>
+      <li>Call waiter: guest taps → waiter alert → table status.</li>
+      <li>Hold/restore: park a cart, restore later (same session).</li>
+      <li>Cancel/edit: before served only; reason logged; stock restored.</li>
+      <li>Day close: shift → cash session → day-close → closing cycle → Z report.</li>
+      <li>Procurement: quotations → purchase order → goods receipt → stock in → cost change logged.</li>
+      <li>Production: batch → ingredients out → wastage → finished item cost rolls forward.</li>
+      <li>Settlement: pay-and-complete → invoice → encrypted invoice id → WhatsApp bill (sandbox until Twilio).</li>
+      <li>Reservation: public booking → slot → table → waitlist if full.</li>
+      <li>Loyalty: earn on paid order → redeem → wallet → gift cards; feedback auto-joins.</li>
+      <li>Win-back: dormant guests selected daily → WhatsApp campaign → repeat attribution.</li>
+      <li>Aggregator: inbound webhook → order; outbound catalogue/availability push; 86 pauses everywhere &lt;1min; payout CSV vs expected → variance report.</li>
+      <li>Franchise: HQ publishes recipe/price (versioned) → outlets ack → monthly revenue → royalty invoice auto-issued.</li>
+      <li>Print/label: KOT → print job → printer; labels render QR/CODE128 from item barcode.</li>
+      <li>Sync: handshake (version check 426 on old terminal) → snapshot → reserve numbers → push → conflicts resolved.</li>
+      <li>Ops: /health liveness, /ready (DB+migrations), watchdog alerts, per-route p95, load smoke in CI.</li>
+      <li>Backup: nightly dump → gzip verify → optional GPG → offsite sync (R2) → restore drill paisa-exact.</li>
+</ol>
+
+<h2>6 · Every new backend file (421) — the full list</h2>
+<p>Each file is one worker doing one job. New workers only:</p>
+<ol>
+      <li>config/features.js</li>
+      <li>config/preflight.js</li>
+      <li>controllers/account_identity.controller.js</li>
+      <li>controllers/accounting.controller.js</li>
+      <li>controllers/agency.controller.js</li>
+      <li>controllers/aggregator.controller.js</li>
+      <li>controllers/ai.controller.js</li>
+      <li>controllers/announcement.controller.js</li>
+      <li>controllers/attendance.controller.js</li>
+      <li>controllers/audit.controller.js</li>
+      <li>controllers/bar.controller.js</li>
+      <li>controllers/bar_tab.controller.js</li>
+      <li>controllers/branch_sync.controller.js</li>
+      <li>controllers/branding.controller.js</li>
+      <li>controllers/buffet.controller.js</li>
+      <li>controllers/bundle.controller.js</li>
+      <li>controllers/campaign.controller.js</li>
+      <li>controllers/cashsession.controller.js</li>
+      <li>controllers/central_kitchen.controller.js</li>
+      <li>controllers/client_error.controller.js</li>
+      <li>controllers/closing_cycle.controller.js</li>
+      <li>controllers/commission.controller.js</li>
+      <li>controllers/consent.controller.js</li>
+      <li>controllers/contract.controller.js</li>
+      <li>controllers/cost_change.controller.js</li>
+      <li>controllers/coupon.controller.js</li>
+      <li>controllers/courier.controller.js</li>
+      <li>controllers/cover.controller.js</li>
+      <li>controllers/customer_account.controller.js</li>
+      <li>controllers/dashboard_layout.controller.js</li>
+      <li>controllers/dayclose.controller.js</li>
+      <li>controllers/delivery.controller.js</li>
+      <li>controllers/deposit.controller.js</li>
+      <li>controllers/discount.controller.js</li>
+      <li>controllers/display.controller.js</li>
+      <li>controllers/email_template.controller.js</li>
+      <li>controllers/employee.controller.js</li>
+      <li>controllers/expense.controller.js</li>
+      <li>controllers/export.controller.js</li>
+      <li>controllers/featureflag.controller.js</li>
+      <li>controllers/file.controller.js</li>
+      <li>controllers/floor.controller.js</li>
+      <li>controllers/gateway.controller.js</li>
+      <li>controllers/gift_card.controller.js</li>
+      <li>controllers/gst.controller.js</li>
+      <li>controllers/guest.controller.js</li>
+      <li>controllers/held_order.controller.js</li>
+      <li>controllers/import.controller.js</li>
+      <li>controllers/integration.controller.js</li>
+      <li>controllers/kiosk.controller.js</li>
+      <li>controllers/kitchen_message.controller.js</li>
+      <li>controllers/kot.controller.js</li>
+      <li>controllers/label.controller.js</li>
+      <li>controllers/leave.controller.js</li>
+      <li>controllers/licence.controller.js</li>
+      <li>controllers/location.controller.js</li>
+      <li>controllers/loyalty.controller.js</li>
+      <li>controllers/marketplace.controller.js</li>
+      <li>controllers/menu_channel.controller.js</li>
+      <li>controllers/notification.controller.js</li>
+      <li>controllers/number_policy.controller.js</li>
+      <li>controllers/ops.controller.js</li>
+      <li>controllers/outlet.controller.js</li>
+      <li>controllers/payment.controller.js</li>
+      <li>controllers/payment_method_discount.controller.js</li>
+      <li>controllers/payroll.controller.js</li>
+      <li>controllers/pos_profile.controller.js</li>
+      <li>controllers/prep_stage.controller.js</li>
+      <li>controllers/print_job.controller.js</li>
+      <li>controllers/print_template.controller.js</li>
+      <li>controllers/printer.controller.js</li>
+      <li>controllers/production.controller.js</li>
+      <li>controllers/public_menu.controller.js</li>
+      <li>controllers/public_receipt.controller.js</li>
+      <li>controllers/purchase.controller.js</li>
+      <li>controllers/qr_sheet.controller.js</li>
+      <li>controllers/quotation.controller.js</li>
+      <li>controllers/recipe_cost.controller.js</li>
+      <li>controllers/refund.controller.js</li>
+      <li>controllers/reorder.controller.js</li>
+      <li>controllers/report_subscription.controller.js</li>
+      <li>controllers/requisition.controller.js</li>
+      <li>controllers/reservation_v2.controller.js</li>
+      <li>controllers/role.controller.js</li>
+      <li>controllers/schedule.controller.js</li>
+      <li>controllers/serial.controller.js</li>
+      <li>controllers/setup_wizard.controller.js</li>
+      <li>controllers/shift.controller.js</li>
+      <li>controllers/social.controller.js</li>
+      <li>controllers/split.controller.js</li>
+      <li>controllers/staff_invite.controller.js</li>
+      <li>controllers/staff_meal.controller.js</li>
+      <li>controllers/station.controller.js</li>
+      <li>controllers/stock_transfer.controller.js</li>
+      <li>controllers/storage_quota.controller.js</li>
+      <li>controllers/support.controller.js</li>
+      <li>controllers/sync.controller.js</li>
+      <li>controllers/table.controller.js</li>
+      <li>controllers/tenant_data.controller.js</li>
+      <li>controllers/tip.controller.js</li>
+      <li>controllers/token_board.controller.js</li>
+      <li>controllers/two_factor.controller.js</li>
+      <li>controllers/vendor.controller.js</li>
+      <li>controllers/void.controller.js</li>
+      <li>controllers/waiter.controller.js</li>
+      <li>controllers/waitlist.controller.js</li>
+      <li>controllers/wallet.controller.js</li>
+      <li>controllers/wastage.controller.js</li>
+      <li>db/migrate.js</li>
+      <li>db/pool.js</li>
+      <li>jobs/scheduler.js</li>
+      <li>middlewares/csrf.middleware.js</li>
+      <li>middlewares/permission.middleware.js</li>
+      <li>middlewares/request_logger.middleware.js</li>
+      <li>middlewares/tenant_rate_limiter.js</li>
+      <li>routes/account-identity.routes.js</li>
+      <li>routes/accounting.routes.js</li>
+      <li>routes/agency.routes.js</li>
+      <li>routes/ai.routes.js</li>
+      <li>routes/announcements.routes.js</li>
+      <li>routes/attendance.routes.js</li>
+      <li>routes/audit.routes.js</li>
+      <li>routes/bar-tabs.routes.js</li>
+      <li>routes/bar.routes.js</li>
+      <li>routes/branch-sync.routes.js</li>
+      <li>routes/branding.routes.js</li>
+      <li>routes/buffet.routes.js</li>
+      <li>routes/bundles.routes.js</li>
+      <li>routes/campaigns.routes.js</li>
+      <li>routes/cash-sessions.routes.js</li>
+      <li>routes/central-kitchen.routes.js</li>
+      <li>routes/client-errors.routes.js</li>
+      <li>routes/closing-cycles.routes.js</li>
+      <li>routes/commissions.routes.js</li>
+      <li>routes/consents.routes.js</li>
+      <li>routes/contracts.routes.js</li>
+      <li>routes/cost-changes.routes.js</li>
+      <li>routes/coupons.routes.js</li>
+      <li>routes/covers.routes.js</li>
+      <li>routes/customer-accounts.routes.js</li>
+      <li>routes/dashboard-layout.routes.js</li>
+      <li>routes/day-close.routes.js</li>
+      <li>routes/delivery.routes.js</li>
+      <li>routes/deposits.routes.js</li>
+      <li>routes/discounts.routes.js</li>
+      <li>routes/display.routes.js</li>
+      <li>routes/email-templates.routes.js</li>
+      <li>routes/employees.routes.js</li>
+      <li>routes/expenses.routes.js</li>
+      <li>routes/exports.routes.js</li>
+      <li>routes/feature-flags.routes.js</li>
+      <li>routes/files.routes.js</li>
+      <li>routes/floors.routes.js</li>
+      <li>routes/gateways.routes.js</li>
+      <li>routes/gst.routes.js</li>
+      <li>routes/guest.routes.js</li>
+      <li>routes/held-orders.routes.js</li>
+      <li>routes/imports.routes.js</li>
+      <li>routes/integrations.routes.js</li>
+      <li>routes/kiosk.routes.js</li>
+      <li>routes/kitchen-messages.routes.js</li>
+      <li>routes/kot.routes.js</li>
+      <li>routes/labels.routes.js</li>
+      <li>routes/leave.routes.js</li>
+      <li>routes/licence.routes.js</li>
+      <li>routes/locations.routes.js</li>
+      <li>routes/loyalty.routes.js</li>
+      <li>routes/marketplace.routes.js</li>
+      <li>routes/menus.routes.js</li>
+      <li>routes/notifications.routes.js</li>
+      <li>routes/number-policies.routes.js</li>
+      <li>routes/ops.routes.js</li>
+      <li>routes/outlets.routes.js</li>
+      <li>routes/payments.routes.js</li>
+      <li>routes/payroll.routes.js</li>
+      <li>routes/pos-profiles.routes.js</li>
+      <li>routes/prep-stages.routes.js</li>
+      <li>routes/print-jobs.routes.js</li>
+      <li>routes/print-templates.routes.js</li>
+      <li>routes/printers.routes.js</li>
+      <li>routes/procurement.routes.js</li>
+      <li>routes/production.routes.js</li>
+      <li>routes/public-menu.routes.js</li>
+      <li>routes/public-receipt.routes.js</li>
+      <li>routes/purchase-orders.routes.js</li>
+      <li>routes/qr-sheet.routes.js</li>
+      <li>routes/quotations.routes.js</li>
+      <li>routes/registry.js</li>
+      <li>routes/report-subscriptions.routes.js</li>
+      <li>routes/requisitions.routes.js</li>
+      <li>routes/reservations-v2.routes.js</li>
+      <li>routes/roles.routes.js</li>
+      <li>routes/schedule.routes.js</li>
+      <li>routes/serials.routes.js</li>
+      <li>routes/setup-wizard.routes.js</li>
+      <li>routes/shifts.routes.js</li>
+      <li>routes/social.routes.js</li>
+      <li>routes/staff-invites.routes.js</li>
+      <li>routes/staff-meals.routes.js</li>
+      <li>routes/stations.routes.js</li>
+      <li>routes/stock-transfers.routes.js</li>
+      <li>routes/storage-quota.routes.js</li>
+      <li>routes/suppliers.routes.js</li>
+      <li>routes/support.routes.js</li>
+      <li>routes/sync.routes.js</li>
+      <li>routes/tables.routes.js</li>
+      <li>routes/tenant-data.routes.js</li>
+      <li>routes/token-board.routes.js</li>
+      <li>routes/two-factor.routes.js</li>
+      <li>routes/waiter.routes.js</li>
+      <li>routes/waitlist.routes.js</li>
+      <li>routes/wallet.routes.js</li>
+      <li>services/account_identity.service.js</li>
+      <li>services/accountant_export.service.js</li>
+      <li>services/accounting.service.js</li>
+      <li>services/accounting_audit.service.js</li>
+      <li>services/agency.service.js</li>
+      <li>services/aggregator.service.js</li>
+      <li>services/aggregator_payout.service.js</li>
+      <li>services/ai_anomaly.service.js</li>
+      <li>services/ai_assistant.service.js</li>
+      <li>services/ai_import.service.js</li>
+      <li>services/ai_provider.service.js</li>
+      <li>services/ai_report.service.js</li>
+      <li>services/ai_tools.service.js</li>
+      <li>services/ai_warnings.service.js</li>
+      <li>services/ai_write_proposal.service.js</li>
+      <li>services/announcement.service.js</li>
+      <li>services/attendance.service.js</li>
+      <li>services/audit.service.js</li>
+      <li>services/audit_query.service.js</li>
+      <li>services/auto_close.service.js</li>
+      <li>services/bank_reconciliation.service.js</li>
+      <li>services/bar.service.js</li>
+      <li>services/bar_tab.service.js</li>
+      <li>services/barcode.service.js</li>
+      <li>services/batch.service.js</li>
+      <li>services/bill_delivery.service.js</li>
+      <li>services/branch_sync.service.js</li>
+      <li>services/branding.service.js</li>
+      <li>services/budget.service.js</li>
+      <li>services/buffet.service.js</li>
+      <li>services/bundle.service.js</li>
+      <li>services/business_day.service.js</li>
+      <li>services/campaign.service.js</li>
+      <li>services/carry_forward.service.js</li>
+      <li>services/cashsession.service.js</li>
+      <li>services/central_kitchen.service.js</li>
+      <li>services/chart_of_accounts.service.js</li>
+      <li>services/client_error.service.js</li>
+      <li>services/closing_cycle.service.js</li>
+      <li>services/commission.service.js</li>
+      <li>services/consent.service.js</li>
+      <li>services/contract.service.js</li>
+      <li>services/cost_change.service.js</li>
+      <li>services/coupon.service.js</li>
+      <li>services/courier.service.js</li>
+      <li>services/cover.service.js</li>
+      <li>services/crm.service.js</li>
+      <li>services/customer_account.service.js</li>
+      <li>services/customer_credit.service.js</li>
+      <li>services/customer_portal.service.js</li>
+      <li>services/dashboard_layout.service.js</li>
+      <li>services/dayclose.service.js</li>
+      <li>services/delivery.service.js</li>
+      <li>services/delivery_banner.service.js</li>
+      <li>services/department.service.js</li>
+      <li>services/deposit.service.js</li>
+      <li>services/discount.service.js</li>
+      <li>services/discount_engine.service.js</li>
+      <li>services/display.service.js</li>
+      <li>services/email_service.service.js</li>
+      <li>services/email_template.service.js</li>
+      <li>services/employee.service.js</li>
+      <li>services/error_report.service.js</li>
+      <li>services/escpos.service.js</li>
+      <li>services/events.service.js</li>
+      <li>services/eway.service.js</li>
+      <li>services/expense.service.js</li>
+      <li>services/export_engine.service.js</li>
+      <li>services/featureflag.service.js</li>
+      <li>services/file_manager.service.js</li>
+      <li>services/fiscal_period.service.js</li>
+      <li>services/floor.service.js</li>
+      <li>services/forecast.service.js</li>
+      <li>services/franchise.service.js</li>
+      <li>services/gateway_credential.service.js</li>
+      <li>services/general_ledger.service.js</li>
+      <li>services/geo.service.js</li>
+      <li>services/gift_card.service.js</li>
+      <li>services/gst.service.js</li>
+      <li>services/guest_order.service.js</li>
+      <li>services/guest_session.service.js</li>
+      <li>services/held_order.service.js</li>
+      <li>services/holiday.service.js</li>
+      <li>services/idempotency.service.js</li>
+      <li>services/idle_timeout.service.js</li>
+      <li>services/import_config.service.js</li>
+      <li>services/import_engine.service.js</li>
+      <li>services/integration.service.js</li>
+      <li>services/journal.service.js</li>
+      <li>services/kiosk.service.js</li>
+      <li>services/kitchen_message.service.js</li>
+      <li>services/kot.service.js</li>
+      <li>services/label.service.js</li>
+      <li>services/labour_report.service.js</li>
+      <li>services/leave.service.js</li>
+      <li>services/licence.service.js</li>
+      <li>services/location.service.js</li>
+      <li>services/loyalty.service.js</li>
+      <li>services/margin_cockpit.service.js</li>
+      <li>services/marketplace.deliveroo.service.js</li>
+      <li>services/marketplace.glovo.service.js</li>
+      <li>services/marketplace.service.js</li>
+      <li>services/marketplace.swiggy.service.js</li>
+      <li>services/marketplace.uber_eats.service.js</li>
+      <li>services/marketplace.zomato.service.js</li>
+      <li>services/menu_channel.service.js</li>
+      <li>services/notification.service.js</li>
+      <li>services/notification_channel.service.js</li>
+      <li>services/notification_template.service.js</li>
+      <li>services/number_policy.service.js</li>
+      <li>services/ops.service.js</li>
+      <li>services/outlet.service.js</li>
+      <li>services/packing_charge.service.js</li>
+      <li>services/pay_profile.service.js</li>
+      <li>services/payment.service.js</li>
+      <li>services/payment_entry.service.js</li>
+      <li>services/payment_method_discount.service.js</li>
+      <li>services/payment_provider.jazzcash.js</li>
+      <li>services/payment_provider.mpesa.js</li>
+      <li>services/payment_provider.paypal.js</li>
+      <li>services/payment_provider.razorpay.js</li>
+      <li>services/payment_provider.service.js</li>
+      <li>services/payment_provider.stripe.js</li>
+      <li>services/payment_provider.telebirr.js</li>
+      <li>services/payroll.service.js</li>
+      <li>services/permission.service.js</li>
+      <li>services/pos_profile.service.js</li>
+      <li>services/posting_engine.service.js</li>
+      <li>services/prep_stage.service.js</li>
+      <li>services/pricing.service.js</li>
+      <li>services/print_formatter.service.js</li>
+      <li>services/print_job.service.js</li>
+      <li>services/print_template.service.js</li>
+      <li>services/print_transport.service.js</li>
+      <li>services/production.service.js</li>
+      <li>services/public_menu.service.js</li>
+      <li>services/public_receipt.service.js</li>
+      <li>services/purchase.service.js</li>
+      <li>services/qr_sheet.service.js</li>
+      <li>services/qrmenu.service.js</li>
+      <li>services/quotation.service.js</li>
+      <li>services/recipe_cost.service.js</li>
+      <li>services/recurring_journal.service.js</li>
+      <li>services/refund.service.js</li>
+      <li>services/reorder.service.js</li>
+      <li>services/report_subscription.service.js</li>
+      <li>services/reports/accounting.js</li>
+      <li>services/reports/community.js</li>
+      <li>services/reports/customers.js</li>
+      <li>services/reports/forecast.js</li>
+      <li>services/reports/gst.js</li>
+      <li>services/reports/hr.js</li>
+      <li>services/reports/inventory.js</li>
+      <li>services/reports/items.js</li>
+      <li>services/reports/operations.js</li>
+      <li>services/reports/payments.js</li>
+      <li>services/reports/sales.js</li>
+      <li>services/reports/shared.js</li>
+      <li>services/reprint.service.js</li>
+      <li>services/requisition.service.js</li>
+      <li>services/reservation_slot.service.js</li>
+      <li>services/reservation_v2.service.js</li>
+      <li>services/role.service.js</li>
+      <li>services/schedule.service.js</li>
+      <li>services/security_anomaly.service.js</li>
+      <li>services/serial.service.js</li>
+      <li>services/setup_wizard.service.js</li>
+      <li>services/shift.service.js</li>
+      <li>services/social_publish.service.js</li>
+      <li>services/split.service.js</li>
+      <li>services/staff_invite.service.js</li>
+      <li>services/staff_meal.service.js</li>
+      <li>services/station.service.js</li>
+      <li>services/stock_transfer.service.js</li>
+      <li>services/storage_quota.service.js</li>
+      <li>services/support.service.js</li>
+      <li>services/support_access.service.js</li>
+      <li>services/sync.service.js</li>
+      <li>services/sync_cursor.service.js</li>
+      <li>services/table.service.js</li>
+      <li>services/table_group.service.js</li>
+      <li>services/table_qr.service.js</li>
+      <li>services/tenant_data.service.js</li>
+      <li>services/tenant_email_settings.service.js</li>
+      <li>services/tenant_settings.service.js</li>
+      <li>services/tip.service.js</li>
+      <li>services/tip_distribution.service.js</li>
+      <li>services/token_board.service.js</li>
+      <li>services/trial_enforcement.service.js</li>
+      <li>services/two_factor.service.js</li>
+      <li>services/unit.service.js</li>
+      <li>services/valuation.service.js</li>
+      <li>services/vendor.service.js</li>
+      <li>services/void.service.js</li>
+      <li>services/waiter.service.js</li>
+      <li>services/waitlist.service.js</li>
+      <li>services/wallet.service.js</li>
+      <li>services/wallet_google.service.js</li>
+      <li>services/wallet_passkit.service.js</li>
+      <li>services/wastage.service.js</li>
+      <li>utils/asyncsafe.js</li>
+      <li>utils/cookie.js</li>
+      <li>utils/errors.js</li>
+      <li>utils/logger.js</li>
+      <li>utils/money.js</li>
+      <li>utils/pathsafety.js</li>
+      <li>utils/requestcontext.js</li>
+      <li>utils/urlsafety.js</li>
+      <li>utils/validation.js</li>
+</ol>
+
+<h2>7 · Every changed backend file (47) — old workers, new rules</h2>
+<ol>
+      <li>app.js</li>
+      <li>config/mysql.db.js</li>
+      <li>controllers/auth.controller.js</li>
+      <li>controllers/customer.controller.js</li>
+      <li>controllers/dashboard.controller.js</li>
+      <li>controllers/feedback.controller.js</li>
+      <li>controllers/inventory.controller.js</li>
+      <li>controllers/invoice.controller.js</li>
+      <li>controllers/kitchen.controller.js</li>
+      <li>controllers/menu_item.controller.js</li>
+      <li>controllers/orders.controller.js</li>
+      <li>controllers/plans.controller.js</li>
+      <li>controllers/pos.controller.js</li>
+      <li>controllers/qrmenu.controller.js</li>
+      <li>controllers/reports.controller.js</li>
+      <li>controllers/reservation.controller.js</li>
+      <li>controllers/settings.controller.js</li>
+      <li>controllers/superadmin.controller.js</li>
+      <li>controllers/user.controller.js</li>
+      <li>middlewares/auth.middleware.js</li>
+      <li>routes/invoice.routes.js</li>
+      <li>routes/kitchen.routes.js</li>
+      <li>routes/menu_item.routes.js</li>
+      <li>routes/pos.routes.js</li>
+      <li>routes/qrmenu.routes.js</li>
+      <li>routes/user.routes.js</li>
+      <li>services/auth.service.js</li>
+      <li>services/customer.service.js</li>
+      <li>services/dashboard.service.js</li>
+      <li>services/inventory.service.js</li>
+      <li>services/invoice.service.js</li>
+      <li>services/kitchen.service.js</li>
+      <li>services/menu_item.service.js</li>
+      <li>services/orders.service.js</li>
+      <li>services/plans.service.js</li>
+      <li>services/pos.service.js</li>
+      <li>services/printer.service.js</li>
+      <li>services/reports.service.js</li>
+      <li>services/reservation.service.js</li>
+      <li>services/settings.service.js</li>
+      <li>services/superadmin.service.js</li>
+      <li>services/user.service.js</li>
+      <li>utils/applydiscount.js</li>
+      <li>utils/crypto.js</li>
+      <li>utils/encryption.js</li>
+      <li>utils/jwt.js</li>
+      <li>utils/tostripeamount.js</li>
+</ol>
+
+<h2>8 · Every new frontend file (322) — the full list</h2>
+<ol>
+      <li>components/ai/aiassistantwidget.jsx</li>
+      <li>components/ai/aiproposalcard.jsx</li>
+      <li>components/ai/aiwarningbanner.jsx</li>
+      <li>components/ai/index.js</li>
+      <li>components/marketing/cookieconsent.jsx</li>
+      <li>components/marketing/i18n.js</li>
+      <li>components/marketing/index.js</li>
+      <li>components/marketing/marketinglayout.jsx</li>
+      <li>components/marketing/pricingtable.jsx</li>
+      <li>components/marketing/seo.jsx</li>
+      <li>components/pos/brandpalette.js</li>
+      <li>components/pos/menupicker.jsx</li>
+      <li>components/pos/touchcartactions.jsx</li>
+      <li>components/pos/usetouchmode.js</li>
+      <li>components/pos/virtualizedgrid.jsx</li>
+      <li>components/pos/virtualkeypad.jsx</li>
+      <li>components/sync/conflictdialog.jsx</li>
+      <li>components/sync/offlinebanner.jsx</li>
+      <li>components/sync/syncstatusindicator.jsx</li>
+      <li>components/ui/datatable.jsx</li>
+      <li>components/ui/drawer.jsx</li>
+      <li>components/ui/form.jsx</li>
+      <li>components/ui/index.js</li>
+      <li>components/ui/inputs.jsx</li>
+      <li>components/ui/modal.jsx</li>
+      <li>components/ui/money.jsx</li>
+      <li>components/ui/pageheader.jsx</li>
+      <li>components/ui/statcard.jsx</li>
+      <li>components/ui/states.jsx</li>
+      <li>components/ui/statusbadge.jsx</li>
+      <li>components/ui/statusmap.js</li>
+      <li>components/ui/tabs.jsx</li>
+      <li>components/ui/toast.jsx</li>
+      <li>components/ui/usefocustrap.js</li>
+      <li>components/ui/virtualtable.jsx</li>
+      <li>config/featureroutes.js</li>
+      <li>helpers/apierror.js</li>
+      <li>helpers/tenantcurrency.js</li>
+      <li>helpers/tenantcurrencyprovider.jsx</li>
+      <li>helpers/useapimutation.js</li>
+      <li>i18n/features/accounting/en.json</li>
+      <li>i18n/features/accounting/index.js</li>
+      <li>i18n/features/ai/en.json</li>
+      <li>i18n/features/ai/index.js</li>
+      <li>i18n/features/analytics/en.json</li>
+      <li>i18n/features/analytics/index.js</li>
+      <li>i18n/features/billing/en.json</li>
+      <li>i18n/features/billing/index.js</li>
+      <li>i18n/features/channels/en.json</li>
+      <li>i18n/features/channels/index.js</li>
+      <li>i18n/features/core/en.json</li>
+      <li>i18n/features/core/index.js</li>
+      <li>i18n/features/customer/en.json</li>
+      <li>i18n/features/customer/index.js</li>
+      <li>i18n/features/dataops/en.json</li>
+      <li>i18n/features/dataops/index.js</li>
+      <li>i18n/features/dining/en.json</li>
+      <li>i18n/features/dining/index.js</li>
+      <li>i18n/features/guest/en.json</li>
+      <li>i18n/features/guest/index.js</li>
+      <li>i18n/features/inventory/en.json</li>
+      <li>i18n/features/inventory/index.js</li>
+      <li>i18n/features/kitchen/en.json</li>
+      <li>i18n/features/kitchen/index.js</li>
+      <li>i18n/features/offline/en.json</li>
+      <li>i18n/features/offline/index.js</li>
+      <li>i18n/features/payments/en.json</li>
+      <li>i18n/features/payments/index.js</li>
+      <li>i18n/features/platform/en.json</li>
+      <li>i18n/features/platform/index.js</li>
+      <li>i18n/features/workforce/en.json</li>
+      <li>i18n/features/workforce/index.js</li>
+      <li>infrastructure/offline/conflictpolicy.js</li>
+      <li>infrastructure/offline/connectivity.js</li>
+      <li>infrastructure/offline/idb.js</li>
+      <li>infrastructure/offline/index.js</li>
+      <li>infrastructure/offline/numberpool.js</li>
+      <li>infrastructure/offline/offlinepayments.js</li>
+      <li>infrastructure/offline/offlinesale.js</li>
+      <li>infrastructure/offline/outbox.js</li>
+      <li>infrastructure/offline/posstore.js</li>
+      <li>infrastructure/offline/syncclient.js</li>
+      <li>infrastructure/offline/syncservice.js</li>
+      <li>infrastructure/offline/voidorder.js</li>
+      <li>utils/i18naudit.js</li>
+      <li>views/features/accounting/accountingauditpage.jsx</li>
+      <li>views/features/accounting/accountmappingpage.jsx</li>
+      <li>views/features/accounting/agedpayablespage.jsx</li>
+      <li>views/features/accounting/agedreceivablespage.jsx</li>
+      <li>views/features/accounting/ageingpanel.jsx</li>
+      <li>views/features/accounting/api.js</li>
+      <li>views/features/accounting/balancesheetpage.jsx</li>
+      <li>views/features/accounting/bankaccountspage.jsx</li>
+      <li>views/features/accounting/bankreconciliationpage.jsx</li>
+      <li>views/features/accounting/budgetspage.jsx</li>
+      <li>views/features/accounting/cashflowpage.jsx</li>
+      <li>views/features/accounting/chartofaccountspage.jsx</li>
+      <li>views/features/accounting/expensespage.jsx</li>
+      <li>views/features/accounting/fiscalyearspage.jsx</li>
+      <li>views/features/accounting/index.js</li>
+      <li>views/features/accounting/journalentriespage.jsx</li>
+      <li>views/features/accounting/journalentrypage.jsx</li>
+      <li>views/features/accounting/paymententriespage.jsx</li>
+      <li>views/features/accounting/periodclosingpage.jsx</li>
+      <li>views/features/accounting/profitlosspage.jsx</li>
+      <li>views/features/accounting/trialbalancepage.jsx</li>
+      <li>views/features/accounting/ui.jsx</li>
+      <li>views/features/ai/aiassistantpage.jsx</li>
+      <li>views/features/ai/aiimportpage.jsx</li>
+      <li>views/features/ai/aiproposalspage.jsx</li>
+      <li>views/features/ai/airecipeimportpage.jsx</li>
+      <li>views/features/ai/aireportpage.jsx</li>
+      <li>views/features/ai/aiusagepage.jsx</li>
+      <li>views/features/ai/aiwarningspage.jsx</li>
+      <li>views/features/ai/api.js</li>
+      <li>views/features/ai/index.js</li>
+      <li>views/features/ai/ui.jsx</li>
+      <li>views/features/ai/usevoicenavigation.js</li>
+      <li>views/features/ai/voicenavigation.js</li>
+      <li>views/features/analytics/api.js</li>
+      <li>views/features/analytics/campaignspage.jsx</li>
+      <li>views/features/analytics/index.js</li>
+      <li>views/features/analytics/integrationspage.jsx</li>
+      <li>views/features/analytics/notificationspage.jsx</li>
+      <li>views/features/analytics/notificationtemplatespage.jsx</li>
+      <li>views/features/analytics/opshealthpage.jsx</li>
+      <li>views/features/analytics/reportsubscriptionspage.jsx</li>
+      <li>views/features/analytics/ui.jsx</li>
+      <li>views/features/billing/api.js</li>
+      <li>views/features/billing/billingmenu.jsx</li>
+      <li>views/features/billing/cashsessionpage.jsx</li>
+      <li>views/features/billing/couponspage.jsx</li>
+      <li>views/features/billing/coverspage.jsx</li>
+      <li>views/features/billing/dayclosepage.jsx</li>
+      <li>views/features/billing/dayclosesettingspage.jsx</li>
+      <li>views/features/billing/discountspage.jsx</li>
+      <li>views/features/billing/gstsettingspage.jsx</li>
+      <li>views/features/billing/index.js</li>
+      <li>views/features/billing/numberpoliciespage.jsx</li>
+      <li>views/features/billing/paymentmethodspage.jsx</li>
+      <li>views/features/billing/refundspage.jsx</li>
+      <li>views/features/billing/shiftpage.jsx</li>
+      <li>views/features/billing/splitbillpage.jsx</li>
+      <li>views/features/billing/tipspage.jsx</li>
+      <li>views/features/billing/ui.jsx</li>
+      <li>views/features/channels/api.js</li>
+      <li>views/features/channels/brandingpage.jsx</li>
+      <li>views/features/channels/index.js</li>
+      <li>views/features/channels/kiosksettingspage.jsx</li>
+      <li>views/features/channels/menuitemsmappage.jsx</li>
+      <li>views/features/channels/menuspage.jsx</li>
+      <li>views/features/channels/takeawayboardpage.jsx</li>
+      <li>views/features/core/api.js</li>
+      <li>views/features/core/auditlogpage.jsx</li>
+      <li>views/features/core/featureflagspage.jsx</li>
+      <li>views/features/core/index.js</li>
+      <li>views/features/core/outletspage.jsx</li>
+      <li>views/features/core/rolespage.jsx</li>
+      <li>views/features/core/staffinvitespage.jsx</li>
+      <li>views/features/customer/api.js</li>
+      <li>views/features/customer/customerdisplaypage.jsx</li>
+      <li>views/features/customer/customergiftcardspage.jsx</li>
+      <li>views/features/customer/customerloginpage.jsx</li>
+      <li>views/features/customer/customerloyaltypage.jsx</li>
+      <li>views/features/customer/customerorderspage.jsx</li>
+      <li>views/features/customer/customerportalpage.jsx</li>
+      <li>views/features/customer/customerprofilepage.jsx</li>
+      <li>views/features/customer/customerregisterpage.jsx</li>
+      <li>views/features/customer/customerverifypage.jsx</li>
+      <li>views/features/customer/index.js</li>
+      <li>views/features/customer/ui.jsx</li>
+      <li>views/features/customer/walletbuttons.jsx</li>
+      <li>views/features/dataops/api.js</li>
+      <li>views/features/dataops/dataopsroutes.jsx</li>
+      <li>views/features/dataops/exportpage.jsx</li>
+      <li>views/features/dataops/filemanagerpage.jsx</li>
+      <li>views/features/dataops/importjobspage.jsx</li>
+      <li>views/features/dataops/importmappingpage.jsx</li>
+      <li>views/features/dataops/importpage.jsx</li>
+      <li>views/features/dataops/importreviewpage.jsx</li>
+      <li>views/features/dataops/index.js</li>
+      <li>views/features/dataops/routes.js</li>
+      <li>views/features/dataops/tenantdatapage.jsx</li>
+      <li>views/features/dataops/ui.jsx</li>
+      <li>views/features/dining/api.js</li>
+      <li>views/features/dining/courierspage.jsx</li>
+      <li>views/features/dining/deliverybannerspage.jsx</li>
+      <li>views/features/dining/deliveryboardpage.jsx</li>
+      <li>views/features/dining/deliveryzonespage.jsx</li>
+      <li>views/features/dining/floorplanpage.jsx</li>
+      <li>views/features/dining/floorspage.jsx</li>
+      <li>views/features/dining/giftcardspage.jsx</li>
+      <li>views/features/dining/index.js</li>
+      <li>views/features/dining/loyaltymemberspage.jsx</li>
+      <li>views/features/dining/loyaltypage.jsx</li>
+      <li>views/features/dining/marketplacepage.jsx</li>
+      <li>views/features/dining/publicbookingpage.jsx</li>
+      <li>views/features/dining/publicreservationpage.jsx</li>
+      <li>views/features/dining/qrsheetpage.jsx</li>
+      <li>views/features/dining/tablemappage.jsx</li>
+      <li>views/features/dining/tokenboardpage.jsx</li>
+      <li>views/features/dining/ui.jsx</li>
+      <li>views/features/dining/waitlistpage.jsx</li>
+      <li>views/features/guest/api.js</li>
+      <li>views/features/guest/guestapi.js</li>
+      <li>views/features/guest/guestcallwaiterpage.jsx</li>
+      <li>views/features/guest/guestcheckoutpage.jsx</li>
+      <li>views/features/guest/guestorderhistorypage.jsx</li>
+      <li>views/features/guest/guestorderstatuspage.jsx</li>
+      <li>views/features/guest/index.js</li>
+      <li>views/features/guest/takeawayhelpers.js</li>
+      <li>views/features/inventory/api.js</li>
+      <li>views/features/inventory/barcountpage.jsx</li>
+      <li>views/features/inventory/buffetpage.jsx</li>
+      <li>views/features/inventory/centralkitchenpage.jsx</li>
+      <li>views/features/inventory/goodsreceiptpage.jsx</li>
+      <li>views/features/inventory/index.js</li>
+      <li>views/features/inventory/itemcostbadge.jsx</li>
+      <li>views/features/inventory/kegspage.jsx</li>
+      <li>views/features/inventory/liquorregisterpage.jsx</li>
+      <li>views/features/inventory/locationspage.jsx</li>
+      <li>views/features/inventory/productionpage.jsx</li>
+      <li>views/features/inventory/purchaseorderdetailpage.jsx</li>
+      <li>views/features/inventory/purchaseorderspage.jsx</li>
+      <li>views/features/inventory/quotationcomparepage.jsx</li>
+      <li>views/features/inventory/quotationspage.jsx</li>
+      <li>views/features/inventory/recipecostpage.jsx</li>
+      <li>views/features/inventory/reorderpage.jsx</li>
+      <li>views/features/inventory/requisitionspage.jsx</li>
+      <li>views/features/inventory/serialnumberspage.jsx</li>
+      <li>views/features/inventory/stockcountpage.jsx</li>
+      <li>views/features/inventory/stocktransferspage.jsx</li>
+      <li>views/features/inventory/supplierspage.jsx</li>
+      <li>views/features/inventory/ui.jsx</li>
+      <li>views/features/inventory/wastagepage.jsx</li>
+      <li>views/features/kitchen/api.js</li>
+      <li>views/features/kitchen/index.js</li>
+      <li>views/features/kitchen/kdssettingspage.jsx</li>
+      <li>views/features/kitchen/kitchenapi.js</li>
+      <li>views/features/kitchen/kitchenmessagespage.jsx</li>
+      <li>views/features/kitchen/kitchenstationspage.jsx</li>
+      <li>views/features/kitchen/labeldesignerpage.jsx</li>
+      <li>views/features/kitchen/labelprintpage.jsx</li>
+      <li>views/features/kitchen/prepstagespage.jsx</li>
+      <li>views/features/kitchen/printersmanager.jsx</li>
+      <li>views/features/kitchen/printjobspage.jsx</li>
+      <li>views/features/kitchen/printtemplatespage.jsx</li>
+      <li>views/features/offline/conflictqueuepage.jsx</li>
+      <li>views/features/offline/index.js</li>
+      <li>views/features/offline/offlinesalespage.jsx</li>
+      <li>views/features/offline/syncstatuspage.jsx</li>
+      <li>views/features/payments/api.js</li>
+      <li>views/features/payments/emailsettingspage.jsx</li>
+      <li>views/features/payments/emailtemplatespage.jsx</li>
+      <li>views/features/payments/gatewayspage.jsx</li>
+      <li>views/features/payments/index.js</li>
+      <li>views/features/payments/paymentmethoddiscountspage.jsx</li>
+      <li>views/features/payments/posprofilespage.jsx</li>
+      <li>views/features/payments/socialintegrationspage.jsx</li>
+      <li>views/features/payments/socialpostspage.jsx</li>
+      <li>views/features/payments/ui.jsx</li>
+      <li>views/features/platform/accountswitcher.jsx</li>
+      <li>views/features/platform/agencypage.jsx</li>
+      <li>views/features/platform/announcementspage.jsx</li>
+      <li>views/features/platform/api.js</li>
+      <li>views/features/platform/clienterrorboundary.jsx</li>
+      <li>views/features/platform/clienterrorspage.jsx</li>
+      <li>views/features/platform/customizerpage.jsx</li>
+      <li>views/features/platform/idlelock.jsx</li>
+      <li>views/features/platform/index.js</li>
+      <li>views/features/platform/securityalertspage.jsx</li>
+      <li>views/features/platform/setupwizardpage.jsx</li>
+      <li>views/features/platform/stateblocks.jsx</li>
+      <li>views/features/platform/storageusagepage.jsx</li>
+      <li>views/features/platform/supportaccesspage.jsx</li>
+      <li>views/features/platform/supportpage.jsx</li>
+      <li>views/features/platform/twofactorpage.jsx</li>
+      <li>views/features/ui/lazyareas.jsx</li>
+      <li>views/features/ui/printersmanagerpage.jsx</li>
+      <li>views/features/ui/publicroutes.jsx</li>
+      <li>views/features/workforce/api.js</li>
+      <li>views/features/workforce/attendancepage.jsx</li>
+      <li>views/features/workforce/commissionspage.jsx</li>
+      <li>views/features/workforce/contractspage.jsx</li>
+      <li>views/features/workforce/contracttemplatespage.jsx</li>
+      <li>views/features/workforce/departmentspage.jsx</li>
+      <li>views/features/workforce/employeedetailpage.jsx</li>
+      <li>views/features/workforce/employeespage.jsx</li>
+      <li>views/features/workforce/holidayspage.jsx</li>
+      <li>views/features/workforce/index.js</li>
+      <li>views/features/workforce/labourcostpage.jsx</li>
+      <li>views/features/workforce/leavepage.jsx</li>
+      <li>views/features/workforce/leavetypespage.jsx</li>
+      <li>views/features/workforce/payprofilespage.jsx</li>
+      <li>views/features/workforce/payrollrundetailpage.jsx</li>
+      <li>views/features/workforce/payrollrunspage.jsx</li>
+      <li>views/features/workforce/rosterpage.jsx</li>
+      <li>views/features/workforce/tipdistributionpage.jsx</li>
+      <li>views/features/workforce/ui.jsx</li>
+      <li>views/kioskpage.jsx</li>
+      <li>views/marketing/index.js</li>
+      <li>views/marketing/marketingaboutpage.jsx</li>
+      <li>views/marketing/marketingcontactpage.jsx</li>
+      <li>views/marketing/marketingfeaturespage.jsx</li>
+      <li>views/marketing/marketinghomepage.jsx</li>
+      <li>views/marketing/marketinglegalpage.jsx</li>
+      <li>views/marketing/marketingpricingpage.jsx</li>
+      <li>views/marketing/marketingrouter.jsx</li>
+      <li>views/pos/cartreducer.js</li>
+      <li>views/pos/poschannels.jsx</li>
+      <li>views/pos/posdialogscheckout.jsx</li>
+      <li>views/pos/posdialogscore.jsx</li>
+      <li>views/pos/posregisterview.jsx</li>
+      <li>views/pos/posutils.js</li>
+      <li>views/pos/useposcart.js</li>
+      <li>views/pos/useposcheckout.js</li>
+      <li>views/pos/useposcustomers.js</li>
+      <li>views/pos/useposdialogs.js</li>
+      <li>views/pos/useposdrafts.js</li>
+      <li>views/pos/useposqrorders.js</li>
+      <li>views/takeawayorderpage.jsx</li>
+      <li>views/waiterpage.jsx</li>
+</ol>
+
+<h2>9 · What was deleted</h2>
+<p>Nothing in the app code. The only trash: the old photocopied notebook (<code>restropro_saas.sql</code>) is now kept only in <code>archive/</code> as history. The npm packages <code>bcrypt</code> (native — broke builds), <code>crypto</code> shim, <code>morgan</code>, <code>paystack</code>, <code>rotating-file-stream</code> were swapped for cleaner ones; <code>otplib</code> (2FA), <code>qrcode</code>, <code>bcryptjs</code> added.</p>
+
+<h2>10 · Honest leftovers (not hidden)</h2>
+<div class="note"><ul>
+<li>Live WhatsApp/payments/GST portal/aggregators need the operator's real keys — the plumbing works, the accounts are yours to plug in.</li>
+<li>The marketing website code exists but is not switched on (unmounted router).</li>
+<li>Two import pages exist but are not routed yet.</li>
+<li>Pickup times are generated (3-hour window), not yet a staff timetable.</li>
+<li>The old dump and zips are archived, not deleted, so nothing is lost.</li>
+</ul></div>
+
+<p><i>Generated from a per-file hash diff of the code. 10-year-old approved.</i></p>
+</body></html>
