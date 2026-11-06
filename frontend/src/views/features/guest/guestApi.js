@@ -98,11 +98,15 @@ async function guestRequest(method, path, config = {}) {
 /**
  * @param {string} qrcode
  * @param {string} [tableId]
+ * @param {string|{channel?:string, mode?:string}} [options] channel/mode to request (e.g. "takeaway")
  */
-export async function fetchGuestMenu(qrcode, tableId) {
-  const url = tableId
-    ? `/qrmenu/${encodeURIComponent(qrcode)}?tableId=${encodeURIComponent(tableId)}`
-    : `/qrmenu/${encodeURIComponent(qrcode)}`;
+export async function fetchGuestMenu(qrcode, tableId, options) {
+  const opts = typeof options === "string" ? { channel: options } : options || {};
+  const query = new URLSearchParams();
+  if (tableId) query.set("tableId", tableId);
+  if (opts.channel) query.set("channel", opts.channel);
+  const qs = query.toString();
+  const url = `/qrmenu/${encodeURIComponent(qrcode)}${qs ? `?${qs}` : ""}`;
   const response = await apiClient.get(url, { headers: authHeaders(getStoredSessionToken(qrcode)) });
   if (response?.data?.session?.session_token) {
     storeSessionToken(qrcode, response.data.session.session_token);
@@ -156,12 +160,15 @@ export async function saveGuestCart(qrcode, token, items) {
  * Price a cart on the server (no order is created).
  * @param {string} qrcode
  * @param {Array} items
+ * @param {{channel?:string}} [options]
  */
-export async function quoteCart(qrcode, items) {
+export async function quoteCart(qrcode, items, options = {}) {
   const token = getStoredSessionToken(qrcode);
+  const body = { items };
+  if (options?.channel) body.channel = options.channel;
   const response = await apiClient.post(
     `/qrmenu/${encodeURIComponent(qrcode)}/quote`,
-    { items },
+    body,
     { headers: authHeaders(token) }
   );
   return response.data;
@@ -172,12 +179,18 @@ export async function quoteCart(qrcode, items) {
  * @param {Array} items
  * @param {{name?:string, phone?:string}} [customer]
  * @param {string} [idempotencyKey]
+ * @param {{channel?:string, pickup_time?:string|null}} [options]
  */
-export async function placeGuestOrder(qrcode, items, customer = {}, idempotencyKey) {
+export async function placeGuestOrder(qrcode, items, customer = {}, idempotencyKey, options = {}) {
   const token = getStoredSessionToken(qrcode);
+  const body = { items, customer };
+  if (options?.channel) body.channel = options.channel;
+  if (options?.pickup_time !== undefined && options?.pickup_time !== null && options?.pickup_time !== "") {
+    body.pickup_time = options.pickup_time;
+  }
   const response = await apiClient.post(
     `/qrmenu/${encodeURIComponent(qrcode)}/place-order`,
-    { items, customer },
+    body,
     {
       headers: authHeaders(token, idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
     }

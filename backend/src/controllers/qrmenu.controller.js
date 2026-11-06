@@ -194,15 +194,69 @@ exports.quoteCart = async (req, res) => {
     const body = req.body || {};
     const items = body.items || body.cartItems || [];
 
+    // Phase 2: the quote must price the same channel the order will — a
+    // takeaway quote includes the packing charge so the guest sees the
+    // total before ordering.
+    const rawChannel = body.channel ?? body.channel_name ?? null;
+    const MENU_CHANNELS = qrmenuService.MENU_CHANNELS || ["all", "dine_in", "takeaway", "delivery", "aggregator"];
+    if (rawChannel !== null && rawChannel !== undefined && String(rawChannel).trim() !== "") {
+      const normalized = String(rawChannel).toLowerCase().trim();
+      if (!MENU_CHANNELS.includes(normalized)) {
+        throw AppError.badRequest("INVALID_CHANNEL", `Unknown channel "${rawChannel}"`);
+      }
+    }
+    const channel = rawChannel ? qrmenuService.normalizeChannel(rawChannel) : null;
+    const repriceDeps = channel
+      ? {
+          loadMenuData: (tid, requested, opts) =>
+            qrmenuService.loadChannelMenuData(tid, requested, { ...opts, channel }),
+        }
+      : undefined;
+
     const priced = await pricingService.repriceCart(tenantId, {
       items,
       currency: storeConfig.currency,
       serviceChargePercent: storeConfig.service_charge_percent,
-    });
+    }, repriceDeps);
+
+    const payload = pricingService.toMoneyPayload(priced);
+    let packingCharge = null;
+    if (channel === "takeaway") {
+      const packing = await guestOrderService.resolveTakeawayPacking(tenantId, priced);
+      const packingTaxMinor = packing.gst_inclusive ? 0 : (packing.tax_minor || 0);
+      packingCharge = {
+        applied: Boolean(packing.applied),
+        charge_minor: packing.charge_minor || 0,
+        tax_minor: packing.tax_minor || 0,
+        tax_rate: packing.tax_rate || 0,
+        charge_formatted: pricingService.toMajor(packing.charge_minor || 0, storeConfig.currency),
+      };
+      // Fold packing into the payable so totals match the order total.
+      payload.totals = {
+        ...payload.totals,
+        packing_charge_minor: packing.charge_minor || 0,
+        packing_tax_minor: packingTaxMinor,
+        payable_total_minor:
+          priced.totals.payable_total_minor + (packing.charge_minor || 0) + packingTaxMinor,
+        payable_total_formatted: pricingService.toMoneyPayload({
+          ...priced,
+          totals: {
+            ...priced.totals,
+            payable_total_minor:
+              priced.totals.payable_total_minor + (packing.charge_minor || 0) + packingTaxMinor,
+          },
+          currency: storeConfig.currency,
+        }).totals.payable_total_formatted,
+      };
+      payload.packing_charge = packingCharge;
+      payload.packing_charge_minor = packingCharge.charge_minor;
+      payload.packing_tax_minor = packingTaxMinor;
+    }
 
     return res.status(200).json({
       success: true,
-      ...pricingService.toMoneyPayload(priced),
+      ...payload,
+      ...(packingCharge ? { packing_charge: packingCharge } : {}),
     });
   } catch (error) {
     if (error && error.status) throw error;
@@ -228,6 +282,38 @@ exports.placeOrderViaQrMenu = async (req, res) => {
       phone: body.customer?.phone ?? body.customer_phone ?? null,
     };
 
+    // Phase 2: the ordering channel. Validated against the full MENU_CHANNELS
+    // list here (the route validator also gates it) so a mistyped channel
+    // never silently falls back to dine-in for a paid takeaway order.
+    const rawChannel = body.channel ?? body.channel_name ?? req.query?.channel ?? null;
+    const MENU_CHANNELS = qrmenuService.MENU_CHANNELS || ["all", "dine_in", "takeaway", "delivery", "aggregator"];
+    let channel = null;
+    if (rawChannel !== null && rawChannel !== undefined && String(rawChannel).trim() !== "") {
+      const normalized = String(rawChannel).toLowerCase().trim();
+      if (!MENU_CHANNELS.includes(normalized)) {
+        throw AppError.badRequest("INVALID_CHANNEL", `Unknown channel "${rawChannel}"`);
+      }
+      channel = qrmenuService.normalizeChannel(normalized);
+    }
+
+    const pickupTimeRaw = body.pickup_time ?? body.pickupTime ?? null;
+    // ISO-8601 shape is validated at the route/service boundary; the service
+    // additionally enforces "in the future" and returns 400 otherwise.
+    const pickupTime = pickupTimeRaw === null || pickupTimeRaw === undefined || pickupTimeRaw === ""
+      ? null
+      : pickupTimeRaw;
+
+    if (channel === "takeaway") {
+      const nameOk = typeof customer.name === "string" && customer.name.trim() !== "";
+      const phoneOk = typeof customer.phone === "string" && String(customer.phone).trim() !== "";
+      if (!nameOk || !phoneOk) {
+        throw AppError.badRequest(
+          "TAKEAWAY_CUSTOMER_REQUIRED",
+          "Takeaway orders require customer name and phone"
+        );
+      }
+    }
+
     const result = await guestOrderService.placeGuestOrder(tenantId, {
       sessionToken: readSessionToken(req),
       items,
@@ -236,6 +322,8 @@ exports.placeOrderViaQrMenu = async (req, res) => {
       idempotencyKey: readIdempotencyKey(req),
       clientRequestId: body.client_request_id ?? null,
       qrCode: qrcode,
+      channel,
+      pickupTime,
     });
 
     return res.status(200).json({

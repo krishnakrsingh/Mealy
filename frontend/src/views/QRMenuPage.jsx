@@ -29,6 +29,7 @@ import {
   saveGuestCart,
   clearStoredSessionToken,
 } from "./features/guest/guestApi";
+import { getPackingCharge, isTakeawayMode } from "./features/guest/takeawayHelpers";
 import GuestCallWaiterPage from "./features/guest/GuestCallWaiterPage";
 import GuestOrderHistoryPage from "./features/guest/GuestOrderHistoryPage";
 import GuestOrderStatusPage from "./features/guest/GuestOrderStatusPage";
@@ -60,7 +61,7 @@ function writeLocalCart(qrcode, cart) {
   }
 }
 
-export default function QRMenuPage() {
+export default function QRMenuPage({ channel: channelProp, mode: modeProp } = {}) {
   const { t } = useTranslation("guest");
   const params = useParams();
   const qrcode = params.qrcode;
@@ -68,6 +69,13 @@ export default function QRMenuPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const encryptedTableId = searchParams.get("table") ?? null;
+  // Phase 2: takeaway mode — no table/waiter UI, channel=takeaway menu,
+  // header shows pickup ordering. Props win so /takeaway/:qrcode works
+  // without query params; URL query (?channel=takeaway&mode=takeaway) also works.
+  const isTakeaway =
+    channelProp === "takeaway" ||
+    modeProp === "takeaway" ||
+    isTakeawayMode({ searchParams, pathname: window.location.pathname });
 
   const [state, setState] = useState({
     isLoading: true,
@@ -83,6 +91,8 @@ export default function QRMenuPage() {
     cartItems: [],
     currency: "",
     sessionToken: null,
+    packingCharge: null,
+    takeawayData: null,
   });
 
   const [view, setView] = useState("menu"); // menu | waiter | status | history
@@ -96,7 +106,7 @@ export default function QRMenuPage() {
   const loadMenu = useCallback(async () => {
     setState((prev) => ({ ...prev, isLoading: true, error: null }));
     try {
-      const data = await fetchGuestMenu(qrcode, encryptedTableId);
+      const data = await fetchGuestMenu(qrcode, encryptedTableId, isTakeaway ? { channel: "takeaway" } : undefined);
       const currencySymbol =
         CURRENCIES.find((c) => c.cc === data?.storeSettings?.currency)?.symbol || "";
 
@@ -114,6 +124,8 @@ export default function QRMenuPage() {
         currency: currencySymbol,
         sessionToken: data?.session?.session_token || getStoredSessionToken(qrcode),
         cartItems: serverCart.length ? mergeCarts(serverCart, localCart) : localCart,
+        packingCharge: getPackingCharge(data),
+        takeawayData: data?.takeaway || null,
       }));
 
       if (data?.session?.session_token) {
@@ -135,7 +147,7 @@ export default function QRMenuPage() {
       }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [qrcode, encryptedTableId]);
+  }, [qrcode, encryptedTableId, isTakeaway]);
 
   useEffect(() => {
     loadMenu();
@@ -180,6 +192,16 @@ export default function QRMenuPage() {
   const storeImage = storeSettings?.store_image || "";
   const isQrMenuEnabled = storeSettings?.is_qr_menu_enabled || false;
   const isQrOrderEnabled = config?.qr_order_enabled ?? storeSettings?.is_qr_order_enabled ?? false;
+  // Takeaway: degrade gracefully — unknown flags default to visible so an
+  // older backend without takeaway flags still serves the takeaway menu.
+  const takeawayEnabled =
+    storeSettings?.is_takeaway_enabled ??
+    storeSettings?.takeaway_enabled ??
+    config?.takeaway_enabled ??
+    config?.takeaway_order_enabled ??
+    null;
+  const canShowMenu = isTakeaway ? (takeawayEnabled === null ? true : Boolean(takeawayEnabled)) : isQrMenuEnabled;
+  const packingCharge = state.packingCharge;
   const showPrices = config?.show_prices !== 0 && config?.show_prices !== false;
   const showCategories = config?.show_categories !== 0 && config?.show_categories !== false;
   const primaryColor = config?.primary_color || "#16a34a";
@@ -390,7 +412,7 @@ export default function QRMenuPage() {
     );
   }
 
-  if (!qrcode || !isQrMenuEnabled) {
+  if (!qrcode || !canShowMenu) {
     return (
       <div className="w-full min-h-screen flex items-center justify-center bg-gray-100 dark:bg-black">
         <p className="text-gray-500">{t("menu.not_available")}</p>
@@ -435,6 +457,16 @@ export default function QRMenuPage() {
               />
             )}
             <h3 className="font-bold text-lg md:text-2xl mt-2">{storeName}</h3>
+            {isTakeaway && (
+              <span className="mt-1 rounded-full bg-restro-green text-white px-3 py-1 text-xs font-bold">
+                {t("takeaway.title")}
+              </span>
+            )}
+            {isTakeaway && packingCharge != null && Number(packingCharge) > 0 && (
+              <p className="text-xs text-gray-500 mt-1">
+                {t("takeaway.packing_charge")}: {currency}{Number(packingCharge).toFixed(2)}
+              </p>
+            )}
             {config?.welcome_text && (
               <p className="text-sm text-gray-500 text-center">{config.welcome_text}</p>
             )}
@@ -475,7 +507,7 @@ export default function QRMenuPage() {
 
         {/* quick actions */}
         <div className="p-2 w-full max-w-5xl mx-auto mt-3 flex gap-2 overflow-x-auto">
-          {storeTable && (
+          {storeTable && !isTakeaway && (
             <div className="flex items-center gap-1 px-3 py-2 rounded-full bg-white dark:bg-restro-card-bg border border-restro-border-green text-xs">
               <IconClock size={14} stroke={iconStroke} />
               <span>
@@ -498,7 +530,7 @@ export default function QRMenuPage() {
             <IconShoppingBag size={14} stroke={iconStroke} />
             {t("menu.order_history")}
           </button>
-          {config?.allow_call_waiter !== 0 && (
+          {config?.allow_call_waiter !== 0 && !isTakeaway && (
             <button
               onClick={() => setView("waiter")}
               className="flex items-center gap-1 px-3 py-2 rounded-full bg-white dark:bg-restro-card-bg border border-restro-border-green text-xs"
@@ -653,7 +685,7 @@ export default function QRMenuPage() {
             style={{ boxShadow: "0 -4px 10px rgba(0, 0, 0, 0.1)" }}
           >
             <button
-              onClick={() => navigate(`/m/${qrcode}/cart`)}
+              onClick={() => navigate(isTakeaway ? `/takeaway/${qrcode}/cart` : `/m/${qrcode}/cart`)}
               className="text-white py-4 px-6 flex justify-between items-center rounded-xl w-full"
               style={{ backgroundColor: primaryColor }}
             >

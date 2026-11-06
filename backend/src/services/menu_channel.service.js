@@ -875,13 +875,47 @@ async function getTakeawayMenuDB(tenantId, at = new Date()) {
 }
 
 /**
+ * The board state of a guest (qr_orders) takeaway order — pure.
+ *
+ * Guest orders carry `created / completed / cancelled` in the status column
+ * (preparing/ready live in the timeline / KOT batches), so the board maps
+ * the status column onto the board states exactly as specified:
+ * created→new, preparing→preparing, ready→ready, completed/served→collected.
+ *
+ * @param {string|object} statusOrOrder
+ * @returns {"new"|"preparing"|"ready"|"collected"}
+ */
+function guestTakeawayBoardState(statusOrOrder) {
+  const status = String(
+    statusOrOrder && typeof statusOrOrder === "object" ? statusOrOrder.status : statusOrOrder || ""
+  );
+  switch (status) {
+    case "preparing": return "preparing";
+    case "ready": return "ready";
+    case "completed":
+    case "served":
+    case "collected": return "collected";
+    default: return "new";
+  }
+}
+
+/**
  * The takeaway board: the takeaway orders that are on their way.
+ *
+ * Phase 3 union: POS `orders` takeaway rows are untouched; guest takeaway
+ * orders (`qr_orders` with `delivery_type='takeaway'`) are merged into the
+ * SAME response with the same field names (`token_no` carries the guest
+ * order id, `table_id` is null, `order_type='takeaway'`,
+ * `source='guest'`). `notes` carries the pickup/customer context since
+ * `qr_orders` has no notes column. `board_state` derives from the status
+ * column; `eta` reuses `deriveEtaForOrder` where KOTs exist, else null.
  *
  * @param {number} tenantId
  * @param {{limit?:number}} [opts]
  * @returns {Promise<object[]>}
  */
 async function listTakeawayOrdersDB(tenantId, { limit = 100 } = {}) {
+  const cap = Math.min(Number(limit) || 100, 200);
   const rows = await query(
     `SELECT o.id, o.token_no, o.table_id, o.order_type, o.source, o.status,
             o.payment_status, o.kitchen_status, o.created_at, o.notes, o.customer_type,
@@ -893,10 +927,10 @@ async function listTakeawayOrdersDB(tenantId, { limit = 100 } = {}) {
         AND o.status <> 'cancelled'
       ORDER BY o.created_at DESC
       LIMIT ?`,
-    [tenantId, Math.min(Number(limit) || 100, 200)]
+    [tenantId, cap]
   );
 
-  return rows.map((row) => ({
+  const pos = rows.map((row) => ({
     id: Number(row.id),
     token_no: row.token_no === null ? null : Number(row.token_no),
     table_id: row.table_id === null ? null : Number(row.table_id),
@@ -910,9 +944,96 @@ async function listTakeawayOrdersDB(tenantId, { limit = 100 } = {}) {
     amount: Number(row.amount || 0),
     notes: row.notes || null,
     created_at: row.created_at || null,
+    customer_name: null,
+    customer_phone: null,
+    pickup_time: null,
+    eta: null,
     is_ready: ["served", "ready", "collected"].includes(String(row.kitchen_status || "")),
     board_state: takeawayBoardState(row),
   }));
+
+  // Guest takeaway orders (Phase 3). `qr_orders.order_source` stays 'qr';
+  // `delivery_type='takeaway'` (set from the channel on insert) is the marker.
+  let guestRows = [];
+  try {
+    guestRows = await query(
+      `SELECT q.id, q.date, q.customer_type, q.customer_id, q.status,
+              q.payment_status, q.total_amount, q.customer_name, q.pickup_time,
+              (SELECT COUNT(*) FROM qr_order_items qi WHERE qi.order_id = q.id) AS item_count
+         FROM qr_orders q
+        WHERE q.tenant_id = ?
+          AND q.delivery_type = 'takeaway'
+          AND q.status <> 'cancelled'
+        ORDER BY q.date DESC
+        LIMIT ?`,
+      [tenantId, cap]
+    );
+  } catch (error) {
+    // A pre-041 database without the takeaway columns must not take the
+    // board down: the POS rows still win.
+    guestRows = [];
+  }
+
+  let guestEtaFn = null;
+  try {
+    const guestOrder = require("./guest_order.service");
+    if (typeof guestOrder.deriveEtaForOrder === "function") {
+      guestEtaFn = guestOrder.deriveEtaForOrder.bind(guestOrder);
+    }
+  } catch (error) {
+    guestEtaFn = null;
+  }
+
+  const guest = [];
+  for (const row of guestRows || []) {
+    const boardState = guestTakeawayBoardState(row.status);
+    const pickupLabel = row.pickup_time
+      ? `Pickup ${new Date(row.pickup_time).toISOString()}`
+      : null;
+    const notes = [pickupLabel, row.customer_name ? `Guest: ${row.customer_name}` : null]
+      .filter(Boolean)
+      .join(" · ") || null;
+
+    let eta = null;
+    if (guestEtaFn) {
+      try {
+        eta = await guestEtaFn(tenantId, Number(row.id));
+      } catch (error) {
+        eta = null;
+      }
+    }
+
+    guest.push({
+      id: Number(row.id),
+      token_no: Number(row.id),
+      table_id: null,
+      order_type: "takeaway",
+      source: "guest",
+      status: row.status,
+      payment_status: row.payment_status ?? null,
+      kitchen_status: boardState === "new" ? "none" : boardState,
+      customer_type: row.customer_type || "WALKIN",
+      item_count: Number(row.item_count || 0),
+      amount: Number(row.total_amount || 0),
+      notes,
+      created_at: row.date || null,
+      customer_name: row.customer_name ?? null,
+      customer_phone: row.customer_id ?? null,
+      pickup_time: row.pickup_time ?? null,
+      eta,
+      is_ready: boardState === "ready" || boardState === "collected",
+      board_state: boardState,
+    });
+  }
+
+  const merged = [...pos, ...guest].sort((a, b) => {
+    const timeA = a.created_at ? new Date(a.created_at).getTime() : 0;
+    const timeB = b.created_at ? new Date(b.created_at).getTime() : 0;
+    if (timeB !== timeA) return timeB - timeA;
+    return (b.id || 0) - (a.id || 0);
+  });
+
+  return merged.slice(0, cap);
 }
 
 /**
@@ -1082,6 +1203,7 @@ module.exports = {
   listTakeawayOrdersDB,
   TAKEAWAY_STATES,
   takeawayBoardState,
+  guestTakeawayBoardState,
   canTakeawayTransition,
   takeawayKitchenStatus,
   setTakeawayOrderStateDB,

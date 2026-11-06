@@ -3,6 +3,7 @@ const { rateLimit } = require("express-rate-limit");
 const { validate, body } = require("../utils/validation");
 const controller = require("../controllers/qrmenu.controller");
 const guestRoutes = require("./guest.routes");
+const { MENU_CHANNELS } = require("../services/qrmenu.service");
 
 const router = Router();
 
@@ -110,7 +111,10 @@ router.post(
 router.post(
   "/:qrcode/quote",
   sessionLimiter,
-  validate([cartItems]),
+  validate([
+    cartItems,
+    body("channel").optional().isString().isIn(MENU_CHANNELS).withMessage("unknown channel"),
+  ]),
   controller.quoteCart
 );
 
@@ -123,6 +127,11 @@ router.post(
     body("customer.phone").optional().isString().isLength({ max: 20 }),
     body("table_id").optional().isInt({ min: 1 }),
     body("client_request_id").optional().isString().isLength({ max: 191 }),
+    // Phase 2: the ordering channel + optional future pickup time. The
+    // service enforces "future" and the takeaway customer requirement.
+    body("channel").optional().isString().isIn(MENU_CHANNELS).withMessage("unknown channel"),
+    body("pickup_time").optional().isISO8601().withMessage("pickup_time must be an ISO-8601 date"),
+    body("pickupTime").optional().isISO8601().withMessage("pickupTime must be an ISO-8601 date"),
   ]),
   controller.placeOrderViaQrMenu
 );

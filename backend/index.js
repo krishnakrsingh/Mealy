@@ -104,6 +104,31 @@ io.on("connection", (socket) => {
     if (socket.data.tenantId !== String(tenantId)) return;
     socket.to(tenantId).emit("order_update", payload);
   });
+
+  /* Phase 4: guests join ONLY their own order's room, verified by the
+     guest session token (no staff JWT involved). */
+  socket.on("join_guest_order", async (payload) => {
+    try {
+      const orderId = Number(payload?.orderId ?? payload?.order_id);
+      const sessionToken = payload?.sessionToken ?? payload?.session_token;
+      if (!orderId || !sessionToken) {
+        socket.emit("guest_error", { code: "JOIN_DENIED" });
+        return;
+      }
+      const { verifyGuestOrderAccess } = require("./src/services/guest_order.service");
+      const access = await verifyGuestOrderAccess(orderId, sessionToken);
+      if (!access) {
+        socket.emit("guest_error", { code: "JOIN_DENIED" });
+        return;
+      }
+      const room = `guest_order:${orderId}`;
+      await socket.join(room);
+      socket.data.guestOrders = new Set([...(socket.data.guestOrders || []), room]);
+      socket.emit("guest_joined", { order_id: orderId });
+    } catch (error) {
+      socket.emit("guest_error", { code: "JOIN_ERROR" });
+    }
+  });
 });
 
 /* Publish master-data changes to terminals so a price change reaches the
@@ -114,23 +139,32 @@ events.on("menu.updated", (payload) => {
 });
 
 /* FEA-03: push kitchen-ready transitions to guest status pages. Before this,
-   guests only learned "ready" via the 15s poll; now the server pushes it. */
+   guests only learned "ready" via the 15s poll; now the server pushes it.
+   Phase 4: the per-order room carries the same event to the owning guest. */
 events.on("guest_order.status_changed", (payload) => {
   if (!payload || !payload.tenant_id) return;
-  io.to(String(payload.tenant_id)).emit("order_update", {
+  const body = {
     tenant_id: payload.tenant_id,
     order_id: payload.order_id ?? null,
     status: payload.status ?? null,
-  });
+  };
+  io.to(String(payload.tenant_id)).emit("order_update", body);
+  if (body.order_id) {
+    io.to(`guest_order:${body.order_id}`).emit("order_update", body);
+  }
 });
 events.on("kot.ready", (payload) => {
   if (!payload || !payload.tenant_id) return;
-  io.to(String(payload.tenant_id)).emit("order_update", {
+  const body = {
     tenant_id: payload.tenant_id,
     order_id: payload.order_id ?? null,
     kot_number: payload.kot_number ?? null,
     status: "ready",
-  });
+  };
+  io.to(String(payload.tenant_id)).emit("order_update", body);
+  if (body.order_id) {
+    io.to(`guest_order:${body.order_id}`).emit("order_update", body);
+  }
 });
 
 httpServer.listen(PORT, () => {

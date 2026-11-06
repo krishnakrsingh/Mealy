@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import useSWR from "swr";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -11,7 +11,8 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { iconStroke } from "../../../config/config";
-import { cancelGuestOrder, fetchGuestOrder, fetchGuestOrders } from "./guestApi";
+import { cancelGuestOrder, fetchGuestOrder, fetchGuestOrders, getStoredSessionToken } from "./guestApi";
+import socket, { initSocket } from "../../../utils/socket";
 import "../../../i18n/features/guest";
 
 const STAGES = ["received", "preparing", "ready", "served"];
@@ -61,6 +62,31 @@ export default function GuestOrderStatusPage({
     fetcher,
     { refreshInterval: 15000, revalidateOnFocus: true }
   );
+
+  /* Phase 4: live updates over the per-order socket room. The 15s poll
+     above stays as the fallback when the socket is down. */
+  useEffect(() => {
+    if (!qrcode || !latestOrderId) return undefined;
+    initSocket();
+    const token = getStoredSessionToken(qrcode);
+    const join = () => {
+      if (token) socket.emit("join_guest_order", { orderId: Number(latestOrderId), sessionToken: token });
+    };
+    const onUpdate = (payload) => {
+      if (Number(payload?.order_id) === Number(latestOrderId)) mutate();
+    };
+    const onConnect = () => {
+      join();
+      mutate(); // reconnect: never serve stale status
+    };
+    socket.on("order_update", onUpdate);
+    socket.on("connect", onConnect);
+    if (socket.connected) join();
+    return () => {
+      socket.off("order_update", onUpdate);
+      socket.off("connect", onConnect);
+    };
+  }, [qrcode, latestOrderId, mutate]);
 
   const order = data?.order;
   const timeline = data?.timeline || [];

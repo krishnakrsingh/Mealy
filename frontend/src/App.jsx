@@ -41,6 +41,7 @@ import PaymentSuccessPage from "./views/PaymentSuccessPage";
 import PaymentCancelledPage from "./views/PaymentCancelledPage";
 import ResetPasswordPage from "./views/ResetPasswordPage";
 import QRMenuPage from "./views/QRMenuPage";
+import TakeawayOrderPage from "./views/TakeawayOrderPage";
 import SuperAdminProtectedRoute from "./helpers/SuperAdminProtectedRoute";
 import SuperAdminLoginPage from "./views/SuperAdmin/LoginPage";
 import SuperAdminDashboadLayout from "./views/SuperAdmin/SuperAdminDashboadLayout";
@@ -310,6 +311,8 @@ export default function App() {
            * -------------------------------------------------------------- */}
           <Route path={FEATURE_ROUTES.public.menu} element={<QRMenuPage />} />
           <Route path={FEATURE_ROUTES.public.cart} element={<CartPage />} />
+          <Route path={FEATURE_ROUTES.public.takeaway} element={<TakeawayOrderPage />} />
+          <Route path={FEATURE_ROUTES.public.takeawayCart} element={<CartPage />} />
           <Route path="/m/order-success" element={<OrderSuccessPage />} />
           <Route path="/m/order-failed" element={<OrderFailedPage />} />
 

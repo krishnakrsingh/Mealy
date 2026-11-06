@@ -14,13 +14,14 @@
  */
 
 import React, { useMemo, useState } from "react";
-import { IconCheck, IconShoppingBag } from "@tabler/icons-react";
+import { IconCheck, IconClock, IconPhone, IconShoppingBag, IconUser } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import Page from "../../../components/Page";
 import { EmptyState, ErrorState, LoadingState } from "../../../components/ui";
 import { iconStroke } from "../../../config/config";
 import { useChannelsTranslation } from "../../../i18n/features/channels";
 import { useTakeawayMenu, useTakeawayOrders, updateTakeawayOrderState } from "./api";
+import { formatPickupValue } from "../guest/takeawayHelpers";
 import VirtualTable from "../../../components/ui/VirtualTable";
 import useBrandPaletteVars from "../../../components/pos/brandPalette";
 
@@ -76,6 +77,62 @@ export default function TakeawayBoardPage({ embedded = false }) {
             #{order.token_no ?? order.id}
           </span>
         ),
+      },
+      {
+        key: "customer",
+        header: t("channels.takeaway.customer"),
+        width: "9rem",
+        render: (order) => {
+          const name = order.customer_name || order.customer?.name || order.name || "—";
+          return (
+            <span className="flex items-center gap-1.5">
+              <IconUser size={14} stroke={iconStroke} aria-hidden="true" className="shrink-0" />
+              <span className="truncate">{name}</span>
+            </span>
+          );
+        },
+      },
+      {
+        key: "phone",
+        header: t("channels.takeaway.phone"),
+        width: "9rem",
+        render: (order) => {
+          const phone = order.customer_phone || order.customer?.phone || order.phone || "—";
+          return (
+            <span className="flex items-center gap-1.5">
+              <IconPhone size={14} stroke={iconStroke} aria-hidden="true" className="shrink-0" />
+              <span className="truncate">{phone}</span>
+            </span>
+          );
+        },
+      },
+      {
+        key: "pickup_time",
+        header: t("channels.takeaway.pickup_time"),
+        width: "12rem",
+        render: (order) => {
+          const pickup = order.pickup_time ?? order.pickup_at ?? order.pickupTime ?? null;
+          return (
+            <span className="flex items-center gap-1.5">
+              <IconClock size={14} stroke={iconStroke} aria-hidden="true" className="shrink-0" />
+              <span className="truncate">{formatPickupValue(pickup)}</span>
+            </span>
+          );
+        },
+      },
+      {
+        key: "eta",
+        header: t("channels.takeaway.eta"),
+        width: "12rem",
+        render: (order) => {
+          const eta = order.eta ?? order.promised_ready ?? order.ready_by ?? order.ready_at ?? null;
+          return (
+            <span className="flex items-center gap-1.5">
+              <IconClock size={14} stroke={iconStroke} aria-hidden="true" className="shrink-0" />
+              <span className="truncate">{formatPickupValue(eta)}</span>
+            </span>
+          );
+        },
       },
       {
         key: "source",

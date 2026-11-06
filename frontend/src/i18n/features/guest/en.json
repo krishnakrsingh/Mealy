@@ -38,6 +38,18 @@
     "start_fresh_done": "Fresh cart started. The previous guest session on this phone is done.",
     "prices_hidden": "Prices are not shown for this restaurant."
   },
+  "takeaway": {
+    "title": "Pickup ordering",
+    "subtitle": "Order ahead and pick up at the counter.",
+    "pickup_time": "Pickup time",
+    "asap": "ASAP (20–30 min)",
+    "packing_charge": "Packing charge",
+    "name_required": "Please enter your name",
+    "phone_required": "Please enter your phone number",
+    "phone_invalid": "Please enter a 10 digit phone number",
+    "pickup_required": "Please choose a pickup time",
+    "checkout_title": "Pickup details"
+  },
   "cart": {
     "title": "Your cart",
     "empty": "Your cart is empty",

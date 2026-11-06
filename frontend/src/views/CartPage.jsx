@@ -13,19 +13,27 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { iconStroke } from "../config/config";
 import { getImageURL } from "../helpers/ImageHelper";
 import { validatePhone } from "../utils/phoneValidator";
 import GuestCheckoutPage from "./features/guest/GuestCheckoutPage";
 import {
+  fetchGuestMenu,
   getStoredSessionToken,
   makeIdempotencyKey,
   placeGuestOrder,
   quoteCart,
   saveGuestCart,
 } from "./features/guest/guestApi";
+import {
+  buildPickupSlots,
+  getPackingCharge,
+  isTakeawayMode,
+  isValidTakeawayPhone,
+  normalizeTakeawayPhone,
+} from "./features/guest/takeawayHelpers";
 import "../i18n/features/guest";
 
 /* Phase 1: cart scoped to this QR code — no mixing across restaurants. */
@@ -58,6 +66,10 @@ const CartPage = () => {
   const params = useParams();
   const qrcode = params.qrcode;
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  // Phase 2: takeaway mode (path /takeaway/... or ?channel=takeaway / ?mode=takeaway)
+  const isTakeaway = isTakeawayMode({ searchParams, pathname: location.pathname });
 
   const [cartItems, setCartItems] = useState([]);
   const [quote, setQuote] = useState(null);
@@ -67,6 +79,12 @@ const CartPage = () => {
   const [placedOrder, setPlacedOrder] = useState(null);
   const [showPhoneFields, setShowPhoneFields] = useState(false);
   const [showCheckout, setShowCheckout] = useState(false);
+  // Phase 2: takeaway checkout fields + store data for pickup slots / packing
+  const [takeawayName, setTakeawayName] = useState("");
+  const [takeawayPhone, setTakeawayPhone] = useState("");
+  const [pickupTime, setPickupTime] = useState("ASAP");
+  const [storeData, setStoreData] = useState(null);
+  const [pickupSlots, setPickupSlots] = useState(() => buildPickupSlots(null));
 
   const nameRef = useRef(null);
   const phoneRef = useRef(null);
@@ -98,7 +116,7 @@ const CartPage = () => {
         return;
       }
       try {
-        const data = await quoteCart(qrcode, requestPayload(items));
+        const data = await quoteCart(qrcode, requestPayload(items), isTakeaway ? { channel: "takeaway" } : undefined);
         setQuote(data);
         setQuoteError(false);
       } catch (error) {
@@ -107,7 +125,7 @@ const CartPage = () => {
         setLoading(false);
       }
     },
-    [qrcode, requestPayload]
+    [qrcode, requestPayload, isTakeaway]
   );
 
   useEffect(() => {
@@ -115,6 +133,23 @@ const CartPage = () => {
     setCartItems(stored);
     refreshQuote(stored);
   }, [refreshQuote]);
+
+  // Phase 2: try to load store data for server pickup slots (degrade gracefully)
+  useEffect(() => {
+    if (!isTakeaway || !qrcode) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await fetchGuestMenu(qrcode, null, { channel: "takeaway" });
+        if (cancelled) return;
+        setStoreData(data);
+        setPickupSlots(buildPickupSlots(data));
+      } catch (error) {
+        /* generated slots already cover this */
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [isTakeaway, qrcode]);
 
   const persistCart = useCallback(
     (items) => {
@@ -178,7 +213,30 @@ const CartPage = () => {
     if (!cartItems.length) return;
 
     let customer = { name: null, phone: null };
-    if (showPhoneFields) {
+    let pickup_time = null;
+    if (isTakeaway) {
+      // Phase 2: name + phone (10 digits) + pickup are all required.
+      const name = takeawayName.trim();
+      const phone = takeawayPhone.trim();
+      if (!name) {
+        toast.error(t("takeaway.name_required"));
+        return;
+      }
+      if (!phone) {
+        toast.error(t("takeaway.phone_required"));
+        return;
+      }
+      if (!isValidTakeawayPhone(phone)) {
+        toast.error(t("takeaway.phone_invalid"));
+        return;
+      }
+      if (!pickupTime) {
+        toast.error(t("takeaway.pickup_required"));
+        return;
+      }
+      customer = { name, phone: normalizeTakeawayPhone(phone) };
+      pickup_time = pickupTime;
+    } else if (showPhoneFields) {
       const name = nameRef.current?.value || "";
       const phone = phoneRef.current?.value || "";
 
@@ -200,13 +258,20 @@ const CartPage = () => {
         qrcode,
         requestPayload(cartItems),
         customer,
-        idempotencyKeyRef.current
+        idempotencyKeyRef.current,
+        isTakeaway ? { channel: "takeaway", pickup_time } : undefined
       );
       toast.dismiss();
       toast.success(t("cart.order_success"));
       writeLocalCart(qrcode, []);
       setCartItems([]);
       setQuote(null);
+      // Phase 2: takeaway orders land on the guest order status page.
+      const orderId = data?.order?.id ?? data?.order_id ?? data?.id ?? null;
+      if (isTakeaway && orderId) {
+        navigate(`/m/${qrcode}/orders/${orderId}`);
+        return;
+      }
       setPlacedOrder(data);
     } catch (error) {
       toast.dismiss();
@@ -227,8 +292,15 @@ const CartPage = () => {
   const totals = quote?.totals;
   const payableFormatted = totals?.payable_total_formatted || "—";
   const currencySymbol = quote?.currency || "";
+  const packingCharge = getPackingCharge(quote) ?? getPackingCharge(storeData);
+  const packingFormatted =
+    totals?.packing_charge_formatted ||
+    (packingCharge != null && Number(packingCharge) > 0
+      ? `${currencySymbol}${Number(packingCharge).toFixed(2)}`
+      : null);
 
   const rejected = useMemo(() => quote?.rejected || [], [quote]);
+  const menuBackPath = isTakeaway ? `/takeaway/${qrcode}` : `/m/${qrcode}`;
 
   if (showCheckout) {
     return (
@@ -259,7 +331,7 @@ const CartPage = () => {
           )}
           <div className="flex flex-col gap-2 mt-4">
             <button
-              onClick={() => navigate(`/m/${qrcode}`)}
+              onClick={() => navigate(menuBackPath)}
               className="bg-restro-green text-white px-5 py-2 rounded-lg"
             >
               {t("common.back")}
@@ -277,13 +349,75 @@ const CartPage = () => {
           <div className="relative flex items-center justify-between p-4 shadow-md">
             <button
               className="absolute left-0 p-2"
-              onClick={() => navigate(`/m/${qrcode}`)}
+              onClick={() => navigate(menuBackPath)}
               aria-label={t("common.back")}
             >
               <IconChevronLeft size={24} stroke={2} />
             </button>
             <h3 className="text-xl md:text-2xl font-bold text-center w-full">{t("cart.title")}</h3>
           </div>
+
+          {isTakeaway && (
+            <div className="mt-4 rounded-xl border border-restro-border-green bg-white dark:bg-black p-4">
+              <h4 className="text-sm font-bold">{t("takeaway.checkout_title")}</h4>
+              <p className="text-xs text-gray-500 mt-1">{t("takeaway.subtitle")}</p>
+              <div className="grid gap-3 mt-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300" htmlFor="takeaway-name">
+                    {t("cart.name_label")} *
+                  </label>
+                  <input
+                    id="takeaway-name"
+                    type="text"
+                    value={takeawayName}
+                    onChange={(e) => setTakeawayName(e.target.value)}
+                    className="mt-1 text-sm w-full rounded-lg px-4 py-2 border border-restro-green dark:bg-black focus:outline-restro-border-green"
+                    placeholder={t("cart.name_placeholder")}
+                    autoComplete="name"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300" htmlFor="takeaway-phone">
+                    {t("cart.phone_label")} *
+                  </label>
+                  <input
+                    id="takeaway-phone"
+                    type="tel"
+                    inputMode="numeric"
+                    value={takeawayPhone}
+                    onChange={(e) => setTakeawayPhone(e.target.value)}
+                    className="mt-1 text-sm w-full rounded-lg px-4 py-2 border border-restro-green dark:bg-black focus:outline-restro-border-green"
+                    placeholder={t("cart.phone_placeholder")}
+                    autoComplete="tel"
+                  />
+                  <p className="text-[11px] text-gray-500 mt-1">{t("takeaway.phone_invalid")}</p>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300" htmlFor="takeaway-pickup">
+                    {t("takeaway.pickup_time")} *
+                  </label>
+                  <select
+                    id="takeaway-pickup"
+                    value={pickupTime}
+                    onChange={(e) => setPickupTime(e.target.value)}
+                    className="mt-1 text-sm w-full rounded-lg px-4 py-2 border border-restro-green dark:bg-black focus:outline-restro-border-green"
+                  >
+                    {(pickupSlots || []).map((slot) => (
+                      <option key={slot.value} value={slot.value}>
+                        {slot.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {packingFormatted ? (
+                  <p className="flex justify-between text-sm">
+                    <span className="text-gray-600 dark:text-gray-300">{t("takeaway.packing_charge")}</span>
+                    <span className="font-semibold">{packingFormatted}</span>
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          )}
 
           {/* cart items */}
           <div className="mt-4">
@@ -384,7 +518,7 @@ const CartPage = () => {
                 <p className="text-xl">{t("cart.empty")}</p>
                 <p className="text-sm">{t("cart.empty_hint")}</p>
                 <button
-                  onClick={() => navigate(`/m/${qrcode}`)}
+                  onClick={() => navigate(menuBackPath)}
                   className="bg-restro-green text-white px-5 py-2 rounded-lg"
                 >
                   {t("menu.add")}
@@ -415,6 +549,12 @@ const CartPage = () => {
                     <span>{t("cart.service_charge_total")}</span>
                     <span>{totals?.service_charge_formatted || "—"}</span>
                   </div>
+                  {isTakeaway && packingFormatted ? (
+                    <div className="flex justify-between">
+                      <span>{t("takeaway.packing_charge")}</span>
+                      <span>{packingFormatted}</span>
+                    </div>
+                  ) : null}
                 </div>
               </div>
             </div>
@@ -434,7 +574,7 @@ const CartPage = () => {
           {cartItems.length > 0 && (
             <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-black shadow-lg p-4 flex justify-between items-center rounded-2xl max-w-5xl mx-auto">
               <button
-                onClick={() => document.getElementById("modal-place-order")?.showModal()}
+                onClick={isTakeaway ? btnPlaceOrder : () => document.getElementById("modal-place-order")?.showModal()}
                 disabled={placing}
                 className="bg-restro-green text-white py-4 px-6 rounded-xl flex justify-between w-full items-center"
               >

@@ -17,6 +17,7 @@ const audit = require("./audit.service");
 const pricing = require("./pricing.service");
 const guestSession = require("./guest_session.service");
 const qrmenu = require("./qrmenu.service");
+const packingCharge = require("./packing_charge.service");
 const {
   PAYMENT_STATUS,
   SANDBOX_NOTICE,
@@ -174,6 +175,8 @@ function mapOrder(row, extras = {}) {
     delivery_type: row.delivery_type,
     customer_type: row.customer_type,
     customer_id: row.customer_id,
+    customer_name: row.customer_name ?? null,
+    pickup_time: row.pickup_time ?? null,
     table_id: row.table_id === null ? null : Number(row.table_id),
     status: row.status,
     payment_status: row.payment_status,
@@ -383,6 +386,111 @@ function deriveGuestStatus(timeline = []) {
 }
 
 /**
+ * Phase 4: verify socket-room access for a guest order. A guest socket may
+ * join `guest_order:<id>` only when its session token matches the order's
+ * session token. Returns { tenantId } or null.
+ *
+ * @param {number|string} orderId
+ * @param {string|null} sessionToken
+ * @returns {Promise<{tenantId:number}|null>}
+ */
+async function verifyGuestOrderAccess(orderId, sessionToken) {
+  if (!orderId || !sessionToken) return null;
+  const order = await queryOne(
+    "SELECT id, tenant_id, session_token FROM qr_orders WHERE id = ? LIMIT 1",
+    [Number(orderId)]
+  );
+  if (!order || order.session_token !== String(sessionToken)) return null;
+  return { tenantId: Number(order.tenant_id) };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Takeaway ordering (Phase 2)                                                 */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Validate/normalise a takeaway pickup time.
+ *
+ * `null` (ASAP) is valid. A provided value must be an ISO-8601 date in the
+ * future; anything else is a 400 so the guest never places a pickup order
+ * for the past or with a malformed timestamp.
+ *
+ * @param {*} value ISO-8601 string, Date, or null/undefined
+ * @param {Date} [now] injection seam for tests
+ * @returns {Date|null}
+ */
+function normalizePickupTime(value, now = new Date()) {
+  if (value === null || value === undefined || value === "") return null;
+  let date = null;
+  if (value instanceof Date) {
+    date = value;
+  } else if (typeof value === "string") {
+    // Cheap ISO-8601 shape gate before parsing (Date.parse alone accepts
+    // e.g. "Nov 6 2026"). Requires a leading YYYY-MM-DD.
+    if (!/^\d{4}-\d{2}-\d{2}/.test(value.trim())) {
+      throw AppError.badRequest("INVALID_PICKUP_TIME", "Pickup time must be an ISO-8601 date in the future");
+    }
+    date = new Date(value.trim());
+  } else {
+    throw AppError.badRequest("INVALID_PICKUP_TIME", "Pickup time must be an ISO-8601 date in the future");
+  }
+  if (!date || Number.isNaN(date.getTime())) {
+    throw AppError.badRequest("INVALID_PICKUP_TIME", "Pickup time must be an ISO-8601 date in the future");
+  }
+  if (date.getTime() <= now.getTime()) {
+    throw AppError.badRequest("INVALID_PICKUP_TIME", "Pickup time must be in the future (use null for ASAP)");
+  }
+  return date;
+}
+
+/**
+ * Resolve + compute the takeaway packing charge on TOP of repriced totals.
+ *
+ * Mirrors the POS resolution (`pos.service` → `packing_charge.service
+ * .resolveForCheckoutDB`): the flat/per-item base comes from
+ * `store_details.packing_charge` (+ tenant flags), and the per-item override
+ * from `menu_items.parcel_charge`. `priced.lines` carry no `parcel_charge`,
+ * so it is loaded here with one `menu_items` lookup (minimal resolution).
+ *
+ * @param {number} tenantId
+ * @param {{lines?: Array}} priced repriced cart
+ * @param {boolean} [gstInclusive=false]
+ * @returns {Promise<{applied:boolean, charge_minor:number, tax_minor:number, breakdown:Array, tax_rate:number, gst_inclusive:boolean}>}
+ */
+async function resolveTakeawayPacking(tenantId, priced = {}, gstInclusive = false) {
+  const lines = Array.isArray(priced.lines) ? priced.lines : [];
+  const parcelByItem = new Map();
+  try {
+    const itemIds = [...new Set(lines.map((l) => Number(l.item_id)).filter((n) => Number.isInteger(n) && n > 0))];
+    if (itemIds.length) {
+      const rows = await query(
+        `SELECT id, parcel_charge FROM menu_items WHERE tenant_id = ? AND id IN (${itemIds.map(() => "?").join(",")})`,
+        [tenantId, ...itemIds]
+      );
+      for (const row of rows || []) {
+        parcelByItem.set(Number(row.id), row.parcel_charge === null || row.parcel_charge === undefined ? null : Number(row.parcel_charge));
+      }
+    }
+  } catch (error) {
+    // Never let the parcel lookup break the checkout path: fall back to
+    // the tenant default (null override) — same semantics as the POS when
+    // an item has no override.
+    parcelByItem.clear();
+  }
+
+  return packingCharge.resolveForCheckoutDB(tenantId, {
+    order_type: "takeaway",
+    apply_toggle: true,
+    items: lines.map((l) => ({
+      item_id: l.item_id,
+      quantity: l.quantity,
+      parcel_charge: parcelByItem.has(Number(l.item_id)) ? parcelByItem.get(Number(l.item_id)) : null,
+    })),
+    gst_inclusive: gstInclusive === true,
+  });
+}
+
+/**
  * Load an order and assert it belongs to the guest session.
  * @param {number} tenantId
  * @param {number} orderId
@@ -412,8 +520,18 @@ async function loadGuestOrder(tenantId, orderId, sessionToken) {
  * The cart is ALWAYS repriced on the server — the client never decides what a
  * dish costs.
  *
+ * Takeaway (Phase 2): when `channel` is `takeaway`, the packing charge from
+ * `packing_charge.service` is applied on TOP of the repriced totals and the
+ * customer identity + pickup time are persisted on the order. `qr_orders`
+ * has no packing column, so the charge is NOT stored as a column: it is
+ * folded into `total_amount` (the payable) and recorded in the order-event
+ * `after` payload (`meta.packing`) + the returned totals
+ * (`totals.packing_charge_minor` / `totals.packing_tax_minor`).
+ *
  * @param {number} tenantId
  * @param {object} params
+ * @param {string} [params.channel] ordering channel (see MENU_CHANNELS)
+ * @param {string|Date|null} [params.pickupTime] ISO-8601 future pickup time; null = ASAP
  * @returns {Promise<{order:object, totals:object, replayed:boolean}>}
  */
 async function placeGuestOrder(tenantId, params = {}) {
@@ -428,6 +546,7 @@ async function placeGuestOrder(tenantId, params = {}) {
     source = "qr",
     allowNewSession = false,
     channel = null,
+    pickupTime = params.pickup_time ?? null,
     store = dbIdempotencyStore,
   } = params;
 
@@ -437,6 +556,12 @@ async function placeGuestOrder(tenantId, params = {}) {
   // B12 (8.9): a delivery checkout reprices against the delivery menu — the
   // channel-aware loader is injected into the repricer through its deps seam.
   const activeChannel = channel ? qrmenu.normalizeChannel(channel) : null;
+  const isTakeaway = activeChannel === "takeaway";
+
+  // Phase 2: the pickup time must be an ISO date in the future (or null for
+  // ASAP); anything else is a 400 before any state changes.
+  const pickupDate = normalizePickupTime(pickupTime);
+
   const repriceDeps = activeChannel
     ? {
         loadMenuData: (tenantId, requested, opts) =>
@@ -476,15 +601,34 @@ async function placeGuestOrder(tenantId, params = {}) {
       const customerPhone = customer?.phone ? String(customer.phone).slice(0, 20) : null;
       const customerName = customer?.name ? String(customer.name).slice(0, 200) : null;
 
+      // Phase 2 (takeaway): packing charge on TOP of the repriced totals.
+      // `delivery_type='takeaway'` is the channel marker (qr_orders has no
+      // channel column) so the takeaway board can union these orders.
+      const deliveryType = isTakeaway ? "takeaway" : (params.deliveryType || null);
+      let finalTotals = priced.totals;
+      let packing = { applied: false, charge_minor: 0, tax_minor: 0, breakdown: [], tax_rate: 0 };
+      if (isTakeaway) {
+        packing = await resolveTakeawayPacking(tenantId, priced);
+        const packingTaxMinor = packing.gst_inclusive ? 0 : (packing.tax_minor || 0);
+        finalTotals = {
+          ...priced.totals,
+          packing_charge_minor: packing.charge_minor || 0,
+          packing_tax_minor: packingTaxMinor,
+          payable_total_minor:
+            priced.totals.payable_total_minor + (packing.charge_minor || 0) + packingTaxMinor,
+        };
+      }
+
       const orderId = await withTransaction(async (conn) => {
         const [orderResult] = await conn.execute(
           `INSERT INTO qr_orders
              (delivery_type, customer_type, customer_id, table_id, status, payment_status,
               tenant_id, session_token, guest_session_id, client_request_id,
-              subtotal, tax_total, service_charge, total_amount, currency, order_source)
-           VALUES (?, ?, ?, ?, 'created', 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              subtotal, tax_total, service_charge, total_amount, currency, order_source,
+              customer_name, pickup_time)
+           VALUES (?, ?, ?, ?, 'created', 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
-            params.deliveryType || null,
+            deliveryType,
             customerType,
             customerPhone,
             resolvedTableId,
@@ -492,12 +636,14 @@ async function placeGuestOrder(tenantId, params = {}) {
             session.session_token,
             session.id,
             clientRequestId || null,
-            pricing.toMajor(priced.totals.items_total_minor, currency),
-            pricing.toMajor(priced.totals.tax_total_minor, currency),
-            pricing.toMajor(priced.totals.service_charge_minor, currency),
-            pricing.toMajor(priced.totals.payable_total_minor, currency),
+            pricing.toMajor(finalTotals.items_total_minor, currency),
+            pricing.toMajor(finalTotals.tax_total_minor, currency),
+            pricing.toMajor(finalTotals.service_charge_minor, currency),
+            pricing.toMajor(finalTotals.payable_total_minor, currency),
             currency,
             source,
+            customerName,
+            pickupDate || null,
           ]
         );
 
@@ -537,7 +683,21 @@ async function placeGuestOrder(tenantId, params = {}) {
             eventType: "received",
             actor: customerName || "Guest",
             actorRole: "guest",
-            after: { totals: priced.totals },
+            after: {
+              totals: finalTotals,
+              meta: {
+                channel: activeChannel || null,
+                delivery_type: deliveryType,
+                customer_name: customerName,
+                pickup_time: pickupDate ? pickupDate.toISOString() : null,
+                packing: {
+                  applied: Boolean(packing.applied),
+                  charge_minor: packing.charge_minor || 0,
+                  tax_minor: packing.tax_minor || 0,
+                  tax_rate: packing.tax_rate || 0,
+                },
+              },
+            },
           },
           conn
         );
@@ -560,7 +720,7 @@ async function placeGuestOrder(tenantId, params = {}) {
         tenant_id: tenantId,
         order_id: orderId,
         source: "guest",
-        totals: priced.totals,
+        totals: finalTotals,
       });
       events.emit("guest_order.created", {
         tenant_id: tenantId,
@@ -574,9 +734,24 @@ async function placeGuestOrder(tenantId, params = {}) {
         [orderId, tenantId]
       );
 
+      const moneyPayload = pricing.toMoneyPayload({ ...priced, totals: finalTotals, currency });
+      if (isTakeaway) {
+        // `qr_orders` has no packing column: the charge lives only in the
+        // payable total + the order-event meta above. Surface it here too
+        // so the guest/poller sees the same number it paid.
+        moneyPayload.packing_charge = {
+          applied: Boolean(packing.applied),
+          charge_minor: packing.charge_minor || 0,
+          tax_minor: packing.tax_minor || 0,
+          tax_rate: packing.tax_rate || 0,
+          charge_formatted: pricing.toMajor(packing.charge_minor || 0, currency),
+        };
+        moneyPayload.packing_charge_minor = packing.charge_minor || 0;
+        moneyPayload.packing_tax_minor = packing.tax_minor || 0;
+      }
       return {
         order: mapOrder(order),
-        totals: pricing.toMoneyPayload({ ...priced, currency }),
+        totals: moneyPayload,
         rejected: priced.rejected,
         session_token: session.session_token,
       };
@@ -1583,6 +1758,7 @@ module.exports = {
   EDITABLE_STATUSES,
   createDbIdempotencyStore,
   runIdempotent,
+  verifyGuestOrderAccess,
   placeGuestOrder,
   getGuestOrder,
   listGuestOrders,
@@ -1592,6 +1768,8 @@ module.exports = {
   getOrderTimeline,
   deriveGuestStatus,
   deriveEtaForOrder,
+  normalizePickupTime,
+  resolveTakeawayPacking,
   registerKotReadyBridge,
   callWaiter,
   holdGuestOrder,

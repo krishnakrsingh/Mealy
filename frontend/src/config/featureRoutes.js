@@ -124,6 +124,8 @@ export const FEATURE_ROUTES = {
   public: {
     menu: "/m/:qrcode",
     cart: "/m/:qrcode/cart",
+    takeaway: "/takeaway/:qrcode",
+    takeawayCart: "/takeaway/:qrcode/cart",
     orderStatus: "/m/:qrcode/orders/:orderId",
     orderHistory: "/m/:qrcode/orders",
     callWaiter: "/m/:qrcode/call-waiter",
