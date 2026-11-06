@@ -1,3 +1,4 @@
+const { AppError } = require("../utils/errors");
 const {
   getInvoicesDB,
   getInvoiceOrdersDB,
@@ -29,11 +30,7 @@ exports.getInvoicesInit = async (req, res) => {
     });
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: req.__("something_went_wrong_try_later"), // Translate message
-    });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 
@@ -128,11 +125,7 @@ exports.getInvoices = async (req, res) => {
     }
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: req.__("something_went_wrong_try_later"), // Translate message
-    });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 
@@ -215,11 +208,7 @@ exports.searchInvoices = async (req, res) => {
     }
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: req.__("something_went_wrong_try_later"), // Translate message
-    });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 
@@ -278,11 +267,7 @@ const orderIdsParams = Array.isArray(orderIds) ? orderIds : [];
     });
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: req.__("something_went_wrong_try_later"), // Translate message
-    });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 
@@ -303,10 +288,6 @@ exports.sendBillWhatsApp = async (req, res) => {
     return res.status(200).json({ success: true, data: result });
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: req.__ ? req.__("something_went_wrong_try_later") : "Something went wrong",
-    });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };

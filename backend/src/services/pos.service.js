@@ -11,6 +11,7 @@ const paymentService = require("./payment.service");
 const paymentMethodDiscount = require("./payment_method_discount.service");
 const packingChargeService = require("./packing_charge.service");
 const inventoryService = require("./inventory.service");
+const audit = require("./audit.service");
 
 /**
  * Manager approval gate for discounts (MON-06).
@@ -1293,6 +1294,28 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
           })),
         }),
       ]
+    );
+
+    /* FEA-01: one audit event per sale, on the same transaction, so a
+       rolled-back bill never leaves an audit trail behind. audit.record
+       never throws, so this cannot break the sale. */
+    await audit.record(
+      {
+        action: audit.ACTIONS.CREATE,
+        entity: "order",
+        entity_id: orderId,
+        summary: `POS sale ${invoice.bill_number || ""} total ${totalMinor} paisa`.trim(),
+        after: {
+          invoice_id: invoice.id,
+          bill_number: invoice.bill_number,
+          sub_total_minor: subTotalMinor,
+          tax_minor: taxMinor,
+          total_minor: totalMinor,
+        },
+        meta: { client_request_id: client_request_id || null },
+      },
+      { tenant_id: tenantId, username },
+      conn
     );
 
     return {

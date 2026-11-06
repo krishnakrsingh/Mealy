@@ -1138,10 +1138,12 @@ exports.receivePurchaseOrderDB = async (tenantId, purchaseOrderId, payload = {})
           },
         });
 
-        await conn.query(
-          `UPDATE inventory_items SET cost_price = ?, last_purchase_price = ? WHERE id = ? AND tenant_id = ?`,
-          [newCost, receivedUnitPrice, inventoryItemId, tenantId]
-        );
+        await inventory().updateInventoryCost(conn, {
+          tenantId,
+          itemId: inventoryItemId,
+          costPrice: newCost,
+          lastPurchasePrice: receivedUnitPrice,
+        });
 
         if (line.location_id || locationId) {
           await inventory().applyLocationStockDelta(conn, {

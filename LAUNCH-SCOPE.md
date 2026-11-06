@@ -45,3 +45,11 @@ Enabled only via `LAUNCH_FEATURES=<key>[,<key>...]` or `LAUNCH_FEATURES=all` (es
 A forgotten menu link is a UX bug. A mounted, unreviewed router is an attack and maintenance surface that can leak a tenant's data or a forgotten price check. `src/routes/registry.js` mounts **only** the launch spine by default; everything else is opt-in per environment via `LAUNCH_FEATURES`.
 
 Tests: `test/platform/launch_scope.test.js` asserts the default mount set, the gated set, and that `LAUNCH_FEATURES=all` restores the full registry.
+
+## The trustworthy-bill claim (FEA-01)
+
+> "The guest receipt, the printed bill, the GST return and the owner dashboard always agree — to the paisa, on every sale."
+
+Why you can say it: there is **one server-priced checkout** (`createPosCheckoutDB`). The browser never supplies a total or a price — recipes, discounts, GST and payments are all computed on the server, and every output reads the same integer-minor totals object. Each sale also writes one audit event (`audit_logs`, action `create`, entity `order`), on the same transaction, so a rolled-back bill never leaves a trail.
+
+Proof, re-run in CI on every push: `backend/test/parity/receipt-invoice-gst-dashboard.test.js` runs 100 deterministic random carts through the real checkout and asserts the persisted invoice row, the printed receipt, the per-line GST sums, the GST-summary export and the dashboard revenue all match to the paisa. The suite includes a negative control (shifting an expected total by one paisa fails the run) so the claim cannot silently rot. CI job: `financial parity (G-16)` in `.github/workflows/ci.yml`.

@@ -72,6 +72,21 @@ exports.isAuthenticated = async (req, res, next) => {
 
     req.user = decoded;
 
+    /* OPS-04: per-tenant noisy-neighbour guard. Runs only after the token
+       is verified, so the bucket key is a trusted tenant_id (never a
+       client-supplied value). Unauthenticated traffic is already throttled
+       by the IP limiters in app.js. */
+    const { defaultLimiter } = require("./tenant_rate_limiter");
+    const rate = defaultLimiter.check(defaultLimiter.keyFor(req));
+    if (rate.limited) {
+      res.setHeader("Retry-After", String(Math.ceil(rate.retryAfterMs / 1000)));
+      return res.status(429).json({
+        success: false,
+        code: "TENANT_RATE_LIMITED",
+        message: "Too many requests for this tenant, please slow down",
+      });
+    }
+
     // The activity of an authenticated request restarts the idle clock. The
     // write is throttled to one per minute, so it is cheap.
     try {

@@ -494,10 +494,11 @@ exports.completeProductionBatchDB = async (tenantId, batchId, payload = {}, user
 
     /* 6. roll the unit cost into the finished item's cost price */
     if (batch.type === "produce" && outputs.length && unitCost > 0) {
-      await conn.query(
-        `UPDATE inventory_items SET cost_price = ? WHERE id = ? AND tenant_id = ?`,
-        [unitCost, outputs[0].inventory_item_id, tenantId]
-      );
+      await inventory().updateInventoryCost(conn, {
+        tenantId,
+        itemId: outputs[0].inventory_item_id,
+        costPrice: unitCost,
+      });
     }
 
     await conn.query(

@@ -154,6 +154,12 @@ jobs:
       - name: SQL-interpolation gate
         run: npm run scan:sql
 
+      - name: Error-handling gate (OPS-07)
+        run: npm run scan:errors
+
+      - name: Inventory-writer gate (ARC-04)
+        run: npm run scan:inventory
+
       - name: Migration order check
         run: npm run migrate:check
 

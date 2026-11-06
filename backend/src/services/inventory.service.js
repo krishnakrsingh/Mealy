@@ -321,6 +321,39 @@ async function applyStockDelta(conn, params) {
 }
 
 /**
+ * ARC-04: the single writer of inventory cost fields. Every service that
+ * needs to move cost_price / last_purchase_price must call this on its open
+ * transaction connection, so stock rules cannot diverge again. Quantity and
+ * movement writes stay in applyStockDelta; this owns cost only.
+ *
+ * @param {import('mysql2/promise').PoolConnection} conn open transaction
+ * @param {object} params { tenantId, itemId, costPrice?, lastPurchasePrice? }
+ */
+async function updateInventoryCost(conn, params) {
+  const { tenantId, itemId, costPrice, lastPurchasePrice } = params;
+  const sets = [];
+  const values = [];
+  if (costPrice !== undefined && costPrice !== null) {
+    const v = Number(costPrice);
+    if (!Number.isFinite(v) || v < 0) throw AppError.badRequest("VALIDATION_ERROR", "costPrice must be non-negative");
+    sets.push("cost_price = ?");
+    values.push(v);
+  }
+  if (lastPurchasePrice !== undefined && lastPurchasePrice !== null) {
+    const v = Number(lastPurchasePrice);
+    if (!Number.isFinite(v) || v < 0) throw AppError.badRequest("VALIDATION_ERROR", "lastPurchasePrice must be non-negative");
+    sets.push("last_purchase_price = ?");
+    values.push(v);
+  }
+  if (!sets.length) return { updated: false };
+  const [result] = await conn.query(
+    `UPDATE inventory_items SET ${sets.join(", ")} WHERE id = ? AND tenant_id = ?`,
+    [...values, itemId, tenantId]
+  );
+  return { updated: result.affectedRows > 0 };
+}
+
+/**
  * Read (and create when missing) the `location_stock` row of an item.
  *
  * @param {import('mysql2/promise').PoolConnection} conn
@@ -1172,6 +1205,7 @@ exports.computeStockStatus = computeStockStatus;
 exports.shapeMoney = shapeMoney;
 exports.lockInventoryRow = lockInventoryRow;
 exports.applyStockDelta = applyStockDelta;
+exports.updateInventoryCost = updateInventoryCost;
 exports.ensureLocationStock = ensureLocationStock;
 exports.locationStockExists = locationStockExists;
 exports.applyLocationStockDelta = applyLocationStockDelta;

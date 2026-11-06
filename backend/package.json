@@ -24,6 +24,8 @@
     "scan:sql": "node scripts/scan-sql-interpolation.js",
     "scan:tenant": "node scripts/scan-tenant-scoping.js",
     "scan:routes": "node scripts/scan-routes.js",
+    "scan:errors": "node scripts/scan-error-handling.js",
+    "scan:inventory": "node scripts/scan-inventory-writers.js",
     "preflight": "node scripts/preflight.js"
   },
   "keywords": [],

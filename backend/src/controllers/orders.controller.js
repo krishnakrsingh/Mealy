@@ -1,3 +1,4 @@
+const { AppError } = require("../utils/errors");
 const { getOrdersDB, updateOrderItemStatusDB, cancelOrderDB, completeOrderDB, getOrdersPaymentSummaryDB, settleKitchenOrdersDB, getInvoiceIdFromOrderIdsDB, getEncryptedInvoiceIdDB } = require("../services/orders.service");
 const {
   getPaymentTypesDB,
@@ -71,11 +72,7 @@ exports.getOrders = async (req, res) => {
     return res.status(200).json(ordersGroupedByTable);
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: req.__("something_went_wrong_try_later"), // Translate message
-    });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 
@@ -95,11 +92,7 @@ exports.getOrdersInit = async (req, res) => {
     });
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: req.__("something_went_wrong_try_later"), // Translate message
-    });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 
@@ -124,11 +117,7 @@ exports.updateKitchenOrderItemStatus = async (req, res) => {
     });
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: req.__("something_went_wrong_try_later"), // Translate message
-    });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 
@@ -152,11 +141,7 @@ exports.cancelKitchenOrder = async (req, res) => {
     });
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: req.__("something_went_wrong_try_later"), // Translate message
-    });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 
@@ -180,11 +165,7 @@ exports.completeKitchenOrder = async (req, res) => {
     });
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: req.__("something_went_wrong_try_later"), // Translate message
-    });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 
@@ -295,11 +276,7 @@ exports.getOrdersPaymentSummary = async (req, res) => {
     });
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: req.__("something_went_wrong_try_later"), // Translate message
-    });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 
@@ -342,11 +319,7 @@ exports.payAndCompleteKitchenOrder = async (req, res) => {
     });
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: req.__("something_went_wrong_try_later"), // Translate message
-    });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 
@@ -370,10 +343,6 @@ exports.getInvoiceIdFromOrderId = async (req, res) => {
     });
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: req.__("something_went_wrong_try_later"), // Translate message
-    });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };

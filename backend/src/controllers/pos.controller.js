@@ -67,11 +67,7 @@ exports.getPOSInitData = async (req, res) => {
     });
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: req.__("something_went_wrong_try_later"), // Translate message
-    });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 
@@ -104,11 +100,7 @@ exports.createOrder = async (req, res) => {
 
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: req.__("error_processing_request_try_later") // Translate message
-    });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 
@@ -191,11 +183,7 @@ exports.createOrderAndInvoice = async (req, res) => {
     });
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: req.__("error_processing_request_try_later") // Translate message
-    });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 
@@ -210,11 +198,7 @@ exports.getPOSQROrdersCount = async (req, res) => {
     })
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: req.__("something_went_wrong_try_later"), // Translate message
-    });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 
@@ -248,11 +232,7 @@ exports.getPOSQROrders = async (req, res) => {
     return res.status(200).json(formattedOrders)
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: req.__("something_went_wrong_try_later"), // Translate message
-    });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 
@@ -276,11 +256,7 @@ exports.updatePOSQROrderStatus = async (req, res) => {
     });
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: req.__("something_went_wrong_try_later"), // Translate message
-    });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 
@@ -296,11 +272,7 @@ exports.cancelAllQROrders = async (req, res) => {
     });
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: req.__("something_went_wrong_try_later"), // Translate message
-    });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 
@@ -323,8 +295,7 @@ exports.addPrinterConfig = async (req, res) => {
     return res.status(200).json({ success: true, id, printerConfigs });
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({ success: false, message: req.__("something_went_wrong_try_later") });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 
@@ -340,8 +311,7 @@ exports.updatePrinterConfig = async (req, res) => {
     return res.status(200).json({ success: true, printerConfigs });
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({ success: false, message: req.__("something_went_wrong_try_later") });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 
@@ -356,8 +326,7 @@ exports.deletePrinterConfig = async (req, res) => {
     return res.status(200).json({ success: true, printerConfigs });
   } catch (error) {
     if (error && error.status) throw error;
-    console.error(error);
-    return res.status(500).json({ success: false, message: req.__("something_went_wrong_try_later") });
+    throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
 

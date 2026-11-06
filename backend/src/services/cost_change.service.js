@@ -22,6 +22,12 @@ function audit() {
   return _audit;
 }
 
+let _inventory = null;
+function inventory() {
+  if (!_inventory) _inventory = require("./inventory.service");
+  return _inventory;
+}
+
 const SOURCES = ["purchase", "recipe", "manual", "wastage", "revaluation", "import", "production"];
 
 /* ========================================================================== */
@@ -115,10 +121,7 @@ exports.recordCostChangeDB = async (tenantId, payload = {}, username = null) => 
     const { variance } = computeCostVariance(oldCost, newCost);
 
     if (payload.update_item !== false) {
-      await conn.query(
-        `UPDATE inventory_items SET cost_price = ? WHERE id = ? AND tenant_id = ?`,
-        [newCost, itemId, tenantId]
-      );
+      await inventory().updateInventoryCost(conn, { tenantId, itemId, costPrice: newCost });
     }
 
     const [ins] = await conn.query(
