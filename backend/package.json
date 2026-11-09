@@ -18,6 +18,7 @@
     "migrate": "node src/db/migrate.js",
     "migrate:status": "node src/db/migrate.js --status",
     "seed:dev": "node scripts/seed-dev.js",
+    "seed:roles": "node scripts/seed-all-roles.js",
     "migrate:dry-run": "node src/db/migrate.js --dry-run",
     "migrate:validate": "node src/db/migrate.js --validate-order",
     "migrate:check": "node scripts/check-migration-order.js",

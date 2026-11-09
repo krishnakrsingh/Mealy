@@ -56,27 +56,70 @@ function seed() {
   const now = new Date();
   const day = today();
 
-  const user = {
-    username: DEMO_USERNAME,
+  function makeUser(username, role, designation, scopes) {
+    return {
+      username,
+      password: DEMO_PASSWORD_HASH,
+      name: designation,
+      role: role === "owner" ? "admin" : "user",
+      photo: null,
+      designation,
+      phone: "+10000000000",
+      email: username.includes("@") ? username : `${username}@demo.test`,
+      scope: scopes.join(","),
+      tenant_id: DEMO_TENANT_ID,
+      is_active: 1,
+      payment_gateway_product_id: "prod_demo",
+      token_version: 1,
+      plan_title: "Demo plan",
+      is_trial: 0,
+      trial_days: 0,
+      features_description: "{}",
+      features: JSON.stringify(ALL_SCOPES),
+      plan_features: JSON.stringify(ALL_SCOPES),
+      planFeatures: JSON.stringify(ALL_SCOPES),
+    };
+  }
+
+  const managerScopes = [
+    "DASHBOARD", "POS", "ORDERS", "ORDER_STATUS", "CUSTOMER_DISPLAY",
+    "KITCHEN_DISPLAY", "ORDER_STATUS_DISPLAY", "KITCHEN", "RESERVATIONS",
+    "VIEW_RESERVATIONS", "MANAGE_RESERVATIONS", "CUSTOMERS", "VIEW_CUSTOMERS",
+    "MANAGE_CUSTOMERS", "INVOICES", "INVENTORY", "VIEW_INVENTORY",
+    "MANAGE_INVENTORY", "REPORTS", "FEEDBACK",
+  ];
+  const cashierScopes = [
+    "POS", "ORDERS", "INVOICES", "ORDER_STATUS", "CUSTOMER_DISPLAY",
+    "ORDER_STATUS_DISPLAY", "CUSTOMERS", "VIEW_CUSTOMERS",
+  ];
+  const waiterScopes = [
+    "POS", "ORDERS", "ORDER_STATUS", "VIEW_CUSTOMERS", "CUSTOMERS",
+    "VIEW_RESERVATIONS",
+  ];
+  const chefScopes = ["KITCHEN", "KITCHEN_DISPLAY", "ORDERS"];
+  const accountantScopes = ["REPORTS", "INVOICES", "INVENTORY", "VIEW_INVENTORY", "DASHBOARD"];
+  const storeManagerScopes = [
+    "POS", "ORDERS", "ORDER_STATUS", "KITCHEN", "KITCHEN_DISPLAY",
+    "INVENTORY", "VIEW_INVENTORY", "MANAGE_INVENTORY", "CUSTOMERS",
+    "VIEW_CUSTOMERS", "RESERVATIONS", "VIEW_RESERVATIONS", "REPORTS",
+  ];
+
+  const allUsers = [
+    makeUser(DEMO_USERNAME, "owner", "Demo Admin", ALL_SCOPES),
+    makeUser("admin", "owner", "Demo Admin", ALL_SCOPES),
+    makeUser("owner@demo.test", "owner", "Demo Owner", ALL_SCOPES),
+    makeUser("manager@demo.test", "manager", "Demo Manager", managerScopes),
+    makeUser("cashier@demo.test", "cashier", "Demo Cashier", cashierScopes),
+    makeUser("waiter@demo.test", "waiter", "Demo Waiter", waiterScopes),
+    makeUser("chef@demo.test", "chef", "Demo Chef", chefScopes),
+    makeUser("accountant@demo.test", "accountant", "Demo Accountant", accountantScopes),
+    makeUser("storemanager@demo.test", "store_manager", "Demo Store Manager", storeManagerScopes),
+  ];
+
+  const superadmin = {
+    email: "superadmin@restropro.example",
     password: DEMO_PASSWORD_HASH,
-    name: "Demo Admin",
-    role: "admin",
-    photo: null,
-    designation: "Owner",
-    phone: "+10000000000",
-    email: DEMO_USERNAME,
-    scope: ALL_SCOPES.join(","),
-    tenant_id: DEMO_TENANT_ID,
-    is_active: 1,
-    payment_gateway_product_id: "prod_demo",
-    token_version: 1,
-    plan_title: "Demo plan",
-    is_trial: 0,
-    trial_days: 0,
-    features_description: "{}",
-    features: JSON.stringify(ALL_SCOPES),
-    plan_features: JSON.stringify(ALL_SCOPES),
-    planFeatures: JSON.stringify(ALL_SCOPES),
+    name: "Platform Super Admin",
   };
 
   const tenant = {
@@ -197,7 +240,8 @@ function seed() {
   ];
 
   return {
-    users: [user],
+    users: allUsers,
+    superadmins: [superadmin],
     tenants: [tenant],
     plans: [plan],
     store_details: [store],
@@ -263,11 +307,27 @@ function createDbStub(options = {}) {
       return data.refresh_tokens.slice();
     }
 
-    if (q.includes("from users u")) {
+    if (q.includes("from users u") || q.includes("from users")) {
+      if (params && params[0]) {
+        const needle = String(params[0]).toLowerCase();
+        const found = data.users.find(
+          (u) => u.username.toLowerCase() === needle || (u.email && u.email.toLowerCase() === needle)
+        );
+        if (found) return [{ ...found }];
+      }
       if (q.includes("plan_features")) {
         return [{ ...data.users[0] }];
       }
       return data.users.slice();
+    }
+
+    if (q.includes("from superadmins")) {
+      if (params && params[0]) {
+        const needle = String(params[0]).toLowerCase();
+        const found = (data.superadmins || []).find((s) => s.email.toLowerCase() === needle);
+        if (found) return [{ ...found }];
+      }
+      return (data.superadmins || []).slice();
     }
 
     if (q.includes("from tenants")) {
