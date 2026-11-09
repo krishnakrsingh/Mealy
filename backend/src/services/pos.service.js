@@ -847,7 +847,7 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
       return sum + money.toMinor(addonPriceMap.get(aid));
     }, 0);
     const unitPriceMinor = money.toMinor(baseUnitPrice) + addonsMinor;
-    const tax = menu.tax_id ? taxMap.get(Number(menu.tax_id)) : null; console.error("DEBUGTAX", menu.id, JSON.stringify(tax));
+    const tax = menu.tax_id ? taxMap.get(Number(menu.tax_id)) : null;
     const quantity = Math.max(0, Math.round(Number(item.quantity) || 0));
     if (quantity <= 0) {
       throw AppError.badRequest("INVALID_QUANTITY", "Every cart line needs a quantity of at least 1");

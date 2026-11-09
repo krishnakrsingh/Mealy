@@ -366,6 +366,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
 
       - name: Validate compose file
+        env:
+          MYSQL_PASSWORD: ci-dummy-password
+          MYSQL_ROOT_PASSWORD: ci-dummy-root-password
+          JWT_SECRET: ci-dummy-jwt-secret-0123456789abcdef
+          ENCRYPTION_KEY: ci-dummy-encryption-key-0123456789abcdef
         run: docker compose config --quiet
 
       - name: Build backend image
