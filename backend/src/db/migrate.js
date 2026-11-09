@@ -22,7 +22,9 @@ const path = require("path");
  * to be loaded before anything under `src/` is required. Without this,
  * `npm run migrate` only works when DATABASE_URL is already exported.
  */
-require("dotenv").config({ path: path.join(__dirname, "..", "..", ".env") });
+try {
+  require("dotenv").config({ path: path.join(__dirname, "..", "..", ".env") });
+} catch (_) {}
 
 const logger = require("../utils/logger");
 

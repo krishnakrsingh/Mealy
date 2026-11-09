@@ -19,6 +19,15 @@ permissions:
 env:
   BACKEND_DIR: backend
   FRONTEND_DIR: frontend
+  JWT_SECRET: e9cc8219b6e540639ea919e6276731a8e9cc8219b6e540639ea919e6276731a8
+  ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+  CREDENTIAL_ENCRYPTION_KEY: fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210
+  JWT_EXPIRY: 15m
+  JWT_EXPIRY_REFRESH: 30d
+  COOKIE_EXPIRY: "300000"
+  COOKIE_EXPIRY_REFRESH: "2592000000"
+  FRONTEND_DOMAIN: http://localhost:5173
+  FRONTEND_DOMAIN_COOKIE: localhost
 
 jobs:
   # ---------------------------------------------------------------------------
@@ -236,6 +245,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
           node-version: "20"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Validate migration order
         env:
