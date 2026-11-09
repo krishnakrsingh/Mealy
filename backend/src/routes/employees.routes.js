@@ -20,8 +20,11 @@ const controller = require("../controllers/employee.controller");
 
 const router = Router();
 
-/** The workforce master data is part of the settings of a tenant. */
-const WORKFORCE_SCOPES = [SCOPES.SETTINGS, SCOPES.REPORTS];
+/** Reading workforce master data (reports, rosters, payroll calculation) */
+const WORKFORCE_READ_SCOPES = [SCOPES.SETTINGS, SCOPES.REPORTS];
+
+/** Managing workforce master data (hiring, editing, terminating, organization structure) */
+const WORKFORCE_MANAGE_SCOPES = [SCOPES.SETTINGS];
 
 /** Every staff member may read their own record. */
 const SELF_SCOPES = [SCOPES.SETTINGS, SCOPES.REPORTS, SCOPES.POS];
@@ -35,7 +38,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_READ_SCOPES),
   validate([query("includeInactive").optional({ values: "falsy" }).isBoolean()]),
   controller.listDepartments
 );
@@ -45,7 +48,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_MANAGE_SCOPES),
   validate([
     requiredString("name", { max: 120 }),
     optionalString("description", { max: 255 }),
@@ -59,7 +62,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_MANAGE_SCOPES),
   validate([
     idParam("id"),
     optionalString("name", { max: 120 }),
@@ -75,7 +78,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_MANAGE_SCOPES),
   validate([idParam("id")]),
   controller.deleteDepartment
 );
@@ -89,7 +92,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_READ_SCOPES),
   validate([
     query("includeInactive").optional({ values: "falsy" }).isBoolean(),
     query("department_id").optional({ values: "falsy" }).isInt({ min: 1 }),
@@ -102,7 +105,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_MANAGE_SCOPES),
   validate([
     requiredString("name", { max: 120 }),
     body("department_id").optional({ values: "falsy" }).isInt({ min: 1 }),
@@ -117,7 +120,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_MANAGE_SCOPES),
   validate([
     idParam("id"),
     optionalString("name", { max: 120 }),
@@ -133,7 +136,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_MANAGE_SCOPES),
   validate([idParam("id")]),
   controller.deletePosition
 );
@@ -147,7 +150,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_READ_SCOPES),
   validate([query("includeInactive").optional({ values: "falsy" }).isBoolean()]),
   controller.listCostCenters
 );
@@ -157,7 +160,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_MANAGE_SCOPES),
   validate([
     requiredString("name", { max: 120 }),
     optionalString("code", { max: 50 }),
@@ -171,7 +174,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_MANAGE_SCOPES),
   validate([
     idParam("id"),
     optionalString("name", { max: 120 }),
@@ -186,7 +189,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_MANAGE_SCOPES),
   validate([idParam("id")]),
   controller.deleteCostCenter
 );
@@ -212,7 +215,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_MANAGE_SCOPES),
   controller.listLinkableLogins
 );
 
@@ -225,7 +228,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_READ_SCOPES),
   validate([
     query("status").optional({ values: "falsy" }).isString(),
     query("employment_type").optional({ values: "falsy" }).isString(),
@@ -243,7 +246,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_READ_SCOPES),
   validate([idParam("id")]),
   controller.getEmployee
 );
@@ -253,7 +256,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_MANAGE_SCOPES),
   validate([
     requiredString("full_name", { max: 200 }),
     optionalString("employee_code", { max: 50 }),
@@ -284,7 +287,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_MANAGE_SCOPES),
   validate([
     idParam("id"),
     optionalString("full_name", { max: 200 }),
@@ -316,7 +319,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_MANAGE_SCOPES),
   validate([
     idParam("id"),
     body("date_left").optional({ values: "falsy" }).isISO8601(),

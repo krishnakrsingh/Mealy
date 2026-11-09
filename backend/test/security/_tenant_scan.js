@@ -31,7 +31,7 @@ const TENANT_TABLES = loadTenantTables();
  * must explain why the absence of a tenant predicate is safe.
  */
 const ALLOWED_GLOBAL_STATEMENTS = {
-  "src/services/auth.service.js:160":
+  "src/services/auth.service.js:161":
     "checkEmailExistsDB — self-service sign-up deliberately keeps usernames globally unique so a reset link cannot be ambiguous. Login itself resolves the tenant from (tenant_id, username).",
   "src/services/guest_session.service.js:286":
     "System sweep: expires every expired guest session on the platform. It only narrows state and never reads tenant data.",
@@ -73,9 +73,9 @@ const ALLOWED_GLOBAL_STATEMENTS = {
     "Scheduler: expires support grants past their expiry for every tenant. It only narrows state.",
   "src/services/agency.service.js:121":
     "Platform agency console (route requires isSuperAdmin). `agents` is platform-level; the subquery counts that agent's tenant assignments.",
-  "src/services/auth.service.js:437":
+  "src/services/auth.service.js:442":
     "forgotPasswordDB legacy fallback — only reached when the caller could not resolve a tenant (single-tenant username) or before migration 2026_11_07_001 adds the tenant_id column. The reset resolves the tenant through the users JOIN.",
-  "src/services/auth.service.js:462":
+  "src/services/auth.service.js:467":
     "deleteForgotPasswordTokenDB — the reset token hash is the capability token and is globally unique; the tenant was already resolved from the token row before deletion.",
   "src/services/idle_timeout.service.js:231":
     "The refresh-token hash is the capability token; the row was already resolved from that token. Idle bookkeeping only touches that session.",

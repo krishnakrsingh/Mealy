@@ -20,12 +20,12 @@ const controller = require("../controllers/accounting.controller");
 
 const router = Router();
 
-/* Accounting is part of the reporting / settings entitlement. */
+/* Accounting is restricted to Accountants (INVOICES) and Admins/Owners (SETTINGS) */
 const auth = [
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.REPORTS, SCOPES.SETTINGS]),
+  authorize([SCOPES.INVOICES, SCOPES.SETTINGS]),
 ];
 
 const dateQuery = [

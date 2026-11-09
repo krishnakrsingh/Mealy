@@ -40,6 +40,9 @@ import NoAccessPage from "./views/NoAccessPage";
 import ProfilePage from "./views/ProfilePage";
 import { SCOPES } from "./config/scopes";
 import ScopeProtectedRoute from "./helpers/ScopeProtectedRoute";
+import { getDefaultDashboardRoute } from "./helpers/routeHelper";
+import { getUserDetailsInLocalStorage } from "./helpers/UserDetails";
+import { Navigate } from "react-router-dom";
 import { SocketProvider } from "./contexts/SocketContext";
 import RegistrationPage from "./views/RegistrationPage";
 import ForgotPasswordPage from "./views/ForgotPasswordPage";
@@ -302,6 +305,15 @@ const scoped = (scopes, children) => (
  */
 const dash = (absolute) => absolute.replace(/^\/dashboard\/?/, "");
 
+const DashboardIndexRoute = () => {
+  const user = getUserDetailsInLocalStorage();
+  const target = getDefaultDashboardRoute(user);
+  if (target === "/dashboard/home" && (user?.role === "admin" || String(user?.scope || "").includes(SCOPES.DASHBOARD))) {
+    return withSuspense(<DashboardPage />);
+  }
+  return <Navigate to={target} replace />;
+};
+
 export default function App() {
   const [isNavbarCollapsed, setIsNavbarCollapsed] = useState(
     getIsNavbarCollapsed()
@@ -376,11 +388,7 @@ export default function App() {
           >
             <Route
               path=""
-              element={
-                <ScopeProtectedRoute scopes={[SCOPES.DASHBOARD]}>
-                  {withSuspense(<DashboardPage />)}
-                </ScopeProtectedRoute>
-              }
+              element={<DashboardIndexRoute />}
             />
             <Route
               path="home"
@@ -499,7 +507,7 @@ export default function App() {
                 </ScopeProtectedRoute>
               }
             />
-            <Route path="users" element={<ScopeProtectedRoute scopes={[SCOPES.USER]}>{withSuspense(<UsersPage />)}</ScopeProtectedRoute>} />
+            <Route path="users" element={<ScopeProtectedRoute scopes={[SCOPES.SETTINGS]}>{withSuspense(<UsersPage />)}</ScopeProtectedRoute>} />
             <Route
               path="reports"
               element={
@@ -542,18 +550,18 @@ export default function App() {
             {/* ----------------------------------------------------------------
              * Billing, discounts and payments
              * -------------------------------------------------------------- */}
-            <Route path="billing/discounts" element={scoped([SCOPES.POS], <DiscountsPage />)} />
-            <Route path="billing/coupons" element={scoped([SCOPES.POS], <CouponsPage />)} />
-            <Route path="billing/payment-methods" element={scoped([SCOPES.POS], <PaymentMethodsPage />)} />
-            <Route path="billing/cash-session" element={scoped([SCOPES.POS], <CashSessionPage />)} />
-            <Route path="billing/shifts" element={scoped([SCOPES.POS], <ShiftPage />)} />
-            <Route path="billing/day-close" element={scoped([SCOPES.POS], <DayClosePage />)} />
-            <Route path="billing/split-bill" element={scoped([SCOPES.POS], <SplitBillPage />)} />
-            <Route path="billing/refunds" element={scoped([SCOPES.POS], <RefundsPage />)} />
-            <Route path="billing/tips" element={scoped([SCOPES.POS], <TipsPage />)} />
+            <Route path="billing/discounts" element={scoped([SCOPES.SETTINGS], <DiscountsPage />)} />
+            <Route path="billing/coupons" element={scoped([SCOPES.SETTINGS], <CouponsPage />)} />
+            <Route path="billing/payment-methods" element={scoped([SCOPES.SETTINGS], <PaymentMethodsPage />)} />
+            <Route path="billing/cash-session" element={scoped([SCOPES.POS, SCOPES.SETTINGS], <CashSessionPage />)} />
+            <Route path="billing/shifts" element={scoped([SCOPES.POS, SCOPES.SETTINGS], <ShiftPage />)} />
+            <Route path="billing/day-close" element={scoped([SCOPES.SETTINGS], <DayClosePage />)} />
+            <Route path="billing/split-bill" element={scoped([SCOPES.POS, SCOPES.SETTINGS], <SplitBillPage />)} />
+            <Route path="billing/refunds" element={scoped([SCOPES.SETTINGS], <RefundsPage />)} />
+            <Route path="billing/tips" element={scoped([SCOPES.POS, SCOPES.SETTINGS], <TipsPage />)} />
             <Route path="billing/gst" element={scoped([SCOPES.SETTINGS], <GstSettingsPage />)} />
             <Route path="billing/number-policies" element={scoped([SCOPES.SETTINGS], <NumberPoliciesPage />)} />
-            <Route path="billing/covers" element={scoped([SCOPES.POS], <CoversPage />)} />
+            <Route path="billing/covers" element={scoped([SCOPES.POS, SCOPES.SETTINGS], <CoversPage />)} />
             <Route path="billing/day-close-settings" element={scoped([SCOPES.SETTINGS], <DayCloseSettingsPage />)} />
 
             {/* ----------------------------------------------------------------
@@ -596,17 +604,17 @@ export default function App() {
             {/* ----------------------------------------------------------------
              * Workforce
              * -------------------------------------------------------------- */}
-            <Route path="workforce/employees" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <EmployeesPage />)} />
-            <Route path="workforce/employees/:id" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <EmployeeDetailPage />)} />
-            <Route path="workforce/departments" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <DepartmentsPage />)} />
+            <Route path="workforce/employees" element={scoped([SCOPES.SETTINGS], <EmployeesPage />)} />
+            <Route path="workforce/employees/:id" element={scoped([SCOPES.SETTINGS], <EmployeeDetailPage />)} />
+            <Route path="workforce/departments" element={scoped([SCOPES.SETTINGS], <DepartmentsPage />)} />
             <Route path="workforce/attendance" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <AttendancePage />)} />
             <Route path="workforce/roster" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <RosterPage />)} />
             <Route path="workforce/holidays" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <HolidaysPage />)} />
             <Route path="workforce/leave" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <LeavePage />)} />
-            <Route path="workforce/leave-types" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <LeaveTypesPage />)} />
-            <Route path="workforce/pay-profiles" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <PayProfilesPage />)} />
-            <Route path="workforce/payroll" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <PayrollRunsPage />)} />
-            <Route path="workforce/payroll/:id" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <PayrollRunDetailPage />)} />
+            <Route path="workforce/leave-types" element={scoped([SCOPES.SETTINGS], <LeaveTypesPage />)} />
+            <Route path="workforce/pay-profiles" element={scoped([SCOPES.SETTINGS], <PayProfilesPage />)} />
+            <Route path="workforce/payroll" element={scoped([SCOPES.SETTINGS, SCOPES.INVOICES], <PayrollRunsPage />)} />
+            <Route path="workforce/payroll/:id" element={scoped([SCOPES.SETTINGS, SCOPES.INVOICES], <PayrollRunDetailPage />)} />
             <Route path="workforce/labour-cost" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <LabourCostPage />)} />
             <Route path="workforce/tip-distribution" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <TipDistributionPage />)} />
             <Route path="workforce/commissions" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <CommissionsPage />)} />
@@ -616,9 +624,9 @@ export default function App() {
             {/* ----------------------------------------------------------------
              * Dining
              * -------------------------------------------------------------- */}
-            <Route path="dining/floors" element={scoped([SCOPES.SETTINGS, SCOPES.ORDERS, SCOPES.POS], <FloorsPage />)} />
-            <Route path="dining/floor-plan" element={scoped([SCOPES.SETTINGS, SCOPES.ORDERS, SCOPES.POS], <FloorPlanPage />)} />
-            <Route path="dining/table-map" element={scoped([SCOPES.SETTINGS, SCOPES.ORDERS, SCOPES.POS], <TableMapPage />)} />
+            <Route path="dining/floors" element={scoped([SCOPES.SETTINGS], <FloorsPage />)} />
+            <Route path="dining/floor-plan" element={scoped([SCOPES.SETTINGS], <FloorPlanPage />)} />
+            <Route path="dining/table-map" element={scoped([SCOPES.SETTINGS], <TableMapPage />)} />
             <Route path="dining/waitlist" element={scoped([SCOPES.RESERVATIONS, SCOPES.MANAGE_RESERVATIONS], <WaitlistPage />)} />
             <Route path="dining/loyalty" element={scoped([SCOPES.MEMBERSHIP, SCOPES.CUSTOMERS], <LoyaltyPage />)} />
             <Route path="dining/loyalty/members" element={scoped([SCOPES.MEMBERSHIP, SCOPES.CUSTOMERS], <LoyaltyMembersPage />)} />
@@ -643,28 +651,28 @@ export default function App() {
             <Route path="analytics/ops-health" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <OpsHealthPage />)} />
             <Route path="analytics/integrations" element={scoped([SCOPES.SETTINGS], <IntegrationsPage />)} />
 {/* --- Accounting (B1) — paths from FEATURE_ROUTES (single source) --- */}
-<Route path={dash(FEATURE_ROUTES.accounting.chartOfAccounts)} element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <ChartOfAccountsPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.journalEntries)} element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <JournalEntriesPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.journalEntryDetail)} element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <JournalEntryPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.trialBalance)} element={scoped([SCOPES.REPORTS], <TrialBalancePage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.profitLoss)} element={scoped([SCOPES.REPORTS], <ProfitLossPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.balanceSheet)} element={scoped([SCOPES.REPORTS], <BalanceSheetPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.cashFlow)} element={scoped([SCOPES.REPORTS], <CashFlowPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.agedReceivables)} element={scoped([SCOPES.REPORTS], <AgedReceivablesPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.agedPayables)} element={scoped([SCOPES.REPORTS], <AgedPayablesPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.paymentEntries)} element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <PaymentEntriesPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.bankAccounts)} element={scoped([SCOPES.SETTINGS], <BankAccountsPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.bankReconciliation)} element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <BankReconciliationPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.budgets)} element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <BudgetsPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.fiscalYears)} element={scoped([SCOPES.SETTINGS], <FiscalYearsPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.periodClosing)} element={scoped([SCOPES.SETTINGS], <PeriodClosingPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.expenses)} element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <ExpensesPage />)} />
-            <Route path={dash(FEATURE_ROUTES.accounting.audit)} element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <AccountingAuditPage />)} />
-            <Route path={dash(FEATURE_ROUTES.accounting.accountMapping)} element={scoped([SCOPES.SETTINGS], <AccountMappingPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.chartOfAccounts)} element={scoped([SCOPES.SETTINGS, SCOPES.INVOICES], <ChartOfAccountsPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.journalEntries)} element={scoped([SCOPES.SETTINGS, SCOPES.INVOICES], <JournalEntriesPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.journalEntryDetail)} element={scoped([SCOPES.SETTINGS, SCOPES.INVOICES], <JournalEntryPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.trialBalance)} element={scoped([SCOPES.INVOICES, SCOPES.SETTINGS], <TrialBalancePage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.profitLoss)} element={scoped([SCOPES.INVOICES, SCOPES.SETTINGS], <ProfitLossPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.balanceSheet)} element={scoped([SCOPES.INVOICES, SCOPES.SETTINGS], <BalanceSheetPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.cashFlow)} element={scoped([SCOPES.INVOICES, SCOPES.SETTINGS], <CashFlowPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.agedReceivables)} element={scoped([SCOPES.INVOICES, SCOPES.SETTINGS], <AgedReceivablesPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.agedPayables)} element={scoped([SCOPES.INVOICES, SCOPES.SETTINGS], <AgedPayablesPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.paymentEntries)} element={scoped([SCOPES.SETTINGS, SCOPES.INVOICES], <PaymentEntriesPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.bankAccounts)} element={scoped([SCOPES.SETTINGS, SCOPES.INVOICES], <BankAccountsPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.bankReconciliation)} element={scoped([SCOPES.SETTINGS, SCOPES.INVOICES], <BankReconciliationPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.budgets)} element={scoped([SCOPES.SETTINGS, SCOPES.INVOICES], <BudgetsPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.fiscalYears)} element={scoped([SCOPES.SETTINGS, SCOPES.INVOICES], <FiscalYearsPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.periodClosing)} element={scoped([SCOPES.SETTINGS, SCOPES.INVOICES], <PeriodClosingPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.expenses)} element={scoped([SCOPES.SETTINGS, SCOPES.INVOICES], <ExpensesPage />)} />
+            <Route path={dash(FEATURE_ROUTES.accounting.audit)} element={scoped([SCOPES.SETTINGS, SCOPES.INVOICES], <AccountingAuditPage />)} />
+            <Route path={dash(FEATURE_ROUTES.accounting.accountMapping)} element={scoped([SCOPES.SETTINGS, SCOPES.INVOICES], <AccountMappingPage />)} />
 {/* --- Payments & communications (B2) — paths from FEATURE_ROUTES (single source) --- */}
 <Route path={dash(FEATURE_ROUTES.payments.gateways)} element={scoped([SCOPES.SETTINGS], <GatewaysPage />)} />
-<Route path={dash(FEATURE_ROUTES.payments.posProfiles)} element={scoped([SCOPES.SETTINGS, SCOPES.POS], <PosProfilesPage />)} />
-<Route path={dash(FEATURE_ROUTES.payments.paymentMethodDiscounts)} element={scoped([SCOPES.SETTINGS, SCOPES.POS], <PaymentMethodDiscountsPage />)} />
+<Route path={dash(FEATURE_ROUTES.payments.posProfiles)} element={scoped([SCOPES.SETTINGS], <PosProfilesPage />)} />
+<Route path={dash(FEATURE_ROUTES.payments.paymentMethodDiscounts)} element={scoped([SCOPES.SETTINGS], <PaymentMethodDiscountsPage />)} />
 <Route path={dash(FEATURE_ROUTES.payments.emailTemplates)} element={scoped([SCOPES.SETTINGS], <EmailTemplatesPage />)} />
 <Route path={dash(FEATURE_ROUTES.payments.emailSettings)} element={scoped([SCOPES.SETTINGS], <EmailSettingsPage />)} />
 <Route path={dash(FEATURE_ROUTES.payments.socialPosts)} element={scoped([SCOPES.SETTINGS], <SocialPostsPage />)} />
@@ -672,7 +680,7 @@ export default function App() {
 {/* --- Data operations (B5) --- */}
 <Route path="dataops/import" element={scoped([SCOPES.SETTINGS], <ImportPage />)} />
 <Route path="dataops/import-jobs" element={scoped([SCOPES.SETTINGS], <ImportJobsPage />)} />
-<Route path="dataops/export" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <ExportPage />)} />
+<Route path="dataops/export" element={scoped([SCOPES.SETTINGS], <ExportPage />)} />
 <Route path="dataops/files" element={scoped([SCOPES.SETTINGS], <FileManagerPage />)} />
 <Route path="dataops/tenant-data" element={scoped([SCOPES.SETTINGS], <TenantDataPage />)} />
 {/* --- Platform (B8) --- */}

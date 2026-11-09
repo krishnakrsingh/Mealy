@@ -12,11 +12,12 @@ const controller = require("../controllers/dayclose.controller");
 
 const router = Router();
 
-const auth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.POS])];
+const readAuth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.POS, SCOPES.SETTINGS])];
+const executeAuth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.SETTINGS])];
 
 router.get(
   "/business-date",
-  ...auth,
+  ...readAuth,
   validate([
     query("outlet_id").optional({ values: "falsy" }).isInt({ min: 1 }),
     query("at").optional({ values: "falsy" }).isISO8601(),
@@ -26,7 +27,7 @@ router.get(
 
 router.get(
   "/",
-  ...auth,
+  ...readAuth,
   validate([
     query("business_date").optional({ values: "falsy" }).isISO8601(),
     query("outlet_id").optional({ values: "falsy" }).isInt({ min: 1 }),
@@ -36,7 +37,7 @@ router.get(
 
 router.get(
   "/status",
-  ...auth,
+  ...readAuth,
   validate([
     query("business_date").optional({ values: "falsy" }).isISO8601(),
     query("outlet_id").optional({ values: "falsy" }).isInt({ min: 1 }),
@@ -46,7 +47,7 @@ router.get(
 
 router.post(
   "/",
-  ...auth,
+  ...executeAuth,
   validate([
     body("business_date").optional({ values: "falsy" }).isISO8601(),
     body("outlet_id").optional({ values: "falsy" }).isInt({ min: 1 }),

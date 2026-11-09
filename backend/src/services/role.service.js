@@ -68,6 +68,7 @@ const DEFAULT_ROLES = [
       SCOPES.MANAGE_INVENTORY,
       SCOPES.REPORTS,
       SCOPES.FEEDBACK,
+      SCOPES.SETTINGS,
     ],
     permissionSelectors: [
       "pos.*",
@@ -76,6 +77,9 @@ const DEFAULT_ROLES = [
       "inventory.*",
       "reports.*",
       "customers.*",
+      "billing.view",
+      "billing.discounts.manage",
+      "billing.day_close.execute",
       "staff.view",
       "staff.create",
       "staff.update",
@@ -107,28 +111,24 @@ const DEFAULT_ROLES = [
       SCOPES.ORDER_STATUS,
       SCOPES.CUSTOMER_DISPLAY,
       SCOPES.ORDER_STATUS_DISPLAY,
-      SCOPES.CUSTOMERS,
       SCOPES.VIEW_CUSTOMERS,
     ],
     permissionSelectors: [
       "pos.access",
       "pos.order.create",
-      "pos.order.cancel",
       "pos.discount.apply",
       "pos.table.manage",
       "pos.held_orders.manage",
+      "pos.cash_session.manage",
       "orders.view",
       "orders.create",
       "orders.update",
-      "orders.cancel",
       "orders.reprint",
       "orders.hold",
       "orders.split_bill",
       "customers.view",
       "customers.create",
-      "customers.update",
       "finance.payments.view",
-      "settings.view",
     ],
   },
   {
@@ -141,7 +141,6 @@ const DEFAULT_ROLES = [
       SCOPES.ORDERS,
       SCOPES.ORDER_STATUS,
       SCOPES.VIEW_CUSTOMERS,
-      SCOPES.CUSTOMERS,
       SCOPES.VIEW_RESERVATIONS,
     ],
     permissionSelectors: [
@@ -172,20 +171,18 @@ const DEFAULT_ROLES = [
     level: 50,
     description: "Handles payments, day close, expenses and finance reports",
     legacyScopes: [
-      SCOPES.REPORTS,
       SCOPES.INVOICES,
-      SCOPES.INVENTORY,
-      SCOPES.VIEW_INVENTORY,
+      SCOPES.REPORTS,
       SCOPES.DASHBOARD,
     ],
     permissionSelectors: [
       "finance.*",
+      "accounting.*",
       "reports.*",
       "orders.view",
       "orders.view_all",
       "inventory.view",
       "customers.view",
-      "settings.view",
     ],
   },
   {
@@ -202,7 +199,6 @@ const DEFAULT_ROLES = [
       SCOPES.VIEW_INVENTORY,
       SCOPES.MANAGE_INVENTORY,
       SCOPES.REPORTS,
-      SCOPES.CUSTOMERS,
       SCOPES.VIEW_CUSTOMERS,
       SCOPES.RESERVATIONS,
       SCOPES.MANAGE_RESERVATIONS,
@@ -220,10 +216,10 @@ const DEFAULT_ROLES = [
       "staff.view",
       "staff.shifts.manage",
       "staff.attendance.view",
-      "customers.*",
-      "settings.view",
+      "customers.view",
+      "customers.create",
+      "customers.update",
       "settings.store",
-      "settings.outlets",
     ],
   },
 ];
@@ -692,6 +688,7 @@ async function seedDefaultRoles(tenantId) {
 
       const codes = expandPermissionSelectors(definition.permissionSelectors);
       const permissionRows = await resolvePermissionRows(codes);
+      await conn.query(`DELETE FROM role_permissions WHERE role_id = ?`, [roleId]);
       for (const permission of permissionRows) {
         await conn.query(
           `INSERT IGNORE INTO role_permissions (role_id, permission_id) VALUES (?, ?)`,

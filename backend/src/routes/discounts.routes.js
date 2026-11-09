@@ -21,19 +21,20 @@ const controller = require("../controllers/discount.controller");
 
 const router = Router();
 
-const auth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.POS])];
+const readAuth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.POS, SCOPES.SETTINGS])];
+const manageAuth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.SETTINGS])];
 
 /* --- discount reasons (must come before /:id) ------------------------- */
 
 router.get(
   "/reasons",
-  ...auth,
+  ...readAuth,
   controller.getDiscountReasons
 );
 
 router.post(
   "/reasons",
-  ...auth,
+  ...manageAuth,
   validate([
     requiredString("reason", { max: 255 }),
     optionalString("requires_manager"),
@@ -43,14 +44,14 @@ router.post(
 
 router.patch(
   "/reasons/:id",
-  ...auth,
+  ...manageAuth,
   validate([param("id").isInt({ min: 1 }), requiredString("reason", { max: 255 })]),
   controller.updateDiscountReason
 );
 
 router.delete(
   "/reasons/:id",
-  ...auth,
+  ...manageAuth,
   validate([param("id").isInt({ min: 1 })]),
   controller.deleteDiscountReason
 );
@@ -59,14 +60,14 @@ router.delete(
 
 router.get(
   "/void-reasons",
-  ...auth,
+  ...readAuth,
   validate([query("applies_to").optional({ values: "falsy" }).isIn(["order", "order_item", "payment", "table"])]),
   controller.getVoidReasons
 );
 
 router.post(
   "/void-reasons",
-  ...auth,
+  ...manageAuth,
   validate([
     requiredString("reason", { max: 255 }),
     body("applies_to").optional().isIn(["order", "order_item", "payment", "table"]),
@@ -78,14 +79,14 @@ router.post(
 
 router.patch(
   "/void-reasons/:id",
-  ...auth,
+  ...manageAuth,
   validate([param("id").isInt({ min: 1 }), requiredString("reason", { max: 255 })]),
   controller.updateVoidReason
 );
 
 router.delete(
   "/void-reasons/:id",
-  ...auth,
+  ...manageAuth,
   validate([param("id").isInt({ min: 1 })]),
   controller.deleteVoidReason
 );
@@ -94,7 +95,7 @@ router.delete(
 
 router.get(
   "/",
-  ...auth,
+  ...readAuth,
   validate([
     query("is_active").optional({ values: "falsy" }).isIn(["0", "1"]),
     query("type").optional({ values: "falsy" }).isIn(["percentage", "fixed", "buy_x_get_y"]),
@@ -106,7 +107,7 @@ router.get(
 
 router.post(
   "/",
-  ...auth,
+  ...manageAuth,
   validate([
     requiredString("name", { max: 150 }),
     body("type").optional().isIn(["percentage", "fixed", "buy_x_get_y"]),
@@ -125,21 +126,21 @@ router.post(
 
 router.get(
   "/:id",
-  ...auth,
+  ...readAuth,
   validate([param("id").isInt({ min: 1 })]),
   controller.getDiscount
 );
 
 router.patch(
   "/:id",
-  ...auth,
+  ...manageAuth,
   validate([param("id").isInt({ min: 1 }), requiredString("name", { max: 150 })]),
   controller.updateDiscount
 );
 
 router.delete(
   "/:id",
-  ...auth,
+  ...manageAuth,
   validate([param("id").isInt({ min: 1 })]),
   controller.deleteDiscount
 );
@@ -148,14 +149,14 @@ router.delete(
 
 router.get(
   "/order/:orderId",
-  ...auth,
+  ...readAuth,
   validate([param("orderId").isInt({ min: 1 })]),
   controller.getOrderDiscounts
 );
 
 router.post(
   "/order/:orderId/apply",
-  ...auth,
+  ...readAuth,
   validate([
     param("orderId").isInt({ min: 1 }),
     body("discount_ids").optional().isArray(),
@@ -167,7 +168,7 @@ router.post(
 
 router.delete(
   "/applied/:id",
-  ...auth,
+  ...readAuth,
   validate([param("id").isInt({ min: 1 })]),
   controller.removeOrderDiscount
 );

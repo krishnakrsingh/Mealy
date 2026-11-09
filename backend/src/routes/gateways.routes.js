@@ -34,26 +34,31 @@ const discountController = require("../controllers/payment_method_discount.contr
 
 const router = Router();
 
-const auth = [
+/** Administrative access to payment gateway secrets and configurations */
+const gatewayAdminAuth = [
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS, SCOPES.POS]),
+  authorize([SCOPES.SETTINGS]),
 ];
 
-/* --- the payment method discounts (mounted first) ------------------------ */
-
-const discountRouter = Router();
-const discountAuth = [
+/** Operational access (e.g. generating UPI QR for an order during checkout) */
+const tillAuth = [
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
   authorize([SCOPES.POS, SCOPES.SETTINGS]),
 ];
 
+/* --- the payment method discounts (mounted first) ------------------------ */
+
+const discountRouter = Router();
+const discountReadAuth = tillAuth;
+const discountWriteAuth = gatewayAdminAuth;
+
 discountRouter.get(
   "/",
-  ...discountAuth,
+  ...discountReadAuth,
   validate([
     query("payment_method_id").optional({ values: "falsy" }).isInt({ min: 1 }),
     query("is_active").optional({ values: "falsy" }).isIn(["0", "1"]),
@@ -63,7 +68,7 @@ discountRouter.get(
 
 discountRouter.post(
   "/",
-  ...discountAuth,
+  ...discountWriteAuth,
   validate([
     requiredString("name", { max: 150 }),
     body("payment_method_id").isInt({ min: 1 }),
@@ -83,7 +88,7 @@ discountRouter.post(
 
 discountRouter.post(
   "/preview",
-  ...discountAuth,
+  ...discountReadAuth,
   validate([
     body("payment_method_id").optional({ values: "falsy" }).isInt({ min: 1 }),
     body("total_minor").optional().isInt({ min: 0 }),
@@ -94,14 +99,14 @@ discountRouter.post(
 
 discountRouter.get(
   "/:id",
-  ...discountAuth,
+  ...discountReadAuth,
   validate([param("id").isInt({ min: 1 })]),
   discountController.get
 );
 
 discountRouter.patch(
   "/:id",
-  ...discountAuth,
+  ...discountWriteAuth,
   validate([
     param("id").isInt({ min: 1 }),
     body("name").optional().isString().isLength({ max: 150 }),
@@ -114,7 +119,7 @@ discountRouter.patch(
 
 discountRouter.delete(
   "/:id",
-  ...discountAuth,
+  ...discountWriteAuth,
   validate([param("id").isInt({ min: 1 })]),
   discountController.remove
 );
@@ -125,19 +130,19 @@ router.use("/payment-method-discounts", discountRouter);
 
 router.get(
   "/",
-  ...auth,
+  ...gatewayAdminAuth,
   controller.listGateways
 );
 
 router.get(
   "/credentials",
-  ...auth,
+  ...gatewayAdminAuth,
   controller.listCredentials
 );
 
 router.post(
   "/upi-qr",
-  ...auth,
+  ...tillAuth,
   validate([
     body("amount_minor").optional({ values: "falsy" }).isInt({ min: 1 }),
     body("split_share_minor").optional({ values: "falsy" }).isInt({ min: 1 }),
@@ -153,7 +158,7 @@ router.post(
 
 router.put(
   "/:gateway",
-  ...auth,
+  ...gatewayAdminAuth,
   validate([
     param("gateway").isString().isLength({ max: 50 }),
     body("credentials").isObject(),
@@ -164,7 +169,7 @@ router.put(
 
 router.post(
   "/:gateway/rotate",
-  ...auth,
+  ...gatewayAdminAuth,
   validate([
     param("gateway").isString().isLength({ max: 50 }),
     body("credentials").isObject(),
@@ -175,14 +180,14 @@ router.post(
 
 router.post(
   "/:gateway/test",
-  ...auth,
+  ...gatewayAdminAuth,
   validate([param("gateway").isString().isLength({ max: 50 })]),
   controller.testConnection
 );
 
 router.delete(
   "/:gateway",
-  ...auth,
+  ...gatewayAdminAuth,
   validate([param("gateway").isString().isLength({ max: 50 })]),
   controller.deleteCredentials
 );

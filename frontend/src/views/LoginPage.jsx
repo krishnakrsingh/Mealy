@@ -7,10 +7,12 @@ import { signIn } from "../controllers/auth.controller";
 import { Link, useNavigate } from "react-router-dom";
 import { isRestroUserAuthenticated } from "../helpers/AuthStatus";
 import {
+  clearUserDetailsInLocalStorage,
   getUserDetailsInLocalStorage,
   saveUserDetailsInLocalStorage,
 } from "../helpers/UserDetails";
 import { SCOPES } from "../config/scopes";
+import { getDefaultDashboardRoute } from "../helpers/routeHelper";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../contexts/ThemeContext";
 
@@ -80,41 +82,11 @@ export default function LoginPage() {
       const user = getUserDetailsInLocalStorage();
       if (!user) return;
 
-      const { role, scope } = user;
-
-      if (role == "superadmin") {
-        navigate("/superadmin/dashboard/home", {
-          replace: true,
-        });
+      if (user.role === "superadmin") {
+        navigate("/superadmin/dashboard/home", { replace: true });
         return;
       }
-      if (role == "admin") {
-        navigate("/dashboard/home", {
-          replace: true,
-        });
-        return;
-      }
-      const userScopes = scope ? scope.split(",") : [];
-      if (userScopes.includes(SCOPES.DASHBOARD)) {
-        navigate("/dashboard/home", {
-          replace: true,
-        });
-        return;
-      } else if (userScopes.includes(SCOPES.KITCHEN) || userScopes.includes(SCOPES.KITCHEN_DISPLAY)) {
-        navigate("/dashboard/kitchen", {
-          replace: true,
-        });
-        return;
-      } else if (userScopes.includes(SCOPES.POS)) {
-        navigate("/dashboard/pos", {
-          replace: true,
-        });
-        return;
-      } else {
-        navigate("/dashboard/profile", {
-          replace: true,
-        });
-      }
+      navigate(getDefaultDashboardRoute(user), { replace: true });
     }
   }, []);
 
@@ -162,35 +134,7 @@ export default function LoginPage() {
         };
         saveUserDetailsInLocalStorage(user);
 
-        const { role, scope } = getUserDetailsInLocalStorage();
-        if (role == "admin") {
-          navigate("/dashboard/home", {
-            replace: true,
-          });
-          return;
-        }
-        const userScopes = scope ? scope.split(",") : [];
-        if (userScopes.includes(SCOPES.DASHBOARD)) {
-          navigate("/dashboard/home", {
-            replace: true,
-          });
-          return;
-        } else if (userScopes.includes(SCOPES.KITCHEN) || userScopes.includes(SCOPES.KITCHEN_DISPLAY)) {
-          navigate("/dashboard/kitchen", {
-            replace: true,
-          });
-          return;
-        } else if (userScopes.includes(SCOPES.POS)) {
-          navigate("/dashboard/pos", {
-            replace: true,
-          });
-          return;
-        } else {
-          navigate("/dashboard/profile", {
-            replace: true,
-          });
-        }
-
+        navigate(getDefaultDashboardRoute(user), { replace: true });
         return;
       } else {
         const message = res.data.message;
@@ -215,6 +159,7 @@ export default function LoginPage() {
   };
 
   const handleTileClick = (demoUser, demoPass) => {
+    clearUserDetailsInLocalStorage();
     setUsername(demoUser);
     setPassword(demoPass);
     executeLogin(demoUser, demoPass);

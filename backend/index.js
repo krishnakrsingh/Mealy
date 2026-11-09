@@ -241,6 +241,22 @@ events.on("kot.ready", (payload) => {
  * call returns immediately and the server boots single-process. */
 (async () => {
   await tryWireRedisAdapter(io);
+  try {
+    const { ensurePermissionsSeeded } = require("./src/services/permission.service");
+    const { seedDefaultRoles } = require("./src/services/role.service");
+    await ensurePermissionsSeeded();
+    const { query } = require("./src/db/pool");
+    const tenants = await query("SELECT id FROM tenants").catch(() => []);
+    for (const t of tenants) {
+      await seedDefaultRoles(t.id).catch((err) =>
+        console.warn(`[rbac] failed seeding roles for tenant ${t.id}:`, err.message)
+      );
+    }
+    console.log("[rbac] permission catalogue and system roles verified");
+  } catch (err) {
+    console.warn("[rbac] could not initialize RBAC catalogue:", err.message);
+  }
+
   httpServer.listen(PORT, () => {
     console.log(`RestroPro API listening on port ${PORT}`);
   });

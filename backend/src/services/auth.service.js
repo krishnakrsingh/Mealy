@@ -12,7 +12,8 @@ const { AppError } = require("../utils/errors");
  * @returns {string} SHA-256 hex digest
  */
 function hashToken(token) {
-  return crypto.createHash("sha256").update(token).digest("hex");
+  if (!token) return null;
+  return crypto.createHash("sha256").update(String(token)).digest("hex");
 }
 
 exports.hashToken = hashToken;
@@ -295,17 +296,21 @@ exports.removeRefreshTokenDB = async (username, refreshToken, tenantId = null) =
     const conn = await getMySqlPromiseConnection();
 
     try {
-        // Tenants may share a username (e.g. two restaurants both have "admin"),
-        // so a username alone is not a tenant boundary. `<=>` matches NULL for
-        // superadmin sessions, whose tenant_id is deliberately NULL.
-        const sql = `
-        DELETE FROM refresh_tokens
-        WHERE username = ? AND refresh_token = ? AND tenant_id <=> ?;
-        DELETE FROM refresh_tokens
-        WHERE username = ? AND expiry < CURDATE() AND tenant_id <=> ?;
-        `;
-
-        await conn.query(sql, [username, hashToken(refreshToken), tenantId, username, tenantId]);
+        if (refreshToken) {
+            await conn.query(
+                "DELETE FROM refresh_tokens WHERE username = ? AND refresh_token = ? AND tenant_id <=> ?",
+                [username, hashToken(refreshToken), tenantId]
+            );
+        } else {
+            await conn.query(
+                "DELETE FROM refresh_tokens WHERE username = ? AND tenant_id <=> ?",
+                [username, tenantId]
+            );
+        }
+        await conn.query(
+            "DELETE FROM refresh_tokens WHERE username = ? AND expiry < CURDATE() AND tenant_id <=> ?",
+            [username, tenantId]
+        );
         return;
     } catch (error) {
         console.error(error);
@@ -320,14 +325,14 @@ exports.removeRefreshTokenByDeviceIdDB = async (username, deviceId, tenantId = n
     const conn = await getMySqlPromiseConnection();
 
     try {
-        const sql = `
-        DELETE FROM refresh_tokens
-        WHERE username = ? AND device_id = ? AND tenant_id <=> ?;
-        DELETE FROM refresh_tokens
-        WHERE username = ? AND expiry < CURDATE() AND tenant_id <=> ?;
-        `;
-
-        await conn.query(sql, [username, deviceId, tenantId, username, tenantId]);
+        await conn.query(
+            "DELETE FROM refresh_tokens WHERE username = ? AND device_id = ? AND tenant_id <=> ?",
+            [username, deviceId, tenantId]
+        );
+        await conn.query(
+            "DELETE FROM refresh_tokens WHERE username = ? AND expiry < CURDATE() AND tenant_id <=> ?",
+            [username, tenantId]
+        );
         return;
     } catch (error) {
         console.error(error);

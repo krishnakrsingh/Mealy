@@ -44,6 +44,7 @@ const { ref } = require("process");
 const Stripe = require("stripe");
 const { decryptCredentials } = require("../utils/encryptCredentials");
 const logger = require("../utils/logger");
+const { getEffectivePermissions } = require("../services/permission.service");
 
 const { forgotPassword, resetPassword } = require("./auth/password");
 const { stripeWebhook, paystackWebhook } = require("./auth/webhook");
@@ -152,6 +153,7 @@ exports.signIn = async (req, res) => {
       };
 
       result.password = undefined;
+      result.permissions = await getEffectivePermissions(result.username, result.tenant_id).catch(() => []);
 
       const payload = {
         user_id: result.user_id,
@@ -289,8 +291,12 @@ exports.signOut = async (req, res) => {
       httpOnly: false,
     });
 
-    // remove refreshToken in DB.
-    await removeRefreshTokenDB(user.username, refreshToken, user.tenant_id ?? null);
+    // remove refreshToken in DB safely
+    if (user?.username) {
+      await removeRefreshTokenDB(user.username, refreshToken, user.tenant_id ?? null).catch((err) => {
+        console.error("[auth] signout token cleanup warning:", err.message);
+      });
+    }
 
     return res.status(200).json({
       success: true,
@@ -471,8 +477,11 @@ exports.getNewAccessToken = async (req, res) => {
       throw error;
     }
 
+    const effectivePermissions = await getEffectivePermissions(user.username, user.tenant_id).catch(() => []);
+
     const userDetails = {
       ...user,
+      permissions: effectivePermissions,
       planFeautures: JSON.parse(user.planFeatures || "[]"),
     };
 

@@ -200,20 +200,20 @@ export const getNavbarItems = (t) => [
       {
         text: t("navbar.discounts"),
         path: FEATURE_ROUTES.billing.discounts,
-        scopes: [SCOPES.POS],
-        features: [PLAN_FEATURES.POS],
+        scopes: [SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.SETTINGS],
       },
       {
         text: t("navbar.coupons"),
         path: FEATURE_ROUTES.billing.coupons,
-        scopes: [SCOPES.POS],
-        features: [PLAN_FEATURES.POS],
+        scopes: [SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.SETTINGS],
       },
       {
         text: t("navbar.payment_methods"),
         path: FEATURE_ROUTES.billing.paymentMethods,
-        scopes: [SCOPES.POS],
-        features: [PLAN_FEATURES.POS],
+        scopes: [SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.SETTINGS],
       },
       {
         text: t("navbar.cash_session"),
@@ -230,8 +230,8 @@ export const getNavbarItems = (t) => [
       {
         text: t("navbar.day_close"),
         path: FEATURE_ROUTES.billing.dayClose,
-        scopes: [SCOPES.POS],
-        features: [PLAN_FEATURES.POS],
+        scopes: [SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.SETTINGS],
       },
       {
         text: t("navbar.split_bill"),
@@ -242,8 +242,8 @@ export const getNavbarItems = (t) => [
       {
         text: t("navbar.refunds"),
         path: FEATURE_ROUTES.billing.refunds,
-        scopes: [SCOPES.POS],
-        features: [PLAN_FEATURES.POS],
+        scopes: [SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.SETTINGS],
       },
       {
         text: t("navbar.tips"),
@@ -316,13 +316,13 @@ export const getNavbarItems = (t) => [
       {
         text: t("navbar.employees"),
         path: FEATURE_ROUTES.workforce.employees,
-        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        scopes: [SCOPES.SETTINGS],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.departments"),
         path: FEATURE_ROUTES.workforce.departments,
-        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        scopes: [SCOPES.SETTINGS],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
@@ -352,19 +352,19 @@ export const getNavbarItems = (t) => [
       {
         text: t("navbar.leave_types"),
         path: FEATURE_ROUTES.workforce.leaveTypes,
-        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        scopes: [SCOPES.SETTINGS],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.pay_profiles"),
         path: FEATURE_ROUTES.workforce.payProfiles,
-        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        scopes: [SCOPES.SETTINGS],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.payroll"),
         path: FEATURE_ROUTES.workforce.payroll,
-        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        scopes: [SCOPES.SETTINGS, SCOPES.INVOICES],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
@@ -398,20 +398,20 @@ export const getNavbarItems = (t) => [
       {
         text: t("navbar.floors"),
         path: FEATURE_ROUTES.dining.floors,
-        scopes: [SCOPES.SETTINGS, SCOPES.ORDERS, SCOPES.POS],
-        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.ORDERS, PLAN_FEATURES.POS],
+        scopes: [SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.SETTINGS],
       },
       {
         text: t("navbar.floor_plan"),
         path: FEATURE_ROUTES.dining.floorPlan,
-        scopes: [SCOPES.SETTINGS, SCOPES.ORDERS, SCOPES.POS],
-        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.ORDERS, PLAN_FEATURES.POS],
+        scopes: [SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.SETTINGS],
       },
       {
         text: t("navbar.table_map"),
         path: FEATURE_ROUTES.dining.tableMap,
-        scopes: [SCOPES.SETTINGS, SCOPES.ORDERS, SCOPES.POS],
-        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.ORDERS, PLAN_FEATURES.POS],
+        scopes: [SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.SETTINGS],
       },
       {
         text: t("navbar.waitlist"),
@@ -434,8 +434,8 @@ export const getNavbarItems = (t) => [
       {
         text: t("navbar.gift_cards"),
         path: FEATURE_ROUTES.dining.giftCards,
-        scopes: [SCOPES.MEMBERSHIP, SCOPES.POS],
-        features: [PLAN_FEATURES.MEMBERSHIP, PLAN_FEATURES.POS],
+        scopes: [SCOPES.MEMBERSHIP, SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.MEMBERSHIP, PLAN_FEATURES.SETTINGS],
       },
     ],
   },
@@ -558,79 +558,79 @@ export const getNavbarItems = (t) => [
     text: t("navbar.accounting"),
     icon: <IconFileInvoice stroke={iconStroke} />,
     path: "/dashboard/accounting/chart-of-accounts",
-    scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+    scopes: [SCOPES.SETTINGS, SCOPES.INVOICES],
     features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
     children: [
       {
         text: t("navbar.chart_of_accounts"),
         path: "/dashboard/accounting/chart-of-accounts",
-        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        scopes: [SCOPES.SETTINGS, SCOPES.INVOICES],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.journal_entries"),
         path: "/dashboard/accounting/journal-entries",
-        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        scopes: [SCOPES.SETTINGS, SCOPES.INVOICES],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.trial_balance"),
         path: "/dashboard/accounting/trial-balance",
-        scopes: [SCOPES.REPORTS],
+        scopes: [SCOPES.INVOICES, SCOPES.SETTINGS],
         features: [PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.profit_loss"),
         path: "/dashboard/accounting/profit-loss",
-        scopes: [SCOPES.REPORTS],
+        scopes: [SCOPES.INVOICES, SCOPES.SETTINGS],
         features: [PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.balance_sheet"),
         path: "/dashboard/accounting/balance-sheet",
-        scopes: [SCOPES.REPORTS],
+        scopes: [SCOPES.INVOICES, SCOPES.SETTINGS],
         features: [PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.cash_flow"),
         path: "/dashboard/accounting/cash-flow",
-        scopes: [SCOPES.REPORTS],
+        scopes: [SCOPES.INVOICES, SCOPES.SETTINGS],
         features: [PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.aged_receivables"),
         path: "/dashboard/accounting/aged-receivables",
-        scopes: [SCOPES.REPORTS],
+        scopes: [SCOPES.INVOICES, SCOPES.SETTINGS],
         features: [PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.aged_payables"),
         path: "/dashboard/accounting/aged-payables",
-        scopes: [SCOPES.REPORTS],
+        scopes: [SCOPES.INVOICES, SCOPES.SETTINGS],
         features: [PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.payment_entries"),
         path: "/dashboard/accounting/payment-entries",
-        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        scopes: [SCOPES.SETTINGS, SCOPES.INVOICES],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.bank_accounts"),
         path: "/dashboard/accounting/bank-accounts",
-        scopes: [SCOPES.SETTINGS],
+        scopes: [SCOPES.SETTINGS, SCOPES.INVOICES],
         features: [PLAN_FEATURES.SETTINGS],
       },
       {
         text: t("navbar.bank_reconciliation"),
         path: "/dashboard/accounting/bank-reconciliation",
-        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        scopes: [SCOPES.SETTINGS, SCOPES.INVOICES],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.budgets"),
         path: "/dashboard/accounting/budgets",
-        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        scopes: [SCOPES.SETTINGS, SCOPES.INVOICES],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
@@ -642,25 +642,25 @@ export const getNavbarItems = (t) => [
       {
         text: t("navbar.period_closing"),
         path: "/dashboard/accounting/period-closing",
-        scopes: [SCOPES.SETTINGS],
+        scopes: [SCOPES.SETTINGS, SCOPES.INVOICES],
         features: [PLAN_FEATURES.SETTINGS],
       },
       {
         text: t("navbar.expenses"),
         path: "/dashboard/accounting/expenses",
-        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        scopes: [SCOPES.SETTINGS, SCOPES.INVOICES],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.accounting_audit"),
         path: "/dashboard/accounting/audit",
-        scopes: [SCOPES.SETTINGS, SCOPES.REPORTS],
+        scopes: [SCOPES.SETTINGS, SCOPES.INVOICES],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.account_mapping"),
         path: "/dashboard/accounting/account-mapping",
-        scopes: [SCOPES.SETTINGS],
+        scopes: [SCOPES.SETTINGS, SCOPES.INVOICES],
         features: [PLAN_FEATURES.SETTINGS],
       },
     ],
@@ -670,7 +670,7 @@ export const getNavbarItems = (t) => [
     text: t("navbar.payments"),
     icon: <IconCoin stroke={iconStroke} />,
     path: "/dashboard/payments/gateways",
-    scopes: [SCOPES.SETTINGS, SCOPES.POS],
+    scopes: [SCOPES.SETTINGS],
     features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.POS],
     children: [
       {
@@ -682,13 +682,13 @@ export const getNavbarItems = (t) => [
       {
         text: t("navbar.pos_profiles"),
         path: "/dashboard/payments/pos-profiles",
-        scopes: [SCOPES.SETTINGS, SCOPES.POS],
+        scopes: [SCOPES.SETTINGS],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.POS],
       },
       {
         text: t("navbar.payment_method_discounts"),
         path: "/dashboard/payments/payment-method-discounts",
-        scopes: [SCOPES.SETTINGS, SCOPES.POS],
+        scopes: [SCOPES.SETTINGS],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.POS],
       },
       {
@@ -780,8 +780,8 @@ export const getNavbarItems = (t) => [
       {
         text: t("navbar.support"),
         path: "/dashboard/platform/support",
-        scopes: [],
-        features: [],
+        scopes: [SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.SETTINGS],
       },
       {
         text: t("navbar.support_access"),
@@ -816,8 +816,8 @@ export const getNavbarItems = (t) => [
       {
         text: t("navbar.two_factor"),
         path: "/dashboard/platform/two-factor",
-        scopes: [],
-        features: [],
+        scopes: [SCOPES.SETTINGS],
+        features: [PLAN_FEATURES.SETTINGS],
       },
       {
         text: t("navbar.customizer"),
@@ -832,8 +832,8 @@ export const getNavbarItems = (t) => [
     text: t("navbar.channels"),
     icon: <IconLayoutDashboard stroke={iconStroke} />,
     path: "/dashboard/channels/menus",
-    scopes: [SCOPES.SETTINGS, SCOPES.ORDERS, SCOPES.POS],
-    features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.ORDERS, PLAN_FEATURES.POS],
+    scopes: [SCOPES.SETTINGS],
+    features: [PLAN_FEATURES.SETTINGS],
     children: [
       {
         text: t("navbar.channel_menus"),
@@ -960,7 +960,7 @@ export const getNavbarItems = (t) => [
     text: t("navbar.users"),
     icon: <IconUsersGroup stroke={iconStroke} />,
     path: "/dashboard/users",
-    scopes: [],
+    scopes: [SCOPES.SETTINGS],
     features: [PLAN_FEATURES.USER],
   },
   {
@@ -1002,7 +1002,7 @@ export function canSeeItem(item, user) {
   if (userRole === "admin") return true;
 
   const requiredScopes = item.scopes || [];
-  if (requiredScopes.length === 0) return true;
+  if (requiredScopes.length === 0) return false;
 
   return requiredScopes.some((itemScope) => userScopes.includes(itemScope));
 }

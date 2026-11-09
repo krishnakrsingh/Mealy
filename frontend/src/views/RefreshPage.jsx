@@ -9,6 +9,7 @@ import {
 import Cookie from "js-cookie";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
+import { getDefaultDashboardRoute } from "../helpers/routeHelper";
 
 export default function RefreshPage() {
   const navigate = useNavigate();
@@ -19,7 +20,7 @@ export default function RefreshPage() {
       const { refreshAccessToken } = await import("../controllers/auth.controller");
       await refreshAccessToken();
       const user = getUserDetailsInLocalStorage();
-      navigate(user ? "/dashboard/home" : "/login", { replace: true });
+      navigate(user ? getDefaultDashboardRoute(user) : "/login", { replace: true });
     } catch {
       clearUserDetailsInLocalStorage();
       Cookie.remove("restroprosaas__authenticated");
@@ -70,7 +71,7 @@ export default function RefreshPage() {
           features_description,
         };
         saveUserDetailsInLocalStorage(user);
-        navigate("/dashboard/home", { replace: true });
+        navigate(getDefaultDashboardRoute(user), { replace: true });
       }
     } catch (e) {
       toast.dismiss();

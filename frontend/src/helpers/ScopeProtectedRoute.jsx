@@ -1,37 +1,35 @@
 import { Navigate } from "react-router-dom";
 import { getUserDetailsInLocalStorage } from "./UserDetails";
-import { PLAN_FEATURES } from "../config/scopes";
 
 const ScopeProtectedRoute = ({ children, scopes }) => {
   const user = getUserDetailsInLocalStorage();
-  const role = user?.role;
-  const userPlanFeatures = Array.isArray(user?.planFeatures)
-  ? user?.planFeatures
-  : String(user?.planFeatures || "").split(",");
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
 
+  const role = user?.role;
   const isActive = user?.is_active;
 
-  if (!isActive) return <Navigate to="/dashboard/inactive-subscription" replace />;
+  if (String(isActive) === "0") {
+    return <Navigate to="/dashboard/inactive-subscription" replace />;
+  }
 
+  // Admin role retains full access across tenant modules
   if (role === "admin") {
     return children;
   }
 
   if (!scopes || scopes.length === 0) {
-    return children;
-  }
-
-  // check plan scopes
-  const hasPlanAccess = scopes.some((scope) => userPlanFeatures?.includes(scope));
-
-  if (!hasPlanAccess) {
     return <Navigate to="/no-access" replace />;
   }
 
-  const userScopes = String(user?.scope || "").split(",");
+  const rawScopes = user?.scope || "";
+  const userScopes = typeof rawScopes === "string"
+    ? rawScopes.split(",").map((s) => s.trim())
+    : (Array.isArray(rawScopes) ? rawScopes : []);
 
-  // check scopes
-  const hasAccess = scopes.some((scope) => userScopes?.includes(scope));
+  // Check whether user possesses at least one required scope
+  const hasAccess = scopes.some((scope) => userScopes.includes(scope));
 
   if (hasAccess) {
     return children;

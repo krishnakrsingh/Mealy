@@ -1,6 +1,7 @@
 const { CONFIG } = require("../config");
 const { ROLES, SCOPES } = require("../config/user.config");
 const { getAllUsersDB, doUserExistDB, addUserDB, deleteUserDB, deleteUserRefreshTokensDB, updateUserDB, updateUserPasswordDB } = require("../services/user.service");
+const { getUserDB } = require("../services/auth.service");
 const bcrypt = require("bcryptjs");
 
 exports.getAllUsers = async (req, res) => {
@@ -125,6 +126,15 @@ exports.deleteUser = async (req, res) => {
             });
         }
 
+        const targetUser = await getUserDB(username, tenantId);
+        if (targetUser && targetUser.role === ROLES.ADMIN && req.user.role !== ROLES.ADMIN) {
+            return res.status(403).json({
+                success: false,
+                code: "PRIVILEGE_VIOLATION",
+                message: req.__("operation_not_allowed"),
+            });
+        }
+
         await deleteUserDB(username, tenantId);
 
         return res.status(200).json({
@@ -164,6 +174,15 @@ exports.updateUser = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: req.__("operation_not_allowed") // Translate message
+            });
+        }
+
+        const targetUser = await getUserDB(username, tenantId);
+        if (targetUser && targetUser.role === ROLES.ADMIN && req.user.role !== ROLES.ADMIN) {
+            return res.status(403).json({
+                success: false,
+                code: "PRIVILEGE_VIOLATION",
+                message: req.__("operation_not_allowed"),
             });
         }
 
@@ -213,6 +232,15 @@ exports.updateUserPassword = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: req.__("operation_not_allowed") // Translate message
+            });
+        }
+
+        const targetUser = await getUserDB(username, tenantId);
+        if (targetUser && targetUser.role === ROLES.ADMIN && req.user.role !== ROLES.ADMIN) {
+            return res.status(403).json({
+                success: false,
+                code: "PRIVILEGE_VIOLATION",
+                message: req.__("operation_not_allowed"),
             });
         }
 
