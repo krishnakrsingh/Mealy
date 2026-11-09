@@ -96,6 +96,18 @@ exports.uploadStoreImage = async (req, res) => {
 
         const file = req.files.store_image;
 
+        const { sniffMime, assertMimeMatchesSniff } = require("../services/file_manager.service");
+        const materialised = file.data && file.data.length ? file.data : (file.tempFilePath ? fs.readFileSync(file.tempFilePath) : null);
+        if (!materialised || materialised.length === 0) {
+            return res.status(400).json({ success: false, message: req.__("invalid_request") });
+        }
+        const sniffed = sniffMime(materialised);
+        if (!sniffed || !sniffed.startsWith("image/")) {
+            return res.status(400).json({ success: false, code: "FILE_NOT_AN_IMAGE", message: req.__("invalid_request") });
+        }
+        try { assertMimeMatchesSniff(materialised, file.mimetype || sniffed); }
+        catch (err) { return res.status(400).json({ success: false, code: err.code || "MIME_MISMATCH", message: req.__("invalid_request") }); }
+
         const uniqueId = nanoid();
 
         const tenantPublicDir = getTenantPublicDir(tenantId);

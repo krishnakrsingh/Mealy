@@ -1019,6 +1019,7 @@ function evaluateDiscounts({ lines = [], discounts = [], now, context = {} } = {
       net_minor: l.net_minor,
       tax_minor: l.tax_minor,
       tax_rate: l.tax_rate,
+      tax_type: l.tax_type,
       is_complimentary: l.is_complimentary,
     })),
     totals: {

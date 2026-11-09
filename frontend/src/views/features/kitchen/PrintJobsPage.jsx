@@ -111,10 +111,18 @@ export default function PrintJobsPage() {
       }
       for (const job of queued) {
         const lines = job.document?.lines || [];
+        const escapeHtml = (s) =>
+          String(s)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        const safe = lines.map(escapeHtml).join("\n");
         const win = window.open("", "_blank", "width=420,height=640");
         if (win) {
           win.document.write(
-            `<pre style="font-family:monospace;font-size:12px;padding:8px">${lines.join("\n")}</pre>`
+            `<pre style="font-family:monospace;font-size:12px;padding:8px">${safe}</pre>`
           );
           win.document.close();
           win.focus();

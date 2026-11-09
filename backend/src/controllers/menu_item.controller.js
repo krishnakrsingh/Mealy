@@ -109,6 +109,24 @@ exports.uploadMenuItemPhoto = async (req, res) => {
             });
         }
 
+        // Upload sniff (legacy path hardening): only raster images may be
+        // stored as a menu photo. Anything else (HTML/SVG/polyglot) is
+        // rejected before it reaches disk.
+        const { sniffMime, assertMimeMatchesSniff } = require("../services/file_manager.service");
+        const materialised = file.data && file.data.length ? file.data : (file.tempFilePath ? fs.readFileSync(file.tempFilePath) : null);
+        if (!materialised || materialised.length === 0) {
+            return res.status(400).json({ success: false, message: req.__("invalid_request") });
+        }
+        const sniffed = sniffMime(materialised);
+        if (!sniffed || !sniffed.startsWith("image/")) {
+            return res.status(400).json({ success: false, code: "FILE_NOT_AN_IMAGE", message: req.__("invalid_request") });
+        }
+        try {
+            assertMimeMatchesSniff(materialised, file.mimetype || sniffed);
+        } catch (error) {
+            return res.status(400).json({ success: false, code: error.code || "MIME_MISMATCH", message: req.__("invalid_request") });
+        }
+
         const { dir, file: imagePath, id } = resolveMenuItemPhotoPath(tenantId, req.params.id);
 
         if(!fs.existsSync(dir)) {
