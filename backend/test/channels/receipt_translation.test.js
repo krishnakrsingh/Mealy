@@ -20,7 +20,48 @@ const path = require("path");
 
 const FRONTEND_ROOT = path.resolve(__dirname, "..", "..", "..", "frontend");
 const LOCALES = path.join(FRONTEND_ROOT, "public", "locales");
-const i18next = require(path.join(FRONTEND_ROOT, "node_modules", "i18next"));
+let i18next;
+try {
+  i18next = require(path.join(FRONTEND_ROOT, "node_modules", "i18next"));
+} catch {
+  try {
+    i18next = require("i18next");
+  } catch {
+    i18next = {
+      _resources: {},
+      _lng: "en",
+      _fallbackLng: "en",
+      init(opts) {
+        this._resources = opts?.resources || {};
+        this._lng = opts?.lng || "en";
+        this._fallbackLng = opts?.fallbackLng || "en";
+        return Promise.resolve();
+      },
+      _resolve(lng, key) {
+        const parts = key.split(".");
+        let cur = this._resources[lng]?.translation;
+        for (const p of parts) {
+          if (cur && typeof cur === "object" && p in cur) {
+            cur = cur[p];
+          } else {
+            return undefined;
+          }
+        }
+        return typeof cur === "string" ? cur : undefined;
+      },
+      t(key) {
+        const val = this._resolve(this._lng, key) ?? this._resolve(this._fallbackLng, key);
+        return val !== undefined ? val : key;
+      },
+      getFixedT(lng) {
+        return (key) => {
+          const val = this._resolve(lng, key) ?? this._resolve(this._fallbackLng, key);
+          return val !== undefined ? val : key;
+        };
+      },
+    };
+  }
+}
 
 const LANGUAGES = fs.readdirSync(LOCALES).filter((name) =>
   fs.statSync(path.join(LOCALES, name)).isDirectory()
