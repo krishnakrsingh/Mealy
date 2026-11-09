@@ -245,6 +245,11 @@ async function detachTenant(params = {}) {
 /**
  * Create a session for an account.
  *
+ * The refresh token is stored HASHED (SHA-256 hex), mirroring the tenant
+ * flow (`addRefreshTokenDB` / `verifyRefreshTokenDB`). Previously the raw
+ * JWT was stored in `account_sessions.refresh_token`, so a database leak
+ * yielded ready-to-use refresh tokens.
+ *
  * @param {object} params { accountId, refreshToken, deviceIp, deviceName, deviceLocation, activeTenantId, expiry }
  */
 async function createSession(params = {}) {
@@ -258,21 +263,41 @@ async function createSession(params = {}) {
     expiry = null,
   } = params;
 
+  const tokenToStore = refreshToken ? hashToken(refreshToken) : refreshToken;
+
   const result = await query(
     `INSERT INTO account_sessions
       (account_id, refresh_token, device_ip, device_name, device_location, active_tenant_id, expiry)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [accountId, refreshToken, deviceIp, deviceName, deviceLocation, activeTenantId, expiry]
+    [accountId, tokenToStore, deviceIp, deviceName, deviceLocation, activeTenantId, expiry]
   );
   return result.insertId;
 }
 
 /**
  * Read a live session.
+ *
+ * Lookup order:
+ *  1. hashed refresh token (new rows),
+ *  2. raw refresh token (legacy rows written by createSession before the
+ *     hashing fix). The raw fallback is kept for one release so existing
+ *     sessions keep working; once every pre-fix session has expired the
+ *     fallback can be removed.
  * @param {string} refreshToken
  */
 async function getSession(refreshToken) {
   if (!refreshToken) return null;
+  const hashed = hashToken(refreshToken);
+  const session = await queryOne(
+    `SELECT id, account_id, refresh_token, device_ip, device_name, device_location, active_tenant_id, expiry, revoked_at, created_at
+       FROM account_sessions
+      WHERE refresh_token = ? AND revoked_at IS NULL
+      LIMIT 1`,
+    [hashed]
+  );
+  if (session) return session;
+  // Legacy fallback: sessions written before the hashing migration stored
+  // the raw JWT. Keep one release of overlap so those sessions survive.
   return queryOne(
     `SELECT id, account_id, refresh_token, device_ip, device_name, device_location, active_tenant_id, expiry, revoked_at, created_at
        FROM account_sessions
@@ -298,13 +323,16 @@ function isSessionActive(session, now = Date.now()) {
 
 /**
  * Revoke a session.
+ *
+ * Revokes both the hashed row (new) and the raw row (legacy) so a logout
+ * works regardless of which generation created the session.
  * @param {string} refreshToken
  */
 async function revokeSession(refreshToken) {
   if (!refreshToken) return;
   await query(
-    `UPDATE account_sessions SET revoked_at = NOW() WHERE refresh_token = ? AND revoked_at IS NULL`,
-    [refreshToken]
+    `UPDATE account_sessions SET revoked_at = NOW() WHERE refresh_token IN (?, ?) AND revoked_at IS NULL`,
+    [hashToken(refreshToken), refreshToken]
   );
 }
 
@@ -332,9 +360,10 @@ async function switchTenant(params = {}) {
   }
 
   if (refreshToken) {
+    // Hashed lookup first (new rows), legacy raw second — mirror revokeSession.
     await query(
-      `UPDATE account_sessions SET active_tenant_id = ? WHERE refresh_token = ?`,
-      [tenantId, refreshToken]
+      `UPDATE account_sessions SET active_tenant_id = ? WHERE refresh_token IN (?, ?)`,
+      [tenantId, hashToken(refreshToken), refreshToken]
     );
   }
 

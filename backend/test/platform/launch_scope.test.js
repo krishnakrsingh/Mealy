@@ -61,7 +61,7 @@ const ADD_ONS = [
   "/api/v1/branch-sync",
 ];
 
-test("by default only the launch spine is mounted", () => {
+test("by default all add-ons are mounted (gated == [])", () => {
   withEnv(undefined, () => {
     const app = mockApp();
     const result = mountFeatureRoutes(app, { logger: { log() {}, error() {} } });
@@ -69,9 +69,10 @@ test("by default only the launch spine is mounted", () => {
     const gated = result.gated;
 
     for (const core of CORE) assert.ok(mounted.includes(core), `${core} must be mounted`);
-    for (const addon of ADD_ONS) assert.ok(gated.includes(addon), `${addon} must be gated`);
+    for (const addon of ADD_ONS) assert.ok(mounted.includes(addon), `${addon} must be mounted`);
 
-    assert.equal(result.gated.length, ROUTES.filter((entry) => entry.addon).length);
+    assert.deepEqual(gated, []);
+    assert.equal(result.gated.length, 0);
   });
 });
 
@@ -118,10 +119,10 @@ test("every gated registry entry names a key the flag understands", () => {
   }
 });
 
-test("a malformed LAUNCH_FEATURES value never grants more", () => {
+test("whitespace-only LAUNCH_FEATURES means default-on (all add-ons)", () => {
   withEnv("   ", () => {
     const app = mockApp();
     const result = mountFeatureRoutes(app, { logger: { log() {}, error() {} } });
-    assert.ok(result.gated.length > 0);
+    assert.deepEqual(result.gated, []);
   });
 });

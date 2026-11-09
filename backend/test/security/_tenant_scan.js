@@ -31,7 +31,7 @@ const TENANT_TABLES = loadTenantTables();
  * must explain why the absence of a tenant predicate is safe.
  */
 const ALLOWED_GLOBAL_STATEMENTS = {
-  "src/services/auth.service.js:157":
+  "src/services/auth.service.js:159":
     "checkEmailExistsDB — self-service sign-up deliberately keeps usernames globally unique so a reset link cannot be ambiguous. Login itself resolves the tenant from (tenant_id, username).",
   "src/services/guest_session.service.js:286":
     "System sweep: expires every expired guest session on the platform. It only narrows state and never reads tenant data.",
@@ -43,44 +43,58 @@ const ALLOWED_GLOBAL_STATEMENTS = {
     "checkInvoiceIdDB — dead code (no route calls it). The encrypted invoice id is the capability token.",
   "src/services/staff_invite.service.js:389":
     "Role slug lookup by role id. The id comes from the tenant-scoped invite; roles themselves are tenant owned.",
-  "src/services/superadmin.service.js:70":
+  "src/services/superadmin.service.js:80":
     "Superadmin console: platform-wide order counter (route requires isSuperAdmin).",
-  "src/services/superadmin.service.js:841":
+  "src/services/superadmin.service.js:667":
     "Superadmin console: platform-wide customer counter (route requires isSuperAdmin).",
-  "src/services/superadmin.service.js:966":
-    "Superadmin console: platform-wide order counter (route requires isSuperAdmin).",
   "src/services/closing_cycle.service.js:594":
     "Scheduler: reads the close configuration of every tenant so the end-of-day job knows which tenants to process.",
   "src/services/cover.service.js:321":
     "End-of-day cover lapse: with no tenantId it selects past-day covers for every tenant. Read-only and state-narrowing.",
   "src/services/cover.service.js:335":
     "End-of-day cover lapse: the row was selected by the same sweep; the update only lapses active past-day covers.",
-  "src/services/marketplace.service.js:350":
+  "src/services/marketplace.service.js:298":
     "Marketplace outbox worker: drains pending events for every tenant in small batches.",
+  "src/services/marketplace.service.js:308":
+    "Outbox worker: the queue row id is globally unique and was just selected by the pending-queue sweep; tenant_id only becomes known from the row.",
+  "src/services/menu_channel.service.js:568":
+    "Public kiosk screen: the kiosk code is the capability token and must resolve the tenant, so the lookup is intentionally tenant-agnostic.",
+  "src/services/import_engine.service.js:690":
+    "Scheduler sweep: picks pending import jobs across tenants (cron-only, GET_LOCK-guarded). It only schedules; job processing re-scopes by job tenant_id.",
+  "src/services/import_engine.service.js:715":
+    "Scheduler sweep companion: detail row for the job just picked by the pending-queue sweep; tenant_id is taken from the job row itself.",
+  "src/services/import_engine.service.js:725":
+    "Scheduler sweep companion: marks the picked job running; id is globally unique from the sweep selection.",
+  "src/services/import_engine.service.js:761":
+    "Scheduler sweep companion: marks the picked job succeeded; id is globally unique from the sweep selection.",
+  "src/services/import_engine.service.js:779":
+    "Scheduler sweep companion: marks the picked job failed; id is globally unique from the sweep selection.",
   "src/services/support_access.service.js:279":
     "Scheduler: expires support grants past their expiry for every tenant. It only narrows state.",
   "src/services/agency.service.js:121":
     "Platform agency console (route requires isSuperAdmin). `agents` is platform-level; the subquery counts that agent's tenant assignments.",
-  "src/services/idle_timeout.service.js:228":
+  "src/services/auth.service.js:392":
+    "forgotPasswordDB legacy fallback — only reached when the caller could not resolve a tenant (single-tenant username) or before migration 2026_11_07_001 adds the tenant_id column. The reset resolves the tenant through the users JOIN.",
+  "src/services/auth.service.js:417":
+    "deleteForgotPasswordTokenDB — the reset token hash is the capability token and is globally unique; the tenant was already resolved from the token row before deletion.",
+  "src/services/idle_timeout.service.js:231":
     "The refresh-token hash is the capability token; the row was already resolved from that token. Idle bookkeeping only touches that session.",
-  "src/services/security_anomaly.service.js:742":
+  "src/services/security_anomaly.service.js:275":
     "Platform security-alert console (route requires isSuperAdmin); alerts are platform-wide.",
-  "src/services/two_factor.service.js:234":
+  "src/services/two_factor.service.js:359":
     "principal_id is the globally unique surrogate user id (users.user_id), so it cannot address another tenant's principal.",
-  "src/services/two_factor.service.js:263":
+  "src/services/two_factor.service.js:383":
     "principal_id is the globally unique surrogate user id (users.user_id), so it cannot address another tenant's principal.",
-  "src/services/two_factor.service.js:353":
+  "src/services/two_factor.service.js:495":
     "principal_id is the globally unique surrogate user id (users.user_id), so it cannot address another tenant's principal.",
-  "src/services/two_factor.service.js:363":
+  "src/services/two_factor.service.js:506":
     "principal_id is the globally unique surrogate user id (users.user_id), so it cannot address another tenant's principal.",
   "src/services/client_error.service.js:80":
     "The fingerprint is hashed from (tenant_id, message, stack), so it is tenant-unique by construction; the scanner cannot see that through the hash.",
-  "src/services/marketplace.service.js:360":
-    "Outbox worker: the queue row id is globally unique and was just selected by the pending-queue sweep; tenant_id only becomes known from the row.",
-  "src/services/menu_channel.service.js:745":
-    "Public kiosk screen: the kiosk code is the capability token and must resolve the tenant, so the lookup is intentionally tenant-agnostic.",
   "src/services/setup_wizard.service.js:518":
     "Onboarding import: usernames are deliberately globally unique (same rule as self-service sign-up), so the duplicate check must span tenants.",
+  "src/services/setup_wizard.service.js:533":
+    "Onboarding import: the staff member was just created in this tenant (tenantId in scope) and usernames are deliberately globally unique; the hashed reset token is the capability token and the reset resolves the tenant through the users JOIN.",
 };
 
 /** Variables that can hold an assembled WHERE / SET clause. */

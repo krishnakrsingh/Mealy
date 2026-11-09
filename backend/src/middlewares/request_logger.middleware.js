@@ -10,6 +10,15 @@
 
 const logger = require("../utils/logger");
 
+/**
+ * Remove the reset-password token from a URL path before it is logged.
+ * The token is a credential: POST /auth/reset-password/:token carries it in
+ * the path, so a raw access log would otherwise persist it verbatim.
+ */
+function scrubPasswordResetPath(rawPath) {
+  return String(rawPath || "").replace(/(\/reset-password\/)[^/?#\s]+/gi, "$1[redacted]");
+}
+
 function requestLogger(req, res, next) {
   const startedAt = Date.now();
 
@@ -17,7 +26,7 @@ function requestLogger(req, res, next) {
     logger.info("request", {
       rid: req.requestId || null,
       method: req.method,
-      path: String(req.originalUrl || req.path || "").slice(0, 300),
+      path: scrubPasswordResetPath(req.originalUrl || req.path || "").slice(0, 300),
       status: res.statusCode,
       durationMs: Date.now() - startedAt,
       tenant_id: req.user?.tenant_id ?? null,
@@ -29,4 +38,4 @@ function requestLogger(req, res, next) {
   next();
 }
 
-module.exports = { requestLogger };
+module.exports = { requestLogger, scrubPasswordResetPath };

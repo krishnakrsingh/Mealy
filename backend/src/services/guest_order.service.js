@@ -1,7 +1,6 @@
-// REFACTOR NOTE: 58KB god file. Extraction plan: pull the pure
-// amount/status shaping helpers into a sibling module and leave
-// chainable re-exports here so existing callers never change
-// (pure-function extraction candidate — must have unit coverage first).
+// REFACTOR: Pure amount/status shaping helpers live in
+// ./guest_order/pure.js (no DB/KOT requires, so no guest->kot cycle).
+// This file keeps the DB-touching lifecycle and re-exports the pure ones.
 /**
  * Guest order lifecycle for QR ordering.
  *
@@ -21,6 +20,15 @@ const audit = require("./audit.service");
 const pricing = require("./pricing.service");
 const guestSession = require("./guest_session.service");
 const qrmenu = require("./qrmenu.service");
+const {
+  GUEST_STATUSES,
+  EDITABLE_STATUSES,
+  mapOrder,
+  mapOrderItem,
+  deriveGuestStatus,
+  normalizePickupTime,
+  mapCheckout,
+} = require("./guest_order/pure");
 const packingCharge = require("./packing_charge.service");
 const {
   PAYMENT_STATUS,
@@ -28,8 +36,6 @@ const {
   resolveProviderForTenant,
 } = require("./payment_provider.service");
 
-const GUEST_STATUSES = ["received", "preparing", "ready", "served", "cancelled"];
-const EDITABLE_STATUSES = ["received", "preparing"];
 
 /* -------------------------------------------------------------------------- */
 /* Idempotency                                                                */
@@ -167,40 +173,6 @@ async function runIdempotent(tenantId, scope, key, fn, { store = dbIdempotencySt
 /* Helpers                                                                     */
 /* -------------------------------------------------------------------------- */
 
-/**
- * @param {object} row
- * @param {object} [extras] derived fields (ETA) computed by the callers
- */
-function mapOrder(row, extras = {}) {
-  if (!row) return null;
-  return {
-    id: Number(row.id),
-    date: row.date,
-    delivery_type: row.delivery_type,
-    customer_type: row.customer_type,
-    customer_id: row.customer_id,
-    customer_name: row.customer_name ?? null,
-    pickup_time: row.pickup_time ?? null,
-    table_id: row.table_id === null ? null : Number(row.table_id),
-    status: row.status,
-    payment_status: row.payment_status,
-    order_source: row.order_source || "qr",
-    session_token: row.session_token || null,
-    subtotal: row.subtotal,
-    tax_total: row.tax_total,
-    service_charge: row.service_charge,
-    total_amount: row.total_amount,
-    currency: row.currency || "INR",
-    subtotal_minor: pricing.toMinor(row.subtotal),
-    tax_total_minor: pricing.toMinor(row.tax_total),
-    service_charge_minor: pricing.toMinor(row.service_charge),
-    total_minor: pricing.toMinor(row.total_amount),
-    // FEA-03: promised-ready ETA derived from KOT batches (never persisted here).
-    promised_ready_at: extras.promised_ready_at ?? row.promised_ready_at ?? null,
-    eta_seconds: extras.eta_seconds ?? row.eta_seconds ?? null,
-    eta_minutes: extras.eta_minutes ?? row.eta_minutes ?? null,
-  };
-}
 
 /**
  * Derive the promised-ready ETA for a guest order from its KOT batches.
@@ -286,39 +258,6 @@ async function deriveEtaForOrder(tenantId, orderId) {
   };
 }
 
-/**
- * @param {object} row
- */
-function mapOrderItem(row) {
-  if (!row) return null;
-  let addons = [];
-  if (row.addons) {
-    try {
-      const parsed = typeof row.addons === "string" ? JSON.parse(row.addons) : row.addons;
-      addons = Array.isArray(parsed) ? parsed : [];
-    } catch (error) {
-      addons = [];
-    }
-  }
-  return {
-    id: Number(row.id),
-    order_id: Number(row.order_id),
-    item_id: row.item_id === null ? null : Number(row.item_id),
-    variant_id: row.variant_id === null ? null : Number(row.variant_id),
-    title: row.item_title,
-    variant_title: row.variant_title,
-    quantity: Number(row.quantity),
-    unit_price: row.unit_price,
-    price: row.price,
-    line_total: row.line_total,
-    tax_amount: row.tax_amount,
-    tax_rate: row.tax_rate,
-    tax_type: row.tax_type,
-    notes: row.notes,
-    status: row.status,
-    addons,
-  };
-}
 
 /**
  * Record a lifecycle event.
@@ -377,17 +316,6 @@ async function getOrderTimeline(tenantId, orderId) {
   }));
 }
 
-/**
- * Derive the current guest facing status from the timeline.
- * @param {object[]} timeline
- */
-function deriveGuestStatus(timeline = []) {
-  let status = "received";
-  for (const entry of timeline) {
-    if (GUEST_STATUSES.includes(entry.status)) status = entry.status;
-  }
-  return status;
-}
 
 /**
  * Phase 4: verify socket-room access for a guest order. A guest socket may
@@ -412,40 +340,6 @@ async function verifyGuestOrderAccess(orderId, sessionToken) {
 /* Takeaway ordering (Phase 2)                                                 */
 /* -------------------------------------------------------------------------- */
 
-/**
- * Validate/normalise a takeaway pickup time.
- *
- * `null` (ASAP) is valid. A provided value must be an ISO-8601 date in the
- * future; anything else is a 400 so the guest never places a pickup order
- * for the past or with a malformed timestamp.
- *
- * @param {*} value ISO-8601 string, Date, or null/undefined
- * @param {Date} [now] injection seam for tests
- * @returns {Date|null}
- */
-function normalizePickupTime(value, now = new Date()) {
-  if (value === null || value === undefined || value === "") return null;
-  let date = null;
-  if (value instanceof Date) {
-    date = value;
-  } else if (typeof value === "string") {
-    // Cheap ISO-8601 shape gate before parsing (Date.parse alone accepts
-    // e.g. "Nov 6 2026"). Requires a leading YYYY-MM-DD.
-    if (!/^\d{4}-\d{2}-\d{2}/.test(value.trim())) {
-      throw AppError.badRequest("INVALID_PICKUP_TIME", "Pickup time must be an ISO-8601 date in the future");
-    }
-    date = new Date(value.trim());
-  } else {
-    throw AppError.badRequest("INVALID_PICKUP_TIME", "Pickup time must be an ISO-8601 date in the future");
-  }
-  if (!date || Number.isNaN(date.getTime())) {
-    throw AppError.badRequest("INVALID_PICKUP_TIME", "Pickup time must be an ISO-8601 date in the future");
-  }
-  if (date.getTime() <= now.getTime()) {
-    throw AppError.badRequest("INVALID_PICKUP_TIME", "Pickup time must be in the future (use null for ASAP)");
-  }
-  return date;
-}
 
 /**
  * Resolve + compute the takeaway packing charge on TOP of repriced totals.
@@ -496,11 +390,18 @@ async function resolveTakeawayPacking(tenantId, priced = {}, gstInclusive = fals
 
 /**
  * Load an order and assert it belongs to the guest session.
+ *
+ * SECURITY (null-token bypass fix): a missing session token must never
+ * pass. The previous check `if (sessionToken && order.session_token && ...)`
+ * let an anonymous caller (no token) read / edit / cancel any order by id.
+ *
  * @param {number} tenantId
  * @param {number} orderId
  * @param {string|null} sessionToken
+ * @param {{staffBypass?:boolean}} [opts] staff-only bypass, used solely
+ *   after an authenticated staff / kitchen transition (setGuestOrderStatus).
  */
-async function loadGuestOrder(tenantId, orderId, sessionToken) {
+async function loadGuestOrder(tenantId, orderId, sessionToken, opts = {}) {
   const order = await queryOne(
     "SELECT * FROM qr_orders WHERE id = ? AND tenant_id = ? LIMIT 1",
     [orderId, tenantId]
@@ -508,7 +409,14 @@ async function loadGuestOrder(tenantId, orderId, sessionToken) {
   if (!order) {
     throw AppError.notFound("ORDER_NOT_FOUND", "Order not found");
   }
-  if (sessionToken && order.session_token && order.session_token !== sessionToken) {
+  if (opts && opts.staffBypass === true) {
+    // Caller is an authenticated staff transition (never a guest request).
+    return order;
+  }
+  if (!sessionToken) {
+    throw AppError.forbidden("ORDER_FORBIDDEN", "This order belongs to a different session");
+  }
+  if (!order.session_token || String(order.session_token) !== String(sessionToken)) {
     throw AppError.forbidden("ORDER_FORBIDDEN", "This order belongs to a different session");
   }
   return order;
@@ -774,9 +682,10 @@ async function placeGuestOrder(tenantId, params = {}) {
  * @param {number} tenantId
  * @param {number} orderId
  * @param {string|null} sessionToken
+ * @param {{staffBypass?:boolean}} [opts] internal staff-only passthrough.
  */
-async function getGuestOrder(tenantId, orderId, sessionToken) {
-  const order = await loadGuestOrder(tenantId, orderId, sessionToken);
+async function getGuestOrder(tenantId, orderId, sessionToken, opts = {}) {
+  const order = await loadGuestOrder(tenantId, orderId, sessionToken, opts);
 
   const itemRows = await query(
     "SELECT * FROM qr_order_items WHERE order_id = ? AND tenant_id = ? ORDER BY id",
@@ -1041,7 +950,9 @@ async function setGuestOrderStatus(tenantId, orderId, status, opts = {}) {
   });
   events.emit("order.status_changed", { tenant_id: tenantId, order_id: orderId, status });
 
-  return getGuestOrder(tenantId, orderId, null);
+  // Staff / kitchen transition: the caller is authenticated staff, not a
+  // guest, so the strict session-token check is bypassed here only.
+  return getGuestOrder(tenantId, orderId, null, { staffBypass: true });
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1264,33 +1175,6 @@ async function restoreHeldOrder(tenantId, heldOrderId, sessionToken) {
 /* Self-order checkout                                                         */
 /* -------------------------------------------------------------------------- */
 
-/**
- * Public projection of a checkout row.
- * @param {object} row
- */
-function mapCheckout(row) {
-  if (!row) return null;
-  const isSandbox = Number(row.is_sandbox) === 1;
-  return {
-    checkout_token: row.checkout_token,
-    status: row.status,
-    payment_status: row.payment_status || PAYMENT_STATUS.INITIATED,
-    settlement_status: row.settlement_status || "pending",
-    is_sandbox: isSandbox,
-    gateway: row.gateway,
-    gateway_payment_id: row.gateway_payment_id,
-    total_amount: row.total_amount,
-    total_minor: pricing.toMinor(row.total_amount),
-    currency: row.currency,
-    order_id: row.order_id === null ? null : Number(row.order_id),
-    invoice_id: row.invoice_id === null ? null : Number(row.invoice_id),
-    failure_reason: row.failure_reason,
-    client_payload: row.client_payload,
-    notice: isSandbox ? SANDBOX_NOTICE : null,
-    created_at: row.created_at,
-    updated_at: row.updated_at,
-  };
-}
 
 /**
  * @param {number} tenantId

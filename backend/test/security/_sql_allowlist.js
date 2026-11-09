@@ -157,6 +157,8 @@ module.exports = {
   "src/services/kot.service.js": [
     "placeholders", // placeholders
     "addonPlaceholders", // placeholders
+    "pairPlaceholders", // placeholders (KOT fire idempotency)
+    "batchPlaceholders", // placeholders (KOT fire idempotency)
     "clauses.join(\" AND \")", // where-clause
     "ticketClauses.join(\" AND \")", // where-clause — literal fragments + ? params (FEA-03 percentiles)
     "fields.join(\", \")", // set-clause
@@ -555,6 +557,9 @@ module.exports = {
   "src/services/schedule.service.js": [
     "setSql", // set-clause
     "where.join(\" AND \")", // where-clause
+  ],
+  "src/services/gst.service.js": [
+    "where", // where-clause — literal date filter fragments with ? placeholders, values bound via dateParams
   ],
   "src/services/shift.service.js": [
     "where.join(\" AND \")", // where-clause

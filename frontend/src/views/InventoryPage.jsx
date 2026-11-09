@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Page from "../components/Page";
-import { IconAlertTriangle, IconBox, IconCarrot, IconCategory2,IconCircleMinus, IconDotsVertical, IconLogs, IconPencil, IconPlus, IconSearch, IconTrash, IconX } from "@tabler/icons-react";
+import { IconAlertTriangle, IconBox, IconCarrot, IconCategory2,IconCircleMinus, IconDotsVertical, IconLogs, IconPencil, IconPlus, IconSearch, IconTrash } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 import { iconStroke } from "../config/config";
 import { addInventoryItem, addInventoryItemStockMovement, deleteInventoryItem, updateInventoryItem, useInventoryItems } from "../controllers/inventory.controller";
@@ -11,6 +11,11 @@ import { useTranslation } from "react-i18next";
 import { useTheme } from "../contexts/ThemeContext";
 import "../i18n/features/inventory";
 import { procurementItemsApi, useInventoryItemsProcurement } from "./features/inventory/api";
+import BulkInventoryDialog from "./features/inventory/BulkInventoryDialog";
+import DeleteInventoryDialog from "./features/inventory/DeleteInventoryDialog";
+import AddInventoryItemDialog from "./features/inventory/AddInventoryItemDialog";
+import UpdateInventoryItemDialog from "./features/inventory/UpdateInventoryItemDialog";
+import AddStockMovementDialog from "./features/inventory/AddStockMovementDialog";
 
 export const UNIT_LABELS = {
   kg: "Kilograms",
@@ -635,291 +640,57 @@ export default function InventoryPage() {
           </tbody>
         </table>)}
       </div>
-      {/* dialog: add stock items */}    
-      <dialog id="modal-add-inventory-item" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
-          <div className='flex justify-between items-center'>
-            <h3 className="font-bold text-lg">{t('inventory.modal_add_title')}</h3>
-            <button className='text-red-500 p-2 rounded-full bg-restro-bg-gray hover:bg-restro-button-hover'  onClick={() => document.getElementById('modal-add-inventory-item').close()}><IconX size={18} stroke={iconStroke}/></button>
-          </div>
-
-          {/* Title */}
-          <div className="mt-4">
-            <label htmlFor="item_title" className="mb-1 block text-gray-500 text-sm">{t('inventory.form_item_name_label')}</label>
-            <input ref={titleRef} type="text"  className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green' placeholder={t('inventory.form_item_name_placeholder')} />
-          </div>
-
-          <div className="mt-4 flex items-end gap-4">
-            <div className="flex-1">
-              <label htmlFor="item_unit" className="mb-1 block text-gray-500 text-sm">{t('inventory.form_item_unit_label')}</label>
-              <select ref={unitRef} className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'>
-                <option value="pc">{t('inventory.form_item_unit_pc')}</option>
-                <option value="kg">{t('inventory.form_item_unit_kg')}</option>
-                <option value="g">{t('inventory.form_item_unit_g')}</option>
-                <option value="l">{t('inventory.form_item_unit_l')}</option>
-                <option value="ml">{t('inventory.form_item_unit_ml')}</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Current Qty and Min Qty */}
-          <div className="mt-4 flex items-center gap-4">
-            <div className="flex-1">
-              <label htmlFor="item_qty" className="mb-1 block text-gray-500 text-sm">{t('inventory.form_item_qty_label')}</label>
-              <input ref={quantityRef} type="number"  className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green' placeholder={t('inventory.form_item_qty_placeholder')} />
-            </div>
-            <div className="flex-1">
-              <label htmlFor="low_stock_qty" className="mb-1 block text-gray-500 text-sm">{t('inventory.form_item_min_qty_label')}</label>
-              <input ref={minQuantityThresholdRef} type="number" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green' placeholder={t('inventory.form_item_min_qty_placeholder')} />
-            </div>
-          </div>
-
-          {/* Actions */}
-          <div className="modal-action w-full">
-            <form method="dialog" className="w-full">
-              <button
-                type="button"
-                onClick={handleAddInventoryItem}
-                className='flex justify-center w-full rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'>{t('inventory.form_save_button')}</button>
-            </form>
-          </div>
-        </div>
-      </dialog>
+      {/* dialog: add stock items */}
+      <AddInventoryItemDialog
+        t={t}
+        titleRef={titleRef}
+        quantityRef={quantityRef}
+        unitRef={unitRef}
+        minQuantityThresholdRef={minQuantityThresholdRef}
+        onConfirm={handleAddInventoryItem}
+      />
 
       {/* dialog: update item */}
-      <dialog id="modal-update-inventory-item" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
-          <div className='flex justify-between items-center'>
-            <h3 className="font-bold text-lg">{t('inventory.modal_update_title')}</h3>
-            <button className='text-red-600 p-2 rounded-full bg-restro-bg-gray hover:bg-restro-button-hover' onClick={() => document.getElementById('modal-update-inventory-item').close()}><IconX size={18} stroke={iconStroke}/></button>
-          </div>
-
-          {/* Title */}
-          <div className="mt-4">
-            <label htmlFor="item_title" className="mb-1 block text-gray-500 text-sm">{t('inventory.form_update_item_name_label')}</label>
-            <input ref={updateTitleRef} type="text" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green' placeholder={t('inventory.form_item_name_placeholder')} />
-          </div>
-
-          <div className="mt-4 flex items-end gap-4">
-            <div className="flex-1">
-              <label htmlFor="item_unit" className="mb-1 block text-gray-500 text-sm">{t('inventory.form_update_unit_label')}</label>
-              <select ref={updateUnitRef} disabled className='disabled:cursor-not-allowed text-sm w-full border rounded-lg px-4 py-2 border-restro-border-green dark:bg-black focus:outline-restro-border-green' >
-                <option value="pc">{t('inventory.form_item_unit_pc')}</option>
-                <option value="kg">{t('inventory.form_item_unit_kg')}</option>
-                <option value="g">{t('inventory.form_item_unit_g')}</option>
-                <option value="l">{t('inventory.form_item_unit_l')}</option>
-                <option value="ml">{t('inventory.form_item_unit_ml')}</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Current Qty and Min Qty */}
-          <div className="mt-4 flex items-center gap-4">
-            <div className="flex-1">
-              <label htmlFor="item_qty" className="mb-1 block text-gray-500 text-sm">{t('inventory.form_update_qty_label')}</label>
-              <input ref={updateQuantityRef} type="number" disabled className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green' placeholder={t('inventory.form_update_qty_placeholder')} />
-            </div>
-            <div className="flex-1">
-              <label htmlFor="low_stock_qty" className="mb-1 block text-gray-500 text-sm">{t('inventory.form_update_min_qty_label')}</label>
-              <input ref={updateMinQuantityThresholdRef} type="number" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green' placeholder={t('inventory.form_update_min_qty_placeholder')} />
-            </div>
-          </div>
-
-          {/* Actions */}
-          <div className="modal-action w-full">
-            <form method="dialog" className="w-full">
-              <button
-                type="button"
-                onClick={() => {
-                  handleUpdateInventoryItem()
-                }}
-                className='flex w-full justify-center rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'>{t('inventory.form_save_button')}</button>
-            </form>
-          </div>
-        </div>
-      </dialog>
-      {/* dialog: update item */}
+      <UpdateInventoryItemDialog
+        t={t}
+        updateTitleRef={updateTitleRef}
+        updateQuantityRef={updateQuantityRef}
+        updateUnitRef={updateUnitRef}
+        updateMinQuantityThresholdRef={updateMinQuantityThresholdRef}
+        onConfirm={handleUpdateInventoryItem}
+      />
 
       {/* dialog: add stock */}
-      <dialog id="modal-add-inventory-stock-movement" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
-          <div className='flex justify-between items-center'>
-            <h3 className="font-bold text-lg">{t('inventory.modal_add_stock_movement_title')}</h3>
-            <button  className='text-red-600 p-2 rounded-full hover:bg-restro-button-hover' onClick={() => document.getElementById('modal-add-inventory-stock-movement').close()}><IconX size={18} stroke={iconStroke}/></button>
-          </div>
-
-          <div className="mt-4">
-            <label htmlFor="movement_type" className="mb-1 block text-gray-500 text-sm">
-              {t('inventory.modal_add_stock_movement_type')}
-            </label>
-            <select
-              ref={addStockMovementTypeRef}
-              name="movement_type"
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
-              defaultValue="IN"
-            >
-              <option value="IN">{t('inventory.movement_type_in')}</option>
-              <option value="OUT">{t('inventory.movement_type_out')}</option>
-              <option value="WASTAGE">{t('inventory.movement_type_wastage')}</option>
-            </select>
-          </div>
-
-          <div className="mt-4">
-            <input type="hidden" ref={addStockMovementItemIdRef} />
-            <label htmlFor="add_quantity" className="mb-1 block text-gray-500 text-sm">{t('inventory.form_add_stock_qty_label')}</label>
-            <input
-              ref={addStockMovementQuantityRef}
-              type="number"
-              name="add_quantity"
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green' 
-              placeholder={t('inventory.form_add_stock_qty_placeholder')}
-            />
-          </div>
-
-          <div className="mt-4">
-            <label htmlFor="add_notes" className="mb-1 block text-gray-500 text-sm">{t('inventory.form_add_stock_notes_label')}</label>
-            <textarea
-              ref={addStockMovementNoteRef}
-              name="add_notes"
-              rows={4}
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green resize-none'
-              placeholder={t('inventory.form_add_stock_notes_placeholder')}
-            />
-          </div>
-
-          <div className="modal-action w-full">
-            <form method="dialog" className="w-full">
-              <button
-                type="button"
-                onClick={handleAddItemStockMovement}
-                className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white w-full border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'
-              >
-                {t('inventory.form_save_button')}
-              </button>
-            </form>
-          </div>
-        </div>
-      </dialog>
-      {/* dialog: add stock */}
+      <AddStockMovementDialog
+        t={t}
+        addStockMovementTypeRef={addStockMovementTypeRef}
+        addStockMovementItemIdRef={addStockMovementItemIdRef}
+        addStockMovementQuantityRef={addStockMovementQuantityRef}
+        addStockMovementNoteRef={addStockMovementNoteRef}
+        onConfirm={handleAddItemStockMovement}
+      />
 
       {/* dialog: delete inventory item */}
-      <dialog id="modal-delete-inventory-item" className="modal">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
-          <h3 className="font-bold text-lg">{t('inventory.modal_delete_title')}</h3>
-          <p className="py-4">
-            {t('inventory.modal_delete_confirm')}
-          </p>
-          <div className="modal-action">
-            <form method="dialog">
-              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>{t('inventory.modal_delete_cancel')}</button>
-              <button
-                onClick={() => {
-                  handleDeleteInventoryItem();
-                }}
-                className="ml-2 rounded-lg btn hover:bg-red-700 bg-red-600 text-white"
-              >
-                {t('inventory.modal_delete_confirm_button')}
-              </button>
-            </form>
-          </div>
-        </div>
-      </dialog>
+      <DeleteInventoryDialog
+        t={t}
+        onConfirm={() => {
+          handleDeleteInventoryItem();
+        }}
+      />
       {/* dialog: delete inventory item */}
 
       {/* dialog: bulk price update / bulk stock adjustment */}
-      <dialog id="modal-bulk-inventory" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
-          <div className='flex justify-between items-center'>
-            <h3 className="font-bold text-lg">
-              {bulkMode === "price" ? tp('items.bulk_price_update') : tp('items.bulk_stock_adjustment')}
-            </h3>
-            <button className='text-red-600 p-2 rounded-full bg-restro-bg-gray hover:bg-restro-button-hover' onClick={() => { setBulkMode(null); setBulkPreview(null); }}>
-              <IconX size={18} stroke={iconStroke} />
-            </button>
-          </div>
-
-          <p className="mt-2 text-sm text-gray-500">{tp('items.preview_ready')}</p>
-
-          <div className="mt-4 max-h-72 overflow-auto">
-            <table className="table table-sm w-full">
-              <thead>
-                <tr>
-                  <th>{tp('purchase_orders.item')}</th>
-                  <th>
-                    {bulkMode === "price" ? tp('items.new_cost_price') : tp('items.new_quantity')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {bulkRows.map((row, index) => (
-                  <tr key={row.id}>
-                    <td>{row.title}</td>
-                    <td>
-                      <input
-                        type="number"
-                        min="0"
-                        step="0.0001"
-                        className='text-sm w-full rounded-lg px-3 py-2 border border-restro-border-green bg-transparent text-restro-text focus:outline-restro-border-green'
-                        value={bulkMode === "price" ? row.cost_price : row.quantity}
-                        onChange={setBulkRow(index, bulkMode === "price" ? "cost_price" : "quantity")}
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {bulkPreview ? (
-            <div className="mt-4 rounded-xl border border-restro-border-green p-3">
-              <p className="mb-2 text-sm font-semibold text-restro-text">{tp('items.preview')}</p>
-              <table className="table table-sm w-full">
-                <thead>
-                  <tr>
-                    <th>{tp('purchase_orders.item')}</th>
-                    <th>{tp('items.current_quantity')}</th>
-                    <th>{tp('items.new_quantity')}</th>
-                    <th>{tp('items.delta')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {bulkPreview.map((row) => (
-                    <tr key={row.id}>
-                      <td>{row.title}</td>
-                      <td>{row.current_quantity}</td>
-                      <td>{row.new_quantity}</td>
-                      <td className={row.delta < 0 ? 'text-red-500' : row.delta > 0 ? 'text-green-600' : ''}>
-                        {row.delta}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : null}
-
-          <div className="modal-action">
-            {bulkMode === "stock" ? (
-              <button
-                type="button"
-                disabled={bulkBusy}
-                onClick={handleBulkPreview}
-                className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'
-              >
-                {tp('items.preview')}
-              </button>
-            ) : null}
-            <button
-              type="button"
-              disabled={bulkBusy}
-              onClick={handleBulkApply}
-              className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'
-            >
-              {tp('items.apply')}
-            </button>
-          </div>
-        </div>
-      </dialog>
+      <BulkInventoryDialog
+        bulkMode={bulkMode}
+        bulkRows={bulkRows}
+        bulkPreview={bulkPreview}
+        bulkBusy={bulkBusy}
+        tp={tp}
+        onRowChange={setBulkRow}
+        onPreview={handleBulkPreview}
+        onApply={handleBulkApply}
+        onClose={() => { setBulkMode(null); setBulkPreview(null); }}
+      />
       {/* dialog: bulk price update / bulk stock adjustment */}
 
 

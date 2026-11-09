@@ -7,6 +7,54 @@ const qrmenuService = require("../services/qrmenu.service");
 const { AppError } = require("../utils/errors");
 
 /**
+ * Pick only the fields a route's `validate()` shape allows. Spreading
+ * `...req.body` let callers override privileged columns (status, courier,
+ * operator-supply/GST, external references) that the validator never saw —
+ * the validator only checks listed fields, it does not strip unknown ones.
+ */
+function pickDeliveryOrderInput(source, allowed) {
+  const out = {};
+  for (const key of allowed) {
+    if (source && source[key] !== undefined) out[key] = source[key];
+  }
+  return out;
+}
+
+/** Staff `POST /orders` shape (delivery.routes.js). */
+const STAFF_DELIVERY_ORDER_FIELDS = [
+  "customer_name",
+  "customer_phone",
+  "latitude",
+  "longitude",
+  "delivery_zone_id",
+  "order_amount",
+  "order_amount_minor",
+  "outlet_id",
+  "channel",
+  "address_line1",
+  "address_line2",
+  "city",
+  "pincode",
+  "notes",
+  "items",
+];
+
+/** Guest `POST /public/orders` shape (delivery.routes.js). */
+const GUEST_DELIVERY_ORDER_FIELDS = [
+  "customer_name",
+  "customer_phone",
+  "latitude",
+  "longitude",
+  "order_amount",
+  "order_amount_minor",
+  "address_line1",
+  "address_line2",
+  "city",
+  "pincode",
+  "notes",
+];
+
+/**
  * Resolve the tenant of a guest facing request.
  *
  * The guest carries the QR code of the store (or the outlet code).
@@ -202,7 +250,7 @@ exports.createOrder = async (req, res) => {
   try {
     const tenantId = req.user.tenant_id;
     const order = await deliveryService.createDeliveryOrder(tenantId, {
-      ...req.body,
+      ...pickDeliveryOrderInput(req.body, STAFF_DELIVERY_ORDER_FIELDS),
       actor: req.user.username,
     });
     return res.status(201).json({ success: true, data: order });
@@ -355,9 +403,12 @@ exports.getPublicOrder = async (req, res) => {
 exports.createPublicOrder = async (req, res) => {
   try {
     const tenantId = await resolveGuestTenant(req);
+    /* the channel is forced: a guest may not re-label their order to an
+       aggregator/first-party channel, nor spoof outlet, courier, operator
+       or external-reference fields */
     const order = await deliveryService.createDeliveryOrder(tenantId, {
-      ...req.body,
-      channel: req.body.channel || "website",
+      ...pickDeliveryOrderInput(req.body, GUEST_DELIVERY_ORDER_FIELDS),
+      channel: "website",
       actor: "guest",
     });
     return res.status(201).json({

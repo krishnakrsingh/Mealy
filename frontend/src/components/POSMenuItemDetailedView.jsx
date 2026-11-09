@@ -42,7 +42,7 @@ const POSMenuItemDetailedView = ({ menuItems, selectedCategory, categories, sear
 
             const baseRecipeItems = menuItem.recipeItems?.filter(
               (r) => r.variant_id === 0 && r.addon_id === 0
-            );
+            ) ?? [];
 
             const isLowStock = baseRecipeItems?.some(
               (r) => parseFloat(r.current_quantity) <= parseFloat(r.min_quantity_threshold)

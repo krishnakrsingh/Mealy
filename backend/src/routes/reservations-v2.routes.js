@@ -8,6 +8,7 @@
  */
 
 const { Router } = require("express");
+const { rateLimit } = require("express-rate-limit");
 const {
   isLoggedIn,
   isAuthenticated,
@@ -45,10 +46,23 @@ const view = authorize([
 const bookingDate = body("booking_date").isISO8601();
 const bookingTime = body("booking_time").isLength({ min: 4, max: 8 });
 
+const baseLimiterOptions = {
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    code: "PUBLIC_RATE_LIMITED",
+    message: "Too many requests, please slow down",
+  },
+};
+const publicReadLimiter = rateLimit({ windowMs: 60 * 1000, max: 120, ...baseLimiterOptions });
+const publicWriteLimiter = rateLimit({ windowMs: 60 * 1000, max: 20, ...baseLimiterOptions });
+
 /* --- public (guest facing) -------------------------------------------------- */
 
 router.post(
   "/v2/public/bookings",
+  publicWriteLimiter,
   validate([
     bookingDate,
     bookingTime,
@@ -62,10 +76,11 @@ router.post(
   controller.createPublicReservation
 );
 
-router.get("/v2/public/slots", controller.listPublicSlots);
-router.get("/v2/public/:token", controller.getPublicReservation);
+router.get("/v2/public/slots", publicReadLimiter, controller.listPublicSlots);
+router.get("/v2/public/:token", publicReadLimiter, controller.getPublicReservation);
 router.post(
   "/v2/public/:token/cancel",
+  publicWriteLimiter,
   validate([optionalString("reason", { max: 255 })]),
   controller.cancelPublicReservation
 );

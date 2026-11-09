@@ -10,269 +10,27 @@
  * tested against an in-memory store without MySQL.
  */
 
-const crypto = require("crypto");
 const { query, queryOne, withTransaction } = require("../db/pool");
 const { AppError } = require("../utils/errors");
 const money = require("../utils/money");
 const audit = require("./audit.service");
 const events = require("./events.service");
-
-/** The membership statuses. */
-const MEMBERSHIP_STATUSES = ["active", "blocked", "opted_out"];
-
-/** The transaction types. */
-const TRANSACTION_TYPES = [
-  "earn",
-  "redeem",
-  "adjust",
-  "expire",
-  "bonus",
-  "referral",
-  "birthday",
-  "refund",
-];
-
-/**
- * Normalise the payload of an `order.paid` event.
- *
- * The event is published by the billing module, which may use different key
- * names depending on the order source, so every known alias is accepted.
- *
- * @param {object} payload
- * @returns {{tenantId:number, invoiceId:number|null, orderId:number|null, phone:string|null, amountMinor:number|null}}
- */
-function normalizePaidOrderPayload(payload = {}) {
-  const tenantId = Number(payload.tenant_id ?? payload.tenantId ?? 0);
-  const invoiceId = payload.invoice_id ?? payload.invoiceId ?? null;
-  const orderId = payload.order_id ?? payload.orderId ?? null;
-  const phone =
-    payload.customer_phone ?? payload.phone ?? payload.customer_id ?? null;
-
-  let amountMinor =
-    payload.amount_minor ?? payload.total_minor ?? payload.paid_amount_minor ?? null;
-
-  if (amountMinor === null || amountMinor === undefined) {
-    const major = payload.amount ?? payload.total ?? payload.paid_amount ?? null;
-    amountMinor = major === null || major === undefined ? null : money.toMinor(major);
-  }
-
-  return {
-    tenantId,
-    invoiceId: invoiceId ? Number(invoiceId) : null,
-    orderId: orderId ? Number(orderId) : null,
-    phone: phone ? String(phone) : null,
-    amountMinor: amountMinor === null || amountMinor === undefined ? null : Number(amountMinor),
-  };
-}
-
-/**
- * The points (or stamps) a paid order earns.
- * @param {object} input
- * @param {string} [input.mode="points"] "points" | "stamps"
- * @param {number} [input.earnRate=1] points per currency unit spent
- * @param {number} [input.earnMultiplier=1] tier multiplier
- * @param {number} [input.amountMinor=0] the amount paid, in minor units
- * @returns {{points:number, stamps:number}}
- */
-function computeEarnPoints({
-  mode = "points",
-  earnRate = 1,
-  earnMultiplier = 1,
-  amountMinor = 0,
-} = {}) {
-  const minor = Math.max(0, Number(amountMinor || 0));
-  if (minor <= 0) return { points: 0, stamps: 0 };
-
-  if (String(mode).toLowerCase() === "stamps") {
-    // One stamp per paid bill.
-    return { points: 0, stamps: 1 };
-  }
-
-  const major = money.toMajor(minor);
-  const rate = Number(earnRate || 0);
-  const multiplier = Number(earnMultiplier || 1);
-  const points = Math.floor(major * rate * multiplier);
-
-  return { points: Math.max(0, points), stamps: 0 };
-}
-
-/**
- * The money a number of points is worth, in minor units.
- * @param {{points:number, redeemRate?:number, minRedemptionPoints?:number}} input
- * @returns {{allowed:boolean, amountMinor:number, reason?:string}}
- */
-function computeRedeemValue({
-  points = 0,
-  redeemRate = 1,
-  minRedemptionPoints = 0,
-} = {}) {
-  const available = Math.max(0, Number(points || 0));
-  const minimum = Math.max(0, Number(minRedemptionPoints || 0));
-
-  if (available <= 0) {
-    return { allowed: false, amountMinor: 0, reason: "NO_POINTS" };
-  }
-  if (minimum > 0 && available < minimum) {
-    return {
-      allowed: false,
-      amountMinor: 0,
-      reason: "BELOW_MINIMUM_REDEMPTION",
-      minimum,
-    };
-  }
-
-  const rate = Number(redeemRate || 0);
-  const amountMinor = Math.round(available * rate * money.minorUnits("INR"));
-
-  return { allowed: true, amountMinor: Math.max(0, amountMinor) };
-}
-
-/**
- * The tier a member belongs to, based on the lifetime points.
- * @param {Array<{min_lifetime_points:number, id:number, name:string}>} tiers
- * @param {number} lifetimePoints
- * @returns {object|null}
- */
-function resolveTier(tiers = [], lifetimePoints = 0) {
-  const points = Number(lifetimePoints || 0);
-  if (!Array.isArray(tiers) || !tiers.length) return null;
-
-  return (
-    tiers
-      .slice()
-      .sort((a, b) => Number(a.min_lifetime_points || 0) - Number(b.min_lifetime_points || 0))
-      .filter((tier) => points >= Number(tier.min_lifetime_points || 0))
-      .pop() || null
-  );
-}
-
-/**
- * A referral code.
- * @returns {string}
- */
-function generateReferralCode() {
-  return crypto.randomBytes(4).toString("hex").toUpperCase();
-}
-
-/**
- * A card token used to identify a member without a phone number.
- * @returns {string}
- */
-function generateCardToken() {
-  return `lc_${crypto.randomBytes(12).toString("hex")}`;
-}
+const {
+  MEMBERSHIP_STATUSES,
+  TRANSACTION_TYPES,
+  normalizePaidOrderPayload,
+  computeEarnPoints,
+  computeRedeemValue,
+  resolveTier,
+  generateReferralCode,
+  generateCardToken,
+  createFeedbackLoyaltyJoiner,
+} = require("./loyalty/pure");
+const { createLoyaltyEngine } = require("./loyalty/engine");
 
 /* -------------------------------------------------------------------------- */
-/* Engine — the earn / redeem logic over a pluggable store                    */
+/* Engine — re-exported from ./loyalty/engine (pure store orchestration)      */
 /* -------------------------------------------------------------------------- */
-
-/**
- * Build the loyalty engine over a store.
- *
- * Store contract:
- *   findMembership(tenantId, phone)          -> membership|null
- *   getProgram(tenantId)                     -> programme|null
- *   listTiers(tenantId, programId)           -> tiers[]
- *   hasTransaction(tenantId, idempotencyKey) -> boolean
- *   insertTransaction(entry)                 -> { id }
- *   updateMembership(tenantId, membershipId, patch) -> void
- *
- * @param {{store:object}} options
- */
-function createLoyaltyEngine({ store }) {
-  if (!store) throw new Error("createLoyaltyEngine requires a store");
-
-  /**
-   * Earn the points of a paid order. Idempotent per invoice.
-   * @param {object} payload the `order.paid` payload
-   * @returns {Promise<object>} what happened
-   */
-  async function earnOnPaidOrder(payload = {}) {
-    const order = normalizePaidOrderPayload(payload);
-    if (!order.tenantId) return { skipped: "NO_TENANT" };
-    if (!order.phone) return { skipped: "NO_CUSTOMER" };
-    if (!order.amountMinor) return { skipped: "NO_AMOUNT" };
-
-    const reference = order.invoiceId || order.orderId;
-    if (!reference) return { skipped: "NO_REFERENCE" };
-
-    const idempotencyKey = `earn:${order.invoiceId ? `invoice:${order.invoiceId}` : `order:${order.orderId}`}`;
-
-    if (await store.hasTransaction(order.tenantId, idempotencyKey)) {
-      return { skipped: "ALREADY_EARNED", idempotencyKey };
-    }
-
-    const membership = await store.findMembership(order.tenantId, order.phone);
-    if (!membership) return { skipped: "NO_MEMBERSHIP" };
-    if (String(membership.status || "active") !== "active") {
-      return { skipped: "MEMBERSHIP_INACTIVE" };
-    }
-
-    const program = await store.getProgram(order.tenantId);
-    if (!program || Number(program.is_active ?? 1) !== 1) {
-      return { skipped: "NO_PROGRAM" };
-    }
-
-    const tiers = await store.listTiers(order.tenantId, program.id);
-    const lifetimePoints = Number(membership.lifetime_points || 0);
-    const tier = resolveTier(tiers, lifetimePoints);
-
-    const { points, stamps } = computeEarnPoints({
-      mode: program.mode,
-      earnRate: Number(program.earn_rate || 0),
-      earnMultiplier: tier ? Number(tier.earn_multiplier || 1) : 1,
-      amountMinor: order.amountMinor,
-    });
-
-    if (points <= 0 && stamps <= 0) return { skipped: "NOTHING_TO_EARN" };
-
-    const balanceAfter = Number(membership.points_balance || 0) + points;
-    const stampsAfter = Number(membership.stamps_balance || 0) + stamps;
-    const lifetimeAfter = lifetimePoints + points;
-
-    let inserted;
-    try {
-      inserted = await store.insertTransaction({
-        tenantId: order.tenantId,
-        membershipId: Number(membership.id),
-        type: "earn",
-        points,
-        stamps,
-        amount: money.toMajor(order.amountMinor),
-        orderId: order.orderId,
-        invoiceId: order.invoiceId,
-        description: `Earned on order ${reference}`,
-        idempotencyKey,
-        balanceAfter,
-      });
-    } catch (error) {
-      // The unique idempotency key caught a concurrent duplicate.
-      if (error && (error.code === "ER_DUP_ENTRY" || error.errno === 1062)) {
-        return { skipped: "ALREADY_EARNED", idempotencyKey };
-      }
-      throw error;
-    }
-
-    await store.updateMembership(order.tenantId, Number(membership.id), {
-      points_balance: balanceAfter,
-      stamps_balance: stampsAfter,
-      lifetime_points: lifetimeAfter,
-      loyalty_tier_id: tier ? Number(tier.id) : membership.loyalty_tier_id ?? null,
-    });
-
-    return {
-      earned: true,
-      points,
-      stamps,
-      membership_id: Number(membership.id),
-      tier_id: tier ? Number(tier.id) : null,
-      idempotencyKey,
-      transaction_id: inserted?.id ?? null,
-    };
-  }
-
-  return { earnOnPaidOrder };
-}
 
 /* -------------------------------------------------------------------------- */
 /* Default store (MySQL)                                                       */
@@ -1103,64 +861,6 @@ registerLoyaltySubscriber();
 /* -------------------------------------------------------------------------- */
 /* FEA-06: feedback -> auto-join loyalty + earn backfill                      */
 /* -------------------------------------------------------------------------- */
-
-/**
- * Pure orchestration for the guest loop: on guest feedback save, auto-join
- * loyalty (reuse the public join path) and backfill earn for the just-paid
- * order when membership was missing (the `NO_MEMBERSHIP` skip).
- * @param {{find:Function, join:Function, earn:Function}} deps
- * @returns {(feedback:object) => Promise<object>}
- */
-function createFeedbackLoyaltyJoiner(deps) {
-  if (!deps || typeof deps.find !== "function") throw new Error("createFeedbackLoyaltyJoiner requires { find, join, earn }");
-  return async function handleFeedbackJoin(feedback = {}) {
-    const tenantId = Number(feedback.tenant_id ?? feedback.tenantId ?? 0);
-    const phone = feedback.phone ? String(feedback.phone).trim() : null;
-    if (!tenantId || !phone) return { skipped: "NO_TENANT_OR_PHONE" };
-
-    let membership = null;
-    try {
-      membership = await deps.find(tenantId, phone);
-    } catch (e) {
-      membership = null;
-    }
-    let joined = false;
-    if (!membership) {
-      try {
-        membership = await deps.join(tenantId, { phone, name: feedback.name || null, email: feedback.email || null });
-        joined = true;
-      } catch (error) {
-        if (error && error.code === "ALREADY_A_MEMBER") {
-          membership = await deps.find(tenantId, phone).catch(() => null);
-        } else if (error && error.code === "NO_LOYALTY_PROGRAM") {
-          return { skipped: "NO_LOYALTY_PROGRAM", joined: false };
-        } else {
-          throw error;
-        }
-      }
-    }
-
-    const orderId = feedback.order_id ?? feedback.orderId ?? null;
-    const invoiceId = feedback.invoice_id ?? feedback.invoiceId ?? null;
-    const hasAmount = feedback.amount_minor !== undefined || feedback.amount !== undefined || feedback.total !== undefined;
-    let earn = { skipped: "NO_ORDER" };
-    if (orderId || invoiceId) {
-      if (hasAmount) {
-        earn = await deps.earn({
-          tenant_id: tenantId,
-          phone,
-          order_id: orderId ? Number(orderId) : null,
-          invoice_id: invoiceId ? Number(invoiceId) : null,
-          amount_minor: feedback.amount_minor ?? feedback.amount ?? feedback.total ?? null,
-        });
-      } else {
-        // Amount unknown — the earn engine needs it; surface the gap honestly.
-        earn = { skipped: "NO_AMOUNT" };
-      }
-    }
-    return { joined, membership_id: membership ? Number(membership.id) : null, earn };
-  };
-}
 
 /**
  * DB-backed auto-join on guest feedback save.

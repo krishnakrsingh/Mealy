@@ -42,7 +42,9 @@ async function findOutletByDisplayToken(token) {
 }
 
 /**
- * The outlet for a board request — by display token, or (staff screens) by id.
+ * The outlet for a board request — always by public display token. A bare
+ * `outletId` (without the token) is NOT accepted: the token is the access
+ * key, and staff screens must use the authenticated board path instead.
  * @param {{outletId?:number, token?:string}} ref
  */
 async function requireOutletForBoard(ref = {}) {
@@ -56,12 +58,7 @@ async function requireOutletForBoard(ref = {}) {
     }
     return outlet;
   }
-  if (ref.outletId) {
-    const outlet = await displayService.findOutlet(Number(ref.outletId));
-    if (!outlet) throw AppError.notFound("OUTLET_NOT_FOUND", "Outlet not found");
-    return outlet;
-  }
-  throw AppError.badRequest("BOARD_ACCESS_REQUIRED", "A board token or an outlet id is required");
+  throw AppError.badRequest("BOARD_ACCESS_REQUIRED", "A board token is required");
 }
 
 /* -------------------------------------------------------------------------- */
@@ -182,7 +179,7 @@ async function listOpenCounterOrders(tenantId, outletId) {
 /**
  * The whole board of an outlet.
  *
- * @param {{outletId?:number, token?:string}} ref how the board is addressed
+ * @param {{outletId?:number, token?:string}} ref how the board is addressed (token required)
  * @param {{now?:Date}} [options]
  */
 async function getTokenBoard(ref = {}, options = {}) {

@@ -29,6 +29,8 @@ export function PosDialogsCheckout({
     btnSendToKitchen,
     btnPayAndSendToKitchen,
     btnPrintTokenOnly,
+    isSendingToKitchen,
+    isCheckingOut,
     btnClearQROrders,
     btnSelectQROrder,
     btnCancelQROrder,
@@ -157,7 +159,7 @@ export function PosDialogsCheckout({
           <div className="modal-action">
             <form method="dialog" className="w-full">
               {/* if there is a button in form, it will close the modal */}
-              <button onClick={btnSendToKitchen} className='w-full rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'>{t('pos.send_to_kitchen')}</button>
+              <button onClick={btnSendToKitchen} disabled={isSendingToKitchen} className='w-full rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover disabled:opacity-50'>{t('pos.send_to_kitchen')}</button>
             </form>
           </div>
         </div>
@@ -222,7 +224,7 @@ export function PosDialogsCheckout({
           <div className="modal-action flex items-center justify-center w-full">
             
             {/* if there is a button in form, it will close the modal */}
-            <button onClick={()=>{btnPayAndSendToKitchen();}} data-testid="pos-confirm-payment" className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white w-full fborder border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'>{t('pos.collect_payment_send_to_kitchen')}</button>
+            <button onClick={()=>{btnPayAndSendToKitchen();}} disabled={isCheckingOut} data-testid="pos-confirm-payment" className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white w-full fborder border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover disabled:opacity-50'>{t('pos.collect_payment_send_to_kitchen')}</button>
             
           </div>
         </div>

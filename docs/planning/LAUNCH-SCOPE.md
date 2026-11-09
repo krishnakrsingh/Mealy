@@ -4,6 +4,8 @@
 
 **ICP:** independent, single-store full-service restaurant in India that lives on the POS: dine-in tables, order to kitchen (KOT), GST invoice, daily report. No franchise play, no marketplace, no kiosk, no HR, no loyalty — yet.
 
+**Current default:** `LAUNCH_FEATURES=all` is now default; spine-only via `LAUNCH_FEATURES=none` (see `FEATURES.md` at the repo root).
+
 ## In the launch product (always mounted)
 
 | Area | Routes |

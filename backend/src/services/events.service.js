@@ -1,5 +1,5 @@
 /**
- * In-process event bus.
+ * In-process event bus (with optional Redis bridge for multi-instance).
  *
  * Modules publish domain events (order.paid, kot.created, stock.low ...) and other
  * modules subscribe. This decouples kitchen / printing / notifications / accounting /
@@ -10,9 +10,20 @@
  *   Payload:     plain JSON-serialisable object
  *
  * Handlers are isolated: a throwing handler is logged and never breaks the publisher.
+ *
+ * MULTI-INSTANCE (REDIS_URL, optional):
+ * When `REDIS_URL` is set, the bus also bridges through Redis pub/sub so an event
+ * emitted on one instance reaches handlers on the other. The `on`/`emit`/`describe`
+ * contract does not change. Local dispatch stays the single point (`runHandlers`);
+ * Redis delivery is re-emitted locally and never re-published (loop-safe via
+ * per-instance origin id). When `REDIS_URL` is unset, or the `redis` package is
+ * missing/unreachable, the bus is purely in-memory (single-process): a warning is
+ * logged once and no Redis code throws. See `backend/.env.example` for the
+ * compose snippet.
  */
 
 const { EventEmitter } = require("events");
+const { randomUUID } = require("crypto");
 
 const emitter = new EventEmitter();
 emitter.setMaxListeners(200);
@@ -21,9 +32,211 @@ const logger = console;
 
 /** Registered handler metadata, for diagnostics and tests. */
 const registry = new Map();
+/** Events that already have their single dispatch listener on the emitter. */
+const listeningEvents = new Set();
+
+/* --- Redis bridge state (lazy, optional, never throws) ------------------- */
+
+const instanceId = randomUUID();
+let transport = null; // { publish(channel, msg), subscribe(channel), setMessageHandler(fn), close(), mode }
+let transportMode = "memory"; // "memory" | "redis" | "memory-fallback" | "fake-redis" (tests)
+let initAttempted = false;
+let initPromise = null;
+let warnedNoRedis = false;
+const subscribedChannels = new Set();
+const pendingPublishes = []; // [{ channel, message }] emitted before transport ready
+
+function redisUrl() {
+  return (process.env.REDIS_URL || "").trim();
+}
+
+function channelFor(event) {
+  return `events:${event}`;
+}
+
+function withTimeout(promise, ms, label) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`${label || "operation"} timed out after ${ms}ms`)), ms);
+    Promise.resolve(promise).then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      }
+    );
+  });
+}
+
+/**
+ * Dispatch a payload that arrived over Redis into the local emitter.
+ * Messages published by this instance are ignored (already dispatched in `emit`).
+ * @param {string} channel
+ * @param {string} messageString JSON envelope { v, origin, event, payload }
+ */
+function handleIncomingMessage(channel, messageString) {
+  let envelope;
+  try {
+    envelope = JSON.parse(messageString);
+  } catch {
+    logger.warn?.(`[events] ignoring malformed Redis message on "${channel}"`);
+    return;
+  }
+  if (!envelope || typeof envelope !== "object" || !envelope.event) return;
+  if (envelope.origin === instanceId) return; // self: already dispatched locally
+  try {
+    emitter.emit(envelope.event, envelope.payload ?? {});
+  } catch (error) {
+    logger.error?.(`[events] redis dispatch failed for "${envelope.event}":`, error.message);
+  }
+}
+
+/**
+ * Lazily create the Redis pub/sub transport. Never throws: on any failure the
+ * bus stays in-memory and `ensureTransport()` resolves to null.
+ * @returns {Promise<object|null>}
+ */
+function ensureTransport() {
+  if (transport) return Promise.resolve(transport);
+  if (initAttempted) return Promise.resolve(null);
+  const url = redisUrl();
+  if (!url) {
+    if (!warnedNoRedis) {
+      warnedNoRedis = true;
+      logger.warn?.("[events] REDIS_URL not set; using in-memory event bus (single-process).");
+    }
+    transportMode = "memory";
+    return Promise.resolve(null);
+  }
+  initAttempted = true;
+  initPromise = (async () => {
+    let pub;
+    let sub;
+    try {
+      const { createClient } = require("redis");
+      pub = createClient({ url });
+      sub = pub.duplicate ? pub.duplicate() : createClient({ url });
+      pub.on("error", (error) => logger.warn?.(`[events] redis pub error: ${error.message}`));
+      sub.on("error", (error) => logger.warn?.(`[events] redis sub error: ${error.message}`));
+      await withTimeout(Promise.all([pub.connect(), sub.connect()]), 5000, "redis connect");
+      const realTransport = {
+        mode: "redis",
+        async publish(channel, message) {
+          await pub.publish(channel, message);
+        },
+        async subscribe(channel) {
+          await sub.subscribe(channel);
+        },
+        setMessageHandler(handler) {
+          sub.on("message", (channel, message) => handler(channel, message));
+        },
+        async close() {
+          try {
+            await pub.quit();
+          } catch {}
+          try {
+            await sub.quit();
+          } catch {}
+        },
+      };
+      transport = realTransport;
+      transportMode = "redis";
+      logger.log?.("[events] Redis pub/sub bridge enabled (multi-instance events).");
+      realTransport.setMessageHandler(handleIncomingMessage);
+      for (const channel of subscribedChannels) {
+        try {
+          await realTransport.subscribe(channel);
+        } catch (error) {
+          logger.warn?.(`[events] redis subscribe failed for "${channel}": ${error.message}`);
+        }
+      }
+      // Flush events emitted before the bridge was ready.
+      while (pendingPublishes.length) {
+        const pending = pendingPublishes.shift();
+        try {
+          await realTransport.publish(pending.channel, pending.message);
+        } catch (error) {
+          logger.warn?.(`[events] redis publish failed for "${pending.channel}": ${error.message}`);
+        }
+      }
+      return realTransport;
+    } catch (error) {
+      logger.warn?.(`[events] Redis bridge unavailable (${error.message}); falling back to in-memory bus.`);
+      transportMode = "memory-fallback";
+      try {
+        await pub?.quit?.();
+      } catch {}
+      try {
+        await sub?.quit?.();
+      } catch {}
+      const queued = pendingPublishes.splice(0, pendingPublishes.length);
+      void queued;
+      return null;
+    }
+  })();
+  return initPromise;
+}
+
+function publishEvent(event, payload) {
+  const channel = channelFor(event);
+  const envelope = JSON.stringify({ v: 1, origin: instanceId, event, payload });
+  if (transport) {
+    try {
+      const result = transport.publish(channel, envelope);
+      if (result && typeof result.catch === "function") {
+        result.catch((error) =>
+          logger.warn?.(`[events] redis publish failed for "${channel}": ${error.message}`)
+        );
+      }
+    } catch (error) {
+      logger.warn?.(`[events] redis publish failed for "${channel}": ${error.message}`);
+    }
+    return;
+  }
+  if (!redisUrl()) return; // memory-only: nothing to publish
+  pendingPublishes.push({ channel, message: envelope });
+  void ensureTransport();
+}
+
+function subscribeChannel(event) {
+  const channel = channelFor(event);
+  if (subscribedChannels.has(channel)) {
+    // Still ensure the transport exists in case Redis is configured.
+    void ensureTransport();
+    return;
+  }
+  subscribedChannels.add(channel);
+  if (transport) {
+    try {
+      const result = transport.subscribe(channel);
+      if (result && typeof result.catch === "function") {
+        result.catch((error) =>
+          logger.warn?.(`[events] redis subscribe failed for "${channel}": ${error.message}`)
+        );
+      }
+    } catch (error) {
+      logger.warn?.(`[events] redis subscribe failed for "${channel}": ${error.message}`);
+    }
+    return;
+  }
+  if (!redisUrl()) return;
+  void ensureTransport().then(async (t) => {
+    if (!t) return;
+    try {
+      await t.subscribe(channel);
+    } catch (error) {
+      logger.warn?.(`[events] redis subscribe failed for "${channel}": ${error.message}`);
+    }
+  });
+}
 
 /**
  * Subscribe to an event.
+ * Redis seam: a future multi-instance bridge would register this handler here
+ * AND publish/subscribe the same `event` name on Redis, so `emit` stays the
+ * single publish point and `runHandlers` the single local dispatch point.
  * @param {string} event
  * @param {Function} handler
  * @param {object} [opts]
@@ -38,7 +251,15 @@ function on(event, handler, opts = {}) {
   list.push(entry);
   list.sort((a, b) => a.priority - b.priority);
   registry.set(event, list);
-  emitter.on(event, (payload) => runHandlers(event, payload));
+  /* One emitter listener per event: `runHandlers` already iterates every
+   * handler, so a listener per handler would dispatch each handler N times.
+   * (The original code did this; fixing it keeps the API identical while
+   * making each handler fire exactly once per emit.) */
+  if (!listeningEvents.has(event)) {
+    listeningEvents.add(event);
+    emitter.on(event, (payload) => runHandlers(event, payload));
+  }
+  subscribeChannel(event);
 
   return function unsubscribe() {
     const current = registry.get(event) || [];
@@ -68,6 +289,9 @@ async function runHandlers(event, payload) {
 
 /**
  * Publish an event. Handlers run asynchronously; failures never reject the publisher.
+ * Redis seam: in the multi-instance future this also PUBLISHes to Redis (same
+ * event name, same JSON payload) and each instance SUBSCRIBEs and re-emits
+ * locally; the payload contract does not change. No Redis code lives here today.
  * @param {string} event
  * @param {object} payload
  */
@@ -76,6 +300,11 @@ function emit(event, payload = {}) {
     emitter.emit(event, payload);
   } catch (error) {
     logger.error?.(`[events] emit failed for "${event}":`, error.message);
+  }
+  try {
+    publishEvent(event, payload);
+  } catch (error) {
+    logger.warn?.(`[events] publish failed for "${event}": ${error.message}`);
   }
 }
 
@@ -94,6 +323,59 @@ function describe() {
 function reset() {
   registry.clear();
   emitter.removeAllListeners();
+  listeningEvents.clear();
+  subscribedChannels.clear();
+  pendingPublishes.length = 0;
 }
 
-module.exports = { on, once, emit, describe, reset };
+/* --- Test hooks (not part of the public contract; used by test/ops) ------- */
+
+/** Inject a transport double (e.g. in-memory pub/sub) without real Redis. */
+function _setTransportForTests(transportDouble) {
+  transport = transportDouble;
+  transportMode = transportDouble?.mode || "fake-redis";
+  initAttempted = true;
+  initPromise = Promise.resolve(transportDouble);
+  if (transportDouble && typeof transportDouble.setMessageHandler === "function") {
+    transportDouble.setMessageHandler(handleIncomingMessage);
+  }
+  // Subscribe to everything registered so far.
+  for (const channel of subscribedChannels) {
+    try {
+      const result = transportDouble?.subscribe(channel);
+      if (result && typeof result.catch === "function") result.catch(() => {});
+    } catch {}
+  }
+}
+
+/** Clear the injected/real transport (falls back to in-memory until next use). */
+function _clearTransportForTests() {
+  transport = null;
+  transportMode = "memory";
+  initAttempted = false;
+  initPromise = null;
+  subscribedChannels.clear();
+  pendingPublishes.length = 0;
+}
+
+/** Current transport mode for diagnostics/tests. */
+function _getTransportMode() {
+  return transport ? transportMode : redisUrl() ? transportMode : "memory";
+}
+
+/** This instance's origin id, for dedup tests. */
+function _getInstanceId() {
+  return instanceId;
+}
+
+module.exports = {
+  on,
+  once,
+  emit,
+  describe,
+  reset,
+  _setTransportForTests,
+  _clearTransportForTests,
+  _getTransportMode,
+  _getInstanceId,
+};

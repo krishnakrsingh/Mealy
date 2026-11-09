@@ -8,6 +8,42 @@
  * the database, the auth middleware and the JSON serialiser in one request.
  * Credentials come from --username/--password or STUB_USERNAME/STUB_PASSWORD.
  * Pass --no-login for a public endpoint such as /health.
+ *
+ * CI (see .github/workflows/ci.yml, "POS load smoke"): the gate runs against
+ * the in-memory stub server (scripts/dev-stub-server.js) with
+ * --duration 5 --concurrency 5 --p95-ms 2500 --max-error-rate 0.02. That 2500ms
+ * ceiling is a stub-smoke budget only: it proves the app boots and answers
+ * under a light concurrent load, nothing more. Do not tighten it without
+ * re-baselining, or the stub gate goes flaky.
+ *
+ * Real-MySQL load plan (manual / staging, not CI):
+ *   1. Point at a real MySQL instance (migrations applied, production-like
+ *      menu + station data seeded). The stub hides query cost, index misses
+ *      and pool contention, so stub numbers never predict real latency.
+ *   2. Warm up first (a few dozen requests), then measure:
+ *        node scripts/load-test.js --duration 30 --concurrency 25 \
+ *          --p95-ms 500 --max-error-rate 0.01
+ *      500ms is a deliberate headroom gate for GET /api/v1/pos/init under
+ *      real MySQL: the product budget in ops.service.js (PERF_BUDGETS) allows
+ *      1000ms for pos/init and 500ms for checkout / create-order-and-invoice.
+ *      The stricter 500ms line leaves room for slow queries before the
+ *      customer-facing budget is breached. Run the same shape against
+ *      /api/v1/pos/checkout and the KDS board (/api/v1/kot) as separate
+ *      invocations with the same budget unless baselined otherwise.
+ *   3. Watch the pool while loading: connection-pool exhaustion and p99
+ *      spread matter more than the mean. The harness spoofs a distinct
+ *      X-Forwarded-For per virtual user so the per-IP rate limiter does not
+ *      turn the run into a 429 benchmark; on a real deployment that also
+ *      means limiter behaviour is NOT exercised here (use --no-spoof-ip to
+ *      measure it deliberately).
+ *   4. Limits to know: plain http only (no TLS), one endpoint per run,
+ *      signed in once and shared across workers (per-user auth cost is not
+ *      modelled), closed-loop (workers loop as fast as the server answers).
+ *      It is a smoke/ceiling tool, not a capacity model. For a full profile
+ *      use a mixed-workload tool (k6 / autocannon) against the same budgets.
+ *      Keep the script default (--p95-ms 0 = advisory, no failure) so local
+ *      stub runs stay green; the budget is always passed explicitly by the
+ *      caller that enforces it.
  */
 
 "use strict";

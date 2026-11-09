@@ -22,6 +22,7 @@ const nodemailer = require("nodemailer");
 const { query } = require("../db/pool");
 const emailTemplates = require("./email_template.service");
 const emailSettings = require("./tenant_email_settings.service");
+const { assertSafeSmtpHost } = require("../utils/urlSafety");
 
 /** The statuses of `notification_logs.status`. */
 const STATUS = Object.freeze({
@@ -166,6 +167,13 @@ async function sendEmail(tenantId, payload = {}) {
   }
 
   try {
+    // Tenant-controlled SMTP host — refuse private/internal addresses
+    // (SSRF via nodemailer). A blocked host fails the send with a truthful
+    // "failed" status; the port is the tenant's SMTP port (host guard only).
+    // NOTE: notification_channel.service.js has its own SMTP path outside
+    // this agent's ownership and was not changed here.
+    await assertSafeSmtpHost(smtp.host);
+
     const transporter = nodemailer.createTransport({
       host: smtp.host,
       port: smtp.port,

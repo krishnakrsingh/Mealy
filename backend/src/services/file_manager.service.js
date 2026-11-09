@@ -228,6 +228,116 @@ async function nextVersion(tenantId, folder, name) {
 /* -------------------------------------------------------------------------- */
 
 /**
+ * Magic-byte signatures for the types the platform renders or executes.
+ * The declared (client supplied) MIME is never trusted on its own: an
+ * attacker can label HTML/JS as `image/png` and get it served inline
+ * (XSS) or stored as a "PDF" that is really HTML. Sniffing the leading
+ * bytes lets the service reject a mismatch before it is stored.
+ *
+ * @param {Buffer} buffer
+ * @returns {string|null} the MIME matching the signature, or null
+ */
+function sniffMime(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 12) return null;
+  /* PNG: 89 50 4E 47 0D 0A 1A 0A */
+  if (
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47 &&
+    buffer[4] === 0x0d &&
+    buffer[5] === 0x0a &&
+    buffer[6] === 0x1a &&
+    buffer[7] === 0x0a
+  ) {
+    return "image/png";
+  }
+  /* JPEG: FF D8 FF */
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return "image/jpeg";
+  }
+  /* GIF: GIF87a / GIF89a */
+  if (
+    buffer[0] === 0x47 && // G
+    buffer[1] === 0x49 && // I
+    buffer[2] === 0x46 && // F
+    buffer[3] === 0x38 && // 8
+    (buffer[4] === 0x37 || buffer[4] === 0x39) && // 7|9
+    buffer[5] === 0x61 // a
+  ) {
+    return "image/gif";
+  }
+  /* WebP: RIFF....WEBP */
+  if (
+    buffer[0] === 0x52 && // R
+    buffer[1] === 0x49 && // I
+    buffer[2] === 0x46 && // F
+    buffer[3] === 0x46 && // F
+    buffer[8] === 0x57 && // W
+    buffer[9] === 0x45 && // E
+    buffer[10] === 0x42 && // B
+    buffer[11] === 0x50 // P
+  ) {
+    return "image/webp";
+  }
+  /* PDF: %PDF- */
+  if (
+    buffer[0] === 0x25 && // %
+    buffer[1] === 0x50 && // P
+    buffer[2] === 0x44 && // D
+    buffer[3] === 0x46 && // F
+    buffer[4] === 0x2d // -
+  ) {
+    return "application/pdf";
+  }
+  return null;
+}
+
+/**
+ * Normalise a declared MIME for comparison (strip params, lowercase).
+ * @param {string} mime
+ * @returns {string}
+ */
+function normalizeMime(mime) {
+  return String(mime || "").split(";")[0].trim().toLowerCase();
+}
+
+/**
+ * MIME aliases that are equivalent for the sniff check (`image/jpg` is
+ * not a registered type but clients send it for JPEG bytes).
+ */
+const MIME_ALIASES = {
+  "image/jpg": "image/jpeg",
+};
+
+function canonicalMime(mime) {
+  const normalized = normalizeMime(mime);
+  return MIME_ALIASES[normalized] || normalized;
+}
+
+/**
+ * Throw when the declared MIME disagrees with the magic bytes. Unknown
+ * signatures are allowed through (plain text and other document types
+ * have no stable magic), but a KNOWN signature that contradicts the
+ * declaration is rejected — that mismatch is the spoofing vector.
+ *
+ * @param {Buffer} buffer
+ * @param {string} declaredMime
+ */
+function assertMimeMatchesSniff(buffer, declaredMime) {
+  const sniffed = sniffMime(buffer);
+  if (!sniffed) return;
+  const declared = canonicalMime(declaredMime);
+  if (!declared || declared === "application/octet-stream") return;
+  if (declared !== sniffed) {
+    throw AppError.badRequest(
+      "MIME_MISMATCH",
+      `The file content is ${sniffed} but was declared as ${declared}.`
+    );
+  }
+}
+
+/**
  * Store an uploaded file.
  *
  * @param {{tenantId: number, folder?: string, name: string, mime?: string, buffer: Buffer, uploadedBy?: string, tags?: string[]}} input
@@ -244,6 +354,7 @@ async function uploadFile(input) {
   if (buffer.length > MAX_UPLOAD_BYTES) {
     throw AppError.badRequest("FILE_TOO_LARGE", "The file is larger than the 25 MB limit.");
   }
+  assertMimeMatchesSniff(buffer, input.mime || "application/octet-stream");
 
   const storageKey = buildStorageKey(input.tenantId, folder, name);
   await writeStoredFile(storageKey, buffer);
@@ -760,4 +871,7 @@ module.exports = {
   storageRoot,
   uploadFile,
   bulkAction,
+  sniffMime,
+  normalizeMime,
+  assertMimeMatchesSniff,
 };

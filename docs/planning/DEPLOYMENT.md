@@ -55,6 +55,8 @@ is only for a MySQL confined to this host and its network.
 If the API runs outside Docker, the same values go in
 `backend/.env` (see `backend/.env.example`).
 
+**Feature scope:** `LAUNCH_FEATURES=all` is now default; spine-only via `LAUNCH_FEATURES=none` (see `FEATURES.md` at the repo root).
+
 ## 3. Check before starting
 
 ```bash
@@ -227,3 +229,167 @@ missing table that predates the oldest retained binlog.
 The preflight, the boot check and the CI regression test
 (`test/security/deployment_secrets.test.js`) all use the same rule, so they
 cannot drift apart.
+
+## 7. Wave 1–3 security hardening — required upgrade steps
+
+Apply before declaring the Wave 1–3 fixes live. The code boots without them,
+but refresh rotation, single-use 2FA, tenant-scoped resets and the durable
+gift-card lockout only fully activate once both migrations are applied.
+
+1. **Migrations (required).**
+   ```bash
+   cd backend
+   npm run migrate:status
+   npm run migrate   # applies 2026_11_07_001_auth_hardening.sql,
+                     # 2026_11_07_002_giftcard_attempts.sql
+   npm run migrate:check
+   ```
+   `2026_11_07_001_auth_hardening.sql` creates `refresh_token_tombstones` and
+   `two_factor_challenges`, adds `reset_password_tokens.tenant_id` (+ index)
+   and `two_factor_recovery_codes.expires_at` (+ index).
+   `2026_11_07_002_giftcard_attempts.sql` adds `gift_cards.failed_pin_attempts`,
+   `gift_cards.pin_locked_until` (+ index). Both are guarded (`IF NOT EXISTS` /
+   information-schema checks), so re-running them is a no-op.
+2. **Key distinctness (breaking).** Set `ENCRYPTION_KEY` and
+   `CREDENTIAL_ENCRYPTION_KEY` to **different** 64-hex values. Preflight now
+   refuses reuse (case-insensitive) — a deployment that reused one value in
+   both domains will fail `npm run preflight` until the second key is
+   rotated and the gateway credentials re-encrypted (§ Rotating a secret).
+3. **Refresh rotation strictness (breaking).** Each refresh supersedes the
+   previous token; replaying a rotated token revokes all sessions for that
+   user. Expect a one-time forced re-sign-in for clients holding a
+   pre-upgrade refresh token after the migration is applied.
+4. **2FA fail-closed.** A 2FA status lookup error now denies sign-in
+   (previously it could skip). Legacy unenrolled secrets are rejected once
+   the challenge columns exist; affected users re-enroll.
+5. **Pool 20.** The MySQL pool now defaults to `DB_POOL_SIZE=20` with a
+   bounded `DB_POOL_QUEUE_LIMIT`. Confirm `max_connections` headroom (plus
+   the `migrate` / `parity` connections) on the managed MySQL before
+   deploy; override with `DB_POOL_SIZE` if your instance is small.
+6. **CI gates.** The quality job now also runs `frontend/scripts/route-parity-check.cjs`
+   (FEATURE_ROUTES ↔ `App.jsx` parity, B1/B2 single-source) and
+   `backend/scripts/check-job-registry.js` (every scheduler `.register(`
+   inventoried in `backend/src/jobs/index.js`). Both must pass.
+7. **Reload on deploy.** Existing offline/PWA clients keep working, but the
+   IndexedDB eviction and XSS fixes only apply to a fresh frontend build
+   (`npm run build` + redeploy) and subsequent logout/login.
+
+## 8. Multi-instance Redis (ops profile) + e2e verification
+
+The API also ships an opt-in Redis backend for running **2+ replicas**.
+`REDIS_URL` enables all three shared paths: the tenant rate limiter
+(`INCR` + `PEXPIRE`, shared quota), `events.service` Redis pub/sub, and
+the Socket.IO Redis adapter (`io.to(tenantId)` broadcast across
+instances). `REDIS_URL` is **empty by default** — the stack boots
+single-process (in-memory limiter/bus/adapter) without any Redis.
+
+**Step 1 — start Redis (ops profile).** The `redis` service
+(`redis:7-alpine`, `--appendonly yes`, loopback-only
+`127.0.0.1:${REDIS_PORT:-6379}:6379`, healthchecked with `redis-cli ping`)
+is profile-gated exactly like `backup`:
+
+```bash
+docker compose --profile ops up -d redis
+docker compose exec redis redis-cli ping   # => PONG
+```
+
+**Step 2 — point every replica at it.** Set the **same** value on every
+backend replica (never per-replica values, or the shared quota/bus breaks):
+
+```bash
+# in .env (Compose) or backend/.env (non-Docker)
+REDIS_URL=redis://redis:6379
+docker compose up --build -d
+```
+
+If `REDIS_URL` is set but Redis is unreachable (or the `redis` /
+`@socket.io/redis-adapter` packages are missing), the API logs a warning
+(`[redis] ... falling back to single-process adapter`) and boots
+single-process after a 5 s connect timeout — a dead Redis can never hang
+or crash boot. Data on `redis_data` volume is the appendonly log, not a
+backup; the MySQL dumps in § 6 remain the recovery source.
+
+**E2E verification (5/5).** The Playwright suite (`frontend/e2e/`,
+chromium) drives the real UI against the stub backend + Vite dev server:
+`smoke.spec.ts` (3 tests: sign-in, POS cash checkout + token print, one
+more flow) and `guest-offline.spec.ts` (2 tests: guest QR + offline):
+
+```bash
+cd frontend
+npm run test:e2e        # 5 passed
+```
+
+CI runs the same suite on pull requests without manual intervention (the
+`e2e` job: `npx playwright install --with-deps chromium` then
+`npm run test:e2e`, with HTML/trace artifacts uploaded on failure). The
+production build that ships alongside it has its main chunk at ≈ 577 kB,
+with `charts`/`sheets` as separate lazy chunks, and the quality job still
+gates on `npm run route:check` parity (`frontend/scripts/route-parity-check.cjs`)
+and the backend job registry (`backend/scripts/check-job-registry.js`).
+
+## 9. Final upgrade (pre-Wave 1 → Wave 8) — required steps
+
+Do this end-to-end before declaring the Wave 1–8 fixes live. Steps 1–2 are
+required on every deployment; step 3 is required only for 2+ replica
+deployments. No new migrations ship in Waves 4–8.
+
+1. **Migrations `2026_11_07_001` / `2026_11_07_002` (required).**
+   ```bash
+   cd backend
+   npm run migrate:status
+   npm run migrate   # applies 2026_11_07_001_auth_hardening.sql (refresh
+                     # tombstones, 2FA challenges, reset tenant_id,
+                     # recovery-code expires_at) and
+                     # 2026_11_07_002_giftcard_attempts.sql (gift-card
+                     # failed_pin_attempts, pin_locked_until)
+   npm run migrate:check   # 43 migrations, ordered
+   ```
+   Both are guarded (`IF NOT EXISTS` / information-schema checks), so
+   re-running is a no-op. Until they are applied the API still boots, but
+   refresh rotation, single-use 2FA, tenant-scoped resets and the durable
+   gift-card lockout only fully activate afterwards. See § 7.
+2. **Keys + pool (breaking, Wave 1–3).** `ENCRYPTION_KEY` and
+   `CREDENTIAL_ENCRYPTION_KEY` must be different 64-hex values (preflight
+   refuses reuse); the MySQL pool defaults to `DB_POOL_SIZE=20` with a
+   bounded `DB_POOL_QUEUE_LIMIT=50` — confirm `max_connections` headroom
+   (`DB_POOL_SIZE × replicas` + `migrate`/`parity` connections). See § 7.
+3. **`REDIS_URL` (opt-in, Waves 4–6).** Single-replica deployments set
+   nothing (`REDIS_URL` empty → in-memory limiter/bus/adapter, exactly as
+   before). Multi-replica deployments must set the **same** value on
+   every replica and start the ops profile:
+   ```bash
+   docker compose --profile ops up -d redis
+   docker compose exec redis redis-cli ping   # => PONG
+   # in .env (Compose) or backend/.env (non-Docker):
+   REDIS_URL=redis://redis:6379
+   docker compose up --build -d
+   ```
+   If `REDIS_URL` is set but Redis is unreachable, the API logs a warning
+   and falls back to per-process behaviour after a 5 s connect timeout —
+   it never hangs or crashes boot. See § 8.
+4. **Behaviour changes to expect (no config needed).** KOT double-fire
+   replays with `replayed: true` (200) instead of duplicating tickets;
+   `completed` print jobs are terminal and retries need a reason +
+   `orders.reprint` / `kitchen.print.manage` permission (budget capped at
+   10 attempts); ESC/GS control bytes in any user string are stripped
+   before printing. See README.md § *Kitchen / print / split hardening
+   (Wave 7–8, breaking)* and PROBLEMS.md § Q.
+5. **Verify (final battery, 2026-11-09).**
+   ```bash
+   cd backend
+   npm run lint            # 786 files, OK
+   npm test                # 2206 tests (2205 pass / 0 fail / 1 skipped)
+   npm run test:security   # 119/119
+   node --test test/kitchen/kot_fire_idempotency.test.js
+   node --test test/kitchen/print_security.test.js
+   node --test test/platform/wave8_pure.test.js
+   npm run migrate:check
+
+   cd ../frontend
+   npm run route:check     # 117/117 (209 paths)
+   npm run test:e2e        # 5/5
+   npm run build
+   ```
+   Then `curl -fsS http://localhost:3000/health` (liveness) and
+   `curl -fsS http://localhost:3000/ready` (DB + migrations + scheduler)
+   must both succeed before routing traffic (§ 5).

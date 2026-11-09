@@ -1,12 +1,23 @@
 import { IconAlertTriangle } from "@tabler/icons-react";
 import { useNavigate } from "react-router-dom";
 import { signOut } from "../controllers/auth.controller";
+import { getUserDetailsInLocalStorage } from "../helpers/UserDetails";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 
 export default function RefreshPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+
+  /* Explicit navigation instead of `reload()` + `history.back()`: racing the
+   * reload against `back()` lands on about:blank when the history entry is
+   * consumed before the reload finishes. If the session is still present we
+   * return to the dashboard (which re-mounts `useAuth` and retries the
+   * single-flight refresh); otherwise the user must sign in again. */
+  const handleTryAgain = () => {
+    const user = getUserDetailsInLocalStorage();
+    navigate(user ? "/dashboard/home" : "/login", { replace: true });
+  };
 
   const btnLogout = async () => {
     try {
@@ -46,7 +57,7 @@ export default function RefreshPage() {
         {/* Actions */}
         <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
           <button
-            onClick={() => {window.location.reload(); window.history.back() }}
+            onClick={handleTryAgain}
             className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-100 transition"
           >
             {t("refresh_page.buttons.refresh")}

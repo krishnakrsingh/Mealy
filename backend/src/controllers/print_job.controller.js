@@ -2,6 +2,31 @@ const { AppError, asyncHandler } = require("../utils/errors");
 const printJobService = require("../services/print_job.service");
 const reprintService = require("../services/reprint.service");
 
+const RETRY_PERMISSION_CODES = ["orders.reprint", "kitchen.print.manage"];
+
+/**
+ * Retrying a print job re-queues physical output, so it requires a named
+ * permission (the same gate the reprint route applies). Administrators
+ * bypass the check exactly like requirePermission() does.
+ * @param {object} user
+ */
+async function assertCanRetryPrintJob(user) {
+  if (!user || !user.username || !user.tenant_id) {
+    throw AppError.unauthorized("UNAUTHENTICATED", "Please sign in again");
+  }
+  if (user.role === "admin") return;
+  const permissionService = require("../services/permission.service");
+  for (const code of RETRY_PERMISSION_CODES) {
+    // eslint-disable-next-line no-await-in-loop
+    const allowed = await permissionService.userHasPermission(user.username, user.tenant_id, code);
+    if (allowed) return;
+  }
+  throw AppError.forbidden(
+    "INSUFFICIENT_PERMISSION",
+    `This action requires the "${RETRY_PERMISSION_CODES[0]}" or "${RETRY_PERMISSION_CODES[1]}" permission`
+  );
+}
+
 /**
  * Agent authentication: the LAN print agent presents a token instead of a
  * user session. The token hash is globally unique, so it also resolves the
@@ -117,7 +142,8 @@ const printJob = async (req, res) => {
 const retryJob = async (req, res) => {
   try {
     const tenantId = req.user.tenant_id;
-    const data = await printJobService.retryPrintJob(tenantId, req.params.id);
+    await assertCanRetryPrintJob(req.user);
+    const data = await printJobService.retryPrintJob(tenantId, req.params.id, { reason: req.body?.reason });
     return res.status(200).json({ success: true, data });
   } catch (error) {
     if (error && error.status) throw error;

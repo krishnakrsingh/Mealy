@@ -100,6 +100,23 @@ function checkSecrets(env = process.env) {
     }
   }
 
+  /* --- Domain separation -------------------------------------------------- */
+  /* ENCRYPTION_KEY protects identifier/invoice values while
+     CREDENTIAL_ENCRYPTION_KEY protects gateway and integration
+     credentials. Reusing one key for both domains lets a compromise
+     of one domain decrypt the other and defeats key rotation, so the
+     two keys MUST differ. Comparison is case-insensitive: hex keys
+     differ only by letter case are the same key. */
+  if (encryptionKey && credentialKey !== undefined && String(credentialKey).trim() !== "") {
+    const enc = String(encryptionKey).trim().toLowerCase();
+    const cred = String(credentialKey).trim().toLowerCase();
+    if (enc === cred) {
+      errors.push(
+        "ENCRYPTION_KEY and CREDENTIAL_ENCRYPTION_KEY must be different keys (domain separation). Generate each with: openssl rand -hex 32"
+      );
+    }
+  }
+
   return { ok: errors.length === 0, errors };
 }
 

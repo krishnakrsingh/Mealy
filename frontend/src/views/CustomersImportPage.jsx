@@ -145,9 +145,10 @@ export default function CustomersImportPage() {
         <div className="flex items-center justify-center text-center gap-2">
           <IconFileTypeCsv stroke={iconStroke} size={18} /> {t("customers_import.file_ready", { fileName })}
         </div>
-        {/* SECURITY (M3): html comes from the bundled i18n catalogue, not
-            tenant data; the only interpolation is `count`, a number. */}
-        <p className="text-sm text-center" dangerouslySetInnerHTML={{ __html: t("customers_import.customers_count", { count: customers.length }) }}></p>
+        {/* The i18n string intentionally contains <b> markup (bold count).
+            It is rendered as a plain text node with tags stripped, so no
+            HTML is ever interpreted. */}
+        <p className="text-sm text-center">{String(t("customers_import.customers_count", { count: customers.length })).replace(/<[^>]*>/g, "")}</p>
 
         <button onClick={btnProceed} className="btn btn-sm bg-restro-green hover:bg-restro-green-dark text-white w-full md:w-3/4 lg:w-1/2 mt-8">{t("customers_import.proceed_button")}</button>
       </div>}

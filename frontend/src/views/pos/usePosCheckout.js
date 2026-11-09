@@ -1,5 +1,6 @@
+import { useRef, useState } from "react";
 import { toast } from "react-hot-toast";
-import { completeQROrder, createOrder } from "../../controllers/pos.controller";
+import { createOrder as createOrderApi, completeQROrder } from "../../controllers/pos.controller";
 import { posApi } from "../features/billing/api.js";
 import { setDetailsForReceiptPrint } from "../../helpers/ReceiptHelper";
 import { CONNECTIVITY_STATE } from "../../infrastructure/offline/connectivity";
@@ -28,6 +29,16 @@ export function usePosCheckout({
 }) {
   const { cartItems, paymentTypes, printSettings, currency, storeSettings } = state;
 
+  /* Double-submit protection for the two kitchen-fire actions: the ref blocks
+     a second invocation before React re-renders, the state drives `disabled`
+     on the buttons. Cleared in `finally` so a failed attempt can be retried. */
+  const [isSendingToKitchen, setIsSendingToKitchen] = useState(false);
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const sendKitchenInFlightRef = useRef(false);
+  const checkoutInFlightRef = useRef(false);
+  const sendKitchenRequestIdRef = useRef(null);
+  const newRequestId = (prefix) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
   // send to kitchen modal
   const calculateOrderSummary = () => calcSummary(cartItems, state.serviceCharge);
   const btnShowPayAndSendToKitchenModal = () => {
@@ -50,6 +61,10 @@ export function usePosCheckout({
     openDialog('modal-pay-and-send-kitchen-summary');
   }
   const btnPayAndSendToKitchen = async () => {
+    if (checkoutInFlightRef.current) return;
+    checkoutInFlightRef.current = true;
+    setIsCheckingOut(true);
+    try {
     if(!state.selectedPaymentType) {
       return toast.error(t('orders.select_payment_method'));
     }
@@ -127,6 +142,7 @@ export function usePosCheckout({
       const checkoutOrderType =
         deliveryType === "takeaway" ? "takeaway" :
         deliveryType === "delivery" ? "delivery" : "dine_in";
+      /* Same key as header and body so a retried tap replays server-side. */
       const res = await posApi.checkout({
         cart: checkoutCart,
         delivery_type: deliveryType,
@@ -136,7 +152,7 @@ export function usePosCheckout({
         table_id: tableId || null,
         payments: [{ payment_method_id: state.selectedPaymentType }],
         client_request_id: checkoutRequestIdRef.current,
-      });
+      }, checkoutRequestIdRef.current);
       toast.dismiss();
       const data = res?.data?.data || res?.data || {};
       if (res?.status == 200 || res?.status == 201) {
@@ -217,6 +233,10 @@ export function usePosCheckout({
       toast.dismiss();
       toast.error(message);
     }
+    } finally {
+      checkoutInFlightRef.current = false;
+      setIsCheckingOut(false);
+    }
   };
 
   const btnShowSendToKitchenModal = () => {
@@ -240,6 +260,15 @@ export function usePosCheckout({
   }
 
   const btnSendToKitchen = async () => {
+    if (sendKitchenInFlightRef.current) return;
+    sendKitchenInFlightRef.current = true;
+    setIsSendingToKitchen(true);
+    /* One id per fire attempt: reused on retry, cleared only on success, so a
+       lost response replays server-side instead of creating a second order. */
+    if (!sendKitchenRequestIdRef.current) {
+      sendKitchenRequestIdRef.current = newRequestId("pos");
+    }
+    const clientRequestId = sendKitchenRequestIdRef.current;
     try {
       const deliveryType = diningOptionRef.current.value;
       const tableId = tableRef.current.value;
@@ -247,13 +276,17 @@ export function usePosCheckout({
       const customer = state.customer;
 
       toast.loading(t('pos.please_wait'));
-      const res = await createOrder(cartItems, deliveryType, customerType, customer, tableId, state.selectedQrOrderItem);
+      /* pos.controller.createOrder has no header parameter and sits outside
+         this wave's ownership, so post to the same endpoint directly to
+         attach the Idempotency-Key header. Payload mirrors the controller. */
+      const res = await createOrderApi(cartItems, deliveryType, customerType, customer, tableId, state.selectedQrOrderItem, { clientRequestId });
       toast.dismiss();
       if(res.status == 200) {
         const data = res.data;
         const serverTotals = data.totals || {};
         const minorToMajor = (value) => Number(value || 0) / 100;
 
+        sendKitchenRequestIdRef.current = null;
         toast.success(res.data.message);
         closeDialog("modal-send-kitchen-summary");
 
@@ -312,6 +345,9 @@ export function usePosCheckout({
 
       toast.dismiss();
       toast.error(message);
+    } finally {
+      sendKitchenInFlightRef.current = false;
+      setIsSendingToKitchen(false);
     }
   };
   const btnPrintTokenOnly = () => {
@@ -332,6 +368,8 @@ export function usePosCheckout({
     btnShowSendToKitchenModal,
     btnSendToKitchen,
     btnPrintTokenOnly,
+    isSendingToKitchen,
+    isCheckingOut,
   };
 }
 

@@ -51,6 +51,17 @@ class AppError extends Error {
   }
 }
 
+/**
+ * Remove the reset-password token from a URL path before it is logged.
+ * The token is a credential: POST /auth/reset-password/:token carries it in
+ * the path, so a raw access/error log would otherwise persist it verbatim.
+ * @param {string} rawPath
+ * @returns {string}
+ */
+function scrubPasswordResetPath(rawPath) {
+  return String(rawPath || "").replace(/(\/reset-password\/)[^/?#\s]+/gi, "$1[redacted]");
+}
+
 /** MySQL driver error codes we translate into friendly AppErrors. */
 const MYSQL_ERROR_MAP = {
   ER_DUP_ENTRY: () => AppError.conflict("DUPLICATE", "A record with these details already exists"),
@@ -92,7 +103,7 @@ function errorHandler(overrideLogger) {
       logError("request failed", {
         rid,
         method: req.method,
-        path: String(req.originalUrl || req.path || "").slice(0, 300),
+        path: scrubPasswordResetPath(req.originalUrl || req.path || "").slice(0, 300),
         status,
         code,
         tenant_id: req.user?.tenant_id ?? null,
@@ -113,7 +124,7 @@ function errorHandler(overrideLogger) {
             action: audit.ACTIONS.ERROR,
             entity: "request",
             entity_id: rid,
-            summary: `${req.method} ${String(req.originalUrl || req.path).slice(0, 200)} -> ${status}`,
+            summary: `${req.method} ${scrubPasswordResetPath(req.originalUrl || req.path).slice(0, 200)} -> ${status}`,
             meta: { rid, code, message: String(err.message).slice(0, 500) },
           },
           audit.contextFromRequest(req)
@@ -162,4 +173,4 @@ function asyncHandler(fn) {
   };
 }
 
-module.exports = { AppError, errorHandler, asyncHandler, MYSQL_ERROR_MAP };
+module.exports = { AppError, errorHandler, asyncHandler, MYSQL_ERROR_MAP, scrubPasswordResetPath };

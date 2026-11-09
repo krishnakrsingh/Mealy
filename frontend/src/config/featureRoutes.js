@@ -119,6 +119,81 @@ export const FEATURE_ROUTES = {
   },
 
   /* ------------------------------------------------------------------ *
+   * Accounting (B1)
+   * ------------------------------------------------------------------ */
+  accounting: {
+    chartOfAccounts: "/dashboard/accounting/chart-of-accounts",
+    journalEntries: "/dashboard/accounting/journal-entries",
+    journalEntryDetail: "/dashboard/accounting/journal-entries/:id",
+    trialBalance: "/dashboard/accounting/trial-balance",
+    profitLoss: "/dashboard/accounting/profit-loss",
+    balanceSheet: "/dashboard/accounting/balance-sheet",
+    cashFlow: "/dashboard/accounting/cash-flow",
+    agedReceivables: "/dashboard/accounting/aged-receivables",
+    agedPayables: "/dashboard/accounting/aged-payables",
+    paymentEntries: "/dashboard/accounting/payment-entries",
+    bankAccounts: "/dashboard/accounting/bank-accounts",
+    bankReconciliation: "/dashboard/accounting/bank-reconciliation",
+    budgets: "/dashboard/accounting/budgets",
+    fiscalYears: "/dashboard/accounting/fiscal-years",
+    periodClosing: "/dashboard/accounting/period-closing",
+    expenses: "/dashboard/accounting/expenses",
+    audit: "/dashboard/accounting/audit",
+    accountMapping: "/dashboard/accounting/account-mapping",
+  },
+
+  /* ------------------------------------------------------------------ *
+   * Payments & communications (B2)
+   * ------------------------------------------------------------------ */
+  payments: {
+    gateways: "/dashboard/payments/gateways",
+    posProfiles: "/dashboard/payments/pos-profiles",
+    paymentMethodDiscounts: "/dashboard/payments/payment-method-discounts",
+    emailTemplates: "/dashboard/payments/email-templates",
+    emailSettings: "/dashboard/payments/email-settings",
+    socialPosts: "/dashboard/payments/social-posts",
+    socialIntegrations: "/dashboard/payments/social-integrations",
+  },
+
+  /* ------------------------------------------------------------------ *
+   * Data operations (B5)
+   * ------------------------------------------------------------------ */
+  dataops: {
+    importData: "/dashboard/dataops/import",
+    importJobs: "/dashboard/dataops/import-jobs",
+    exportData: "/dashboard/dataops/export",
+    files: "/dashboard/dataops/files",
+    tenantData: "/dashboard/dataops/tenant-data",
+  },
+
+  /* ------------------------------------------------------------------ *
+   * Platform (B8)
+   * ------------------------------------------------------------------ */
+  platform: {
+    setupWizard: "/dashboard/platform/setup-wizard",
+    storage: "/dashboard/platform/storage",
+    support: "/dashboard/platform/support",
+    supportAccess: "/dashboard/platform/support-access",
+    announcements: "/dashboard/platform/announcements",
+    agency: "/dashboard/platform/agency",
+    securityAlerts: "/dashboard/platform/security-alerts",
+    clientErrors: "/dashboard/platform/client-errors",
+    twoFactor: "/dashboard/platform/two-factor",
+    customizer: "/dashboard/platform/customizer",
+  },
+
+  /* ------------------------------------------------------------------ *
+   * Channels (B7)
+   * ------------------------------------------------------------------ */
+  channels: {
+    menus: "/dashboard/channels/menus",
+    menuItems: "/dashboard/channels/menu-items",
+    branding: "/dashboard/channels/branding",
+    kioskSettings: "/dashboard/channels/kiosk-settings",
+    takeaway: "/dashboard/channels/takeaway",
+  },
+
+  /* ------------------------------------------------------------------ *
    * Public (guest facing) routes
    * ------------------------------------------------------------------ */
   public: {

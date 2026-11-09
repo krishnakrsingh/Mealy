@@ -212,9 +212,16 @@ exports.download = async (req, res) => {
 
     const buffer = await files.readStoredFile(row.storage_key);
 
-    res.setHeader("Content-Type", row.mime || "application/octet-stream");
+    /* Re-sniff legacy rows: a mislabelled stored MIME must not be
+       served verbatim. Downloads are always attachment, but the
+       Content-Type still declares what the browser will save. */
+    const sniffed = files.sniffMime(buffer);
+    const stored = String(row.mime || "application/octet-stream").split(";")[0].trim().toLowerCase();
+    const poisoned = sniffed && stored !== sniffed && stored !== "application/octet-stream";
+    res.setHeader("Content-Type", poisoned ? "application/octet-stream" : row.mime || "application/octet-stream");
     res.setHeader("Content-Length", String(buffer.length));
     res.setHeader("Content-Disposition", `attachment; filename="${dispositionName(row.name)}"`);
+    res.setHeader("X-Content-Type-Options", "nosniff");
     return res.status(200).send(buffer);
   } catch (error) {
     if (error.status) throw error;
@@ -223,8 +230,16 @@ exports.download = async (req, res) => {
   }
 };
 
+const INLINE_SAFE_MIMES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp"]);
+
 /**
- * Preview a file (inline).
+ * Preview a file (inline). Only known-safe images render inline;
+ * anything else is served as an attachment so a stored PDF, HTML,
+ * SVG or other document cannot be rendered in the API origin (XSS).
+ *
+ * Legacy rows that predate the magic-byte check are re-sniffed here:
+ * when the bytes contradict the stored MIME the file is served as
+ * octet-stream + attachment regardless of the label.
  */
 exports.preview = async (req, res) => {
   try {
@@ -234,9 +249,16 @@ exports.preview = async (req, res) => {
 
     const buffer = await files.readStoredFile(row.storage_key);
 
-    res.setHeader("Content-Type", row.mime || "application/octet-stream");
+    const sniffed = files.sniffMime(buffer);
+    const stored = String(row.mime || "application/octet-stream").split(";")[0].trim().toLowerCase();
+    const poisoned = sniffed && stored !== sniffed && stored !== "application/octet-stream";
+    const mime = poisoned ? "application/octet-stream" : row.mime || "application/octet-stream";
+    const canInline = !poisoned && INLINE_SAFE_MIMES.has(stored) && sniffed === stored;
+
+    res.setHeader("Content-Type", mime);
     res.setHeader("Content-Length", String(buffer.length));
-    res.setHeader("Content-Disposition", `inline; filename="${dispositionName(row.name)}"`);
+    res.setHeader("Content-Disposition", `${canInline ? "inline" : "attachment"}; filename="${dispositionName(row.name)}"`);
+    res.setHeader("X-Content-Type-Options", "nosniff");
     return res.status(200).send(buffer);
   } catch (error) {
     if (error.status) throw error;

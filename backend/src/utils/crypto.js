@@ -22,9 +22,19 @@ function resolveKey() {
     );
   }
 
-  const key = /^[0-9a-fA-F]{64}$/.test(raw.trim())
-    ? Buffer.from(raw.trim(), "hex")
-    : Buffer.from(String(raw), "utf8");
+  const trimmed = String(raw).trim();
+
+  /* Only 64 hex characters (32 bytes) is accepted. A 32-character
+     passphrase used as raw UTF-8 was previously accepted, which
+     silently halves the key space and collapses the domain-separation
+     guarantee with ENCRYPTION_KEY. Reject it at runtime. */
+  if (!/^[0-9a-fA-F]{64}$/.test(trimmed)) {
+    throw new Error(
+      "CREDENTIAL_ENCRYPTION_KEY must be exactly 64 hex characters (32 bytes), e.g. `openssl rand -hex 32`."
+    );
+  }
+
+  const key = Buffer.from(trimmed, "hex");
 
   if (key.length !== 32) {
     throw new Error(
@@ -41,15 +51,31 @@ function getKey() {
   return cachedKey;
 }
 
+function aadBuffer(aad) {
+  if (aad === undefined || aad === null || aad === "") return null;
+  if (typeof aad === "string") return Buffer.from(aad, "utf8");
+  if (aad && typeof aad === "object" && Buffer.isBuffer(aad)) return aad;
+  if (aad && typeof aad === "object" && aad.aad !== undefined && aad.aad !== null) {
+    return Buffer.from(String(aad.aad), "utf8");
+  }
+  return Buffer.from(String(aad), "utf8");
+}
+
 /**
  * Encrypt a string with AES-256-GCM.
  * @param {string} text
+ * @param {string|object} [aad] optional AAD context (e.g. "gateway")
+ *   binding ciphertext to its use domain. Callers that encrypt with an
+ *   AAD must pass the same AAD to decrypt; omitting it is equivalent to
+ *   the legacy no-AAD behaviour so old ciphertexts stay readable.
  * @returns {{iv:string, content:string, tag:string}}
  */
-function encrypt(text) {
+function encrypt(text, aad) {
   if (text === null || text === undefined) return text;
   const iv = crypto.randomBytes(IV_LENGTH);
   const cipher = crypto.createCipheriv(ALGO, getKey(), iv);
+  const aadBuf = aadBuffer(aad);
+  if (aadBuf) cipher.setAAD(aadBuf);
 
   let encrypted = cipher.update(String(text), "utf8", "hex");
   encrypted += cipher.final("hex");
@@ -66,15 +92,19 @@ function encrypt(text) {
 /**
  * Decrypt a value produced by `encrypt`.
  * @param {{iv:string, content:string, tag:string}} encrypted
+ * @param {string|object} [aad] the AAD the value was encrypted with, if any
  * @returns {string}
  */
-function decrypt(encrypted) {
+function decrypt(encrypted, aad) {
   if (!encrypted || !encrypted.iv || !encrypted.content) return encrypted;
   const decipher = crypto.createDecipheriv(
     ALGO,
     getKey(),
     Buffer.from(encrypted.iv, "hex")
   );
+
+  const aadBuf = aadBuffer(aad);
+  if (aadBuf) decipher.setAAD(aadBuf);
 
   decipher.setAuthTag(Buffer.from(encrypted.tag, "hex"));
 

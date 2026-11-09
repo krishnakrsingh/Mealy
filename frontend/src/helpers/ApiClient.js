@@ -1,7 +1,10 @@
 import axios from "axios";
 import { API } from "../config/config";
 import Cookie from "js-cookie";
-import { getUserDetailsInLocalStorage } from "./UserDetails";
+import {
+  getUserDetailsInLocalStorage,
+  saveUserDetailsInLocalStorage,
+} from "./UserDetails";
 import { getLanguage } from "./LocalizationHelper";
 
 const apiClient = axios.create({
@@ -68,12 +71,29 @@ apiClient.interceptors.request.use(
 
 let retryCounter = 0;
 
+/* Single-flight token refresh. Prod rotates the refresh token on every
+ * refresh (strict, single-use, tombstone replay revokes all sessions), so
+ * two concurrent POSTs with the same refresh cookie race: the winner
+ * rotates, the loser replays the tombstoned hash and is treated as theft.
+ * Every caller — this interceptor and `useAuth` (mount / focus /
+ * route-change triggers) — funnels through `refreshAccessToken()` so only
+ * ONE refresh POST is ever in flight globally; concurrent callers await
+ * the shared promise instead of issuing a second POST. */
+/* Single-flight lives in controllers/auth.controller.js (refreshAccessToken)
+ * so the interceptor and useAuth share one POST globally. Loaded lazily
+ * here to avoid a static circular import (controller imports this client). */
+async function doRefresh() {
+  const { refreshAccessToken } = await import("../controllers/auth.controller.js");
+  return refreshAccessToken();
+}
+
 /* Response interceptor (M1, restored): 401/403 triggers a single-flight
  * token refresh and retries the original request once (_retry); after 3
  * consecutive failures the user is signed out. A 402 means the tenant
  * subscription is not active and redirects to the re-subscribe page.
  * Refresh calls themselves are never retried, so a dead refresh token
- * cannot loop. `useAuth` polling is kept as a second line of defence. */
+ * cannot loop. `useAuth` polling is kept as a second line of defence,
+ * now sharing the same single-flight promise above. */
 apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -111,11 +131,7 @@ apiClient.interceptors.response.use(
       }
 
       try {
-        if (role === "superadmin") {
-          await apiClient.post("/superadmin/refresh-token");
-        } else {
-          await apiClient.post("/auth/refresh-token");
-        }
+        await doRefresh();
         retryCounter = 0;
         return apiClient(originalRequest);
       } catch (refreshError) {

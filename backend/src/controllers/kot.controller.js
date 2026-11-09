@@ -3,31 +3,55 @@ const kotService = require("../services/kot.service");
 const audit = require("../services/audit.service");
 
 /**
+ * The idempotency key of a fire request: the `Idempotency-Key` header wins,
+ * the `client_request_id` / `idempotency_key` body field is the fallback
+ * (same convention as POS checkout).
+ * @param {import('express').Request} req
+ */
+function readIdempotencyKey(req) {
+  const header = req.get ? req.get("Idempotency-Key") : null;
+  if (header) return String(header).trim().slice(0, 191);
+  const body = req.body?.client_request_id ?? req.body?.idempotency_key ?? "";
+  return String(body || "").trim().slice(0, 191);
+}
+
+/**
  * POST /api/v1/kot/fire
  * Fire an order to the kitchen: split by station, create the KOT tickets.
+ * Idempotent: a double-fire (same order + same key/header relayed by a
+ * retry) replays the existing tickets with `replayed: true` instead of
+ * minting a second set of batches and print jobs. See fireOrderToKitchen.
  */
 const fireOrder = async (req, res) => {
   try {
     const tenantId = req.user.tenant_id;
     const orderId = Number(req.body.order_id);
+    const clientRequestId = readIdempotencyKey(req) || null;
     const result = await kotService.fireOrderToKitchen(tenantId, orderId, {
       priority: req.body.priority,
       stationIds: req.body.station_ids,
       notes: req.body.notes,
       createdBy: req.user.username,
       print: req.body.print !== false,
+      clientRequestId,
+      idempotencyKey: clientRequestId,
     });
-    await audit.record(
-      {
-        action: audit.ACTIONS.CREATE,
-        entity: "kot_batch",
-        entity_id: orderId,
-        summary: `Order fired to the kitchen (${result.batches.length} ticket(s))`,
-        meta: { tickets: result.batches.map((batch) => batch.kot_number) },
-      },
-      audit.contextFromRequest(req)
-    );
-    return res.status(201).json({ success: true, data: result });
+    if (!result.replayed) {
+      await audit.record(
+        {
+          action: audit.ACTIONS.CREATE,
+          entity: "kot_batch",
+          entity_id: orderId,
+          summary: `Order fired to the kitchen (${result.batches.length} ticket(s))`,
+          meta: {
+            tickets: result.batches.map((batch) => batch.kot_number),
+            client_request_id: clientRequestId,
+          },
+        },
+        audit.contextFromRequest(req)
+      );
+    }
+    return res.status(result.replayed ? 200 : 201).json({ success: true, data: result });
   } catch (error) {
     if (error && error.status) throw error;
     if (error.status) throw error;
@@ -239,6 +263,7 @@ const updateSettings = async (req, res) => {
 };
 
 module.exports = {
+  readIdempotencyKey,
   fireOrder: asyncHandler(fireOrder),
   listBatches: asyncHandler(listBatches),
   getBatch: asyncHandler(getBatch),

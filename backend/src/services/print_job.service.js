@@ -28,120 +28,17 @@ function db() {
   return _pool;
 }
 
-const DEFAULT_MAX_ATTEMPTS = 3;
-const JOB_STATUSES = ["queued", "printing", "completed", "failed", "cancelled"];
-const PRINT_MODES = ["strip", "split", "single"];
+/* Pure helpers/constants — extracted to print_job/pure.js */
+const { DEFAULT_MAX_ATTEMPTS, JOB_STATUSES, PRINT_MODES, JOB_COLUMNS, resolvePrintMode, chooseDocumentSet, nextJobState, hashAgentToken, generateAgentToken, safeParse, parseAddonList } = require("./print_job/pure");
 
 /**
- * Pure: resolve the effective print mode.
- * Precedence: explicit override > print template print_mode > printer
- * print_mode column > tenant default ("split").
- *
- * @param {object} [resolution] { templateMode, printerMode, override }
- * @returns {"strip"|"split"|"single"}
+ * Hard ceiling on the lifetime attempts of one print job.
+ * Without a cap a job could be retried forever (each retry raised
+ * `max_attempts` by DEFAULT_MAX_ATTEMPTS), spamming the printer.
  */
-function resolvePrintMode(resolution = {}) {
-  const candidates = [resolution.override, resolution.templateMode, resolution.printerMode];
-  for (const candidate of candidates) {
-    if (candidate === undefined || candidate === null || candidate === "") continue;
-    const mode = String(candidate).toLowerCase();
-    if (PRINT_MODES.includes(mode)) return mode;
-  }
-  return "split";
-}
+const MAX_TOTAL_ATTEMPTS = 10;
 
-/**
- * Pure: choose the document set for a print mode.
- *
- * @param {"strip"|"split"|"single"} printMode
- * @param {object} receiptDoc structured receipt document
- * @param {Array<object>} kotDocs structured KOT documents
- * @returns {{mode: string, documents: Array<object>, strip: boolean, includeKots: boolean}}
- */
-function chooseDocumentSet(printMode, receiptDoc, kotDocs = []) {
-  const mode = PRINT_MODES.includes(printMode) ? printMode : "split";
-  const kots = Array.isArray(kotDocs) ? kotDocs.filter(Boolean) : [];
-
-  if (mode === "strip") {
-    return { mode, documents: [receiptDoc, ...kots], strip: true, includeKots: true };
-  }
-  if (mode === "single") {
-    return { mode, documents: [receiptDoc], strip: false, includeKots: false };
-  }
-  return { mode: "split", documents: [receiptDoc, ...kots], strip: false, includeKots: true };
-}
-
-/**
- * Pure: the next state of a print job after an attempt.
- *
- * @param {object} job current job row
- * @param {object} outcome
- * @param {boolean} outcome.ok did the print succeed
- * @param {string} [outcome.error] error message
- * @param {Date} [outcome.now]
- * @param {number} [outcome.maxAttempts]
- * @param {boolean} [outcome.countAttempt=true] false when the attempt was already
- *        counted when the job was claimed
- * @returns {{status: string, attempts: number, last_error: string|null, printed_at: any, next_retry_at: any}}
- */
-function nextJobState(job, outcome = {}) {
-  const current = job || {};
-  const counted = Number(current.attempts) || 0;
-  const attempts = outcome.countAttempt === false ? counted : counted + 1;
-  const maxAttempts = Number(
-    outcome.maxAttempts || current.max_attempts || DEFAULT_MAX_ATTEMPTS
-  );
-  const now = outcome.now || new Date();
-
-  if (outcome.ok) {
-    return {
-      status: "completed",
-      attempts,
-      last_error: null,
-      printed_at: now,
-      next_retry_at: null,
-    };
-  }
-
-  const lastError = String(outcome.error || "Unknown print error").slice(0, 1000);
-  const canRetry = attempts < maxAttempts;
-
-  return {
-    status: canRetry ? "queued" : "failed",
-    attempts,
-    last_error: lastError,
-    printed_at: null,
-    next_retry_at: canRetry ? now : null,
-  };
-}
-
-/**
- * Pure: hash an agent token (sha256 hex).
- * @param {string} token
- */
-function hashAgentToken(token) {
-  return crypto.createHash("sha256").update(String(token || ""), "utf8").digest("hex");
-}
-
-/**
- * Pure: generate an agent token + its stored hash/prefix.
- * @returns {{token: string, tokenHash: string, tokenPrefix: string}}
- */
-function generateAgentToken() {
-  const token = `rpa_${crypto.randomBytes(24).toString("hex")}`;
-  return {
-    token,
-    tokenHash: hashAgentToken(token),
-    tokenPrefix: token.slice(0, 12),
-  };
-}
-
-const JOB_COLUMNS = `
-  id, tenant_id, outlet_id, printer_id, station_id, job_type, status, payload, payload_encoding,
-  paper_size, copies, order_id, invoice_id, attempts, max_attempts, last_error, printed_at,
-  next_retry_at, claimed_by, claimed_at, agent_id, browser_picked_at, source, document_data,
-  created_by, created_at, updated_at
-`;
+const MAX_RETRY_REASON_LENGTH = 500;
 
 /**
  * Create a print job.
@@ -609,10 +506,12 @@ async function processPrintJob(tenantId, jobId, options = {}) {
  */
 async function applyJobOutcome(tenantId, jobId, outcome, printer) {
   const { query } = db();
+  // Guard the terminal `completed` state: a late/duplicate outcome must not
+  // flip a finished job back to queued/failed (which would print it again).
   await query(
     `UPDATE print_jobs
         SET status = ?, attempts = ?, last_error = ?, printed_at = ?, next_retry_at = ?
-      WHERE id = ? AND tenant_id = ?`,
+      WHERE id = ? AND tenant_id = ? AND status <> 'completed'`,
     [
       outcome.status,
       outcome.attempts,
@@ -640,20 +539,81 @@ async function applyJobOutcome(tenantId, jobId, outcome, printer) {
 }
 
 /**
- * Put a failed / queued job back in the queue.
+ * Normalise the retry options (string reason or `{ reason }` object).
+ * @param {string|object|undefined} options
+ * @returns {{ reason: string }}
  */
-async function retryPrintJob(tenantId, jobId) {
-  const { query } = db();
-  const job = await getPrintJob(tenantId, jobId);
-  if (job.status === "printing") {
-    throw AppError.conflict("PRINT_JOB_BUSY", "The print job is already being processed");
+function normaliseRetryOptions(options) {
+  if (typeof options === "string") return { reason: options };
+  if (options && typeof options === "object") return { reason: options.reason };
+  return { reason: "" };
+}
+
+/**
+ * Put a failed / queued job back in the queue.
+ *
+ * A reason is required (audit), the attempt budget is capped at
+ * MAX_TOTAL_ATTEMPTS, and a completed/cancelled job cannot be flipped back
+ * to queued. The row is locked with `SELECT ... FOR UPDATE` so concurrent
+ * retries cannot race.
+ *
+ * @param {number} tenantId
+ * @param {number} jobId
+ * @param {*} [options] reason string or `{ reason }` object
+ */
+async function retryPrintJob(tenantId, jobId, options) {
+  const reason = String(normaliseRetryOptions(options).reason || "").trim();
+  if (!reason) {
+    throw AppError.badRequest("RETRY_REASON_REQUIRED", "A reason is required to retry a print job");
   }
-  await query(
-    `UPDATE print_jobs
-        SET status = 'queued', last_error = NULL, next_retry_at = NULL, max_attempts = ?
-      WHERE id = ? AND tenant_id = ?`,
-    [(Number(job.attempts) || 0) + DEFAULT_MAX_ATTEMPTS, jobId, tenantId]
-  );
+  if (reason.length > MAX_RETRY_REASON_LENGTH) {
+    throw AppError.badRequest(
+      "RETRY_REASON_TOO_LONG",
+      `A reason must be at most ${MAX_RETRY_REASON_LENGTH} characters`
+    );
+  }
+
+  const { withTransaction } = db();
+
+  await withTransaction(async (conn) => {
+    const [rows] = await conn.query(
+      `SELECT ${JOB_COLUMNS} FROM print_jobs WHERE id = ? AND tenant_id = ? FOR UPDATE`,
+      [jobId, tenantId]
+    );
+    if (!rows.length) throw AppError.notFound("PRINT_JOB_NOT_FOUND", "Print job not found");
+    const job = rows[0];
+
+    if (job.status === "printing") {
+      throw AppError.conflict("PRINT_JOB_BUSY", "The print job is already being processed");
+    }
+    if (job.status === "completed" || job.status === "cancelled") {
+      throw AppError.conflict(
+        "PRINT_JOB_NOT_RETRYABLE",
+        `A ${job.status} print job cannot be retried`
+      );
+    }
+
+    const attempts = Number(job.attempts) || 0;
+    if (attempts >= MAX_TOTAL_ATTEMPTS) {
+      throw AppError.conflict(
+        "PRINT_JOB_RETRY_LIMIT",
+        `The print job has reached the maximum of ${MAX_TOTAL_ATTEMPTS} attempts`
+      );
+    }
+
+    const nextMaxAttempts = Math.min(attempts + DEFAULT_MAX_ATTEMPTS, MAX_TOTAL_ATTEMPTS);
+
+    const [result] = await conn.query(
+      `UPDATE print_jobs
+          SET status = 'queued', last_error = NULL, next_retry_at = NULL, max_attempts = ?
+        WHERE id = ? AND tenant_id = ? AND status IN ('queued', 'failed')`,
+      [nextMaxAttempts, jobId, tenantId]
+    );
+    if (result && typeof result.affectedRows === "number" && result.affectedRows === 0) {
+      throw AppError.conflict("PRINT_JOB_NOT_RETRYABLE", "The print job cannot be retried");
+    }
+  });
+
   return getPrintJob(tenantId, jobId);
 }
 
@@ -711,26 +671,70 @@ async function claimNextJob(tenantId, options = {}) {
 
 /**
  * An agent reports the outcome of a job it claimed.
+ *
+ * The row is locked with `SELECT ... FOR UPDATE`. A job that is already
+ * `completed` is terminal: a duplicate or late failure report returns it
+ * unchanged instead of flipping it back to `queued`/`failed` and causing a
+ * duplicate print. The UPDATE is additionally guarded with
+ * `status <> 'completed'` as defence in depth.
  */
 async function completePrintJob(tenantId, jobId, options = {}) {
-  const job = await getPrintJob(tenantId, jobId);
-  const outcome = nextJobState(job, {
-    ok: options.success !== false,
-    error: options.error || null,
-    maxAttempts: options.maxAttempts || job.max_attempts,
-    // The attempt was already counted when the job was claimed.
-    countAttempt: false,
-  });
-  await applyJobOutcome(tenantId, jobId, outcome, null);
+  const { withTransaction } = db();
 
-  if (outcome.status === "failed") {
+  const outcome = await withTransaction(async (conn) => {
+    const [rows] = await conn.query(
+      `SELECT ${JOB_COLUMNS} FROM print_jobs WHERE id = ? AND tenant_id = ? FOR UPDATE`,
+      [jobId, tenantId]
+    );
+    if (!rows.length) throw AppError.notFound("PRINT_JOB_NOT_FOUND", "Print job not found");
+    const job = rows[0];
+
+    if (job.status === "completed") {
+      // Idempotent no-op: never regress a finished job.
+      return { job, nextOutcome: null };
+    }
+    if (job.status === "cancelled") {
+      throw AppError.conflict("PRINT_JOB_NOT_RETRYABLE", "A cancelled print job cannot be completed");
+    }
+
+    const nextOutcome = nextJobState(job, {
+      ok: options.success !== false,
+      error: options.error || null,
+      maxAttempts: options.maxAttempts || job.max_attempts,
+      // The attempt was already counted when the job was claimed.
+      countAttempt: false,
+    });
+
+    const [result] = await conn.query(
+      `UPDATE print_jobs
+          SET status = ?, attempts = ?, last_error = ?, printed_at = ?, next_retry_at = ?
+        WHERE id = ? AND tenant_id = ? AND status <> 'completed'`,
+      [
+        nextOutcome.status,
+        nextOutcome.attempts,
+        nextOutcome.last_error,
+        nextOutcome.printed_at,
+        nextOutcome.next_retry_at,
+        jobId,
+        tenantId,
+      ]
+    );
+    if (result && typeof result.affectedRows === "number" && result.affectedRows === 0) {
+      // Lost the race to a concurrent completion: treat as already done.
+      return { job, nextOutcome: null };
+    }
+
+    return { job, nextOutcome };
+  });
+
+  if (outcome.nextOutcome && outcome.nextOutcome.status === "failed") {
     events.emit("print.job.failed", {
       tenant_id: tenantId,
-      job_id: job.id,
-      job_type: job.job_type,
-      attempts: outcome.attempts,
-      error: outcome.last_error,
-      status: outcome.status,
+      job_id: outcome.job.id,
+      job_type: outcome.job.job_type,
+      attempts: outcome.nextOutcome.attempts,
+      error: outcome.nextOutcome.last_error,
+      status: outcome.nextOutcome.status,
     });
   }
 
@@ -739,36 +743,44 @@ async function completePrintJob(tenantId, jobId, options = {}) {
 
 /**
  * Jobs waiting to be printed by the browser.
+ *
+ * The SELECT and the claiming UPDATE run inside one transaction with
+ * `SELECT ... FOR UPDATE`, so two browsers polling at the same time cannot
+ * claim the same job (the old SELECT-then-UPDATE without locking allowed
+ * duplicate delivery). The UPDATE additionally guards on `status = 'queued'`.
  */
 async function pickBrowserJobs(tenantId, options = {}) {
-  const { query } = db();
+  const { withTransaction } = db();
   const limit = Math.min(Number(options.limit) || 5, 20);
-  const rows = await query(
-    `SELECT ${JOB_COLUMNS}
-       FROM print_jobs
-      WHERE tenant_id = ? AND status = 'queued'
-        AND (printer_id IS NULL OR printer_id IN (
-              SELECT id FROM printer_configs WHERE tenant_id = ? AND transport = 'browser'))
-      ORDER BY id ASC
-      LIMIT ?`,
-    [tenantId, tenantId, limit]
-  );
 
-  if (!rows.length) return [];
+  return withTransaction(async (conn) => {
+    const [rows] = await conn.query(
+      `SELECT ${JOB_COLUMNS}
+         FROM print_jobs
+        WHERE tenant_id = ? AND status = 'queued'
+          AND (printer_id IS NULL OR printer_id IN (
+                SELECT id FROM printer_configs WHERE tenant_id = ? AND transport = 'browser'))
+        ORDER BY id ASC
+        LIMIT ? FOR UPDATE`,
+      [tenantId, tenantId, limit]
+    );
 
-  await query(
-    `UPDATE print_jobs
-        SET browser_picked_at = NOW(), status = 'printing', claimed_by = 'browser',
-            claimed_at = NOW(), attempts = attempts + 1
-      WHERE tenant_id = ? AND id IN (${rows.map(() => "?").join(",")})`,
-    [tenantId, ...rows.map((row) => row.id)]
-  );
+    if (!rows.length) return [];
 
-  return rows.map((row) => ({
-    ...row,
-    payload_base64: row.payload,
-    document: row.document_data ? safeParse(row.document_data) : null,
-  }));
+    await conn.query(
+      `UPDATE print_jobs
+          SET browser_picked_at = NOW(), status = 'printing', claimed_by = 'browser',
+              claimed_at = NOW(), attempts = attempts + 1
+        WHERE tenant_id = ? AND status = 'queued' AND id IN (${rows.map(() => "?").join(",")})`,
+      [tenantId, ...rows.map((row) => row.id)]
+    );
+
+    return rows.map((row) => ({
+      ...row,
+      payload_base64: row.payload,
+      document: row.document_data ? safeParse(row.document_data) : null,
+    }));
+  });
 }
 
 /**
@@ -776,14 +788,6 @@ async function pickBrowserJobs(tenantId, options = {}) {
  */
 async function completeBrowserJob(tenantId, jobId, options = {}) {
   return completePrintJob(tenantId, jobId, { success: options.success !== false, error: options.error });
-}
-
-function safeParse(value) {
-  try {
-    return JSON.parse(value);
-  } catch (error) {
-    return null;
-  }
 }
 
 /**
@@ -1045,22 +1049,10 @@ async function buildOrderPayload(tenantId, orderId) {
   };
 }
 
-/**
- * Parse the JSON addon id list stored on order_items.
- */
-function parseAddonList(value) {
-  if (!value) return [];
-  if (Array.isArray(value)) return value;
-  try {
-    const parsed = JSON.parse(value);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (error) {
-    return [];
-  }
-}
-
 module.exports = {
   DEFAULT_MAX_ATTEMPTS,
+  MAX_TOTAL_ATTEMPTS,
+  MAX_RETRY_REASON_LENGTH,
   JOB_STATUSES,
   PRINT_MODES,
   nextJobState,

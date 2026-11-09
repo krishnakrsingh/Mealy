@@ -275,6 +275,19 @@ jobs:
         working-directory: frontend
         run: npm run i18n:check
 
+      # Wave 3: route-parity + job-registry gates (scripts verified locally,
+      # exit 0 on the current tree). Invoked via node because package.json has
+      # no npm-script wrappers for these checks (frontend script exists at
+      # frontend/scripts/route-parity-check.cjs; backend script at
+      # backend/scripts/check-job-registry.js).
+      - name: Frontend route parity (FEATURE_ROUTES vs App.jsx)
+        working-directory: frontend
+        run: node scripts/route-parity-check.cjs
+
+      - name: Backend job registry (every scheduler.register inventoried)
+        working-directory: backend
+        run: node scripts/check-job-registry.js
+
       - name: POS load smoke
         working-directory: backend
         shell: bash

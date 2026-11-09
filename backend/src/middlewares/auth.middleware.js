@@ -77,7 +77,14 @@ exports.isAuthenticated = async (req, res, next) => {
        client-supplied value). Unauthenticated traffic is already throttled
        by the IP limiters in app.js. */
     const { defaultLimiter } = require("./tenant_rate_limiter");
-    const rate = defaultLimiter.check(defaultLimiter.keyFor(req));
+    const limiterKey = defaultLimiter.keyFor(req);
+    // Async path: checkAsync uses Redis INCR+PEXPIRE when REDIS_URL is set
+    // (shared quota across instances), otherwise the in-memory check. This
+    // handler is already async, so await it; sync check() remains for
+    // callers that cannot await.
+    const rate = typeof defaultLimiter.checkAsync === "function"
+      ? await defaultLimiter.checkAsync(limiterKey)
+      : defaultLimiter.check(limiterKey);
     if (rate.limited) {
       res.setHeader("Retry-After", String(Math.ceil(rate.retryAfterMs / 1000)));
       return res.status(429).json({

@@ -5,6 +5,7 @@
  */
 
 const { Router } = require("express");
+const { rateLimit } = require("express-rate-limit");
 const {
   isLoggedIn,
   isAuthenticated,
@@ -29,6 +30,18 @@ const router = Router();
 
 const staff = [isLoggedIn, isAuthenticated, isSubscriptionActive];
 const manage = authorize([SCOPES.MEMBERSHIP, SCOPES.CUSTOMERS, SCOPES.MANAGE_CUSTOMERS]);
+
+const publicWriteLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    code: "PUBLIC_RATE_LIMITED",
+    message: "Too many requests, please slow down",
+  },
+});
 const view = authorize([
   SCOPES.MEMBERSHIP,
   SCOPES.CUSTOMERS,
@@ -221,6 +234,7 @@ router.get("/members", ...staff, view, controller.listMembers);
 
 router.post(
   "/members/public",
+  publicWriteLimiter,
   validate([
     requiredString("phone", { max: 20 }),
     optionalString("name", { max: 200 }),

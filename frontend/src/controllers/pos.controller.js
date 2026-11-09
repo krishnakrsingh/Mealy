@@ -11,11 +11,12 @@ export async function initPOS() {
     }
 }
 
-export async function createOrder(cart, deliveryType, customerType, customerId, tableId, selectedQrOrderItem) {
+export async function createOrder(cart, deliveryType, customerType, customerId, tableId, selectedQrOrderItem, options = {}) {
   try {
+    const clientRequestId = options.clientRequestId || options.client_request_id || null;
     const response = await ApiClient.post("/pos/create-order", {
-      cart, deliveryType, customerType, customerId, tableId, selectedQrOrderItem
-    });
+      cart, deliveryType, customerType, customerId, tableId, selectedQrOrderItem, client_request_id: clientRequestId
+    }, clientRequestId ? { headers: { "Idempotency-Key": clientRequestId } } : undefined);
     return response;
   } catch (error) {
     throw error;

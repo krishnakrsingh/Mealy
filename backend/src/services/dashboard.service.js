@@ -1,4 +1,12 @@
-const { getMySqlPromiseConnection } = require("../config/mysql.db")
+const { getMySqlPromiseConnection } = require("../config/mysql.db");
+const {
+  buildRevenueVsTarget,
+  mergeTopModifiers,
+  buildOutstandingAmounts,
+  buildPendingApprovals,
+  buildOutletConsolidation,
+  buildDashboardV2Payload,
+} = require("./dashboard/pure");
 
 exports.getTodaysOrdersCountDB = async (tenantId) => {
     const conn = await getMySqlPromiseConnection();
@@ -394,21 +402,7 @@ const DASHBOARD_V2_QUERIES = [
                 [tenantId]
             );
 
-            const revenue = Number(revenueRows[0]?.revenue || 0);
-            const rawTarget = targetRows[0]?.setting_value;
-            const target = rawTarget === null || rawTarget === undefined || rawTarget === ""
-                ? null
-                : Number(rawTarget);
-
-            return {
-                revenue,
-                target,
-                achievementPercent:
-                    target && target > 0 ? Number(((revenue / target) * 100).toFixed(2)) : null,
-                discounts: Number(revenueRows[0]?.discounts || 0),
-                netSales: Number(revenueRows[0]?.net_sales || 0),
-                invoices: Number(revenueRows[0]?.invoices || 0),
-            };
+            return buildRevenueVsTarget(revenueRows[0], targetRows[0]);
         } catch (error) {
             console.error(error);
             throw error;
@@ -548,9 +542,7 @@ const DASHBOARD_V2_QUERIES = [
         `,
                 [tenantId]
             );
-            return [...addonRows, ...variantRows].sort(
-                (a, b) => Number(b.revenue || 0) - Number(a.revenue || 0)
-            );
+            return mergeTopModifiers(addonRows, variantRows);
         } catch (error) {
             console.error(error);
             throw error;
@@ -634,24 +626,7 @@ const DASHBOARD_V2_QUERIES = [
                 [tenantId]
             );
 
-            return {
-                unpaidInvoices: {
-                    count: Number(unpaidRows[0]?.invoices || 0),
-                    amount: Number(unpaidRows[0]?.amount || 0),
-                },
-                pendingRefunds: {
-                    count: Number(refundRows[0]?.refunds || 0),
-                    amount: Number(refundRows[0]?.amount || 0),
-                },
-                giftCardLiability: {
-                    count: Number(giftCardRows[0]?.cards || 0),
-                    amount: Number(giftCardRows[0]?.amount || 0),
-                },
-                openCashSessions: {
-                    count: Number(cashSessionRows[0]?.sessions || 0),
-                    variance: Number(cashSessionRows[0]?.amount || 0),
-                },
-            };
+            return buildOutstandingAmounts(unpaidRows[0], refundRows[0], giftCardRows[0], cashSessionRows[0]);
         } catch (error) {
             console.error(error);
             throw error;
@@ -725,17 +700,7 @@ const DASHBOARD_V2_QUERIES = [
                 [tenantId]
             );
 
-            return {
-                discountApprovals: Number(discounts[0]?.count || 0),
-                refundApprovals: Number(refunds[0]?.count || 0),
-                leaveApprovals: Number(leave[0]?.count || 0),
-                purchaseOrderApprovals: Number(purchaseOrders[0]?.count || 0),
-                total:
-                    Number(discounts[0]?.count || 0) +
-                    Number(refunds[0]?.count || 0) +
-                    Number(leave[0]?.count || 0) +
-                    Number(purchaseOrders[0]?.count || 0),
-            };
+            return buildPendingApprovals(discounts[0], refunds[0], leave[0], purchaseOrders[0]);
         } catch (error) {
             console.error(error);
             throw error;
@@ -827,51 +792,7 @@ const DASHBOARD_V2_QUERIES = [
                 [tenantId]
             );
 
-            const todayByOutlet = new Map(todayRows.map((row) => [Number(row.outlet_id), row]));
-            const monthByOutlet = new Map(monthRows.map((row) => [Number(row.outlet_id), row]));
-            const ordersByOutlet = new Map(orderRows.map((row) => [Number(row.outlet_id), row]));
-
-            const rows = outlets.map((outlet) => {
-                const today = todayByOutlet.get(Number(outlet.id));
-                const month = monthByOutlet.get(Number(outlet.id));
-                const orders = ordersByOutlet.get(Number(outlet.id));
-                return {
-                    outletId: outlet.id,
-                    name: outlet.name,
-                    code: outlet.code,
-                    currency: outlet.currency,
-                    isActive: Number(outlet.is_active) === 1,
-                    todayInvoices: Number(today?.invoices || 0),
-                    todayRevenue: Number(today?.revenue || 0),
-                    todayOrders: Number(orders?.orders || 0),
-                    monthInvoices: Number(month?.invoices || 0),
-                    monthRevenue: Number(month?.revenue || 0),
-                };
-            });
-
-            const unassigned = {
-                outletId: 0,
-                name: "Unassigned outlet",
-                code: null,
-                currency: null,
-                isActive: true,
-                todayInvoices: Number(todayByOutlet.get(0)?.invoices || 0),
-                todayRevenue: Number(todayByOutlet.get(0)?.revenue || 0),
-                todayOrders: Number(ordersByOutlet.get(0)?.orders || 0),
-                monthInvoices: Number(monthByOutlet.get(0)?.invoices || 0),
-                monthRevenue: Number(monthByOutlet.get(0)?.revenue || 0),
-            };
-            if (unassigned.todayInvoices || unassigned.monthInvoices) rows.push(unassigned);
-
-            return {
-                outlets: rows,
-                totals: {
-                    outlets: rows.length,
-                    todayRevenue: rows.reduce((sum, row) => sum + row.todayRevenue, 0),
-                    todayOrders: rows.reduce((sum, row) => sum + row.todayOrders, 0),
-                    monthRevenue: rows.reduce((sum, row) => sum + row.monthRevenue, 0),
-                },
-            };
+            return buildOutletConsolidation(outlets, todayRows, monthRows, orderRows);
         } catch (error) {
             console.error(error);
             throw error;
@@ -901,10 +822,6 @@ exports.getDashboardV2DB = async (tenantId) => {
         )
     );
 
-    const payload = {};
-    keys.forEach((key, index) => {
-      // `getRevenueVsTargetDB` -> `revenueVsTarget`
-      payload[key.replace(/^get/, "").replace(/DB$/, "")] = results[index];
-    });
+    const payload = buildDashboardV2Payload(keys, results);
     return payload;
 };

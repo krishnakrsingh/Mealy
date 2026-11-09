@@ -39,6 +39,92 @@ const RECOVERY_CODE_COUNT = 10;
 /** How long a recovery code stays valid. */
 const RECOVERY_CODE_TTL_MINUTES = 60 * 24 * 30; // 30 days
 
+/** Failed 2FA attempts before the principal is locked (per-process). */
+const MAX_VERIFY_ATTEMPTS = 5;
+
+/** How long a 2FA lock lasts after MAX_VERIFY_ATTEMPTS failures. */
+const VERIFY_LOCK_MS = 15 * 60 * 1000;
+
+/** jtis of challenges that were already consumed (single-use). */
+const revokedChallengeJtis = new Set();
+
+/** Per-principal failure counters: key -> { count, lockedUntil }. */
+const verifyAttempts = new Map();
+
+function attemptKey(principalType, principalId) {
+  return `${principalType}:${String(principalId)}`;
+}
+
+function isVerifyLocked(key, now = Date.now()) {
+  const entry = verifyAttempts.get(key);
+  if (!entry) return false;
+  if (entry.lockedUntil && Number(now) < entry.lockedUntil) return true;
+  if (entry.lockedUntil && Number(now) >= entry.lockedUntil) {
+    verifyAttempts.delete(key);
+  }
+  return false;
+}
+
+function recordVerifyFailure(key, now = Date.now()) {
+  const entry = verifyAttempts.get(key) || { count: 0, lockedUntil: null };
+  entry.count += 1;
+  if (entry.count >= MAX_VERIFY_ATTEMPTS) {
+    entry.lockedUntil = Number(now) + VERIFY_LOCK_MS;
+  }
+  verifyAttempts.set(key, entry);
+  return entry;
+}
+
+function clearVerifyFailures(key) {
+  verifyAttempts.delete(key);
+}
+
+function isChallengeRevokedMemory(jti) {
+  return Boolean(jti) && revokedChallengeJtis.has(String(jti));
+}
+
+/**
+ * Permanently revoke a challenge so it can never be used again. The in-memory
+ * deny-list is immediate; the database row (when the
+ * `two_factor_challenges` table exists) makes it durable across restarts.
+ * The database write is fire-and-forget so revocation is never blocked on it.
+ */
+function revokeChallenge(jti) {
+  if (!jti) return;
+  const id = String(jti);
+  if (revokedChallengeJtis.size > 10000) {
+    // Bound the memory footprint; challenges live 5 minutes so old entries
+    // are only useful during that window.
+    revokedChallengeJtis.clear();
+  }
+  revokedChallengeJtis.add(id);
+  query(
+    `INSERT IGNORE INTO two_factor_challenges (jti, revoked_at) VALUES (?, NOW())`,
+    [id]
+  ).catch(() => {});
+}
+
+/**
+ * Whether a jti is revoked in the database (multi-instance durability).
+ * Returns false when the table is unavailable (code before migrate).
+ */
+async function isChallengeRevokedDB(jti) {
+  if (!jti) return false;
+  if (isChallengeRevokedMemory(jti)) return true;
+  try {
+    const row = await queryOne(
+      `SELECT jti FROM two_factor_challenges WHERE jti = ? LIMIT 1`,
+      [String(jti)]
+    );
+    return Boolean(row);
+  } catch (error) {
+    if (error && (error.code === "ER_NO_SUCH_TABLE" || /two_factor_challenges/.test(String(error.message || "")))) {
+      return false;
+    }
+    throw error;
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /* Pure helpers                                                                 */
 /* -------------------------------------------------------------------------- */
@@ -175,6 +261,31 @@ async function getTenantSettings(tenantId) {
 }
 
 /**
+ * Insert hashed recovery codes, with an expiry when the `expires_at` column
+ * exists (migration 2026_11_07_001_auth_hardening.sql). Falls back to the
+ * legacy three-column insert when the column is absent.
+ */
+async function insertRecoveryCodes(conn, principalType, principalId, recoveryCodes) {
+  for (const recoveryCode of recoveryCodes) {
+    try {
+      await conn.query(
+        `INSERT INTO two_factor_recovery_codes (principal_type, principal_id, code_hash, expires_at)
+         VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL 30 DAY))`,
+        [principalType, principalId, hashRecoveryCode(recoveryCode)]
+      );
+    } catch (error) {
+      const missingColumn =
+        error && (error.code === "ER_BAD_FIELD_ERROR" || /expires_at/.test(String(error.message || "")));
+      if (!missingColumn) throw error;
+      await conn.query(
+        `INSERT INTO two_factor_recovery_codes (principal_type, principal_id, code_hash) VALUES (?, ?, ?)`,
+        [principalType, principalId, hashRecoveryCode(recoveryCode)]
+      );
+    }
+  }
+}
+
+/**
  * Start the enrolment: create (or replace) the pending secret and return the
  * secret + the `otpauth://` URI. The secret is NOT active until it is confirmed.
  *
@@ -184,8 +295,16 @@ async function enroll(params = {}) {
   const { principalType = "user", principalId, tenantId = null, accountLabel } = params;
   if (!principalId) throw AppError.badRequest("MISSING_PRINCIPAL", "A principal is required");
 
+  if (!isEncryptionConfigured()) {
+    throw AppError.internal(
+      "TWO_FACTOR_ENCRYPTION_NOT_CONFIGURED",
+      "Two-factor enrolment is unavailable: server encryption is not configured. " +
+        "Set ENCRYPTION_KEY (64 hex characters) and retry."
+    );
+  }
+
   const secret = authenticator.generateSecret(20);
-  const stored = isEncryptionConfigured() ? encrypt(secret) : secret;
+  const stored = encrypt(secret);
 
   await withTransaction(async (conn) => {
     await conn.query(
@@ -223,7 +342,13 @@ async function confirm(params = {}) {
     throw AppError.conflict("TWO_FACTOR_ALREADY_ACTIVE", "2FA is already active");
   }
 
-  const secret = isEncryptionConfigured() ? decrypt(record.secret) : record.secret;
+  let secret = record.secret;
+  if (isEncryptionConfigured()) {
+    try { secret = decrypt(record.secret); } catch (e) {
+      try { require("../utils/logger").warn("Legacy plaintext 2FA secret detected, re-enroll recommended"); } catch (_) {}
+      secret = record.secret;
+    }
+  }
   if (!verifyTotp(code, secret, { timestamp })) {
     throw AppError.badRequest("INVALID_TOTP", "The code is not valid");
   }
@@ -240,12 +365,7 @@ async function confirm(params = {}) {
       `DELETE FROM two_factor_recovery_codes WHERE principal_type = ? AND principal_id = ?`,
       [principalType, principalId]
     );
-    for (const recoveryCode of recoveryCodes) {
-      await conn.query(
-        `INSERT INTO two_factor_recovery_codes (principal_type, principal_id, code_hash) VALUES (?, ?, ?)`,
-        [principalType, principalId, hashRecoveryCode(recoveryCode)]
-      );
-    }
+    await insertRecoveryCodes(conn, principalType, principalId, recoveryCodes);
   });
 
   events.emit("security.two_factor_enabled", { principalType, principalId });
@@ -289,12 +409,7 @@ async function regenerateRecoveryCodes(params = {}) {
       `DELETE FROM two_factor_recovery_codes WHERE principal_type = ? AND principal_id = ?`,
       [principalType, principalId]
     );
-    for (const recoveryCode of recoveryCodes) {
-      await conn.query(
-        `INSERT INTO two_factor_recovery_codes (principal_type, principal_id, code_hash) VALUES (?, ?, ?)`,
-        [principalType, principalId, hashRecoveryCode(recoveryCode)]
-      );
-    }
+    await insertRecoveryCodes(conn, principalType, principalId, recoveryCodes);
   });
   return { recoveryCodes };
 }
@@ -311,13 +426,28 @@ async function consumeRecoveryCode(params = {}) {
   const hash = hashRecoveryCode(code);
 
   return withTransaction(async (conn) => {
-    const [rows] = await conn.query(
-      `SELECT id FROM two_factor_recovery_codes
-        WHERE principal_type = ? AND principal_id = ? AND code_hash = ? AND used_at IS NULL
-        LIMIT 1
-        FOR UPDATE`,
-      [principalType, principalId, hash]
-    );
+    let rows;
+    try {
+      [rows] = await conn.query(
+        `SELECT id FROM two_factor_recovery_codes
+          WHERE principal_type = ? AND principal_id = ? AND code_hash = ? AND used_at IS NULL
+            AND (expires_at IS NULL OR expires_at > NOW())
+          LIMIT 1
+          FOR UPDATE`,
+        [principalType, principalId, hash]
+      );
+    } catch (error) {
+      const missingColumn =
+        error && (error.code === "ER_BAD_FIELD_ERROR" || /expires_at/.test(String(error.message || "")));
+      if (!missingColumn) throw error;
+      [rows] = await conn.query(
+        `SELECT id FROM two_factor_recovery_codes
+          WHERE principal_type = ? AND principal_id = ? AND code_hash = ? AND used_at IS NULL
+          LIMIT 1
+          FOR UPDATE`,
+        [principalType, principalId, hash]
+      );
+    }
     if (!rows.length) return false;
     const [result] = await conn.query(
       `UPDATE two_factor_recovery_codes SET used_at = NOW() WHERE id = ? AND used_at IS NULL`,
@@ -341,14 +471,26 @@ async function verifySecondFactor(params = {}) {
   const { principalType = "user", principalId, code, timestamp, tenantId = null, role = null } = params;
   if (!code) throw AppError.badRequest("MISSING_CODE", "A 2FA code is required");
 
+  const key = attemptKey(principalType, principalId);
+  if (isVerifyLocked(key)) {
+    throw AppError.tooManyRequests("TWO_FACTOR_LOCKED", "Too many failed two factor attempts, please try again later");
+  }
+
   const record = await getRecord(principalType, principalId);
   if (!record || record.status !== "enabled") {
     throw AppError.badRequest("TWO_FACTOR_NOT_ENABLED", "2FA is not enabled for this account");
   }
 
-  const secret = isEncryptionConfigured() ? decrypt(record.secret) : record.secret;
+  let secret = record.secret;
+  if (isEncryptionConfigured()) {
+    try { secret = decrypt(record.secret); } catch (e) {
+      try { require("../utils/logger").warn("Legacy plaintext 2FA secret detected, re-enroll recommended"); } catch (_) {}
+      secret = record.secret;
+    }
+  }
 
   if (verifyTotp(code, secret, { timestamp })) {
+    clearVerifyFailures(key);
     await query(
       `UPDATE two_factor_auth SET last_used_at = NOW() WHERE principal_type = ? AND principal_id = ?`,
       [principalType, principalId]
@@ -359,6 +501,7 @@ async function verifySecondFactor(params = {}) {
 
   const used = await consumeRecoveryCode({ principalType, principalId, code });
   if (used) {
+    clearVerifyFailures(key);
     await query(
       `UPDATE two_factor_auth SET last_used_at = NOW() WHERE principal_type = ? AND principal_id = ?`,
       [principalType, principalId]
@@ -371,6 +514,7 @@ async function verifySecondFactor(params = {}) {
     return { method: "recovery_code" };
   }
 
+  recordVerifyFailure(key);
   events.emit("security.two_factor_failed", { principalType, principalId, tenantId, role });
   throw AppError.unauthorized("INVALID_TWO_FACTOR", "The two factor code is not valid");
 }
@@ -444,8 +588,12 @@ async function setTenantSettings(params = {}) {
  * @returns {string}
  */
 function generateChallengeToken(payload) {
+  const jti =
+    typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : crypto.randomBytes(16).toString("hex");
   return jsonwebtoken.sign(
-    { ...payload, typ: "twoFactor", pending_two_factor: true },
+    { ...payload, typ: "twoFactor", pending_two_factor: true, jti },
     CONFIG.JWT_SECRET,
     {
       expiresIn: CHALLENGE_TTL,
@@ -458,7 +606,9 @@ function generateChallengeToken(payload) {
 }
 
 /**
- * Verify a challenge token.
+ * Verify a challenge token. A challenge that was already consumed (single-use)
+ * is rejected here via the in-memory deny-list; the controller additionally
+ * checks the durable database list before minting a session.
  * @param {string} token
  * @returns {object} the decoded payload
  */
@@ -471,6 +621,10 @@ function verifyChallengeToken(token) {
     if (!decoded || decoded.pending_two_factor !== true || decoded.typ !== "twoFactor") {
       throw new Error("Not a 2FA challenge");
     }
+    const jti = decoded.jti || decoded.jwtId || null;
+    if (isChallengeRevokedMemory(jti)) {
+      throw new Error("Challenge already used");
+    }
     return decoded;
   } catch (error) {
     throw AppError.unauthorized("INVALID_CHALLENGE", "The sign-in challenge is invalid or has expired");
@@ -481,6 +635,9 @@ module.exports = {
   TOTP,
   RECOVERY_CODE_COUNT,
   CHALLENGE_TTL,
+  RECOVERY_CODE_TTL_MINUTES,
+  MAX_VERIFY_ATTEMPTS,
+  VERIFY_LOCK_MS,
   totpAt,
   generateTotp,
   verifyTotp,
@@ -500,4 +657,10 @@ module.exports = {
   verifySecondFactor,
   getStatus,
   setTenantSettings,
+  revokeChallenge,
+  isChallengeRevokedDB,
+  isChallengeRevokedMemory,
+  isVerifyLocked,
+  recordVerifyFailure,
+  clearVerifyFailures,
 };

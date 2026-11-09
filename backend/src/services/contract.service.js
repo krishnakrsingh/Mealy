@@ -27,6 +27,13 @@ function events() {
   return _events;
 }
 
+let _fileManager = null;
+function fileManager() {
+  /* lazy (same reason as pool/audit/events): avoid load-order coupling */
+  if (!_fileManager) _fileManager = require("./file_manager.service");
+  return _fileManager;
+}
+
 /* ========================================================================== */
 /* Pure helpers                                                               */
 /* ========================================================================== */
@@ -398,10 +405,26 @@ exports.uploadDocumentDB = async (tenantId, contractId, payload = {}, username =
 
   if (!file_data) throw AppError.badRequest("VALIDATION_ERROR", "file_data (base64) is required");
   const base64 = String(file_data).replace(/^data:[^;]+;base64,/, "");
-  const size = Math.floor((base64.length * 3) / 4);
+  /* the declared MIME is never trusted on its own: decode the bytes and
+     sniff the magic numbers (file_manager.service). A "PDF" that is really
+     HTML/script must be rejected before it is stored and later served
+     inline from the download endpoint. */
+  const buffer = Buffer.from(base64, "base64");
+  const size = buffer.length;
+  if (size === 0) throw AppError.badRequest("VALIDATION_ERROR", "file_data (base64) is required");
   if (size > MAX_DOCUMENT_BYTES) {
     throw AppError.badRequest("FILE_TOO_LARGE", "The signed document is larger than 10 MB");
   }
+
+  const sniffed = fileManager().sniffMime(buffer);
+  if (sniffed !== "application/pdf") {
+    throw AppError.badRequest(
+      "INVALID_FILE_TYPE",
+      "The signed contract must be a PDF (content must start with %PDF-)"
+    );
+  }
+  /* known-signature mismatch (e.g. PDF bytes declared as image/png) */
+  fileManager().assertMimeMatchesSniff(buffer, mime_type);
 
   const contract = await queryOne(
     `SELECT id FROM staff_contracts WHERE id = ? AND tenant_id = ?`,
@@ -409,13 +432,14 @@ exports.uploadDocumentDB = async (tenantId, contractId, payload = {}, username =
   );
   if (!contract) throw AppError.notFound("CONTRACT_NOT_FOUND", "Contract not found");
 
+  /* store the validated (canonical) type rather than the untrusted claim */
   return withTransaction(async (conn) => {
     const [ins] = await conn.query(
       `INSERT INTO staff_contract_documents
          (tenant_id, contract_id, version_id, file_name, mime_type, file_size, file_data, uploaded_by)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
-        tenantId, contractId, version_id, file_name || "signed-contract.pdf", mime_type,
+        tenantId, contractId, version_id, file_name || "signed-contract.pdf", sniffed,
         size, base64, username,
       ]
     );

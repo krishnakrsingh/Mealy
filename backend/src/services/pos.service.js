@@ -1,5 +1,5 @@
 const { getMySqlPromiseConnection } = require("../config/mysql.db")
-const { withTransaction, query } = require("../db/pool");
+const { withTransaction, query, queryOne } = require("../db/pool");
 const { AppError } = require("../utils/errors");
 const money = require("../utils/money");
 const { evaluateDiscounts } = require("./discount_engine.service");
@@ -13,75 +13,26 @@ const packingChargeService = require("./packing_charge.service");
 const inventoryService = require("./inventory.service");
 const audit = require("./audit.service");
 
-/**
- * Manager approval gate for discounts (MON-06).
- *
- * A discount that needs approval is never quietly applied and billed:
- * a cashier is refused with `DISCOUNT_APPROVAL_REQUIRED`; a manager must
- * approve with a reason, and the approver is recorded on the order rows.
- * A non-manager's combined *manual* discounts are capped per role.
- */
-function assertDiscountApproval(evaluation, context = {}) {
-  const {
-    isManager = false,
-    discountIds = [],
-    reasonId = null,
-    cashierCapPercent = Number(process.env.CASHIER_MAX_DISCOUNT_PERCENT ?? 10),
-  } = context;
+const {
+  assertDiscountApproval,
+  resolveChosenPaymentMethodId,
+  toIdList,
+  isDuplicateClientRequest,
+  addonIdsForItem,
+} = require("./pos/pricing");
+const { getPOSChannelsDB, getPOSInitDataDB } = require("./pos/init");
 
-  const manualIds = new Set((discountIds || []).map(String));
-  const applied = evaluation?.applied || [];
-
-  const needsApproval = applied.filter((a) => a.needs_approval);
-  if (needsApproval.length) {
-    if (!isManager) {
-      throw AppError.forbidden(
-        "DISCOUNT_APPROVAL_REQUIRED",
-        "This discount requires a manager. Please ask a manager to approve it."
-      );
-    }
-    if (!reasonId) {
-      throw AppError.badRequest(
-        "DISCOUNT_REASON_REQUIRED",
-        "A manager-approved discount must carry a reason."
-      );
-    }
-  }
-
-  if (!isManager && Number.isFinite(cashierCapPercent) && cashierCapPercent >= 0) {
-    const manualMinor = applied
-      .filter((a) => manualIds.has(String(a.discount_id)))
-      .reduce((sum, a) => sum + (a.amount_minor || 0), 0);
-    const grossMinor = Number(evaluation?.totals?.gross_minor) || 0;
-    const capMinor = Math.round((grossMinor * cashierCapPercent) / 100);
-    if (manualMinor > capMinor) {
-      throw AppError.forbidden(
-        "DISCOUNT_EXCEEDS_CASHIER_CAP",
-        `A cashier may not apply more than ${cashierCapPercent}% of the bill as a manual discount`
-      );
-    }
-  }
-}
-
-/* Exposed so the gateway / kiosk / sync paths share one gate. */
 exports.assertDiscountApproval = assertDiscountApproval;
+exports.getPOSChannelsDB = getPOSChannelsDB;
+exports.getPOSInitDataDB = getPOSInitDataDB;
 
 /**
- * The payment method the guest settles with.
- *
- * A split bill can use several methods; the payment method discounts are
- * evaluated against the first (primary) method of the tender.
- *
- * @param {Array} payments
- * @returns {number|null}
+ * Build a `?,?,?` placeholder list for an id array.
+ * @param {number[]} ids
+ * @returns {string}
  */
-function resolveChosenPaymentMethodId(payments) {
-  const list = Array.isArray(payments) ? payments : [];
-  for (const payment of list) {
-    const id = Number(payment?.payment_method_id);
-    if (Number.isInteger(id) && id > 0) return id;
-  }
-  return null;
+function idPlaceholders(ids) {
+  return ids.map(() => "?").join(",");
 }
 
 /**
@@ -143,31 +94,6 @@ async function resolvePaymentMethodsDB(tenantId, payments) {
 }
 
 exports.resolvePaymentMethodsDB = resolvePaymentMethodsDB;
-
-/**
- * Coerce an untrusted list of ids into a safe list of positive integers so it
- * can be bound with `?` placeholders instead of being concatenated into SQL.
- * @param {*} raw
- * @returns {number[]}
- */
-function toIdList(raw) {
-  const list = Array.isArray(raw) ? raw : raw === undefined || raw === null ? [] : [raw];
-  const out = [];
-  for (const value of list) {
-    const n = Number(value);
-    if (Number.isInteger(n) && n > 0) out.push(n);
-  }
-  return [...new Set(out)];
-}
-
-/**
- * Build a `?,?,?` placeholder list for an id array.
- * @param {number[]} ids
- * @returns {string}
- */
-function idPlaceholders(ids) {
-  return ids.map(() => "?").join(",");
-}
 
 /**
  * Load the recipe rows of the cart's menu items from the database.
@@ -375,14 +301,30 @@ exports.createOrderDB = async (tenantId, cartItems, deliveryType, customerType, 
           .filter((v) => Number.isInteger(v) && v > 0)
       ),
     ];
+    const variantRow = new Map();
     const variantPrice = new Map();
     if (variantIds.length) {
       const variantPlaceholders = variantIds.map(() => "?").join(",");
       const [variantRows] = await conn.query(
-        `SELECT id, price FROM menu_item_variants WHERE tenant_id = ? AND id IN (${variantPlaceholders})`,
+        `SELECT id, item_id, price FROM menu_item_variants WHERE tenant_id = ? AND id IN (${variantPlaceholders})`,
         [tenantId, ...variantIds]
       );
-      for (const row of variantRows) variantPrice.set(Number(row.id), Number(row.price) || 0);
+      for (const row of variantRows) {
+        variantRow.set(Number(row.id), row);
+        variantPrice.set(Number(row.id), Number(row.price) || 0);
+      }
+    }
+
+    /* Addon prices are loaded server-side (same rule as the kitchen settle
+       path). A stale terminal cannot zero them out. */
+    const addonIds = [...new Set((cartItems || []).flatMap(addonIdsForItem))];
+    const addonPrice = new Map();
+    if (addonIds.length) {
+      const [addonRows] = await conn.query(
+        `SELECT id, price FROM menu_item_addons WHERE tenant_id = ? AND id IN (${idPlaceholders(addonIds)})`,
+        [tenantId, ...addonIds]
+      );
+      for (const row of addonRows) addonPrice.set(Number(row.id), Number(row.price) || 0);
     }
 
     const pricedCart = (cartItems || []).map((item) => {
@@ -391,13 +333,29 @@ exports.createOrderDB = async (tenantId, cartItems, deliveryType, customerType, 
         throw AppError.badRequest("MENU_ITEM_NOT_FOUND", `Menu item ${id} does not exist`);
       }
       const variantId = item.variant_id ? Number(item.variant_id) : null;
+      let basePrice;
       if (variantId) {
         if (!variantPrice.has(variantId)) {
           throw AppError.badRequest("VARIANT_NOT_FOUND", `Variant ${variantId} does not exist`);
         }
-        return { ...item, id, price: variantPrice.get(variantId) };
+        const variant = variantRow.get(variantId);
+        if (variant && Number(variant.item_id) !== id) {
+          throw AppError.badRequest(
+            "VARIANT_ITEM_MISMATCH",
+            `Variant ${variantId} does not belong to menu item ${id}`
+          );
+        }
+        basePrice = variantPrice.get(variantId);
+      } else {
+        basePrice = menuPrice.get(id);
       }
-      return { ...item, id, price: menuPrice.get(id) };
+      const addonsTotal = addonIdsForItem(item).reduce((sum, aid) => {
+        if (!addonPrice.has(aid)) {
+          throw AppError.badRequest("ADDON_NOT_FOUND", `Addon ${aid} does not exist`);
+        }
+        return sum + addonPrice.get(aid);
+      }, 0);
+      return { ...item, id, price: basePrice + addonsTotal, addons_ids: addonIdsForItem(item) };
     });
 
     // step 1: get current token no. from table token_sequences
@@ -459,7 +417,26 @@ exports.createOrderDB = async (tenantId, cartItems, deliveryType, customerType, 
     }
   } catch (error) {
     console.error(error);
-    await conn.rollback();
+    try {
+      await conn.rollback();
+    } catch {
+      /* ignore rollback errors on the dup path */
+    }
+    if (isDuplicateClientRequest(error, client_request_id)) {
+      /* Lost the unique-key race inside the transaction: replay the winner
+         instead of surfacing a 500. */
+      const existing = await queryOne(
+        `SELECT id, token_no, invoice_id FROM orders WHERE tenant_id = ? AND client_request_id = ? LIMIT 1`,
+        [tenantId, client_request_id]
+      );
+      if (existing) {
+        return {
+          tokenNo: existing.token_no || 0,
+          orderId: existing.id,
+          replayed: true,
+        };
+      }
+    }
     throw error;
   } finally {
     conn.release();
@@ -700,6 +677,43 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
     throw AppError.badRequest("CART_EMPTY", "The cart is empty");
   }
 
+  /* ---- prepaid tenders: explicit apply is required --------------------- */
+  /* A cover / deposit presented at checkout must be applied *explicitly*,
+     otherwise silently ignoring it lets the guest be charged in full for
+     money they already paid. */
+  const coverCode = payload.cover_code || payload.coverCode || null;
+  if (coverCode && payload.apply_cover !== true) {
+    throw AppError.badRequest(
+      "COVER_APPLY_FLAG_REQUIRED",
+      "A cover must be explicitly applied (apply_cover: true) before checkout"
+    );
+  }
+  if (payload.apply_cover === true && !coverCode) {
+    throw AppError.badRequest("COVER_CODE_REQUIRED", "apply_cover requires a cover_code");
+  }
+  const depositIntent =
+    payload.apply_deposit === true ||
+    (Array.isArray(payload.deposit_ids) && payload.deposit_ids.length > 0) ||
+    payload.deposit_amount !== undefined && payload.deposit_amount !== null;
+  if (depositIntent && payload.apply_deposit !== true) {
+    throw AppError.badRequest(
+      "DEPOSIT_APPLY_FLAG_REQUIRED",
+      "A deposit must be explicitly applied (apply_deposit: true) before checkout"
+    );
+  }
+  if (payload.apply_deposit === true && !payload.reservation_id) {
+    throw AppError.badRequest(
+      "DEPOSIT_ORDER_REQUIRED",
+      "Applying a deposit at checkout requires a reservation_id"
+    );
+  }
+  if (payload.reservation_id && payload.apply_deposit !== true) {
+    throw AppError.badRequest(
+      "DEPOSIT_APPLY_FLAG_REQUIRED",
+      "A reservation deposit must be explicitly applied (apply_deposit: true) before checkout"
+    );
+  }
+
   /* A legacy `payment_types` id is accepted and translated here; from this
      point on every payment carries a canonical `payment_methods.id`. */
   const tender = await resolvePaymentMethodsDB(tenantId, payments);
@@ -713,7 +727,6 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
 
   /* ---- idempotency --------------------------------------------------- */
   if (client_request_id) {
-    const { queryOne } = require("../db/pool");
     const existing = await queryOne(
       `SELECT id, invoice_id FROM orders WHERE tenant_id = ? AND client_request_id = ?`,
       [tenantId, client_request_id]
@@ -755,6 +768,18 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
     variantMap = new Map(variantRows.map((row) => [Number(row.id), row]));
   }
 
+  /* Addon prices — server-side, like the kitchen settle path
+     (orders.service settleKitchenOrdersDB). The register never supplies them. */
+  const addonIds = [...new Set(cart.flatMap(addonIdsForItem))];
+  const addonPriceMap = new Map();
+  if (addonIds.length) {
+    const addonRows = await query(
+      `SELECT id, price FROM menu_item_addons WHERE tenant_id = ? AND id IN (${idPlaceholders(addonIds)})`,
+      [tenantId, ...addonIds]
+    );
+    for (const row of addonRows) addonPriceMap.set(Number(row.id), Number(row.price) || 0);
+  }
+
   const taxIds = [
     ...new Set(menuRows.map((m) => Number(m.tax_id)).filter((v) => Number.isInteger(v) && v > 0)),
   ];
@@ -778,7 +803,20 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
     if (item.variant_id && !variant) {
       throw AppError.badRequest("VARIANT_NOT_FOUND", `Variant ${item.variant_id} does not exist`);
     }
-    const unitPrice = variant ? Number(variant.price) : Number(menu.price);
+    if (variant && Number(variant.item_id) !== itemId) {
+      throw AppError.badRequest(
+        "VARIANT_ITEM_MISMATCH",
+        `Variant ${item.variant_id} does not belong to menu item ${itemId}`
+      );
+    }
+    const baseUnitPrice = variant ? Number(variant.price) : Number(menu.price);
+    const addonsMinor = addonIdsForItem(item).reduce((sum, aid) => {
+      if (!addonPriceMap.has(aid)) {
+        throw AppError.badRequest("ADDON_NOT_FOUND", `Addon ${aid} does not exist`);
+      }
+      return sum + money.toMinor(addonPriceMap.get(aid));
+    }, 0);
+    const unitPriceMinor = money.toMinor(baseUnitPrice) + addonsMinor;
     const tax = menu.tax_id ? taxMap.get(Number(menu.tax_id)) : null;
     const quantity = Math.max(0, Math.round(Number(item.quantity) || 0));
     if (quantity <= 0) {
@@ -793,7 +831,7 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
       table_id: table_id ?? null,
       order_type,
       quantity,
-      unit_price_minor: money.toMinor(unitPrice),
+      unit_price_minor: unitPriceMinor,
       tax_rate: Number(tax?.rate) || 0,
       tax_type: tax?.type === "inclusive" ? "inclusive" : "exclusive",
       tax,
@@ -829,6 +867,37 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
     : [];
   const methodDiscounts = paymentMethodDiscount.toEngineDiscounts(methodDiscountRows);
 
+  /* ---- coupon (was silently ignored before) ---------------------------- */
+  /* The coupon is validated with the coupon service and injected into the
+     same discount evaluation as every other discount, so the engine — not
+     the client — decides how much it takes off. The redemption (row lock,
+     usage counter, redemption row) is written inside the checkout
+     transaction below. */
+  let coupon = null;
+  let couponDiscount = null;
+  let customerPhone = null;
+  if (coupon_code) {
+    const couponService = require("./coupon.service");
+    const orderTotalMinor = lines.reduce(
+      (sum, l) => sum + l.quantity * l.unit_price_minor,
+      0
+    );
+    customerPhone =
+      payload.customer_phone ||
+      payload.customerPhone ||
+      (typeof customer_id === "string" ? customer_id : null);
+    const validation = await couponService.validateCouponDB(tenantId, coupon_code, {
+      orderTotalMinor,
+      customerPhone,
+      appliedCouponIds: [],
+    });
+    if (!validation.valid) {
+      throw AppError.badRequest(validation.code, validation.message);
+    }
+    coupon = validation.coupon;
+    couponDiscount = couponService.couponToDiscount(coupon);
+  }
+
   const discountIds = discountRows.map((d) => Number(d.id));
   const targets = new Map();
   const conditions = new Map();
@@ -858,7 +927,6 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
 
   let reason = null;
   if (reason_id) {
-    const { queryOne } = require("../db/pool");
     reason = await queryOne(`SELECT * FROM discount_reasons WHERE id = ? AND tenant_id = ?`, [
       reason_id,
       tenantId,
@@ -866,7 +934,10 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
     if (!reason) throw AppError.notFound("REASON_NOT_FOUND", "Discount reason not found");
   }
 
-  const manualIds = discount_ids.map(String);
+  const manualIds = [
+    ...discount_ids.map(String),
+    ...(couponDiscount ? [couponDiscount.id] : []),
+  ];
   const evaluation = evaluateDiscounts({
     lines: lines.map((l) => ({
       id: l.id,
@@ -888,6 +959,7 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
         conditions: conditions.get(d.id) || [],
       })),
       ...methodDiscounts,
+      ...(couponDiscount ? [couponDiscount] : []),
     ],
     now: new Date(),
     context: {
@@ -975,7 +1047,6 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
      never whatever a client passes over the wire. */
   let serviceChargePercent = 0;
   {
-    const { queryOne } = require("../db/pool");
     const storeRow = await queryOne(
       `SELECT service_charge FROM store_details WHERE tenant_id = ?`,
       [tenantId]
@@ -998,6 +1069,23 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
   );
 
   return withTransaction(async (conn) => {
+    /* Idempotency inside the transaction: the pre-check above is outside,
+       so two concurrent checkouts could both pass it. This locked read is
+       the authoritative one — a loser returns the winner's order. */
+    if (client_request_id) {
+      const [existingInTxn] = await conn.query(
+        `SELECT id, invoice_id, token_no FROM orders WHERE tenant_id = ? AND client_request_id = ? LIMIT 1 FOR UPDATE`,
+        [tenantId, client_request_id]
+      );
+      if (existingInTxn[0]) {
+        return {
+          idempotent: true,
+          orderId: existingInTxn[0].id,
+          tokenNo: existingInTxn[0].token_no ?? null,
+          invoiceId: existingInTxn[0].invoice_id,
+        };
+      }
+    }
     const invoice = await invoiceService.createInvoiceRecordDB(tenantId, {
       conn,
       sub_total_minor: subTotalMinor,
@@ -1088,6 +1176,10 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
       /* a payment method discount has no `discounts` row — it is recorded
          with its own id in the order event instead */
       const isMethodDiscount = applied.scope === "payment_type";
+      /* a coupon has no `discounts` row either — it is recorded with its
+         coupon id and linked from `coupon_redemptions` below */
+      const isCouponDiscount =
+        couponDiscount && String(applied.discount_id) === String(couponDiscount.id);
       /* a discount that needs approval can only get this far when a manager
          approved it with a reason (MON-06), so the approver is always known */
       const approvedAt = new Date();
@@ -1095,12 +1187,13 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
         `INSERT INTO order_discounts
            (order_id, order_item_id, invoice_id, discount_id, coupon_id, reason_id, type, value,
             discount_amount, approved_by, approved_at, created_by, tenant_id, line_allocations)
-         VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           orderId,
           null,
           invoice.id,
-          isMethodDiscount ? null : applied.discount_id,
+          isMethodDiscount || isCouponDiscount ? null : applied.discount_id,
+          isCouponDiscount ? Number(coupon.id) : null,
           reason_id,
           applied.type,
           applied.value,
@@ -1147,6 +1240,48 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
       tenantId,
     ]);
 
+    /* coupon redemption: lock the coupon row and consume one use *inside*
+       the checkout transaction, so two concurrent checkouts cannot both
+       pass the usage limit (mirrors coupon.service.redeemCouponDB). */
+    if (coupon) {
+      const couponApplied = evaluation.applied.find(
+        (a) => String(a.discount_id) === String(couponDiscount.id)
+      );
+      const couponAmountMinor = couponApplied ? Number(couponApplied.amount_minor) || 0 : 0;
+      if (couponAmountMinor <= 0) {
+        throw AppError.badRequest("COUPON_NO_EFFECT", "The coupon cannot be applied to this order");
+      }
+      const [lockedCoupon] = await conn.query(
+        `SELECT * FROM coupons WHERE id = ? AND tenant_id = ? FOR UPDATE`,
+        [Number(coupon.id), tenantId]
+      );
+      const locked = lockedCoupon[0];
+      if (!locked) throw AppError.notFound("COUPON_NOT_FOUND", "Coupon not found");
+      if (
+        locked.usage_limit !== null &&
+        locked.usage_limit !== undefined &&
+        Number(locked.used_count || 0) >= Number(locked.usage_limit)
+      ) {
+        throw AppError.badRequest("COUPON_LIMIT_REACHED", "Coupon usage limit reached");
+      }
+      await conn.query(
+        `INSERT INTO coupon_redemptions (coupon_id, order_id, invoice_id, customer_phone, discount_amount, tenant_id)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [
+          Number(coupon.id),
+          orderId,
+          invoice.id,
+          customerPhone,
+          money.toMajor(couponAmountMinor),
+          tenantId,
+        ]
+      );
+      await conn.query(`UPDATE coupons SET used_count = used_count + 1 WHERE id = ? AND tenant_id = ?`, [
+        Number(coupon.id),
+        tenantId,
+      ]);
+    }
+
     /* stock */
     await applyInventoryDeduction(conn, tenantId, cart, { invoiceId: invoice.id, username, allowNegative });
 
@@ -1159,12 +1294,92 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
       [invoice.id, orderId, tenantId]
     );
 
-    /* the payments */
+    /* ---- prepaid tenders: covers + reservation deposits ----------------- */
+    /* Money the guest already paid (door cover, reservation deposit) is
+       applied here, inside the transaction, and reduces the amount still
+       due. Covers settle through the payment service exactly like any other
+       tender (same as cover.service.redeemCoverDB); deposits are marked
+       `applied` (same as deposit.service.reconcileOrderDepositsDB). */
     const recordedPayments = [];
+    let coverAppliedMinor = 0;
+    let depositAppliedMinor = 0;
+
+    if (coverCode) {
+      const coverService = require("./cover.service");
+      const [coverRows] = await conn.query(
+        `SELECT * FROM covers WHERE tenant_id = ? AND code = ? FOR UPDATE`,
+        [tenantId, String(coverCode).toUpperCase()]
+      );
+      const cover = coverRows[0];
+      if (!cover) throw AppError.notFound("COVER_NOT_FOUND", "Cover not found");
+      if (!["active", "partially_redeemed"].includes(cover.status)) {
+        throw AppError.conflict("COVER_NOT_REDEEMABLE", "This cover can no longer be redeemed");
+      }
+      const remainingMinor = Math.round(Number(cover.remaining || 0) * 100);
+      const redemption = coverService.computeRedemption({ remainingMinor, dueMinor: totalMinor });
+      if (redemption.applied_minor <= 0) {
+        throw AppError.unprocessable("NOTHING_TO_REDEEM", "The due amount is zero");
+      }
+      const coverPayment = await paymentService.createPaymentDB(tenantId, {
+        conn,
+        invoice_id: invoice.id,
+        order_id: orderId,
+        payment_method_id: null,
+        amount_minor: redemption.applied_minor,
+        status: "captured",
+        username,
+        idempotency_key: `cover_redeem:${cover.id}:${invoice.id}`,
+      });
+      const coverPaymentId = coverPayment?.payment?.id ?? null;
+      const nextRemainingMinor = remainingMinor - redemption.applied_minor;
+      const nextStatus = nextRemainingMinor === 0 ? "redeemed" : "partially_redeemed";
+      await conn.query(
+        `INSERT INTO cover_redemptions
+           (tenant_id, cover_id, invoice_id, order_id, payment_id, amount, redeemed_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [tenantId, cover.id, invoice.id, orderId, coverPaymentId, redemption.applied_minor / 100, username]
+      );
+      await conn.query(
+        `UPDATE covers SET remaining = ?, status = ? WHERE id = ? AND tenant_id = ?`,
+        [nextRemainingMinor / 100, nextStatus, cover.id, tenantId]
+      );
+      if (coverPayment?.payment) recordedPayments.push(coverPayment.payment);
+      coverAppliedMinor = redemption.applied_minor;
+    }
+
+    if (payload.apply_deposit === true && payload.reservation_id) {
+      const depositService = require("./deposit.service");
+      const [depRows] = await conn.query(
+        `SELECT * FROM order_deposits WHERE tenant_id = ? AND reservation_id = ? AND status = 'held' FOR UPDATE`,
+        [tenantId, Number(payload.reservation_id)]
+      );
+      const held = depRows[0] || [];
+      const plan = depositService.reconcileDeposits(held, totalMinor);
+      for (const id of plan.applied_ids) {
+        await conn.query(
+          `UPDATE order_deposits SET status = 'applied', applied_at = NOW() WHERE id = ? AND tenant_id = ?`,
+          [id, tenantId]
+        );
+      }
+      await conn.query(
+        `UPDATE order_deposits SET order_id = ? WHERE tenant_id = ? AND reservation_id = ? AND order_id IS NULL`,
+        [orderId, tenantId, Number(payload.reservation_id)]
+      );
+      depositAppliedMinor = plan.applied_minor;
+      if (depositAppliedMinor > 0) {
+        await conn.query(
+          `UPDATE orders SET deposit_total = COALESCE(deposit_total, 0) + ? WHERE id = ? AND tenant_id = ?`,
+          [money.toMajor(depositAppliedMinor), orderId, tenantId]
+        );
+      }
+    }
+
+    /* the payments */
     /* A payment with no amount settles the remainder. The register no longer
        sends a client-computed total, and a split tender still sends explicit
        amounts; either way the server derives what is due. */
-    let outstandingMinor = totalMinor;
+    let outstandingMinor = totalMinor - coverAppliedMinor - depositAppliedMinor;
+    if (outstandingMinor < 0) outstandingMinor = 0;
     for (const payment of tender) {
       const omitted =
         payment.amount_minor === undefined ||
@@ -1197,6 +1412,20 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
          order is only completed when the bill is settled in full. */
       const paymentStatus = await paymentService.syncOrderPaymentStatus(conn, tenantId, orderId);
 
+      if (paymentStatus === "paid") {
+        await conn.query(
+          `UPDATE orders SET status = 'completed', completed_at = NOW() WHERE id = ? AND tenant_id = ?`,
+          [orderId, tenantId]
+        );
+      }
+    } else if (
+      totalMinor > 0 &&
+      coverAppliedMinor + depositAppliedMinor >= totalMinor
+    ) {
+      /* a bill settled entirely by prepaid tenders (e.g. a reservation
+         deposit) has no new tender rows. Re-derive via the sync helper;
+         syncOrderPaymentStatus already writes the derived status. */
+      const paymentStatus = await paymentService.syncOrderPaymentStatus(conn, tenantId, orderId);
       if (paymentStatus === "paid") {
         await conn.query(
           `UPDATE orders SET status = 'completed', completed_at = NOW() WHERE id = ? AND tenant_id = ?`,
@@ -1261,6 +1490,10 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
         service_charge_minor: serviceChargeMinor,
         packing_charge_minor: packingChargeMinor,
         total_minor: totalMinor,
+        cover_applied_minor: coverAppliedMinor,
+        deposit_applied_minor: depositAppliedMinor,
+        prepaid_applied_minor: coverAppliedMinor + depositAppliedMinor,
+        due_minor: Math.max(0, totalMinor - coverAppliedMinor - depositAppliedMinor),
       },
       gst: {
         cgst_minor: gstResult.totals.cgst_minor,
@@ -1276,152 +1509,23 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
       },
       payments: recordedPayments,
     };
+  }).catch(async (error) => {
+    if (isDuplicateClientRequest(error, client_request_id)) {
+      const existing = await queryOne(
+        `SELECT id, invoice_id, token_no FROM orders WHERE tenant_id = ? AND client_request_id = ? LIMIT 1`,
+        [tenantId, client_request_id]
+      );
+      if (existing) {
+        return {
+          idempotent: true,
+          orderId: existing.id,
+          tokenNo: existing.token_no ?? null,
+          invoiceId: existing.invoice_id,
+        };
+      }
+    }
+    throw error;
   });
-};
-
-/* ==========================================================================
- * The POS bootstrap payload.
- *
- * The register needs three things on top of the plain data: the menus that
- * are served right now (breakfast / lunch / dinner), the brand palette of the
- * tenant and the switches of the channels (waiter mode, kiosk mode, touch
- * mode). Everything is resolved on the server so the register never guesses.
- * ======================================================================== */
-
-/**
- * The channel extension of the POS bootstrap.
- *
- * @param {number} tenantId
- * @param {{at?: Date, outletId?: number}} [opts]
- * @returns {Promise<{menus:object[], menuItems:object[], channels:object, branding:object, modes:object}>}
- */
-exports.getPOSChannelsDB = async (tenantId, { at = new Date(), outletId = 0 } = {}) => {
-  // Required lazily: the channel services use the POS service themselves.
-  const menuChannel = require("./menu_channel.service");
-  const branding = require("./branding.service");
-
-  const [active, settings, brand, allMenus] = await Promise.all([
-    menuChannel.resolveActiveMenus(tenantId, at),
-    menuChannel.getChannelSettingsDB(tenantId, outletId),
-    branding.getBrandingDB(tenantId, outletId),
-    menuChannel.listMenusDB(tenantId, { includeInactive: false }),
-  ]);
-
-  // The dishes of every menu, so the register can offer the menus that are
-  // not served right now as well.
-  const menuItemsByMenu = {};
-  for (const menu of allMenus) {
-    const items = await menuChannel.listMenuItemsDB(tenantId, menu.id);
-    menuItemsByMenu[menu.id] = items
-      .filter((item) => item.is_active && item.is_available)
-      .map((item) => Number(item.menu_item_id));
-  }
-
-  const modes = {
-    waiter: settings.waiter_mode === 1,
-    kiosk: settings.kiosk_mode === 1,
-    touch: settings.touch_mode === 1,
-  };
-
-  return {
-    menus: active.menus,
-    allMenus,
-    menuItems: active.items,
-    menuItemsByMenu,
-    channels: {
-      waiter_mode: settings.waiter_mode,
-      kiosk_mode: settings.kiosk_mode,
-      touch_mode: settings.touch_mode,
-      kiosk_session_ttl_minutes: settings.kiosk_session_ttl_minutes,
-      kiosk_idle_timeout_seconds: settings.kiosk_idle_timeout_seconds,
-      takeaway_menu_id: settings.takeaway_menu_id,
-      takeaway_packing_charge: settings.takeaway_packing_charge,
-    },
-    branding: brand,
-    modes,
-  };
-};
-
-/**
- * The complete bootstrap payload of the register.
- *
- * It is the payload of `GET /pos/init` plus the channel extension.
- *
- * @param {number} tenantId
- * @param {{at?: Date, outletId?: number}} [opts]
- * @returns {Promise<object>}
- */
-exports.getPOSInitDataDB = async (tenantId, opts = {}) => {
-  // Required lazily to keep the module graph free of cycles.
-  const {
-    getCategoriesDB,
-    getPaymentTypesDB,
-    getPrintSettingDB,
-    getStoreSettingDB,
-    getStoreTablesDB,
-    getServiceChargeDB,
-  } = require("./settings.service");
-  const {
-    getAllMenuItemsDB,
-    getAllAddonsDB,
-    getAllVariantsDB,
-  } = require("./menu_item.service");
-  const { getPrinterConfigsDB } = require("./printer.service");
-
-  const [
-    categories,
-    paymentTypes,
-    printSettings,
-    storeSettings,
-    storeTables,
-    serviceCharge,
-    printerConfigs,
-  ] = await Promise.all([
-    getCategoriesDB(tenantId),
-    getPaymentTypesDB(true, tenantId),
-    getPrintSettingDB(tenantId),
-    getStoreSettingDB(tenantId),
-    getStoreTablesDB(tenantId),
-    getServiceChargeDB(tenantId),
-    getPrinterConfigsDB(tenantId),
-  ]);
-
-  const [menuItems, addons, variants] = await Promise.all([
-    getAllMenuItemsDB(tenantId),
-    getAllAddonsDB(tenantId),
-    getAllVariantsDB(tenantId),
-  ]);
-
-  const formattedMenuItems = menuItems.map((item) => {
-    const itemAddons = addons.filter((addon) => addon.item_id == item.id);
-    const itemVariants = variants.filter(
-      (variant) => variant.item_id == item.id
-    );
-
-    /* Recipes and cost prices are terminal-internal: the snapshot never
-       ships them to a terminal. */
-    const { recipeItems, net_price, ...itemTill } = item;
-
-    return {
-      ...itemTill,
-      addons: [...itemAddons],
-      variants: [...itemVariants],
-    };
-  });
-
-  const channels = await exports.getPOSChannelsDB(tenantId, opts);
-
-  return {
-    categories,
-    paymentTypes,
-    printSettings,
-    storeSettings,
-    storeTables,
-    menuItems: formattedMenuItems,
-    serviceCharge,
-    printerConfigs,
-    ...channels,
-  };
 };
 
 /* Exposed for the inventory regression test: the deduction is a pure function of

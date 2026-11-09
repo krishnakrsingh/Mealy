@@ -5,6 +5,7 @@
  */
 
 const { Router } = require("express");
+const { rateLimit } = require("express-rate-limit");
 const {
   isLoggedIn,
   isAuthenticated,
@@ -33,8 +34,21 @@ const view = authorize([
   SCOPES.VIEW_RESERVATIONS,
 ]);
 
+const publicWriteLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    code: "PUBLIC_RATE_LIMITED",
+    message: "Too many requests, please slow down",
+  },
+});
+
 router.post(
   "/public",
+  publicWriteLimiter,
   validate([
     requiredString("guest_name", { max: 200 }),
     body("party_size").optional().isInt({ min: 1, max: 100 }),

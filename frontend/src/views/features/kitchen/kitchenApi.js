@@ -183,8 +183,8 @@ export async function printJob(jobId) {
   return ApiClient.post(`/print-jobs/${jobId}/print`);
 }
 
-export async function retryPrintJob(jobId) {
-  return ApiClient.post(`/print-jobs/${jobId}/retry`);
+export async function retryPrintJob(jobId, reason = "Operator retry from print jobs page") {
+  return ApiClient.post(`/print-jobs/${jobId}/retry`, { reason });
 }
 
 export async function cancelPrintJob(jobId) {

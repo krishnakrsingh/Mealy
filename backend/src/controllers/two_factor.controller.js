@@ -165,6 +165,15 @@ exports.verifyLogin = handle(async (req, res) => {
   const challenge = twoFactor.verifyChallengeToken(challengeToken);
   const principalId = challenge.username;
   const principalType = challenge.account_id ? "account" : "user";
+  const challengeJti = challenge.jti || challenge.jwtId || null;
+
+  // Single-use: a challenge that was already consumed (e.g. replayed after a
+  // successful verify) must not mint another session. The in-memory check is
+  // in verifyChallengeToken; this durable check covers multi-instance and
+  // restart windows.
+  if (challengeJti && (await twoFactor.isChallengeRevokedDB(challengeJti))) {
+    throw AppError.unauthorized("INVALID_CHALLENGE", "The sign-in challenge is invalid or has expired");
+  }
 
   await twoFactor.verifySecondFactor({
     principalType,
@@ -173,6 +182,10 @@ exports.verifyLogin = handle(async (req, res) => {
     tenantId: challenge.tenant_id || null,
     role: challenge.role || null,
   });
+
+  // The second factor proved: burn the challenge before minting anything, so
+  // a retry with the same challenge token can never succeed twice.
+  if (challengeJti) twoFactor.revokeChallenge(challengeJti);
 
   if (principalType === "account") {
     // The account session is completed by the account identity controller; the

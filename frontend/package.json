@@ -10,6 +10,7 @@
     "i18n:check": "node scripts/i18n-parity.cjs --strict",
     "i18n:fix": "node scripts/i18n-parity.cjs --fix",
     "api:check": "node scripts/api-layer-check.cjs",
+    "route:check": "node scripts/route-parity-check.cjs",
     "cart:check": "node scripts/cart-reducer-check.cjs",
     "offline:check": "node scripts/offline-reserve-void-check.cjs",
     "guest:check": "node scripts/guest-isolation-check.cjs",

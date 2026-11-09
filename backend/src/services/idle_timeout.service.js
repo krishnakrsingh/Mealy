@@ -18,6 +18,9 @@ const { query, queryOne } = require("../db/pool");
 const { AppError } = require("../utils/errors");
 const crypto = require("crypto");
 const audit = require("./audit.service");
+// `hashToken` was used here without being defined (ReferenceError whenever
+// getSession ran). It is the SHA-256 helper owned by auth.service.
+const { hashToken } = require("./auth.service");
 
 /** The platform default, in minutes. `0` disables the timeout. */
 const DEFAULT_IDLE_MINUTES = Number(process.env.IDLE_TIMEOUT_MINUTES || 30);

@@ -51,6 +51,17 @@ const MONEY_FIELDS = new Set([
   "roundoff",
   "discounttotal",
   "invoiceamount",
+  /* aggregator payouts: gross/commission/fees/net/actual are settlement
+     money — a handler may never take them from the client as the amount
+     to settle (the payout service re-validates net ≈ gross − commission
+     − fees server-side) */
+  "grossamount",
+  "gross",
+  "expectedcommission",
+  "commission",
+  "expectedfees",
+  "expectednet",
+  "actualreceived",
 ]);
 
 /** Lowercase and strip `_` / `-` so casing conventions do not matter. */

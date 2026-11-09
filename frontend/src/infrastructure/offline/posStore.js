@@ -64,6 +64,38 @@ function randomId() {
 }
 
 /**
+ * Merge one master-data page into the already cached rows.
+ *
+ * A snapshot table is paged (200 rows per page). Merging by id keeps every
+ * page instead of overwriting the cache with only the last page.
+ *
+ * @param {any} existing cached value for the table (usually an array)
+ * @param {any} incoming one snapshot page (usually an array)
+ * @returns {any} the merged array, or `incoming` when either side is not an array
+ */
+export function mergeMasterRecords(existing, incoming) {
+  if (!Array.isArray(existing) || !Array.isArray(incoming)) return incoming;
+  if (!existing.length) return [...incoming];
+  if (!incoming.length) return [...existing];
+
+  const byId = new Map();
+  const withoutId = [];
+  for (const record of [...existing, ...incoming]) {
+    if (record && typeof record === "object" && record.id !== undefined && record.id !== null) {
+      byId.set(String(record.id), record);
+    } else {
+      withoutId.push(record);
+    }
+  }
+
+  const merged = [...byId.values(), ...withoutId];
+  if (!withoutId.length) {
+    return merged.sort((a, b) => Number(a.id) - Number(b.id));
+  }
+  return merged;
+}
+
+/**
  * The local-first store.
  */
 export const posStore = {
@@ -116,6 +148,65 @@ export const posStore = {
       await toPromise(stores[STORES.MASTER].put({ key, value, updated_at: updatedAt }));
       return value;
     });
+  },
+
+  /**
+   * Merge one snapshot page into the cached master data (append/merge by id).
+   * @param {string} key
+   * @param {any} records
+   * @param {number} [updatedAt]
+   */
+  async appendMasterData(key, records, updatedAt = Date.now()) {
+    return withTransaction([STORES.MASTER], "readwrite", async (stores) => {
+      const row = await toPromise(stores[STORES.MASTER].get(key));
+      const existing = row ? row.value : null;
+      const merged = mergeMasterRecords(existing, records);
+      await toPromise(stores[STORES.MASTER].put({ key, value: merged, updated_at: updatedAt }));
+      return merged;
+    });
+  },
+
+  /**
+   * How many outbox rows still have to reach the server (pending / failed /
+   * conflict). Accepted and discarded rows are already settled and do not
+   * count.
+   * @returns {Promise<number>}
+   */
+  async countUnsyncedOutbox() {
+    const rows = await this.getOutboxRows();
+    const UNSYNCED = new Set([
+      OUTBOX_STATUS.PENDING,
+      OUTBOX_STATUS.FAILED,
+      OUTBOX_STATUS.CONFLICT,
+    ]);
+    return (rows || []).filter((row) => UNSYNCED.has(row.status)).length;
+  },
+
+  /**
+   * Are there unsynced outbox rows that must not be wiped?
+   * @returns {Promise<boolean>}
+   */
+  async hasUnsyncedOutbox() {
+    return (await this.countUnsyncedOutbox()) > 0;
+  },
+
+  /**
+   * Clear ONLY the versioned master snapshots (master store + snapshot
+   * bookkeeping). Orders, outbox, conflicts and reservations are preserved.
+   * @returns {Promise<boolean>}
+   */
+  async clearMasterSnapshots() {
+    return withTransaction(
+      [STORES.MASTER, STORES.META],
+      "readwrite",
+      async (stores) => {
+        await toPromise(stores[STORES.MASTER].clear());
+        await toPromise(stores[STORES.META].delete(META_KEYS.HYDRATED));
+        await toPromise(stores[STORES.META].delete(META_KEYS.HYDRATED_AT));
+        await toPromise(stores[STORES.META].delete(META_KEYS.SNAPSHOT_TOKEN));
+        return true;
+      }
+    );
   },
 
   /**
@@ -473,12 +564,33 @@ export const posStore = {
 
   /**
    * Forget everything (a "reload the cache" from the settings screen).
+   *
+   * Refuses the wipe while unsynced outbox rows exist (pending / failed /
+   * conflict): the money of a sale must never disappear because the cache
+   * was cleared. Callers that must drop the versioned snapshot should use
+   * `clearMasterSnapshots()` instead, which preserves orders/outbox.
    */
   async clearLocalData() {
+    const UNSYNCED = new Set([
+      OUTBOX_STATUS.PENDING,
+      OUTBOX_STATUS.FAILED,
+      OUTBOX_STATUS.CONFLICT,
+    ]);
     return withTransaction(
       [STORES.ORDERS, STORES.OUTBOX, STORES.CONFLICTS, STORES.MASTER, STORES.RESERVATIONS, STORES.META],
       "readwrite",
       async (stores) => {
+        const outboxRows = (await toPromise(stores[STORES.OUTBOX].getAll())) || [];
+        const unsynced = outboxRows.filter((row) => UNSYNCED.has(row.status));
+        if (unsynced.length) {
+          const error = new Error(
+            `Refusing to clear local data: ${unsynced.length} unsynced outbox rows (pending/failed/conflict) must be preserved.`
+          );
+          error.code = "SYNC_WIPE_REFUSED_UNSYNCHED";
+          error.unsyncedCount = unsynced.length;
+          error.unsyncedOperationIds = unsynced.map((row) => row.operation_id).filter(Boolean);
+          throw error;
+        }
         await Promise.all([
           toPromise(stores[STORES.ORDERS].clear()),
           toPromise(stores[STORES.OUTBOX].clear()),

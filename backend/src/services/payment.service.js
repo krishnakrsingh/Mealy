@@ -374,14 +374,41 @@ exports.createPaymentDB = async (tenantId, payload = {}) => {
     cash_session_id = null,
   } = payload;
 
+  /* tip / change are integer minor units >= 0. null/undefined/"" mean 0
+     (the historical default); anything else must already be an integer —
+     silently rounding 10.9 to 11 would misstate the tip. */
+  function assertMinor(name, value) {
+    if (value === null || value === undefined || value === "") return 0;
+    const n = Number(value);
+    if (!Number.isInteger(n)) {
+      throw AppError.badRequest(
+        "INVALID_AMOUNT",
+        `${name} must be an integer number of minor units`
+      );
+    }
+    if (n < 0) {
+      throw AppError.badRequest("INVALID_AMOUNT", `${name} cannot be negative`);
+    }
+    return n;
+  }
   const amount = Math.round(Number(amount_minor) || 0);
-  const tip = Math.max(0, Math.round(Number(tip_minor) || 0));
+  const tip = assertMinor("tip_minor", tip_minor);
+  const change = assertMinor("change_minor", change_minor);
 
   if (!invoice_id && !order_id) {
     throw AppError.badRequest("VALIDATION_ERROR", "An invoice or an order is required");
   }
+  if (amount < 0) {
+    throw AppError.badRequest("INVALID_AMOUNT", "Payment amount cannot be negative");
+  }
   if (amount <= 0 && tip <= 0) {
     throw AppError.badRequest("VALIDATION_ERROR", "Payment amount must be greater than zero");
+  }
+  if (tip > amount) {
+    throw AppError.badRequest(
+      "TIP_EXCEEDS_AMOUNT",
+      "The tip cannot exceed the payment amount"
+    );
   }
 
   /* When a connection is supplied the caller owns the transaction. */
@@ -446,20 +473,34 @@ exports.createPaymentDB = async (tenantId, payload = {}) => {
 
     let finalTip = tip;
     let appliedAmount = amount - tip;
+    if (appliedAmount < 0) {
+      throw AppError.badRequest("INVALID_AMOUNT", "The payment amount is invalid");
+    }
 
     if (dueMinor > 0 && appliedAmount > dueMinor) {
-      /* overpayment: the excess becomes the tip when the method allows it */
+      /* Overpayment on an invoice: the excess is treated as tip. This is
+         unrelated to `allow_partial` (which governs whether a payment may
+         be partial — see below); overpaying with a stated non-zero tip used
+         to be rejected for methods with allow_partial = 0, which conflated
+         two different rules. */
       const excess = appliedAmount - dueMinor;
-      if (paymentMethod?.allow_partial === 0 && tip > 0) {
-        throw AppError.badRequest(
-          "PAYMENT_EXCEEDS_DUE",
-          "The payment is larger than the amount due and the method does not allow a tip"
-        );
-      }
       finalTip += excess;
       appliedAmount = dueMinor;
     }
-    if (dueMinor > 0 && appliedAmount < 0) {
+    /* allow_partial gates PARTIAL payments only: a method that disallows it
+       must settle the full amount due in one payment. */
+    if (
+      dueMinor > 0 &&
+      appliedAmount > 0 &&
+      appliedAmount < dueMinor &&
+      paymentMethod?.allow_partial === 0
+    ) {
+      throw AppError.badRequest(
+        "PARTIAL_NOT_ALLOWED",
+        "This payment method does not allow partial payments"
+      );
+    }
+    if (appliedAmount < 0) {
       throw AppError.badRequest("INVALID_AMOUNT", "The payment amount is invalid");
     }
 
@@ -482,7 +523,7 @@ exports.createPaymentDB = async (tenantId, payload = {}) => {
         methodType,
         paymentMethod?.gateway || null,
         appliedAmount / 100,
-        change_minor / 100,
+        change / 100,
         finalTip / 100,
         currency,
         finalStatus,

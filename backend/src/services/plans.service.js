@@ -1,7 +1,6 @@
 ﻿const { getMySqlPromiseConnection } = require("../config/mysql.db");
 const { CONFIG } = require("../config");
 const Stripe = require("stripe");
-const { applyDiscount } = require("../utils/applyDiscount");
 const { toStripeAmount } = require("../utils/toStripeAmount");
 const {
   getGatewayDB,
@@ -10,53 +9,15 @@ const {
 const { decryptCredentials } = require("../utils/encryptCredentials");
 
 /**
- * A minimal Paystack REST client.
- *
- * The `paystack` npm package depends on the deprecated `request` library,
- * which drags in `form-data` with two critical advisories (unsafe boundary
- * generation and CRLF injection). Paystack's API is three simple REST calls,
- * so it is called directly over `fetch` instead.
- *
- * @param {string} secretKey
- * @returns {{plan:{create:Function, update:Function}, transaction:{initialize:Function}}}
+ * Pure catalog / Paystack-client helpers live in ./plans/pure
+ * (Facade split, no logic change).
  */
-function createPaystackClient(secretKey) {
-  const call = async (method, path, body) => {
-    const response = await fetch(`https://api.paystack.co${path}`, {
-      method,
-      headers: {
-        Authorization: `Bearer ${secretKey}`,
-        "Content-Type": "application/json",
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-
-    const text = await response.text();
-    let payload;
-    try {
-      payload = text ? JSON.parse(text) : {};
-    } catch (error) {
-      payload = { status: false, message: text };
-    }
-
-    if (!response.ok || payload.status === false) {
-      const error = new Error(payload.message || `Paystack request failed (${response.status})`);
-      error.code = payload.code || "PAYSTACK_ERROR";
-      throw error;
-    }
-    return payload;
-  };
-
-  return {
-    plan: {
-      create: (body) => call("POST", "/plan", body),
-      update: (id, body) => call("PUT", `/plan/${encodeURIComponent(id)}`, body),
-    },
-    transaction: {
-      initialize: (body) => call("POST", "/transaction/initialize", body),
-    },
-  };
-}
+const {
+  createPaystackClient,
+  groupPlanRows,
+  groupSlimPlanRows,
+  buildPlanPriceEntries,
+} = require("./plans/pure");
 
 exports.getPaymentGateway = (key) => {
   switch (key.gateway_name) {
@@ -152,9 +113,9 @@ exports.createPlanDB = async (
     const plan_id = plan.insertId;
 
     // prices
-    for (const c of currencies) {
-      const monthlyAmount = applyDiscount(c.monthly, discount);
-      const yearlyAmount = applyDiscount(c.yearly, yearlyDiscount);
+    for (const c of buildPlanPriceEntries(currencies, discount, yearlyDiscount)) {
+      const monthlyAmount = c.monthlyAmount;
+      const yearlyAmount = c.yearlyAmount;
 
       const monthlyPriceId = await gateway.createPrice({
         client,
@@ -400,42 +361,7 @@ exports.getPlansDB = async (page = 1, perPage = 10) => {
     );
 
     // -------- Group plans ----------
-    const plans = Object.values(
-      rows.reduce((acc, row) => {
-        if (!acc[row.id]) {
-          acc[row.id] = {
-            id: row.id,
-            title: row.title,
-            payment_gateway: row.payment_gateway,
-            is_recommended: row.is_recommended,
-            is_trial: row.is_trial,
-            trial_days: row.trial_days,
-            features_description: JSON.parse(row.features_description || "[]"),
-            features: JSON.parse(row.features || "[]"),
-            discount: row.discount,
-            yearly_discount: row.yearly_discount,
-            payment_gateway_product_id: row.payment_gateway_product_id,
-            prices: [],
-          };
-        }
-
-        if (row.price_id) {
-          acc[row.id].prices.push({
-            price_id: row.price_id,
-            country: row.country,
-            currency: row.currency,
-            frequency: row.frequency,
-            symbol: row.symbol,
-            is_default: row.is_default,
-            amount: row.amount,
-            payment_gateway_price_id: row.payment_gateway_price_id,
-            is_active: row.is_active,
-          });
-        }
-
-        return acc;
-      }, {})
-    );
+    const plans = groupPlanRows(rows, { includeGateway: true });
 
     return plans;
 
@@ -498,41 +424,7 @@ exports.getAllNonTrialPlans = async (page = 1, perPage = 10) => {
     );
 
     // -------- Group plans ----------
-    const plans = Object.values(
-      rows.reduce((acc, row) => {
-        if (!acc[row.id]) {
-          acc[row.id] = {
-            id: row.id,
-            title: row.title,
-            is_recommended: row.is_recommended,
-            is_trial: row.is_trial,
-            trial_days: row.trial_days,
-            features_description: JSON.parse(row.features_description || "[]"),
-            features: JSON.parse(row.features || "[]"),
-            discount: row.discount,
-            yearly_discount: row.yearly_discount,
-            payment_gateway_product_id: row.payment_gateway_product_id,
-            prices: [],
-          };
-        }
-
-        if (row.price_id) {
-          acc[row.id].prices.push({
-            price_id: row.price_id,
-            country: row.country,
-            currency: row.currency,
-            frequency: row.frequency,
-            symbol: row.symbol,
-            is_default: row.is_default,
-            amount: row.amount,
-            payment_gateway_price_id: row.payment_gateway_price_id,
-            is_active: row.is_active,
-          });
-        }
-
-        return acc;
-      }, {})
-    );
+    const plans = groupPlanRows(rows);
 
     return plans;
 
@@ -862,30 +754,7 @@ exports.getAllPlans = async () => {
     ORDER BY p.id;
   `);
 
-  const plansMap = {};
-
-  for (const row of rows) {
-    if (!plansMap[row.plan_id]) {
-      plansMap[row.plan_id] = {
-        id: row.plan_id,
-        title: row.title,
-        is_trial: row.is_trial,
-        trial_days: row.trial_days,
-        payment_gateway_product_id: row.payment_gateway_product_id,
-        prices: [],
-      };
-    }
-
-    if (row.payment_gateway_price_id) {
-      plansMap[row.plan_id].prices.push({
-        payment_gateway_price_id: row.payment_gateway_price_id,
-        is_trial: row.price_is_trial,
-        is_active: row.price_is_active,
-      });
-    }
-  }
-
-  return Object.values(plansMap);
+  return groupSlimPlanRows(rows);
 };
 
 exports.createPortalConfig = async () => {
@@ -990,13 +859,10 @@ exports.createPaystackPlanDB = async (
     const planId = plan.insertId;
     let productId = null;
 
-    for (const c of currencies) {
+    for (const c of buildPlanPriceEntries(currencies, discount, yearlyDiscount)) {
       for (const interval of ["month", "year"]) {
         const intervalType = interval === "month" ? "monthly" : "annually";
-        const amount =
-          interval === "month"
-            ? applyDiscount(c.monthly, discount)
-            : applyDiscount(c.yearly, yearlyDiscount);
+        const amount = interval === "month" ? c.monthlyAmount : c.yearlyAmount;
 
         const psPlan = await paystack.plan.create({
           name: `${title} ${intervalType}`,

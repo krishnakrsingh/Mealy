@@ -14,6 +14,8 @@ const {
 } = require("../middlewares/auth.middleware");
 const { SCOPES } = require("../config/user.config");
 const { validate, body, param, query, idParam, optionalString, bool } = require("../utils/validation");
+const { AppError } = require("../utils/errors");
+const fileManager = require("../services/file_manager.service");
 const controller = require("../controllers/marketplace.controller");
 
 const router = Router();
@@ -165,6 +167,9 @@ router.post(
     body("expected_net").optional().isFloat({ min: 0 }),
     body("actual_received").optional().isFloat({ min: 0 }),
     body("integration_id").optional().isInt({ min: 1 }),
+    body("currency").optional().isString().trim().isLength({ min: 1, max: 10 }),
+    body("reference").optional().isString().isLength({ max: 120 }),
+    body("status").optional().isIn(["expected", "received", "disputed"]),
   ]),
   async (req, res, next) => {
     try {
@@ -294,11 +299,45 @@ router.put(
 
 router.delete("/banners/:id", ...staff, manage, validate([idParam("id")]), controller.deleteBanner);
 
+/**
+ * Banner images must be real images. The declared MIME is checked
+ * against the magic bytes before the controller stores anything: a
+ * client-supplied `image/png` label on PDF/HTML bytes is rejected.
+ * The file manager enforces the same check for general uploads;
+ * this guard additionally restricts banners to image types.
+ */
+async function requireBannerImageMime(req, res, next) {
+  try {
+    const upload = req.files && req.files.file
+      ? Array.isArray(req.files.file) ? req.files.file[0] : req.files.file
+      : null;
+    if (!upload) {
+      throw AppError.badRequest("FILE_REQUIRED", "A banner image file is required (field 'file')");
+    }
+    let buffer = upload.data && upload.data.length ? upload.data : null;
+    if (!buffer && upload.tempFilePath) {
+      buffer = await require("fs/promises").readFile(upload.tempFilePath);
+    }
+    if (!buffer) throw AppError.badRequest("FILE_REQUIRED", "The uploaded file could not be read");
+    const sniffed = fileManager.sniffMime(buffer);
+    if (!sniffed || !sniffed.startsWith("image/")) {
+      throw AppError.badRequest("FILE_NOT_AN_IMAGE", "Only image files can be a banner");
+    }
+    fileManager.assertMimeMatchesSniff(buffer, String(upload.mimetype || "image/jpeg"));
+    return next();
+  } catch (error) {
+    if (error && error.status) return next(error);
+    console.error(error);
+    return next(AppError.internal("INTERNAL_ERROR", "Something went wrong"));
+  }
+}
+
 router.post(
   "/banners/upload",
   writeLimiter,
   ...staff,
   manage,
+  requireBannerImageMime,
   controller.uploadBannerImage
 );
 

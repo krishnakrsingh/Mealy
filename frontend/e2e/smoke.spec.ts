@@ -43,11 +43,12 @@ test.describe("restropro smoke", () => {
 
     const checkout = page.waitForResponse(
       (response) =>
-        response.url().includes("/pos/create-order-and-invoice") &&
+        response.url().includes("/pos/checkout") &&
         response.request().method() === "POST"
     );
     await page.getByTestId("pos-confirm-payment").click();
-    expect((await checkout).status()).toBe(200);
+    // Fresh sales answer 201; an idempotent replay answers 200.
+    expect([200, 201]).toContain((await checkout).status());
 
     const tokenDialog = page.locator("#modal-print-token");
     await expect(tokenDialog).toBeVisible();

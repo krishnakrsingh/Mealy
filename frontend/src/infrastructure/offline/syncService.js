@@ -14,7 +14,7 @@
  * status indicator can render it.
  */
 
-import { posStore, META_KEYS, MASTER_KEYS } from "./posStore";
+import { posStore, META_KEYS, MASTER_KEYS, mergeMasterRecords } from "./posStore";
 import {
   CONNECTIVITY_STATE,
   DEGRADED_LATENCY_MS,
@@ -42,6 +42,9 @@ export const SYNC_PHASE = Object.freeze({
   CONFLICT: "conflict",
   ERROR: "error",
 });
+
+/** The maximum operations the server accepts in one push. Force-pushed rows are chunked to this size. */
+export const MAX_PUSH_BATCH = 200;
 
 /** The listeners of the worker. */
 const listeners = new Set();
@@ -136,6 +139,8 @@ export async function refreshConnectivity() {
 export async function hydrateSnapshot() {
   const terminalId = await posStore.getTerminalId();
   let resumeToken = await posStore.getMeta(META_KEYS.SNAPSHOT_TOKEN);
+  const resumed = Boolean(resumeToken);
+  const seenTables = new Set();
   let complete = false;
   let pages = 0;
 
@@ -156,17 +161,42 @@ export async function hydrateSnapshot() {
       (serverProtocol !== undefined && serverProtocol !== null && Number(serverProtocol) !== PROTOCOL_VERSION) ||
       (serverSchema !== undefined && serverSchema !== null && Number(serverSchema) !== SCHEMA_VERSION)
     ) {
-      await posStore.clearLocalData();
+      const unsyncedCount =
+        typeof posStore.countUnsyncedOutbox === "function"
+          ? await posStore.countUnsyncedOutbox()
+          : (await posStore.getOutboxRows()).filter((row) =>
+              ["pending", "failed", "conflict"].includes(row.status)
+            ).length;
+      // Never wipe orders/outbox on a version mismatch: only drop the
+      // versioned master snapshot so the next hydration can refetch it.
+      // Unsynced sales stay in the outbox (throw and keep data).
+      if (typeof posStore.clearMasterSnapshots === "function") {
+        await posStore.clearMasterSnapshots();
+      }
       const error = new Error(
-        `Sync version mismatch (server protocol ${serverProtocol} schema ${serverSchema}, terminal protocol ${PROTOCOL_VERSION} schema ${SCHEMA_VERSION}). Local cache cleared; resync required.`
+        unsyncedCount > 0
+          ? `Sync version mismatch (server protocol ${serverProtocol} schema ${serverSchema}, terminal protocol ${PROTOCOL_VERSION} schema ${SCHEMA_VERSION}). Wipe refused: ${unsyncedCount} unsynced outbox rows preserved; master snapshot cleared, resync required.`
+          : `Sync version mismatch (server protocol ${serverProtocol} schema ${serverSchema}, terminal protocol ${PROTOCOL_VERSION} schema ${SCHEMA_VERSION}). Master snapshot cleared; local orders/outbox preserved, resync required.`
       );
       error.code = "SYNC_VERSION_MISMATCH";
+      error.unsyncedCount = unsyncedCount;
       throw error;
     }
 
     const records = page?.page?.records || [];
     if (records.length && page?.page?.table) {
-      await posStore.cacheMasterData(page.page.table, records);
+      const table = page.page.table;
+      if (resumed || seenTables.has(table)) {
+        if (typeof posStore.appendMasterData === "function") {
+          await posStore.appendMasterData(table, records);
+        } else {
+          const existing = await posStore.getMasterData(table);
+          await posStore.cacheMasterData(table, mergeMasterRecords(existing, records));
+        }
+      } else {
+        await posStore.cacheMasterData(table, records);
+      }
+      seenTables.add(table);
     }
 
     resumeToken = page?.resume_token || null;
@@ -235,45 +265,58 @@ export async function pushOutbox(options = {}) {
 
   if (!rows.length) return { accepted: [], conflicts: [] };
 
-  const operations = rows.map((row) => ({
-    operation_id: row.operation_id,
-    operation_type: row.operation_type,
-    aggregate_type: row.aggregate_type,
-    aggregate_id: row.aggregate_id,
-    expected_version: row.expected_version ?? null,
-    sequence: row.sequence,
-    offline: row.offline === true,
-    payload: row.payload,
-  }));
+  // Sync-now can queue more than the server's 200-per-push limit: chunk the
+  // force push into <=200 batches (order preserved) instead of failing with
+  // a single TOO_MANY_OPERATIONS.
+  const acceptedAll = [];
+  const conflictsAll = [];
 
-  let result;
-  try {
-    result = await client.push({ terminal_id: terminalId, operations });
-  } catch (error) {
-    /* A transport failure is not a refusal: the rows stay in the outbox and
-     * the backoff decides when they are sent again. */
-    await posStore.markOutboxFailed(rows, error?.message || "network_error");
-    await refreshCounts();
-    throw error;
-  }
+  for (let offset = 0; offset < rows.length; offset += MAX_PUSH_BATCH) {
+    const chunk = rows.slice(offset, offset + MAX_PUSH_BATCH);
+    const operations = chunk.map((row) => ({
+      operation_id: row.operation_id,
+      operation_type: row.operation_type,
+      aggregate_type: row.aggregate_type,
+      aggregate_id: row.aggregate_id,
+      expected_version: row.expected_version ?? null,
+      sequence: row.sequence,
+      offline: row.offline === true,
+      payload: row.payload,
+    }));
 
-  const accepted = [...(result?.accepted || []), ...(result?.replays || [])];
-  if (accepted.length) await posStore.markOutboxAccepted(accepted);
-
-  for (const conflict of result?.conflicts || []) {
-    const row = rows.find((item) => item.operation_id === conflict.operation_id);
-    if (!row) continue;
-    await posStore.markOutboxConflict(row, conflict);
-    if (isAutoRetryable(conflict)) {
-      conflictRetryState.set(
-        conflict.operation_id,
-        noteConflictAutoRetry(conflictRetryState.get(conflict.operation_id))
-      );
+    let result;
+    try {
+      result = await client.push({ terminal_id: terminalId, operations });
+    } catch (error) {
+      /* A transport failure is not a refusal: the rows stay in the outbox and
+       * the backoff decides when they are sent again. Only this chunk is
+       * marked failed; later chunks were never sent and stay pending. */
+      await posStore.markOutboxFailed(chunk, error?.message || "network_error");
+      await refreshCounts();
+      throw error;
     }
+
+    const accepted = [...(result?.accepted || []), ...(result?.replays || [])];
+    if (accepted.length) await posStore.markOutboxAccepted(accepted);
+
+    for (const conflict of result?.conflicts || []) {
+      const row = chunk.find((item) => item.operation_id === conflict.operation_id);
+      if (!row) continue;
+      await posStore.markOutboxConflict(row, conflict);
+      if (isAutoRetryable(conflict)) {
+        conflictRetryState.set(
+          conflict.operation_id,
+          noteConflictAutoRetry(conflictRetryState.get(conflict.operation_id))
+        );
+      }
+    }
+
+    acceptedAll.push(...accepted);
+    conflictsAll.push(...(result?.conflicts || []));
   }
 
   await refreshCounts();
-  return { accepted, conflicts: result?.conflicts || [] };
+  return { accepted: acceptedAll, conflicts: conflictsAll };
 }
 
 /**

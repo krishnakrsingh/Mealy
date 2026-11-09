@@ -78,6 +78,8 @@ export default function KitchenPage() {
 
   const announcedRef = useRef(new Set());
   const knownStatusRef = useRef(new Map());
+  const pendingRef = useRef(new Set());
+  const [pending, setPending] = useState(new Set());
 
   const warnMinutes = Number(settings?.wait_warn_minutes ?? 10);
   const criticalMinutes = Number(settings?.wait_critical_minutes ?? 20);
@@ -157,16 +159,27 @@ export default function KitchenPage() {
   };
 
   const onStatus = async (ticket, status) => {
+    const key = `${ticket.id}:${status}`;
+    if (pendingRef.current.has(key)) return;
+    pendingRef.current.add(key);
+    setPending(new Set(pendingRef.current));
     try {
       await updateKotStatus(ticket.id, status);
       await mutate();
     } catch (error) {
       console.error(error);
       toast.error(error?.response?.data?.message || t("kitchen.error_processing_request"));
+    } finally {
+      pendingRef.current.delete(key);
+      setPending(new Set(pendingRef.current));
     }
   };
 
   const onRecall = async (ticket) => {
+    const key = `${ticket.id}:recall`;
+    if (pendingRef.current.has(key)) return;
+    pendingRef.current.add(key);
+    setPending(new Set(pendingRef.current));
     try {
       await recallKot(ticket.id, t("kitchen.kds.recall"));
       toast.success(t("kitchen.kds.recall"));
@@ -174,6 +187,9 @@ export default function KitchenPage() {
     } catch (error) {
       console.error(error);
       toast.error(error?.response?.data?.message || t("kitchen.error_processing_request"));
+    } finally {
+      pendingRef.current.delete(key);
+      setPending(new Set(pendingRef.current));
     }
   };
 
@@ -182,6 +198,10 @@ export default function KitchenPage() {
       toast.error(t("kitchen.error_processing_request"));
       return;
     }
+    const key = `bulk:${action}`;
+    if (pendingRef.current.has(key)) return;
+    pendingRef.current.add(key);
+    setPending(new Set(pendingRef.current));
     try {
       if (action === "complete") await completeAllOpen(stationId);
       if (action === "serve") await markAllServed(stationId);
@@ -189,6 +209,9 @@ export default function KitchenPage() {
     } catch (error) {
       console.error(error);
       toast.error(error?.response?.data?.message || t("kitchen.error_processing_request"));
+    } finally {
+      pendingRef.current.delete(key);
+      setPending(new Set(pendingRef.current));
     }
   };
 
@@ -279,24 +302,27 @@ export default function KitchenPage() {
                 <div className="flex gap-2">
                   {ticket.status === "pending" && (
                     <button
+                      disabled={pending.has(`${ticket.id}:preparing`)}
                       onClick={() => onStatus(ticket, "preparing")}
-                      className="btn btn-sm border transition active:scale-95 hover:shadow-lg rounded-lg border-restro-border-green text-restro-text hover:bg-restro-button-hover"
+                      className="btn btn-sm border transition active:scale-95 hover:shadow-lg rounded-lg border-restro-border-green text-restro-text hover:bg-restro-button-hover disabled:opacity-50"
                     >
                       {t("kitchen.kds.start_preparing")}
                     </button>
                   )}
                   {(ticket.status === "pending" || ticket.status === "preparing") && (
                     <button
+                      disabled={pending.has(`${ticket.id}:ready`)}
                       onClick={() => onStatus(ticket, "ready")}
-                      className="btn btn-sm border transition active:scale-95 hover:shadow-lg rounded-lg border-restro-border-green text-restro-text hover:bg-restro-button-hover"
+                      className="btn btn-sm border transition active:scale-95 hover:shadow-lg rounded-lg border-restro-border-green text-restro-text hover:bg-restro-button-hover disabled:opacity-50"
                     >
                       {t("kitchen.kds.mark_ready")}
                     </button>
                   )}
                   {ticket.status === "ready" && (
                     <button
+                      disabled={pending.has(`${ticket.id}:served`)}
                       onClick={() => onStatus(ticket, "served")}
-                      className="btn btn-sm border transition active:scale-95 hover:shadow-lg rounded-lg border-restro-border-green text-restro-text hover:bg-restro-button-hover"
+                      className="btn btn-sm border transition active:scale-95 hover:shadow-lg rounded-lg border-restro-border-green text-restro-text hover:bg-restro-button-hover disabled:opacity-50"
                     >
                       {t("kitchen.kds.mark_served")}
                     </button>
@@ -310,8 +336,9 @@ export default function KitchenPage() {
         {!closed && (
           <div className="mt-3 flex justify-end">
             <button
+              disabled={pending.has(`${ticket.id}:recall`)}
               onClick={() => onRecall(ticket)}
-              className="btn btn-xs border border-amber-500 text-amber-500 bg-transparent"
+              className="btn btn-xs border border-amber-500 text-amber-500 bg-transparent disabled:opacity-50"
               title={t("kitchen.kds.recall")}
             >
               <IconRotateClockwise size={14} stroke={iconStroke} /> {t("kitchen.kds.recall")}
@@ -364,14 +391,16 @@ export default function KitchenPage() {
         </div>
         <div className="flex gap-2">
           <button
+            disabled={pending.has("bulk:complete")}
             onClick={() => onBulk("complete")}
-            className="btn btn-sm border border-restro-border-green bg-transparent"
+            className="btn btn-sm border border-restro-border-green bg-transparent disabled:opacity-50"
           >
             <IconListCheck size={16} stroke={iconStroke} /> {t("kitchen.kds.complete_all")}
           </button>
           <button
+            disabled={pending.has("bulk:serve")}
             onClick={() => onBulk("serve")}
-            className="btn btn-sm border border-restro-border-green bg-transparent"
+            className="btn btn-sm border border-restro-border-green bg-transparent disabled:opacity-50"
           >
             <IconChecks size={16} stroke={iconStroke} /> {t("kitchen.kds.serve_all")}
           </button>

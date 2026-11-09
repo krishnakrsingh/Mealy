@@ -1,39 +1,45 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import {
-  getUserDetailsInLocalStorage,
-  saveUserDetailsInLocalStorage,
-} from "./UserDetails";
-import { refreshToken as refreshStaffToken } from "../controllers/auth.controller";
-import { refreshToken as refreshSuperAdminToken } from "../controllers/superadmin.controller";
+import { getUserDetailsInLocalStorage } from "./UserDetails";
+import { refreshAccessToken } from "../controllers/auth.controller";
+
+/* Proactive polling must not rotate the refresh token on every
+ * mount/focus/route-change burst. After a successful refresh, skip further
+ * proactive attempts for 30s; the reactive path (ApiClient's 401
+ * interceptor) always calls `refreshAccessToken()` immediately, so an
+ * expired access token is still refreshed without waiting out the window. */
+const MIN_PROACTIVE_INTERVAL_MS = 30 * 1000;
+let lastProactiveSuccessAt = 0;
 
 export default function useAuth() {
   const location = useLocation();
   const navigate = useNavigate();
+  const navigatingRef = useRef(false);
 
-  const user = getUserDetailsInLocalStorage();
-  const role = user?.role || "";
-
-  const safeRefresh = async () => {
+  const safeRefresh = useCallback(async () => {
+    if (Date.now() - lastProactiveSuccessAt < MIN_PROACTIVE_INTERVAL_MS) {
+      return;
+    }
     try {
-      if (role == "superadmin") {
-        await refreshSuperAdminToken();
-      } else {
-        const res = await refreshStaffToken();
-        const user = res.data.userDetails;
-        saveUserDetailsInLocalStorage(user);
-      }
+      /* Single-flight: if an interceptor refresh is already in flight,
+       * `refreshAccessToken()` returns the shared promise instead of
+       * issuing a second POST with the same (about-to-rotate) cookie. */
+      await refreshAccessToken();
+      lastProactiveSuccessAt = Date.now();
     } catch (error) {
       console.error("Token refresh failed:", error);
 
       // optional: clear auth state / storage
       // localStorage.clear();
 
-      // redirect to signin (or reload)
+      const user = getUserDetailsInLocalStorage();
+      if (!user) return;
+      if (location.pathname === "/refresh" || location.pathname === "/login") return;
+      if (navigatingRef.current) return;
+      navigatingRef.current = true;
       navigate("/refresh", { replace: true });
-      // OR: window.location.reload();
     }
-  };
+  }, [navigate, location.pathname]);
 
   // p1 + p2: initial token + refresh every 13 minutes
   useEffect(() => {
@@ -44,11 +50,12 @@ export default function useAuth() {
     }, 13 * 60 * 1000); // 13 minutes
 
     return () => clearInterval(id);
-  }, []);
+  }, [safeRefresh]);
 
   // p3: get token when window activity changes
   useEffect(() => {
     const handleActivity = () => {
+      if (document.hidden) return;
       safeRefresh();
     };
 
@@ -59,10 +66,12 @@ export default function useAuth() {
       window.removeEventListener("focus", handleActivity);
       document.removeEventListener("visibilitychange", handleActivity);
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [safeRefresh]);
 
   // p4: get token when path changes, (optional) -- require for upgrade/downgrade
   useEffect(() => {
     safeRefresh();
-  }, [location.pathname]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname, safeRefresh]);
 }

@@ -1,6 +1,13 @@
 const { Router } = require("express");
 
-const { isLoggedIn, isAuthenticated, isSuperAdmin } = require("../middlewares/auth.middleware");
+const {
+  isLoggedIn,
+  isAuthenticated,
+  isSuperAdmin,
+  isSubscriptionActive,
+  authorize,
+} = require("../middlewares/auth.middleware");
+const { SCOPES } = require("../config/user.config");
 const { validate, body, param, query } = require("../utils/validation");
 const controller = require("../controllers/announcement.controller");
 
@@ -76,12 +83,21 @@ router.delete(
 /* Tenant side                                                                  */
 /* -------------------------------------------------------------------------- */
 
-router.get("/", isLoggedIn, isAuthenticated, controller.listForTenant);
+router.get(
+  "/",
+  isLoggedIn,
+  isAuthenticated,
+  isSubscriptionActive,
+  authorize([SCOPES.SETTINGS, SCOPES.REPORTS, SCOPES.DASHBOARD]),
+  controller.listForTenant
+);
 
 router.post(
   "/:id/dismiss",
   isLoggedIn,
   isAuthenticated,
+  isSubscriptionActive,
+  authorize([SCOPES.SETTINGS, SCOPES.REPORTS, SCOPES.DASHBOARD]),
   validate([param("id").isInt({ min: 1 }).withMessage("must be an announcement id")]),
   controller.dismiss
 );

@@ -18,10 +18,10 @@ export default function ContactSupportPage() {
       <div className='mt-6 w-full lg:max-w-lg rounded-2xl px-4 py-3 flex items-center gap-8 justify-between border border-restro-border-green bg-restro-gray'>
         <p className='text-2xl'>
           {t("contact_support.need_help")}<br/>
-          {/* SECURITY (M3): html comes from the bundled i18n catalogue; the
-              only interpolation is `email`, the hardcoded support address
-              from src/config/config.jsx — never tenant-editable. */}
-          <span className="text-base font-normal" dangerouslySetInnerHTML={{ __html: t("contact_support.description", { email }) }}></span>
+          {/* The i18n string intentionally contains <b>/<u> markup around
+              the email. It is rendered as a plain text node with tags
+              stripped, so no HTML is ever interpreted. */}
+          <span className="text-base font-normal">{String(t("contact_support.description", { email })).replace(/<[^>]*>/g, "")}</span>
         </p>
 
         <button onClick={()=>{

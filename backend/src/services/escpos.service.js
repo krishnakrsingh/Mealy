@@ -48,6 +48,44 @@ const CP437_HIGH =
   "αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ ";
 
 /**
+ * Strip printer command / C0-C1 control characters from user supplied text.
+ *
+ * User strings (item titles, notes, customer/table names, …) must never reach
+ * the printer verbatim: an embedded ESC (0x1B), GS (0x1D), FS (0x1C), NUL,
+ * CAN, FF, … byte would be interpreted as a printer command (ESC-POS
+ * injection) and could cut paper, change fonts, reposition output or eject
+ * the drawer. Only printable characters plus LF survive; TAB becomes a
+ * space and CRLF/CR are normalised to LF.
+ *
+ * @param {*} value
+ * @returns {string}
+ */
+function sanitizePrintText(value) {
+  if (value === null || value === undefined) return "";
+  return String(value)
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .replace(/\t/g, " ")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, "");
+}
+
+/**
+ * Pick a safe divider character: the first printable, non-space glyph of the
+ * sanitised value, falling back to "-". A multi-byte or command-bearing
+ * divider value is never repeated to the line width.
+ *
+ * @param {*} char
+ * @returns {string}
+ */
+function sanitizeDividerChar(char) {
+  const cleaned = sanitizePrintText(char);
+  for (const ch of cleaned) {
+    if (ch !== " " && ch !== "\n") return ch;
+  }
+  return "-";
+}
+
+/**
  * CP850 differs from CP437 only in 0x80-0x9F; 0xA0-0xFF is identical.
  */
 const CP850_LOW_HIGH =
@@ -101,7 +139,7 @@ const REVERSE = {
  * @returns {Buffer}
  */
 function encodeText(text, encoding = "cp437") {
-  const value = text === null || text === undefined ? "" : String(text);
+  const value = sanitizePrintText(text);
   if (encoding === "utf8") return Buffer.from(value, "utf8");
 
   const table = REVERSE[encoding];
@@ -229,7 +267,7 @@ class EscposBuilder {
    * @param {string} text
    */
   text(text) {
-    const value = text === null || text === undefined ? "" : String(text);
+    const value = sanitizePrintText(text);
     const bytes = [];
     for (const ch of value) {
       const code = ch.codePointAt(0);
@@ -246,7 +284,7 @@ class EscposBuilder {
 
   /** Print a horizontal divider made of `char` repeated to the line width. */
   divider(char = "-") {
-    return this.text(char.repeat(this.charWidth));
+    return this.text(sanitizeDividerChar(char).repeat(this.charWidth));
   }
 
   /**
@@ -257,8 +295,8 @@ class EscposBuilder {
    * @param {object} [opts]
    */
   row(left, right, opts = {}) {
-    const l = String(left ?? "");
-    const r = String(right ?? "");
+    const l = sanitizePrintText(left ?? "");
+    const r = sanitizePrintText(right ?? "");
     const width = this.charWidth;
     if (l.length + r.length + 1 > width) {
       if (l.length > width) {
@@ -482,4 +520,6 @@ module.exports = {
   renderStripDocument,
   renderSplitDocuments,
   buildCodePageTable,
+  sanitizePrintText,
+  sanitizeDividerChar,
 };

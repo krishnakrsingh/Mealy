@@ -1,20 +1,16 @@
 /**
  * Launch-scope gate (FEA-10).
  *
- * The launch product is one core loop: **sell → kitchen → bill → report**.
- * Everything outside that spine is a half-finished surface that costs more
- * hardening than it earns before launch, so it is *off by default in every
- * environment* and has to be opted into explicitly.
+ * All add-ons are ON by default (default-on). If `LAUNCH_FEATURES`
+ * is unset or empty, every add-on is enabled. Opt-out explicitly per
+ * environment with `none` or `spine` (empty set / spine-only):
  *
- * Enabling an add-on is an explicit, per-environment decision. Set
- * `LAUNCH_FEATURES` to a comma-separated list of keys, or `all`:
+ *   LAUNCH_FEATURES=none    # spine only
+ *   LAUNCH_FEATURES=spine   # spine only (alias)
+ *   LAUNCH_FEATURES=all     # explicit all (same as default)
+ *   LAUNCH_FEATURES=guest,kiosk,agency   # subset: only those keys
  *
- *   LAUNCH_FEATURES=guest,kiosk,agency
- *
- * Core is always mounted. Nothing else is.
- *
- * `LAUNCH_FEATURES=all` restores the pre-prune behaviour — it is an escape
- * hatch for a development database, never a production default.
+ * Unknown keys are ignored. Core is always mounted.
  */
 
 const FLAG = "LAUNCH_FEATURES";
@@ -79,8 +75,9 @@ const ADDON_KEYS = new Set([
 /** Normalise the env value every time it is read so tests can flip it. */
 function enabledAddons() {
   const raw = String(process.env[FLAG] || "").trim().toLowerCase();
-  if (!raw) return new Set();
+  if (!raw) return new Set(ADDON_KEYS);
   const list = raw.split(",").map((s) => s.trim()).filter(Boolean);
+  if (list.includes("none") || list.includes("spine")) return new Set();
   if (list.includes("all")) return new Set(ADDON_KEYS);
   return new Set(list.filter((name) => ADDON_KEYS.has(name)));
 }

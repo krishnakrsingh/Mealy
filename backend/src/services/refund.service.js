@@ -392,7 +392,11 @@ exports.completeRefundDB = async (tenantId, refundId, payload = {}) => {
       [gatewayRefundId, refundId, tenantId]
     );
 
-    /* restore the stock of the sold items */
+    /* Restore the stock of the sold items — proportionally for a partial
+       refund. A partial refund used to restore ALL stock, which overstates
+       the remaining sale; the restored quantity is now the refund fraction
+       (amount / amount paid) of each line, so successive partial refunds
+       sum to a full restore when the payment is fully refunded. */
     let movements = [];
     if (payment.invoice_id) {
       const [itemRows] = await conn.query(
@@ -401,7 +405,15 @@ exports.completeRefundDB = async (tenantId, refundId, payload = {}) => {
           WHERE o.invoice_id = ? AND oi.tenant_id = ? AND oi.status <> 'voided'`,
         [payment.invoice_id, tenantId]
       );
-      movements = await restoreStockForItems(conn, tenantId, itemRows, {
+      const fraction = paid > 0 ? Math.min(amount / paid, 1) : 1;
+      const restoreRows =
+        fraction >= 1
+          ? itemRows
+          : itemRows.map((row) => ({
+              ...row,
+              quantity: Number(row.quantity || 0) * fraction,
+              })) .filter((row) => Number(row.quantity) > 0);
+      movements = await restoreStockForItems(conn, tenantId, restoreRows, {
         note: `Refund #${refundId} of invoice #${payment.invoice_id}`,
         username,
       });

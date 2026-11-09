@@ -32,43 +32,17 @@ const crypto = require("crypto");
 const { query, queryOne } = require("../db/pool");
 const { AppError } = require("../utils/errors");
 const credentialCrypto = require("../utils/crypto");
+const { assertSafeOutboundUrl } = require("../utils/urlSafety");
 const events = require("./events.service");
 const scheduler = require("../jobs/scheduler");
 const deliveryService = require("./delivery.service");
 
-/** The providers with an outbound adapter. */
-const PROVIDERS = ["zomato", "swiggy", "uber_eats", "glovo", "deliveroo"];
-
-/** The outbound event types. */
-const EVENT_TYPES = [
-  "test_connection",
-  "catalogue_push",
-  "availability_push",
-  "order_accept",
-  "order_reject",
-  "order_status",
-];
-
-/** The retry policy of the queue. */
-const RETRY = Object.freeze({
-  MAX_ATTEMPTS: 5,
-  BACKOFF_MS: [60_000, 5 * 60_000, 30 * 60_000, 2 * 60 * 60_000, 12 * 60 * 60_000],
-});
-
-const RETRY_JOB_NAME = "marketplace.outbound.retry";
-const RETRY_JOB_INTERVAL_MS = 5 * 60 * 1000;
+/* Pure constants — extracted to marketplace/pure.js (httpRequest fetch logic stays below with its SSRF guard) */
+const { PROVIDERS, EVENT_TYPES, RETRY, RETRY_JOB_NAME, RETRY_JOB_INTERVAL_MS, ADAPTER_FILES, parseSettings, decideRetry, notConfigured } = require("./marketplace/pure");
 
 /* -------------------------------------------------------------------------- */
 /* Adapters                                                                    */
 /* -------------------------------------------------------------------------- */
-
-const ADAPTER_FILES = {
-  zomato: "./marketplace.zomato.service.js",
-  swiggy: "./marketplace.swiggy.service.js",
-  uber_eats: "./marketplace.uber_eats.service.js",
-  glovo: "./marketplace.glovo.service.js",
-  deliveroo: "./marketplace.deliveroo.service.js",
-};
 
 const adapters = new Map();
 
@@ -95,20 +69,7 @@ function getAdapter(provider) {
 /* Credentials                                                                 */
 /* -------------------------------------------------------------------------- */
 
-/**
- * Parse the settings JSON of an integration row.
- * @param {*} raw
- * @returns {object}
- */
-function parseSettings(raw) {
-  if (!raw) return {};
-  if (typeof raw === "object") return raw;
-  try {
-    return JSON.parse(raw);
-  } catch (error) {
-    return {};
-  }
-}
+/* parseSettings is pure — in marketplace/pure.js */
 
 /**
  * Read (and decrypt) the outbound credentials of an integration row.
@@ -197,11 +158,14 @@ async function saveOutboundCredentials(tenantId, integrationId, credentials = {}
 async function httpRequest({ url, options = {} }) {
   const method = String(options.method || "GET").toUpperCase();
   const timeoutMs = Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : 8000;
+  // Tenant-configured provider base_url — fail closed on private/internal
+  // addresses (SSRF) before issuing the outbound request.
+  const target = await assertSafeOutboundUrl(url, { label: "provider URL" });
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const response = await fetch(url, {
+    const response = await fetch(target.toString(), {
       method,
       headers: {
         "Content-Type": "application/json",
@@ -212,7 +176,13 @@ async function httpRequest({ url, options = {} }) {
         : typeof options.body === "string" ? options.body
         : JSON.stringify(options.body),
       signal: controller.signal,
+      // Do not follow redirects to internal addresses (SSRF bypass).
+      redirect: "manual",
     });
+
+    if (response.status >= 300 && response.status < 400) {
+      return { ok: false, status: response.status, body: null, error: "REDIRECT_BLOCKED" };
+    }
 
     let body = null;
     const text = await response.text();
@@ -323,23 +293,7 @@ async function enqueueRetry(entry) {
   }
 }
 
-/**
- * The pure retry decision: attempt number -> next state.
- * @param {number} attempts
- * @param {number} maxAttempts
- * @returns {{retry:boolean, status:"pending"|"dead", delayIndex:number}}
- */
-function decideRetry(attempts, maxAttempts = RETRY.MAX_ATTEMPTS) {
-  const nextAttempts = Number(attempts) + 1;
-  if (nextAttempts >= Math.max(1, Number(maxAttempts))) {
-    return { retry: false, status: "dead", delayIndex: -1 };
-  }
-  return {
-    retry: true,
-    status: "pending",
-    delayIndex: Math.min(nextAttempts, RETRY.BACKOFF_MS.length - 1),
-  };
-}
+/* decideRetry is pure — in marketplace/pure.js */
 
 /**
  * The retry job: run every due queue entry once.
@@ -478,14 +432,7 @@ async function getIntegration(tenantId, integrationId) {
  * @param {string} eventType
  * @returns {{ok:false, status:"not_configured", code:"NOT_CONFIGURED", message:string}}
  */
-function notConfigured(provider, eventType) {
-  return {
-    ok: false,
-    status: "not_configured",
-    code: "NOT_CONFIGURED",
-    message: `The ${provider} outbound API has no credentials â€” the ${eventType} call was not attempted`,
-  };
-}
+/* notConfigured is pure — in marketplace/pure.js */
 
 /**
  * Run one outbound call through its provider adapter.

@@ -9,22 +9,29 @@ const DashboardPage = React.lazy(() => import("./views/DashboardPage"));
 const POSPage = React.lazy(() => import("./views/POSPage"));
 const OrdersPage = React.lazy(() => import("./views/OrdersPage"));
 const KitchenPage = React.lazy(() => import("./views/KitchenPage"));
-import ReservationPage from "./views/ReservationPage";
-import CustomersPage from "./views/CustomersPage";
-import InvoicesPage from "./views/InvoicesPage";
-import UsersPage from "./views/UsersPage";
-import ReportsPage from "./views/ReportsPage";
-import SettingsPage from "./views/SettingsPage";
-import SettingDetailsPage from "./views/SettingsViews/SettingDetailsPage";
-import PrintSettingsPage from "./views/SettingsViews/PrintSettingsPage";
-import TablesSettingsPage from "./views/SettingsViews/TableSettingsPage";
-import MenuItemsSettingsPage from "./views/SettingsViews/MenuItemsSettingsPage";
-import TaxSetupPage from "./views/SettingsViews/TaxSetupPage";
-import PaymentTypesPage from "./views/SettingsViews/PaymentTypesPage";
-import DevicesPage from "./views/SettingsViews/DevicesPage";
-import ContactSupport from "./views/SettingsViews/ContactSupportPage";
-import CategoriesPage from "./views/SettingsViews/CategoriesPage";
-import MenuItemViewPage from "./views/SettingsViews/MenuItemViewPage";
+/* -------------------------------------------------------------------------
+ * Legacy dashboard screens — loaded on demand like the feature areas, so
+ * the main chunk stays small and the POS starts fast. Each is wrapped in
+ * `withSuspense` at its Route, keeping the same fallback UX.
+ * ---------------------------------------------------------------------- */
+const ReservationPage = React.lazy(() => import("./views/ReservationPage"));
+const CustomersPage = React.lazy(() => import("./views/CustomersPage"));
+const InvoicesPage = React.lazy(() => import("./views/InvoicesPage"));
+const UsersPage = React.lazy(() => import("./views/UsersPage"));
+const ReportsPage = React.lazy(() => import("./views/ReportsPage"));
+/* Settings shell + every SettingsViews child is a separate chunk; only
+ * the shell's settings navbar stays eager-free until `/settings` opens. */
+const SettingsPage = React.lazy(() => import("./views/SettingsPage"));
+const SettingDetailsPage = React.lazy(() => import("./views/SettingsViews/SettingDetailsPage"));
+const PrintSettingsPage = React.lazy(() => import("./views/SettingsViews/PrintSettingsPage"));
+const TablesSettingsPage = React.lazy(() => import("./views/SettingsViews/TableSettingsPage"));
+const MenuItemsSettingsPage = React.lazy(() => import("./views/SettingsViews/MenuItemsSettingsPage"));
+const TaxSetupPage = React.lazy(() => import("./views/SettingsViews/TaxSetupPage"));
+const PaymentTypesPage = React.lazy(() => import("./views/SettingsViews/PaymentTypesPage"));
+const DevicesPage = React.lazy(() => import("./views/SettingsViews/DevicesPage"));
+const ContactSupport = React.lazy(() => import("./views/SettingsViews/ContactSupportPage"));
+const CategoriesPage = React.lazy(() => import("./views/SettingsViews/CategoriesPage"));
+const MenuItemViewPage = React.lazy(() => import("./views/SettingsViews/MenuItemViewPage"));
 import { NavbarContext } from "./contexts/NavbarContext";
 import { getIsNavbarCollapsed } from "./helpers/NavbarSettings";
 import PrintReceiptPage from "./views/PrintReceiptPage";
@@ -45,11 +52,13 @@ import TakeawayOrderPage from "./views/TakeawayOrderPage";
 import SuperAdminProtectedRoute from "./helpers/SuperAdminProtectedRoute";
 import SuperAdminLoginPage from "./views/SuperAdmin/LoginPage";
 import SuperAdminDashboardLayout from "./views/SuperAdmin/SuperAdminDashboardLayout";
-import SuperAdminDashboardPage from "./views/SuperAdmin/SuperAdminDashboardPage";
-import SuperAdminContactSupportPage from "./views/SuperAdmin/SuperAdminContactSupportPage";
-import SuperAdminTenantsPage from "./views/SuperAdmin/SuperAdminTenantsPage";
-import SuperAdminReportsPage from "./views/SuperAdmin/SuperAdminReportsPage";
-import SuperAdminTenantSubscriptionHistoryPage from "./views/SuperAdmin/SuperAdminTenantSubscriptionHistoryPage";
+/* SuperAdmin screens (largest legacy subtree) are split out of the main
+ * chunk — only the login page and the layout shell stay eager. */
+const SuperAdminDashboardPage = React.lazy(() => import("./views/SuperAdmin/SuperAdminDashboardPage"));
+const SuperAdminContactSupportPage = React.lazy(() => import("./views/SuperAdmin/SuperAdminContactSupportPage"));
+const SuperAdminTenantsPage = React.lazy(() => import("./views/SuperAdmin/SuperAdminTenantsPage"));
+const SuperAdminReportsPage = React.lazy(() => import("./views/SuperAdmin/SuperAdminReportsPage"));
+const SuperAdminTenantSubscriptionHistoryPage = React.lazy(() => import("./views/SuperAdmin/SuperAdminTenantSubscriptionHistoryPage"));
 import CartPage from "./views/CartPage";
 import OrderSuccessPage from "./views/OrderSuccessPage";
 import OrderFailedPage from "./views/OrderFailedPage";
@@ -58,14 +67,16 @@ import FeedbackCollectPage from "./views/FeedbackCollectPage";
 import FeedbackCollectSuccessPage from "./views/FeedbackCollectSuccessPage";
 import FeedbackPage from "./views/FeedbackPage";
 import LanguagePage from "./views/LanguagePage";
-import InventoryPage from "./views/InventoryPage";
-import InventoryLogsPage from "./views/InventoryLogsPage";
-import InventoryDashboardPage from "./views/InventoryDashboard";
+/* Inventory screens (largest legacy ops subtree after SuperAdmin) are split
+ * out of the main chunk — only loaded when an inventory route opens. */
+const InventoryPage = React.lazy(() => import("./views/InventoryPage"));
+const InventoryLogsPage = React.lazy(() => import("./views/InventoryLogsPage"));
+const InventoryDashboardPage = React.lazy(() => import("./views/InventoryDashboard"));
 import { ThemeProvider } from "./contexts/ThemeContext";
 import MyToaster from "./components/MyToaster";
-import SuperAdminPlansPage from "./views/SuperAdmin/SuperAdminPlansPage";
-import SuperAdminPlanDetails from "./views/SuperAdmin/SuperAdminPlanDetails";
-import SuperAdminPaymentGatewaysPage from "./views/SuperAdmin/SuperAdminPaymentGatewaysPage";
+const SuperAdminPlansPage = React.lazy(() => import("./views/SuperAdmin/SuperAdminPlansPage"));
+const SuperAdminPlanDetails = React.lazy(() => import("./views/SuperAdmin/SuperAdminPlanDetails"));
+const SuperAdminPaymentGatewaysPage = React.lazy(() => import("./views/SuperAdmin/SuperAdminPaymentGatewaysPage"));
 import RefreshPage from "./views/RefreshPage";
 import { TenantCurrencyProvider } from "./helpers/TenantCurrencyProvider";
 import { FEATURE_ROUTES } from "./config/featureRoutes";
@@ -281,6 +292,16 @@ const scoped = (scopes, children) => (
   <ScopeProtectedRoute scopes={scopes}>{withSuspense(children)}</ScopeProtectedRoute>
 );
 
+/**
+ * Relative path of a FEATURE_ROUTES dashboard entry, for use inside the
+ * nested `/dashboard` route. FEATURE_ROUTES stays the single source of
+ * truth for absolute paths; this only strips the `/dashboard` prefix.
+ *
+ * @param {string} absolute
+ * @returns {string}
+ */
+const dash = (absolute) => absolute.replace(/^\/dashboard\/?/, "");
+
 export default function App() {
   const [isNavbarCollapsed, setIsNavbarCollapsed] = useState(
     getIsNavbarCollapsed()
@@ -414,7 +435,7 @@ export default function App() {
                     SCOPES.MANAGE_RESERVATIONS,
                   ]}
                 >
-                  <ReservationPage />
+                  {withSuspense(<ReservationPage />)}
                 </ScopeProtectedRoute>
               }
             />
@@ -428,7 +449,7 @@ export default function App() {
                     SCOPES.MANAGE_CUSTOMERS,
                   ]}
                 >
-                  <CustomersPage />
+                  {withSuspense(<CustomersPage />)}
                 </ScopeProtectedRoute>
               }
             />
@@ -450,7 +471,7 @@ export default function App() {
               path="invoices"
               element={
                 <ScopeProtectedRoute scopes={[SCOPES.INVOICES]}>
-                  <InvoicesPage />
+                  {withSuspense(<InvoicesPage />)}
                 </ScopeProtectedRoute>
               }
             />
@@ -458,7 +479,7 @@ export default function App() {
               path="inventory"
               element={
                 <ScopeProtectedRoute scopes={[SCOPES.INVENTORY]}>
-                  <InventoryPage/>
+                  {withSuspense(<InventoryPage/>)}
                 </ScopeProtectedRoute>
               }
             />
@@ -466,7 +487,7 @@ export default function App() {
               path="inventory/dashboard"
               element={
                 <ScopeProtectedRoute scopes={[SCOPES.INVENTORY]}>
-                  <InventoryDashboardPage/>
+                  {withSuspense(<InventoryDashboardPage/>)}
                 </ScopeProtectedRoute>
               }
             />
@@ -474,16 +495,16 @@ export default function App() {
               path="inventory/stock-movements"
               element={
                 <ScopeProtectedRoute scopes={[SCOPES.INVENTORY]}>
-                  <InventoryLogsPage />
+                  {withSuspense(<InventoryLogsPage />)}
                 </ScopeProtectedRoute>
               }
             />
-            <Route path="users" element={<ScopeProtectedRoute scopes={[SCOPES.USER]}><UsersPage /></ScopeProtectedRoute>} />
+            <Route path="users" element={<ScopeProtectedRoute scopes={[SCOPES.USER]}>{withSuspense(<UsersPage />)}</ScopeProtectedRoute>} />
             <Route
               path="reports"
               element={
                 <ScopeProtectedRoute scopes={[SCOPES.REPORTS]}>
-                  <ReportsPage />
+                  {withSuspense(<ReportsPage />)}
                 </ScopeProtectedRoute>
               }
             />
@@ -491,7 +512,7 @@ export default function App() {
               path="reports/:reportId"
               element={
                 <ScopeProtectedRoute scopes={[SCOPES.REPORTS]}>
-                  <ReportsPage />
+                  {withSuspense(<ReportsPage />)}
                 </ScopeProtectedRoute>
               }
             />
@@ -505,8 +526,8 @@ export default function App() {
               }
             />
 
-            <Route path="devices" element={<DevicesPage />} />
-            <Route path="contact-support" element={<ContactSupport />} />
+            <Route path="devices" element={withSuspense(<DevicesPage />)} />
+            <Route path="contact-support" element={withSuspense(<ContactSupport />)} />
             <Route path="language" element={<LanguagePage />} />
 
             {/* ----------------------------------------------------------------
@@ -621,33 +642,33 @@ export default function App() {
             <Route path="analytics/report-subscriptions" element={scoped([SCOPES.REPORTS, SCOPES.SETTINGS], <ReportSubscriptionsPage />)} />
             <Route path="analytics/ops-health" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <OpsHealthPage />)} />
             <Route path="analytics/integrations" element={scoped([SCOPES.SETTINGS], <IntegrationsPage />)} />
-{/* --- Accounting (B1) --- */}
-<Route path="accounting/chart-of-accounts" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <ChartOfAccountsPage />)} />
-<Route path="accounting/journal-entries" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <JournalEntriesPage />)} />
-<Route path="accounting/journal-entries/:id" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <JournalEntryPage />)} />
-<Route path="accounting/trial-balance" element={scoped([SCOPES.REPORTS], <TrialBalancePage />)} />
-<Route path="accounting/profit-loss" element={scoped([SCOPES.REPORTS], <ProfitLossPage />)} />
-<Route path="accounting/balance-sheet" element={scoped([SCOPES.REPORTS], <BalanceSheetPage />)} />
-<Route path="accounting/cash-flow" element={scoped([SCOPES.REPORTS], <CashFlowPage />)} />
-<Route path="accounting/aged-receivables" element={scoped([SCOPES.REPORTS], <AgedReceivablesPage />)} />
-<Route path="accounting/aged-payables" element={scoped([SCOPES.REPORTS], <AgedPayablesPage />)} />
-<Route path="accounting/payment-entries" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <PaymentEntriesPage />)} />
-<Route path="accounting/bank-accounts" element={scoped([SCOPES.SETTINGS], <BankAccountsPage />)} />
-<Route path="accounting/bank-reconciliation" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <BankReconciliationPage />)} />
-<Route path="accounting/budgets" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <BudgetsPage />)} />
-<Route path="accounting/fiscal-years" element={scoped([SCOPES.SETTINGS], <FiscalYearsPage />)} />
-<Route path="accounting/period-closing" element={scoped([SCOPES.SETTINGS], <PeriodClosingPage />)} />
-<Route path="accounting/expenses" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <ExpensesPage />)} />
-            <Route path="accounting/audit" element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <AccountingAuditPage />)} />
-            <Route path="accounting/account-mapping" element={scoped([SCOPES.SETTINGS], <AccountMappingPage />)} />
-{/* --- Payments & communications (B2) --- */}
-<Route path="payments/gateways" element={scoped([SCOPES.SETTINGS], <GatewaysPage />)} />
-<Route path="payments/pos-profiles" element={scoped([SCOPES.SETTINGS, SCOPES.POS], <PosProfilesPage />)} />
-<Route path="payments/payment-method-discounts" element={scoped([SCOPES.SETTINGS, SCOPES.POS], <PaymentMethodDiscountsPage />)} />
-<Route path="payments/email-templates" element={scoped([SCOPES.SETTINGS], <EmailTemplatesPage />)} />
-<Route path="payments/email-settings" element={scoped([SCOPES.SETTINGS], <EmailSettingsPage />)} />
-<Route path="payments/social-posts" element={scoped([SCOPES.SETTINGS], <SocialPostsPage />)} />
-<Route path="payments/social-integrations" element={scoped([SCOPES.SETTINGS], <SocialIntegrationsPage />)} />
+{/* --- Accounting (B1) — paths from FEATURE_ROUTES (single source) --- */}
+<Route path={dash(FEATURE_ROUTES.accounting.chartOfAccounts)} element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <ChartOfAccountsPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.journalEntries)} element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <JournalEntriesPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.journalEntryDetail)} element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <JournalEntryPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.trialBalance)} element={scoped([SCOPES.REPORTS], <TrialBalancePage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.profitLoss)} element={scoped([SCOPES.REPORTS], <ProfitLossPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.balanceSheet)} element={scoped([SCOPES.REPORTS], <BalanceSheetPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.cashFlow)} element={scoped([SCOPES.REPORTS], <CashFlowPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.agedReceivables)} element={scoped([SCOPES.REPORTS], <AgedReceivablesPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.agedPayables)} element={scoped([SCOPES.REPORTS], <AgedPayablesPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.paymentEntries)} element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <PaymentEntriesPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.bankAccounts)} element={scoped([SCOPES.SETTINGS], <BankAccountsPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.bankReconciliation)} element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <BankReconciliationPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.budgets)} element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <BudgetsPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.fiscalYears)} element={scoped([SCOPES.SETTINGS], <FiscalYearsPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.periodClosing)} element={scoped([SCOPES.SETTINGS], <PeriodClosingPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.expenses)} element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <ExpensesPage />)} />
+            <Route path={dash(FEATURE_ROUTES.accounting.audit)} element={scoped([SCOPES.SETTINGS, SCOPES.REPORTS], <AccountingAuditPage />)} />
+            <Route path={dash(FEATURE_ROUTES.accounting.accountMapping)} element={scoped([SCOPES.SETTINGS], <AccountMappingPage />)} />
+{/* --- Payments & communications (B2) — paths from FEATURE_ROUTES (single source) --- */}
+<Route path={dash(FEATURE_ROUTES.payments.gateways)} element={scoped([SCOPES.SETTINGS], <GatewaysPage />)} />
+<Route path={dash(FEATURE_ROUTES.payments.posProfiles)} element={scoped([SCOPES.SETTINGS, SCOPES.POS], <PosProfilesPage />)} />
+<Route path={dash(FEATURE_ROUTES.payments.paymentMethodDiscounts)} element={scoped([SCOPES.SETTINGS, SCOPES.POS], <PaymentMethodDiscountsPage />)} />
+<Route path={dash(FEATURE_ROUTES.payments.emailTemplates)} element={scoped([SCOPES.SETTINGS], <EmailTemplatesPage />)} />
+<Route path={dash(FEATURE_ROUTES.payments.emailSettings)} element={scoped([SCOPES.SETTINGS], <EmailSettingsPage />)} />
+<Route path={dash(FEATURE_ROUTES.payments.socialPosts)} element={scoped([SCOPES.SETTINGS], <SocialPostsPage />)} />
+<Route path={dash(FEATURE_ROUTES.payments.socialIntegrations)} element={scoped([SCOPES.SETTINGS], <SocialIntegrationsPage />)} />
 {/* --- Data operations (B5) --- */}
 <Route path="dataops/import" element={scoped([SCOPES.SETTINGS], <ImportPage />)} />
 <Route path="dataops/import-jobs" element={scoped([SCOPES.SETTINGS], <ImportJobsPage />)} />
@@ -688,24 +709,24 @@ export default function App() {
               path="settings"
               element={
                 <ScopeProtectedRoute scopes={[SCOPES.SETTINGS]}>
-                  <SettingsPage />
+                  {withSuspense(<SettingsPage />)}
                 </ScopeProtectedRoute>
               }
             >
-              <Route path="" element={<SettingDetailsPage />} />
-              <Route path="details" element={<SettingDetailsPage />} />
-              <Route path="print-settings" element={<PrintSettingsPage />} />
-              <Route path="tables" element={<TablesSettingsPage />} />
-              <Route path="menu-items" element={<MenuItemsSettingsPage />} />
-              <Route path="menu-items/:id" element={<MenuItemViewPage />} />
+              <Route path="" element={withSuspense(<SettingDetailsPage />)} />
+              <Route path="details" element={withSuspense(<SettingDetailsPage />)} />
+              <Route path="print-settings" element={withSuspense(<PrintSettingsPage />)} />
+              <Route path="tables" element={withSuspense(<TablesSettingsPage />)} />
+              <Route path="menu-items" element={withSuspense(<MenuItemsSettingsPage />)} />
+              <Route path="menu-items/:id" element={withSuspense(<MenuItemViewPage />)} />
               <Route
                 path="menu-items/categories"
-                element={<CategoriesPage />}
+                element={withSuspense(<CategoriesPage />)}
               />
-              <Route path="tax-setup" element={<TaxSetupPage />} />
-              <Route path="payment-types" element={<PaymentTypesPage />} />
-              <Route path="devices" element={<DevicesPage />} />
-              <Route path="contact-support" element={<ContactSupport />} />
+              <Route path="tax-setup" element={withSuspense(<TaxSetupPage />)} />
+              <Route path="payment-types" element={withSuspense(<PaymentTypesPage />)} />
+              <Route path="devices" element={withSuspense(<DevicesPage />)} />
+              <Route path="contact-support" element={withSuspense(<ContactSupport />)} />
             </Route>
           </Route>
           {/* app routes */}
@@ -715,15 +736,15 @@ export default function App() {
           <Route path="/superadmin" element={<SuperAdminLoginPage />} />
           <Route path="/superadmin/login" element={<SuperAdminLoginPage />} />
           <Route path="/superadmin/dashboard" element={<PrivateRoute><SuperAdminDashboardLayout/></PrivateRoute>}>
-            <Route path="" element={<SuperAdminProtectedRoute><SuperAdminDashboardPage /></SuperAdminProtectedRoute>} />
-            <Route path="home" element={<SuperAdminProtectedRoute><SuperAdminDashboardPage /></SuperAdminProtectedRoute>} />
-            <Route path="plans" element={<SuperAdminProtectedRoute><SuperAdminPlansPage /></SuperAdminProtectedRoute>} />
-            <Route path="payment-gateways" element={<SuperAdminProtectedRoute><SuperAdminPaymentGatewaysPage /></SuperAdminProtectedRoute>} />
-            <Route path="tenants" element={<SuperAdminProtectedRoute><SuperAdminTenantsPage /></SuperAdminProtectedRoute>} />
-            <Route path="tenants/:id/subscription-history" element={<SuperAdminProtectedRoute><SuperAdminTenantSubscriptionHistoryPage /></SuperAdminProtectedRoute>} />
-            <Route path="plans/:id" element={<SuperAdminProtectedRoute><SuperAdminPlanDetails /></SuperAdminProtectedRoute>} />
-            <Route path="reports" element={<SuperAdminProtectedRoute><SuperAdminReportsPage /></SuperAdminProtectedRoute>} />
-            <Route path="contact-support" element={<SuperAdminProtectedRoute><SuperAdminContactSupportPage /></SuperAdminProtectedRoute>} />
+            <Route path="" element={<SuperAdminProtectedRoute>{withSuspense(<SuperAdminDashboardPage />)}</SuperAdminProtectedRoute>} />
+            <Route path="home" element={<SuperAdminProtectedRoute>{withSuspense(<SuperAdminDashboardPage />)}</SuperAdminProtectedRoute>} />
+            <Route path="plans" element={<SuperAdminProtectedRoute>{withSuspense(<SuperAdminPlansPage />)}</SuperAdminProtectedRoute>} />
+            <Route path="payment-gateways" element={<SuperAdminProtectedRoute>{withSuspense(<SuperAdminPaymentGatewaysPage />)}</SuperAdminProtectedRoute>} />
+            <Route path="tenants" element={<SuperAdminProtectedRoute>{withSuspense(<SuperAdminTenantsPage />)}</SuperAdminProtectedRoute>} />
+            <Route path="tenants/:id/subscription-history" element={<SuperAdminProtectedRoute>{withSuspense(<SuperAdminTenantSubscriptionHistoryPage />)}</SuperAdminProtectedRoute>} />
+            <Route path="plans/:id" element={<SuperAdminProtectedRoute>{withSuspense(<SuperAdminPlanDetails />)}</SuperAdminProtectedRoute>} />
+            <Route path="reports" element={<SuperAdminProtectedRoute>{withSuspense(<SuperAdminReportsPage />)}</SuperAdminProtectedRoute>} />
+            <Route path="contact-support" element={<SuperAdminProtectedRoute>{withSuspense(<SuperAdminContactSupportPage />)}</SuperAdminProtectedRoute>} />
             <Route path="language" element={<LanguagePage />} />
           </Route>
           {/* superadmin routes */}

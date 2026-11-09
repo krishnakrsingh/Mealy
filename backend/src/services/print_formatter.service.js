@@ -15,6 +15,42 @@ const DEFAULT_WIDTH = 42;
 const DEFAULT_CURRENCY = "INR";
 
 /**
+ * Strip printer command / C0-C1 control characters from user supplied text.
+ *
+ * A formatter string is one print row, so every line break / tab collapses to
+ * a space; all other control bytes (ESC 0x1B, GS 0x1D, FS, NUL, CAN, FF, DEL
+ * and C1 controls) are removed so a malicious item title / note / customer
+ * or table name cannot inject ESC-POS commands through the rendered
+ * document. Printable characters (including non-ASCII glyphs that the ESC-POS
+ * encoder later maps to the printer code page) are preserved.
+ *
+ * @param {*} value
+ * @returns {string}
+ */
+function sanitizePrintText(value) {
+  if (value === null || value === undefined) return "";
+  return String(value)
+    .replace(/[\r\n\t\v\f]+/g, " ")
+    .replace(/[\u0000-\u0008\u000E-\u001F\u007F-\u009F]/g, "");
+}
+
+/**
+ * Same stripping as {@link sanitizePrintText} but line breaks are preserved
+ * (for multi-line templates and header/footer bodies).
+ *
+ * @param {*} value
+ * @returns {string}
+ */
+function sanitizePrintTextMultiline(value) {
+  if (value === null || value === undefined) return "";
+  return String(value)
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .replace(/\t/g, " ")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, "");
+}
+
+/**
  * Format minor units as a plain decimal string with thousand separators.
  * Deliberately not Intl based: the output must be identical on every host.
  * @param {number} minor
@@ -52,8 +88,8 @@ function formatDateTime(value) {
  * @param {number} width
  */
 function padRow(left, right, width) {
-  const l = String(left ?? "");
-  const r = String(right ?? "");
+  const l = sanitizePrintText(left ?? "");
+  const r = sanitizePrintText(right ?? "");
   if (!r) return l;
   if (l.length + r.length + 1 > width) return l;
   return l + " ".repeat(width - l.length - r.length) + r;
@@ -72,20 +108,20 @@ function normalisePayload(payload = {}) {
       : [];
 
   const normalisedItems = items.map((item) => ({
-    title: item.title || item.name || item.item_title || "Item",
-    variant: item.variant || item.variant_title || null,
+    title: sanitizePrintText(item.title || item.name || item.item_title || "Item") || "Item",
+    variant: item.variant || item.variant_title ? sanitizePrintText(item.variant || item.variant_title) : null,
     quantity: Number(item.quantity) || 1,
     priceMinor: Math.round(Number(item.price_minor ?? item.priceMinor ?? item.price ?? 0) || 0),
     addons: (Array.isArray(item.addons) ? item.addons : [])
       .map((addon) => ({
-        title: addon.title || addon.name || "Addon",
+        title: sanitizePrintText(addon.title || addon.name || "Addon") || "Addon",
         priceMinor: Math.round(Number(addon.price_minor ?? addon.priceMinor ?? addon.price ?? 0) || 0),
       })),
-    notes: item.notes || null,
+    notes: item.notes ? sanitizePrintText(item.notes) : null,
   }));
 
   const taxLines = (payload.taxes || payload.tax_lines || []).map((line) => ({
-    name: line.name || line.title || "Tax",
+    name: sanitizePrintText(line.name || line.title || "Tax") || "Tax",
     amount_minor: Math.round(Number(line.amount_minor ?? line.amountMinor ?? line.amount ?? 0) || 0),
     rate: line.rate ?? null,
   }));
@@ -106,19 +142,52 @@ function normalisePayload(payload = {}) {
     Number(payload.total_minor ?? payload.total ?? 0) || 0
   );
 
+  const rawStore = payload.store || {};
+  const store = {
+    ...rawStore,
+    name: rawStore.name != null ? sanitizePrintText(rawStore.name) : null,
+    address: rawStore.address != null ? sanitizePrintTextMultiline(rawStore.address) : null,
+    phone: rawStore.phone != null ? sanitizePrintText(rawStore.phone) : null,
+    gstin: rawStore.gstin != null ? sanitizePrintText(rawStore.gstin) : null,
+  };
+  const rawPayment = payload.payment || null;
+  const payment = rawPayment
+    ? {
+        ...rawPayment,
+        method: rawPayment.method != null ? sanitizePrintText(rawPayment.method) : null,
+        reference: rawPayment.reference != null ? sanitizePrintText(rawPayment.reference) : null,
+      }
+    : null;
+  const rawQr = payload.qr || null;
+  const qr = rawQr
+    ? { ...rawQr, payload: rawQr.payload != null ? sanitizePrintTextMultiline(rawQr.payload) : null }
+    : null;
+
   return {
-    store: payload.store || {},
+    store,
     order: {
       id: order.id ?? payload.order_id ?? null,
       token: order.token_no ?? order.token ?? payload.token_no ?? null,
       date: order.date ?? payload.date ?? null,
-      customer: order.customer_name || order.customer || payload.customer_name || null,
-      customerType: order.customer_type || payload.customer_type || null,
-      table: order.table_title || order.table || payload.table_title || null,
-      deliveryType: order.delivery_type || payload.delivery_type || null,
-      cashier: order.created_by || payload.cashier || null,
-      notes: order.notes || payload.order_notes || null,
-      outlet: order.outlet_name || payload.outlet_name || null,
+      customer:
+        order.customer_name || order.customer || payload.customer_name
+          ? sanitizePrintText(order.customer_name || order.customer || payload.customer_name)
+          : null,
+      customerType:
+        order.customer_type || payload.customer_type
+          ? sanitizePrintText(order.customer_type || payload.customer_type)
+          : null,
+      table:
+        order.table_title || order.table || payload.table_title
+          ? sanitizePrintText(order.table_title || order.table || payload.table_title)
+          : null,
+      deliveryType:
+        order.delivery_type || payload.delivery_type
+          ? sanitizePrintText(order.delivery_type || payload.delivery_type)
+          : null,
+      cashier: order.created_by || payload.cashier ? sanitizePrintText(order.created_by || payload.cashier) : null,
+      notes: order.notes || payload.order_notes ? sanitizePrintText(order.notes || payload.order_notes) : null,
+      outlet: order.outlet_name || payload.outlet_name ? sanitizePrintText(order.outlet_name || payload.outlet_name) : null,
     },
     items: normalisedItems,
     taxLines,
@@ -128,8 +197,8 @@ function normalisePayload(payload = {}) {
     discountMinor,
     totalMinor,
     currency: payload.currency || DEFAULT_CURRENCY,
-    qr: payload.qr || null,
-    payment: payload.payment || null,
+    qr,
+    payment,
   };
 }
 
@@ -158,16 +227,21 @@ function formatReceipt(payload = {}, options = {}) {
   const blocks = [];
 
   const push = (text, opts = {}) => {
-    lines.push(text);
-    blocks.push({ type: "text", text, align: opts.align || "left", bold: !!opts.bold });
+    const cleaned = sanitizePrintText(text ?? "");
+    lines.push(cleaned);
+    blocks.push({ type: "text", text: cleaned, align: opts.align || "left", bold: !!opts.bold });
   };
   const pushRow = (left, right, opts = {}) => {
-    lines.push(padRow(left, right, width));
-    blocks.push({ type: "row", left, right, align: opts.align || "left", bold: !!opts.bold });
+    const cleanedLeft = sanitizePrintText(left ?? "");
+    const cleanedRight = sanitizePrintText(right ?? "");
+    lines.push(padRow(cleanedLeft, cleanedRight, width));
+    blocks.push({ type: "row", left: cleanedLeft, right: cleanedRight, align: opts.align || "left", bold: !!opts.bold });
   };
   const pushDivider = (char = "-") => {
-    lines.push(char.repeat(width));
-    blocks.push({ type: "divider", char });
+    const cleaned = sanitizePrintText(char || "-") || "-";
+    const dividerChar = cleaned[0] || "-";
+    lines.push(dividerChar.repeat(width));
+    blocks.push({ type: "divider", char: dividerChar });
   };
 
   if (showStoreDetails) {
@@ -303,28 +377,37 @@ function formatKot(payload = {}, options = {}) {
   const batch = payload.batch || {};
 
   const items = (Array.isArray(payload.items) ? payload.items : []).map((item) => ({
-    title: item.title || "Item",
-    variant: item.variant || item.variant_title || null,
+    title: sanitizePrintText(item.title || "Item") || "Item",
+    variant: item.variant || item.variant_title ? sanitizePrintText(item.variant || item.variant_title) : null,
     quantity: Number(item.quantity) || 1,
-    notes: item.notes || null,
+    notes: item.notes ? sanitizePrintText(item.notes) : null,
     addons: Array.isArray(item.addons)
-      ? item.addons.map((addon) => (typeof addon === "string" ? addon : addon.title || addon.name || "Addon"))
+      ? item.addons.map((addon) =>
+          typeof addon === "string"
+            ? sanitizePrintText(addon) || "Addon"
+            : sanitizePrintText(addon.title || addon.name || "Addon") || "Addon"
+        )
       : [],
   }));
 
   const lines = [];
   const blocks = [];
   const push = (text, opts = {}) => {
-    lines.push(text);
-    blocks.push({ type: "text", text, align: opts.align || "left", bold: !!opts.bold });
+    const cleaned = sanitizePrintText(text ?? "");
+    lines.push(cleaned);
+    blocks.push({ type: "text", text: cleaned, align: opts.align || "left", bold: !!opts.bold });
   };
   const pushRow = (left, right, opts = {}) => {
-    lines.push(padRow(left, right, width));
-    blocks.push({ type: "row", left, right, align: opts.align || "left", bold: !!opts.bold });
+    const cleanedLeft = sanitizePrintText(left ?? "");
+    const cleanedRight = sanitizePrintText(right ?? "");
+    lines.push(padRow(cleanedLeft, cleanedRight, width));
+    blocks.push({ type: "row", left: cleanedLeft, right: cleanedRight, align: opts.align || "left", bold: !!opts.bold });
   };
   const pushDivider = (char = "-") => {
-    lines.push(char.repeat(width));
-    blocks.push({ type: "divider", char });
+    const cleaned = sanitizePrintText(char || "-") || "-";
+    const dividerChar = cleaned[0] || "-";
+    lines.push(dividerChar.repeat(width));
+    blocks.push({ type: "divider", char: dividerChar });
   };
 
   push("KITCHEN TICKET", { align: "center", bold: true });
@@ -362,12 +445,12 @@ function formatKot(payload = {}, options = {}) {
 
   return {
     documentType: "kot",
-    title: `KOT ${batch.kot_number || ""}`.trim(),
+    title: sanitizePrintText(`KOT ${batch.kot_number || ""}`).trim(),
     width,
     meta: {
       stationId: station.id ?? null,
-      stationName: station.name || null,
-      kotNumber: batch.kot_number || null,
+      stationName: station.name != null ? sanitizePrintText(station.name) : null,
+      kotNumber: batch.kot_number != null ? sanitizePrintText(batch.kot_number) : null,
       orderId: order.id ?? null,
       token: order.token_no ?? order.token ?? null,
       priority: batch.priority || "normal",
@@ -389,7 +472,7 @@ function formatKot(payload = {}, options = {}) {
  */
 function resolveTemplate(template, context = {}) {
   if (template === null || template === undefined) return "";
-  return String(template).replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_match, path) => {
+  const rendered = String(template).replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_match, path) => {
     const value = path.split(".").reduce((acc, key) => {
       if (acc === null || acc === undefined) return undefined;
       return acc[key];
@@ -398,6 +481,7 @@ function resolveTemplate(template, context = {}) {
     if (typeof value === "object") return JSON.stringify(value);
     return String(value);
   });
+  return sanitizePrintTextMultiline(rendered);
 }
 
 /**
@@ -412,6 +496,8 @@ function documentToText(document) {
 
 module.exports = {
   DEFAULT_WIDTH,
+  sanitizePrintText,
+  sanitizePrintTextMultiline,
   formatAmount,
   formatDateTime,
   padRow,

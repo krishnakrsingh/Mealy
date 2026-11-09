@@ -2,6 +2,7 @@ const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 const { CONFIG } = require("../config/index")
 const { getMySqlPromiseConnection } = require("../config/mysql.db")
+const { AppError } = require("../utils/errors");
 
 /**
  * Hash a token with SHA-256 for secure storage. We never store raw tokens
@@ -13,6 +14,8 @@ const { getMySqlPromiseConnection } = require("../config/mysql.db")
 function hashToken(token) {
   return crypto.createHash("sha256").update(token).digest("hex");
 }
+
+exports.hashToken = hashToken;
 
 exports.signInDB = async (username, password, tenantHint) => {
 
@@ -353,11 +356,40 @@ exports.isRefreshTokenUsable = (session, now = Date.now()) => {
     return Number(now) <= expiry;
 };
 
-exports.forgotPasswordDB = async (email, token, tokenValidity) => {
+exports.forgotPasswordDB = async (email, token, tokenValidity, tenantId = null) => {
 
     const conn = await getMySqlPromiseConnection();
 
     try {
+        // Tenant-scoped write: when the caller resolved a tenant, record it so
+        // the reset is bound to one restaurant. The `tenant_id` column is added
+        // by migration 2026_11_07_001_auth_hardening.sql; if the column is not
+        // there yet (code deployed before migrate) fall back to the legacy
+        // three-column write instead of failing the request.
+        if (tenantId !== null && tenantId !== undefined) {
+            try {
+                const scopedSql = `
+                INSERT INTO reset_password_tokens
+                (username, tenant_id, reset_token, expires_at)
+                VALUES
+                (?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE
+                tenant_id = VALUES(tenant_id),
+                reset_token = VALUES(reset_token),
+                expires_at = VALUES(expires_at);
+                `;
+
+                await conn.query(scopedSql, [email, tenantId, token, tokenValidity]);
+                return;
+            } catch (scopedError) {
+                const isMissingColumn =
+                    scopedError &&
+                    (scopedError.code === "ER_BAD_FIELD_ERROR" ||
+                        /tenant_id/i.test(String(scopedError.message || "")));
+                if (!isMissingColumn) throw scopedError;
+            }
+        }
+
         const sql = `
         INSERT INTO reset_password_tokens
         (username, reset_token, expires_at)
@@ -398,23 +430,114 @@ exports.deleteForgotPasswordTokenDB = async (token) => {
     }
 };
 
-exports.checkForgotPasswordTokenDB = async (token, date) => {
+exports.checkForgotPasswordTokenDB = async (token, date, tenantHint = null) => {
 
     const conn = await getMySqlPromiseConnection();
 
     try {
         const sql = `
-        SELECT rt.username, u.tenant_id, reset_token, expires_at FROM reset_password_tokens rt
+        SELECT rt.username, u.tenant_id, t.name AS tenant_name, reset_token, expires_at FROM reset_password_tokens rt
         LEFT JOIN users u
         ON rt.username = u.username
-        WHERE reset_token = ? AND expires_at > ?
-        LIMIT 1;
+        LEFT JOIN tenants t
+        ON u.tenant_id = t.id
+        WHERE reset_token = ? AND expires_at > ?;
         `;
 
         const [result] = await conn.query(sql, [token, date]);
-        return result[0];
+        const candidates = Array.isArray(result) ? result : [];
+        if (candidates.length === 0) return null;
+
+        // A username can exist in several tenants, so the JOIN above can match
+        // more than one user row. Without a hint the target is ambiguous and
+        // must be rejected, exactly like signInDB.
+        const hint = tenantHint === undefined || tenantHint === null ? "" : String(tenantHint).trim();
+        let scoped = candidates;
+        if (hint) {
+            const hintId = Number(hint);
+            scoped = candidates.filter(
+                (row) =>
+                    String(row.tenant_id) === hint ||
+                    (Number.isInteger(hintId) && Number(row.tenant_id) === hintId) ||
+                    (row.tenant_name && String(row.tenant_name).toLowerCase() === hint.toLowerCase())
+            );
+        }
+
+        if (scoped.length === 0) return null;
+
+        if (scoped.length > 1) {
+            const error = new Error("An account with this username exists in more than one restaurant. Specify the restaurant to reset the password.");
+            error.code = "TENANT_REQUIRED";
+            error.status = 400;
+            throw error;
+        }
+
+        return scoped[0];
     } catch (error) {
-        console.error(error);
+        if (!error.status) console.error(error);
+        throw error;
+    } finally {
+        conn.release();
+    }
+};
+
+/**
+ * Resolve which tenant a password reset belongs to.
+ *
+ * Mirrors signInDB: a username that only exists once needs no hint, a username
+ * shared by several restaurants requires an explicit tenant. Returns null when
+ * there is no such user (the controller keeps its generic success message so
+ * the endpoint does not become an account-enumeration oracle).
+ *
+ * @param {string} username
+ * @param {string|number|null} [tenantHint] tenant id or tenant name
+ * @returns {Promise<{username:string, tenant_id:number, tenant_name:string}|null>}
+ */
+exports.findResetTargetDB = async (username, tenantHint = null) => {
+    const conn = await getMySqlPromiseConnection();
+
+    try {
+        const sql = `
+        SELECT u.username, u.tenant_id, t.name AS tenant_name
+        FROM users u
+        LEFT JOIN tenants t
+        ON u.tenant_id = t.id
+        WHERE u.username = ?;
+        `;
+
+        const [rows] = await conn.query(sql, [username]);
+        const all = Array.isArray(rows) ? rows : [];
+        if (all.length === 0) return null;
+
+        const hint = tenantHint === undefined || tenantHint === null ? "" : String(tenantHint).trim();
+        if (!hint) {
+            if (all.length > 1) {
+                const error = new Error("An account with this username exists in more than one restaurant. Specify the restaurant to reset the password.");
+                error.code = "TENANT_REQUIRED";
+                error.status = 400;
+                throw error;
+            }
+            return all[0];
+        }
+
+        const hintId = Number(hint);
+        const scoped = all.filter(
+            (row) =>
+                String(row.tenant_id) === hint ||
+                (Number.isInteger(hintId) && Number(row.tenant_id) === hintId) ||
+                (row.tenant_name && String(row.tenant_name).toLowerCase() === hint.toLowerCase())
+        );
+
+        if (scoped.length === 0) return null;
+        if (scoped.length > 1) {
+            const error = new Error("An account with this username exists in more than one restaurant. Specify the restaurant to reset the password.");
+            error.code = "TENANT_REQUIRED";
+            error.status = 400;
+            throw error;
+        }
+        return scoped[0];
+    } catch (error) {
+        if (!error.status) console.error(error);
         throw error;
     } finally {
         conn.release();
@@ -638,27 +761,142 @@ exports.getUserDeviceId = async (username, tenantId = null) => {
     }
 }
 
-exports.rotateRefreshTokenDB = async (
-    username,
-    deviceIP,
-    deviceName,
-    deviceLocation,
-    newRefreshToken,
-    tenantId
-) => {
+/**
+ * Look up a superseded (rotated-away) refresh token hash.
+ *
+ * Rotation tombstones the old hash in `refresh_token_tombstones`
+ * (migration 2026_11_07_001_auth_hardening.sql). If the table is missing
+ * (code deployed before migrate) the lookup returns null so old deployments
+ * keep working without reuse detection rather than failing every refresh.
+ *
+ * @param {string} tokenHash SHA-256 hex digest of the presented token
+ * @returns {Promise<{username:string, tenant_id:number|null}|null>}
+ */
+exports.findRefreshTombstoneDB = async (tokenHash) => {
+    const conn = await getMySqlPromiseConnection();
+
+    try {
+        const sql = `
+        SELECT username, tenant_id FROM refresh_token_tombstones
+        WHERE token_hash = ?
+        LIMIT 1;
+        `;
+
+        const [result] = await conn.query(sql, [tokenHash]);
+        return result[0] || null;
+    } catch (error) {
+        if (error && (error.code === "ER_NO_SUCH_TABLE" || error.code === "ER_BAD_FIELD_ERROR" || /refresh_token_tombstones/.test(String(error.message || "")))) {
+            return null;
+        }
+        console.error(error);
+        throw error;
+    } finally {
+        conn.release();
+    }
+};
+
+/**
+ * Revoke every session of one user in one tenant.
+ *
+ * Used when a superseded refresh token is presented again (reuse): the old
+ * token proves the rotation happened, so a second presenter is treated as a
+ * possible token theft and all of that user's sessions are invalidated.
+ *
+ * @param {string} username
+ * @param {number|null} tenantId
+ */
+exports.revokeAllUserSessionsDB = async (username, tenantId = null) => {
+    const conn = await getMySqlPromiseConnection();
+
+    try {
+        await conn.query(
+            `DELETE FROM refresh_tokens WHERE username = ? AND tenant_id <=> ?`,
+            [username, tenantId]
+        );
+        return;
+    } catch (error) {
+        console.error(error);
+        throw error;
+    } finally {
+        conn.release();
+    }
+};
+
+/**
+ * Rotate a refresh token: atomically delete the old row, tombstone its hash,
+ * and insert the new hash.
+ *
+ * Callers use the options-object form:
+ *   rotateRefreshTokenDB({ username, tenantId, oldRefreshToken, newRefreshToken,
+ *                          expiry, deviceIP, deviceName, deviceLocation })
+ *
+ * The legacy positional form `(username, deviceIP, deviceName, deviceLocation,
+ * newRefreshToken, tenantId)` is still accepted for compatibility; without an
+ * old token it performs a plain insert (no tombstone).
+ *
+ * The new token is stored HASHED (this previously inserted the raw token,
+ * which made every row a ready-to-use credential on database leak).
+ */
+exports.rotateRefreshTokenDB = async (optionsOrUsername, deviceIP, deviceName, deviceLocation, newRefreshToken, tenantId) => {
+    let opts;
+    if (optionsOrUsername && typeof optionsOrUsername === "object") {
+        opts = optionsOrUsername;
+    } else {
+        opts = {
+            username: optionsOrUsername,
+            deviceIP,
+            deviceName,
+            deviceLocation,
+            newRefreshToken,
+            tenantId,
+        };
+    }
+
+    const {
+        username,
+        tenantId: optsTenantId = null,
+        oldRefreshToken = null,
+        newRefreshToken: newToken,
+        expiry = null,
+        deviceIP: optsDeviceIP = null,
+        deviceName: optsDeviceName = null,
+        deviceLocation: optsDeviceLocation = null,
+    } = opts;
+
     const conn = await getMySqlPromiseConnection();
 
     try {
         await conn.beginTransaction();
 
-        // 1️⃣ Revoke old refresh token
-    //     await conn.query(
-    //         `
-    //   DELETE FROM refresh_tokens WHERE tenant_id = ?`,
-    //         [tenantId]
-    //     );
+        // 1️⃣ Tombstone the superseded hash (skipped when the table is not
+        //    available yet) so a later replay can be distinguished from a
+        //    garbage token.
+        if (oldRefreshToken) {
+            try {
+                await conn.query(
+                    `INSERT INTO refresh_token_tombstones (username, tenant_id, token_hash) VALUES (?, ?, ?)
+                     ON DUPLICATE KEY UPDATE superseded_at = NOW()`,
+                    [username, optsTenantId, hashToken(oldRefreshToken)]
+                );
+            } catch (tombstoneError) {
+                const missingTable =
+                    tombstoneError &&
+                    (tombstoneError.code === "ER_NO_SUCH_TABLE" ||
+                        /refresh_token_tombstones/.test(String(tombstoneError.message || "")));
+                if (!missingTable) throw tombstoneError;
+            }
+        }
 
-        // 2️⃣ Insert new refresh token
+        // 2️⃣ Delete the old session row, scoped to the user + tenant.
+        if (oldRefreshToken) {
+            await conn.query(
+                `DELETE FROM refresh_tokens WHERE username = ? AND refresh_token = ? AND tenant_id <=> ?`,
+                [username, hashToken(oldRefreshToken), optsTenantId]
+            );
+        }
+
+        // 3️⃣ Insert the new session row (hashed).
+        const newExpiry = expiry || new Date(Date.now() + Number(CONFIG.COOKIE_EXPIRY_REFRESH));
         await conn.query(
             `
       INSERT INTO refresh_tokens (
@@ -668,17 +906,18 @@ exports.rotateRefreshTokenDB = async (
         expiry,
         device_ip,
         device_name,
-        device_location
-      ) VALUES (?, ?, ?, ?, ?, ?, ?)
+        device_location,
+        idle_last_seen_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())
       `,
             [
                 username,
-                tenantId,
-                newRefreshToken,
-                new Date(Date.now() + Number(CONFIG.COOKIE_EXPIRY_REFRESH)),
-                deviceIP,
-                deviceName,
-                deviceLocation
+                optsTenantId,
+                hashToken(newToken),
+                newExpiry,
+                optsDeviceIP,
+                optsDeviceName,
+                optsDeviceLocation
             ]
         );
 

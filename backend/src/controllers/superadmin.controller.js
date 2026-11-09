@@ -13,6 +13,10 @@ const { encryptCredentials, sanitizeCredentialsForUI } = require("../utils/encry
 exports.signIn = async (req, res) => {
     try {
 
+        // NOTE(auth): superadmin tokens carry role "superadmin" and no
+        // tenant_id, so the tenant-scoped 2FA policy in two_factor.service
+        // (getStatus with tenantId null) does not apply here. Do not add a
+        // tenant 2FA gate without a platform-level policy for superadmins.
         const username = req.body.username;
         const password = req.body.password;
 

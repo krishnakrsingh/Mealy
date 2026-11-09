@@ -171,7 +171,7 @@ async function updateTemplate(tenantId, templateId, data) {
 
     if (data.name !== undefined) push("name", String(data.name).trim());
     if (data.template_data !== undefined) push("template_data", data.template_data === null ? null : String(data.template_data));
-    if (data.template_format !== undefined) push("template_format", data.template_format);
+    if (data.template_format !== undefined) push("template_format", ["text", "html", "json"].includes(data.template_format) ? data.template_format : "text");
     if (data.is_default !== undefined) push("is_default", data.is_default ? 1 : 0);
     if (data.is_active !== undefined) push("is_active", data.is_active ? 1 : 0);
     if (data.paper_size !== undefined) push("paper_size", Number(data.paper_size) || 80);

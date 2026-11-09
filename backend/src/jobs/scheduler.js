@@ -23,6 +23,11 @@
  * A watchdog notices jobs that have not fired within their interval and
  * records a `watchdog` row in `job_runs`; the ops health endpoint and the
  * `/ops/jobs` list surface the alerts.
+ *
+ * Job inventory: see `src/jobs/index.js` (JOB_INVENTORY). Registration still
+ * happens service-side at load time; the inventory + registry check prevent
+ * un-inventoried `scheduler.register` calls from drifting unnoticed. The
+ * scheduler implementation itself is intentionally unchanged (wave-2).
  */
 
 "use strict";

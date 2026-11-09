@@ -1,26 +1,104 @@
 import { disconnectSocket } from "./socket";
+import { stop as stopSync } from "../infrastructure/offline/syncService";
+import { closeDatabase } from "../infrastructure/offline/idb";
 
 /**
- * M2: evict PWA cache entries and drop the live socket when the user signs
- * out, so the next tenant on a shared terminal never sees the previous
- * tenant's cached dashboard/master data.
+ * M2: evict PWA cache entries, the terminal IndexedDB and the live socket
+ * when the user signs out, so the next tenant on a shared terminal never
+ * sees the previous tenant's cached dashboard/master data.
  *
  * Cache names starting with `restropro-` are the Workbox caches defined in
  * vite.config.js (restropro-api, restropro-api-dashboard,
  * restropro-master-data, ...). The app shell / service worker itself is
  * left untouched so offline shell still works.
+ *
+ * The terminal database name must match DB_NAME in
+ * src/infrastructure/offline/idb.js.
  */
+const TERMINAL_DB_NAME = "restropro-terminal";
+
+function deleteTerminalDatabase() {
+  if (
+    typeof indexedDB === "undefined" ||
+    !indexedDB ||
+    typeof indexedDB.deleteDatabase !== "function"
+  ) {
+    return Promise.resolve(false);
+  }
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const done = (value) => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
+
+    // Never block the sign-out flow on a blocked delete.
+    const timer = setTimeout(() => done(false), 5000);
+    const finish = (value) => {
+      clearTimeout(timer);
+      done(value);
+    };
+
+    try {
+      const request = indexedDB.deleteDatabase(TERMINAL_DB_NAME);
+      request.onsuccess = () => finish(true);
+      request.onerror = () => {
+        console.warn(
+          "[logoutEviction] IndexedDB delete failed:",
+          request.error?.name || request.error || "error"
+        );
+        finish(false);
+      };
+      request.onblocked = () => {
+        console.warn(
+          "[logoutEviction] IndexedDB delete blocked (another connection is open):",
+          TERMINAL_DB_NAME
+        );
+        finish(false);
+      };
+    } catch (error) {
+      console.warn("[logoutEviction] IndexedDB delete failed:", error?.message || error);
+      finish(false);
+    }
+  });
+}
+
 export async function evictOnLogout() {
   disconnectSocket();
-  if (typeof window === "undefined" || !("caches" in window)) return;
+
   try {
-    const names = await window.caches.keys();
-    await Promise.all(
-      names
-        .filter((name) => name.startsWith("restropro-"))
-        .map((name) => window.caches.delete(name))
-    );
-  } catch {
-    // Cache eviction is best-effort: never block the sign-out flow.
+    // Stop the sync worker before evicting the local store: no heartbeat or
+    // force push may run while the database is being deleted.
+    stopSync();
+  } catch (error) {
+    console.warn("[logoutEviction] stopSync failed:", error?.message || error);
+  }
+
+  if (typeof window !== "undefined" && "caches" in window) {
+    try {
+      const names = await window.caches.keys();
+      await Promise.all(
+        names
+          .filter((name) => name.startsWith("restropro-"))
+          .map((name) => window.caches.delete(name))
+      );
+    } catch (error) {
+      // Cache eviction is best-effort: never block the sign-out flow.
+      console.warn("[logoutEviction] cache eviction failed:", error?.message || error);
+    }
+  }
+
+  try {
+    // Close our own connection first, otherwise deleteDatabase blocks.
+    try {
+      await closeDatabase();
+    } catch (error) {
+      console.warn("[logoutEviction] closeDatabase failed:", error?.message || error);
+    }
+    await deleteTerminalDatabase();
+  } catch (error) {
+    console.warn("[logoutEviction] IndexedDB eviction failed:", error?.message || error);
   }
 }

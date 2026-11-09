@@ -142,6 +142,7 @@ const ALLOWED_FLOAT_MONEY_MODULES = new Set([
   "src/services/franchise.service.js", // FEA-08 food-cost share + margin % (rounded percentages, not amounts)
   "src/services/kot.service.js",
   "src/services/gst.service.js",
+  "src/services/gst/pure.js", // verbatim move from gst.service.js (god-file split)
   "src/services/plans.service.js",
   "src/services/pricing.service.js",
   "src/services/recipe_cost.service.js",
@@ -152,9 +153,11 @@ const ALLOWED_FLOAT_MONEY_MODULES = new Set([
   "src/services/payroll.service.js",
   "src/services/print_job.service.js",
   "src/services/discount_engine.service.js",
+  "src/services/discount/pure.js", // verbatim move from discount_engine.service.js (god-file split)
   "src/services/void.service.js", // rounds a DECIMAL total to 2 dp
   "src/services/inventory.service.js",
   "src/services/dashboard.service.js", // revenue / target ratio (a percentage, not an amount)
+  "src/services/dashboard/pure.js", // revenue / target ratio (a percentage, not an amount)
   "src/services/ops.service.js", // failed / total ratio (a percentage, not an amount)
   "src/controllers/payment.controller.js",
   "src/controllers/pos.controller.js",

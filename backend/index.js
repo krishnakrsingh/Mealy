@@ -35,6 +35,14 @@ const scheduler = require("./src/jobs/scheduler");
 const PORT = process.env.PORT || 3000;
 
 const httpServer = createServer(app);
+/* REDIS (optional, never required): `new Server()` without an adapter only
+ * broadcasts within this process. When REDIS_URL is set, tryWireRedisAdapter()
+ * wires the `@socket.io/redis-adapter` so `io.to(tenantId)` reaches sockets
+ * on every instance. The domain bus in `src/services/events.service.js`
+ * (`on`/`emit`) bridges over Redis pub/sub the same way. When REDIS_URL is
+ * unset, the adapter deps are missing, or Redis is unreachable, the server
+ * logs a warning and boots single-process — no crash. Room/event names are
+ * unchanged in either mode. */
 const io = new Server(httpServer, {
   cors: {
     credentials: true,
@@ -42,6 +50,67 @@ const io = new Server(httpServer, {
     methods: ["GET", "POST"],
   },
 });
+
+/** Promise that rejects after `ms` so a dead Redis can never hang boot. */
+function withTimeout(promise, ms, label) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error(`${label || "operation"} timed out after ${ms}ms`)),
+      ms
+    );
+    Promise.resolve(promise).then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      }
+    );
+  });
+}
+
+/**
+ * Wire the Socket.IO Redis adapter when REDIS_URL is set.
+ * Optional and guarded: missing deps and unreachable Redis both fall back to
+ * the single-process adapter with a warning — the server always boots.
+ */
+async function tryWireRedisAdapter(server) {
+  const redisUrl = (process.env.REDIS_URL || "").trim();
+  if (!redisUrl) {
+    console.warn(
+      "[redis] REDIS_URL not set; Socket.IO running single-process (no cross-instance broadcast)."
+    );
+    return false;
+  }
+  let pubClient;
+  let subClient;
+  try {
+    const { createAdapter } = require("@socket.io/redis-adapter");
+    const { createClient } = require("redis");
+    pubClient = createClient({ url: redisUrl });
+    const onClientError = (error) => console.warn(`[redis] client error: ${error.message}`);
+    pubClient.on("error", onClientError);
+    subClient = typeof pubClient.duplicate === "function" ? pubClient.duplicate() : createClient({ url: redisUrl });
+    subClient.on("error", onClientError);
+    await withTimeout(Promise.all([pubClient.connect(), subClient.connect()]), 5000, "redis connect");
+    server.adapter(createAdapter(pubClient, subClient));
+    console.log("[redis] Socket.IO Redis adapter wired (multi-instance broadcast enabled).");
+    return true;
+  } catch (error) {
+    console.warn(
+      `[redis] Redis adapter unavailable (${error.message}); falling back to single-process adapter.`
+    );
+    try {
+      await pubClient?.quit?.();
+    } catch {}
+    try {
+      await subClient?.quit?.();
+    } catch {}
+    return false;
+  }
+}
 
 /**
  * Resolve the tenant a socket is allowed to join.
@@ -167,13 +236,19 @@ events.on("kot.ready", (payload) => {
   }
 });
 
-httpServer.listen(PORT, () => {
-  console.log(`RestroPro API listening on port ${PORT}`);
-});
+/* Wire the Redis adapter before listening so the very first connection
+ * already benefits from cross-instance broadcast. When REDIS_URL is unset the
+ * call returns immediately and the server boots single-process. */
+(async () => {
+  await tryWireRedisAdapter(io);
+  httpServer.listen(PORT, () => {
+    console.log(`RestroPro API listening on port ${PORT}`);
+  });
 
-// Background jobs (guest session expiry, report digests, reservation reminders,
-// order-number sequence resets, low-stock alerts).
-scheduler.start();
+  // Background jobs (guest session expiry, report digests, reservation reminders,
+  // order-number sequence resets, low-stock alerts).
+  scheduler.start();
+})();
 
 process.on("unhandledRejection", (reason) => {
   console.error("[unhandledRejection]", reason);

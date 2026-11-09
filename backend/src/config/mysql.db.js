@@ -53,6 +53,15 @@ function readCertificate(value) {
  * TLS mode is a documented switch instead of a hardcoded query parameter, and
  * the invalid `acquireTimeout` option is gone.
  *
+ * Pool sizing (wave-2): the previous default of 99 connections let a second
+ * backend instance open a connection storm against the single bundled MySQL.
+ * The default is now 20 (DB_POOL_SIZE), with a bounded queue (DB_POOL_QUEUE_LIMIT,
+ * default 50) so a burst fails fast with a clear queue error instead of
+ * queueing without bound, and idle connections are reaped (maxIdle/idleTimeout)
+ * so the pool does not hold the server's connection slots forever. mysql2 has
+ * no acquireTimeout option; queueLimit + connectTimeout are the supported
+ * bounds, so no such option is passed.
+ *
  * @param {string} databaseUrl
  * @param {NodeJS.ProcessEnv} [env]
  * @returns {object}
@@ -72,6 +81,19 @@ function buildPoolConfig(databaseUrl, env = process.env) {
     throw new Error("DATABASE_URL must name a database");
   }
 
+  const rawPoolSize = Number(env.DB_POOL_SIZE);
+  const connectionLimit =
+    Number.isFinite(rawPoolSize) && rawPoolSize >= 1 ? Math.floor(rawPoolSize) : 20;
+  const rawQueueLimit = Number(env.DB_POOL_QUEUE_LIMIT);
+  const queueLimit =
+    Number.isFinite(rawQueueLimit) && rawQueueLimit >= 0 ? Math.floor(rawQueueLimit) : 50;
+  const rawMaxIdle = Number(env.DB_POOL_MAX_IDLE);
+  const maxIdle =
+    Number.isFinite(rawMaxIdle) && rawMaxIdle >= 0 ? Math.floor(rawMaxIdle) : 10;
+  const rawIdleTimeout = Number(env.DB_POOL_IDLE_TIMEOUT);
+  const idleTimeout =
+    Number.isFinite(rawIdleTimeout) && rawIdleTimeout >= 0 ? rawIdleTimeout : 60000;
+
   const config = {
     host: url.hostname,
     port: url.port ? Number(url.port) : DEFAULT_MYSQL_PORT,
@@ -81,7 +103,10 @@ function buildPoolConfig(databaseUrl, env = process.env) {
     multipleStatements: false,
     dateStrings: false,
     waitForConnections: true,
-    connectionLimit: Number(env.DB_POOL_SIZE) || 99,
+    connectionLimit,
+    queueLimit,
+    maxIdle,
+    idleTimeout,
     enableKeepAlive: true,
     keepAliveInitialDelay: 10000,
     connectTimeout: Number(env.DB_CONNECT_TIMEOUT) || 10000,

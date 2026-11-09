@@ -34,6 +34,8 @@ router.post(
     body("priority").optional({ values: "falsy" }).isIn(["normal", "rush"]),
     body("notes").optional({ values: "falsy" }).isLength({ max: 500 }),
     body("print").optional({ values: "falsy" }).isBoolean(),
+    body("client_request_id").optional({ values: "falsy" }).isString().trim().isLength({ max: 191 }),
+    body("idempotency_key").optional({ values: "falsy" }).isString().trim().isLength({ max: 191 }),
   ]),
   fireOrder
 );

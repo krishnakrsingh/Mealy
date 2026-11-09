@@ -9,12 +9,14 @@ const { AppError, asyncHandler } = require("../utils/errors");
 const accountService = require("../services/account_identity.service");
 const idleTimeout = require("../services/idle_timeout.service");
 const audit = require("../services/audit.service");
+const twoFactor = require("../services/two_factor.service");
 const { CONFIG } = require("../config");
 const { generateAccessToken, generateRefreshToken } = require("../utils/jwt");
 const {
   cookieOptions: baseCookieOptions,
   clearCookieOptions,
 } = require("../utils/cookie");
+const { mailTransport } = require("../config/mailTransport");
 
 /**
  * @param {Function} fn
@@ -84,6 +86,64 @@ exports.signIn = handle(async (req, res) => {
 
   const companies = await accountService.listAccountTenants(account.id);
   const activeTenant = companies.find((company) => company.isActive) || companies[0] || null;
+
+  const activeTenantId = activeTenant ? activeTenant.tenantId : null;
+
+  // Two factor authentication (mirrors the tenant flow in auth.controller):
+  // the password alone is not enough when 2FA is enabled for the account
+  // principal. Issue a challenge instead of minting a session directly.
+  const twoFactorStatus = await twoFactor
+    .getStatus({
+      principalType: "account",
+      principalId: String(account.id),
+      tenantId: activeTenantId,
+      role: "account",
+    })
+    .catch((error) => {
+      // Fail closed: without a 2FA verdict the password alone must never
+      // mint a session.
+      console.error("[account-identity] could not read the 2FA status:", error.message);
+      const statusError = new Error("Two factor status check failed");
+      statusError.code = "TWO_FACTOR_STATUS_UNAVAILABLE";
+      statusError.status = 500;
+      statusError.cause = error;
+      throw statusError;
+    });
+
+  if (twoFactorStatus.enabled || twoFactorStatus.required) {
+    if (!twoFactorStatus.enabled) {
+      throw AppError.forbidden(
+        "TWO_FACTOR_ENROLLMENT_REQUIRED",
+        "Two factor authentication is required for your account. Please enroll first."
+      );
+    }
+
+    // NOTE: challenge.username is the account id (not the email) so
+    // two_factor.controller verifyLogin resolves principalId to the
+    // enrolment written by principalOf() — `String(account_id)`. The
+    // account e-mail rides along as `email` for display/logging only.
+    const challengeToken = twoFactor.generateChallengeToken({
+      account_id: account.id,
+      username: String(account.id),
+      email: account.email,
+      tenant_id: activeTenantId,
+      role: "account",
+      name: account.name,
+    });
+
+    // TODO(2FA completion): verifyLogin for the account principal returns
+    // `{verified:true}` but does not yet mint an account session/cookies
+    // (that file is outside this change's ownership). Until it does, a
+    // 2FA-enabled account gets a challenge and no session — failing closed
+    // rather than bypassing the second factor.
+    return res.status(200).json({
+      success: true,
+      requiresTwoFactor: true,
+      challengeToken,
+      user: { id: account.id, name: account.name, email: account.email },
+      activeTenant: activeTenantId,
+    });
+  }
 
   const payload = {
     account_id: account.id,
@@ -226,6 +286,13 @@ exports.switchTenant = handle(async (req, res) => {
 
 /**
  * POST /api/v1/account-identity/forgot-password
+ *
+ * The reset token is NEVER returned in the response (previously
+ * `{token}` was leaked in the JSON body, allowing anyone who knew an
+ * e-mail to take over the account). Mirrors the tenant flow in
+ * `auth/password.js`: the token is sent only by mail via the transport,
+ * and both the exists/not-exists cases return the same generic shape so
+ * the endpoint cannot be used to enumerate accounts.
  */
 exports.forgotPassword = handle(async (req, res) => {
   const email = req.body?.email;
@@ -233,10 +300,24 @@ exports.forgotPassword = handle(async (req, res) => {
 
   const reset = await accountService.requestPasswordReset(email);
 
-  // The token is returned only when the account exists; the caller mails it.
+  if (reset) {
+    try {
+      const resetPasswordURL = `${CONFIG.FRONTEND_DOMAIN}/reset-password?token=${reset.token}`;
+      await mailTransport({
+        to: email,
+        subject: "Reset Your Password",
+        html: `Here is link to reset your profile password, open link to setup new password. the link is only valid till next 20 minutes, don't share this link with anyone.<br/><br/>${resetPasswordURL}`,
+      });
+    } catch (mailError) {
+      // Do not leak account existence via a mail failure: log the failure
+      // but keep the generic response identical for both cases.
+      console.error("[account-identity] reset mail failed:", mailError.message);
+    }
+  }
+
   return res.status(200).json({
     success: true,
-    data: reset ? { token: reset.token, expiresAt: reset.expiresAt } : null,
+    message: "If an account with that e-mail exists, a password reset link has been sent.",
   });
 });
 

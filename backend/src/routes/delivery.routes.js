@@ -45,6 +45,29 @@ const webhookLimiter = rateLimit({
   },
 });
 
+const publicReadLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    code: "PUBLIC_RATE_LIMITED",
+    message: "Too many requests, please slow down",
+  },
+});
+const publicWriteLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    code: "PUBLIC_RATE_LIMITED",
+    message: "Too many requests, please slow down",
+  },
+});
+
 /* -------------------------------------------------------------------------- */
 /* Aggregator webhooks (public, signed)                                        */
 /* -------------------------------------------------------------------------- */
@@ -59,15 +82,24 @@ router.post(
 /* Guest facing                                                                  */
 /* -------------------------------------------------------------------------- */
 
-router.get("/public/:token", controller.getPublicOrder);
+router.get("/public/:token", publicReadLimiter, controller.getPublicOrder);
 router.post(
   "/public/orders",
+  publicWriteLimiter,
   validate([
     requiredString("customer_name", { max: 200 }),
     requiredString("customer_phone", { max: 20 }),
     body("latitude").optional().isFloat(),
     body("longitude").optional().isFloat(),
     body("order_amount").optional().isFloat({ min: 0 }),
+    /* the guest pick-list in delivery.controller also forwards these
+       address fields — without validators they cannot be type/length
+       checked, so declare them exactly as the staff route does */
+    optionalString("address_line1", { max: 255 }),
+    optionalString("address_line2", { max: 255 }),
+    optionalString("city", { max: 100 }),
+    optionalString("pincode", { max: 15 }),
+    optionalString("notes", { max: 500 }),
   ]),
   controller.createPublicOrder
 );

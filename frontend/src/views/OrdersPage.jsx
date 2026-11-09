@@ -1075,11 +1075,10 @@ export default function OrdersPage() {
             <img src={state.feedbackQRCode} alt={t('orders.feedback_qr_img_alt')} className="w-52 h-52 mx-auto border rounded-lg" />
           </div>
 
-          {/* SECURITY (M3): html comes from the bundled i18n catalogue, not
-              tenant data; no interpolation. */}
-          <p className="text-center italic mb-10" dangerouslySetInnerHTML={{__html: t('orders.feedback_message')}}>
-
-          </p>
+          {/* The i18n string intentionally contains a <br/> line break.
+              It is rendered as a plain text node (break becomes a space,
+              other tags are stripped), so no HTML is ever interpreted. */}
+          <p className="text-center italic mb-10">{String(t('orders.feedback_message')).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, "")}</p>
 
           <div className="flex items-center gap-2 text-sm">
             <div className="flex-1 border-b border-restro-gray"></div>

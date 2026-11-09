@@ -11,6 +11,10 @@ services:
       # carries them. Restore with mysqldump + binlog replay (DEPLOYMENT.md).
       - --log-bin=mysql-bin
       - --binlog-expire-logs-seconds=604800
+      # Slow-query log (wave-2): queries over 1s go to the MySQL slow log so a
+      # runaway query is visible without turning the log on for every query.
+      - --slow_query_log=1
+      - --long_query_time=1
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE:-restropro}
       MYSQL_USER: ${MYSQL_USER:-restropro}
@@ -69,6 +73,11 @@ services:
       DATABASE_URL: mysql://${MYSQL_USER:-restropro}:${MYSQL_PASSWORD:?MYSQL_PASSWORD is required - generate one with openssl rand -hex 32}@db:3306/${MYSQL_DATABASE:-restropro}
       # Same TLS policy as the migrate service: encrypted by default.
       DB_SSL_MODE: ${DB_SSL_MODE:-require}
+      # Pool sizing (wave-2): 20 per instance is the safe default for the
+      # bundled MySQL (99 x 2 instances = a connection storm). Keep the pool
+      # below ~ (max_connections / instances); the queue is bounded at 50.
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-20}
+      DB_POOL_QUEUE_LIMIT: ${DB_POOL_QUEUE_LIMIT:-50}
       # No fallback: a default deployment must never start with a secret that
       # is in the repository. Generate with `openssl rand -hex 32`.
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required - generate one with openssl rand -hex 32}
@@ -89,10 +98,45 @@ services:
       SMTP_PORT: ${SMTP_PORT:-}
       SMTP_EMAIL: ${SMTP_EMAIL:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      LAUNCH_FEATURES: ${LAUNCH_FEATURES:-all}
+      # Optional multi-instance Redis (2+ replicas). Empty (default) => the
+      # API runs single-process (in-memory rate limiter / event bus /
+      # single-process Socket.IO adapter). Set REDIS_URL=redis://redis:6379
+      # AND start the profile-gated redis service (see below) to share
+      # quota + broadcasts across replicas.
+      REDIS_URL: ${REDIS_URL:-}
     ports:
       # Loopback-only (see db comment). docker-compose.dev.yml binds 0.0.0.0
       # intentionally for local HMR.
       - "127.0.0.1:${BACKEND_PORT:-3000}:3000"
+
+  # Optional Redis for multi-instance scaling (2+ API replicas). Opt in
+  # explicitly, like backup:
+  #   docker compose --profile ops up -d redis
+  # Single-instance default is unaffected: `docker compose up --build` does
+  # not start Redis, and the backend's REDIS_URL defaults to empty (the
+  # in-memory rate limiter / event bus / single-process adapter). To scale,
+  # start this profile and set REDIS_URL=redis://redis:6379 on every
+  # backend replica (same value everywhere) so the tenant rate-limit quota
+  # (INCR + PEXPIRE), Socket.IO broadcasts, and events.service pub/sub are
+  # shared. If REDIS_URL is set but Redis is unreachable, the API logs a
+  # warning and falls back to per-process behaviour (no crash).
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    profiles: ["ops"]
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      # Loopback-only (see db comment); compose networking serves the
+      # backend replicas at redis:6379.
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    volumes:
+      - redis_data:/data
 
   # Optional nightly logical backup (OPS-05). Opt in explicitly:
   #   docker compose --profile ops up -d backup
@@ -166,3 +210,4 @@ services:
 
 volumes:
   db_data:
+  redis_data:

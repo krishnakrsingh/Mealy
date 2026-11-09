@@ -28,6 +28,120 @@ const GIFT_CARD_TRANSACTION_TYPES = [
 
 const PIN_BCRYPT_ROUNDS = 10;
 
+/** Failed PIN attempts that lock the card, mirroring customer_account. */
+const GIFT_CARD_MAX_PIN_ATTEMPTS = 5;
+
+/** How long a card stays locked after the limit is hit. */
+const GIFT_CARD_PIN_LOCK_MS = 15 * 60 * 1000;
+
+/**
+ * Per-card PIN failure counters: key -> { count, lockedUntil }.
+ *
+ * In-memory so the lock works before the migration below is applied.
+ * It is per-process (a restart clears it) like the two_factor service;
+ * `backend/migrations/2026_11_07_002_giftcard_attempts.sql` adds durable
+ * columns (`failed_pin_attempts`, `pin_locked_until`) and the service
+ * best-effort mirrors failures there so the lock survives restarts
+ * once migrated.
+ */
+const giftCardPinAttempts = new Map();
+
+function giftCardPinAttemptKey(tenantId, cardId) {
+  return `${String(tenantId)}:${String(cardId)}`;
+}
+
+function isGiftCardPinLocked(tenantId, cardId, now = Date.now()) {
+  return isGiftCardPinLockedKey(giftCardPinAttemptKey(tenantId, cardId), now);
+}
+
+function isGiftCardPinLockedKey(key, now = Date.now()) {
+  const entry = giftCardPinAttempts.get(key);
+  if (!entry) return false;
+  if (entry.lockedUntil && Number(now) < entry.lockedUntil) return true;
+  if (entry.lockedUntil && Number(now) >= entry.lockedUntil) {
+    giftCardPinAttempts.delete(key);
+  }
+  return false;
+}
+
+function recordGiftCardPinFailure(tenantId, cardId, now = Date.now()) {
+  return recordGiftCardPinFailureKey(giftCardPinAttemptKey(tenantId, cardId), now);
+}
+
+function recordGiftCardPinFailureKey(key, now = Date.now()) {
+  const entry = giftCardPinAttempts.get(key) || { count: 0, lockedUntil: null };
+  /* An expired lock starts a fresh window. */
+  if (entry.lockedUntil && Number(now) >= entry.lockedUntil) {
+    entry.count = 0;
+    entry.lockedUntil = null;
+  }
+  entry.count += 1;
+  if (entry.count >= GIFT_CARD_MAX_PIN_ATTEMPTS) {
+    entry.lockedUntil = Number(now) + GIFT_CARD_PIN_LOCK_MS;
+  }
+  giftCardPinAttempts.set(key, entry);
+  return entry;
+}
+
+function clearGiftCardPinFailures(tenantId, cardId) {
+  return clearGiftCardPinFailuresKey(giftCardPinAttemptKey(tenantId, cardId));
+}
+
+function clearGiftCardPinFailuresKey(key) {
+  giftCardPinAttempts.delete(key);
+}
+
+function getGiftCardPinAttemptState(tenantId, cardId) {
+  const entry = giftCardPinAttempts.get(giftCardPinAttemptKey(tenantId, cardId));
+  return entry ? { ...entry } : { count: 0, lockedUntil: null };
+}
+
+/**
+ * Best-effort durable mirror of a failure. No-op when the migration has
+ * not been applied yet (missing column/table errors are ignored so the
+ * in-memory lock above stays authoritative pre-migration).
+ */
+function mirrorPinFailureToDb(tenantId, cardId) {
+  query(
+    `UPDATE gift_cards
+        SET failed_pin_attempts = COALESCE(failed_pin_attempts, 0) + 1,
+            pin_locked_until = CASE
+              WHEN COALESCE(failed_pin_attempts, 0) + 1 >= ? THEN DATE_ADD(NOW(), INTERVAL 15 MINUTE)
+              ELSE pin_locked_until
+            END
+      WHERE id = ? AND tenant_id = ?`,
+    [GIFT_CARD_MAX_PIN_ATTEMPTS, cardId, tenantId]
+  ).catch(() => {});
+}
+
+function mirrorPinSuccessToDb(tenantId, cardId) {
+  query(
+    `UPDATE gift_cards SET failed_pin_attempts = 0, pin_locked_until = NULL
+      WHERE id = ? AND tenant_id = ?`,
+    [cardId, tenantId]
+  ).catch(() => {});
+}
+
+/**
+ * Durable lock state when the migration is applied. Returns false when
+ * the columns are absent so the in-memory lock rules.
+ */
+async function isGiftCardPinLockedFromDb(tenantId, cardId, now = new Date()) {
+  try {
+    const row = await queryOne(
+      `SELECT pin_locked_until FROM gift_cards WHERE id = ? AND tenant_id = ? LIMIT 1`,
+      [cardId, tenantId]
+    );
+    const lockedUntil = row && row.pin_locked_until ? new Date(row.pin_locked_until).getTime() : 0;
+    return lockedUntil > now.getTime();
+  } catch (error) {
+    const missingColumn =
+      error && (error.code === "ER_BAD_FIELD_ERROR" || /pin_locked_until/.test(String(error.message || "")));
+    if (missingColumn) return false;
+    throw error;
+  }
+}
+
 /**
  * A unique, printable card number.
  * @param {string} [prefix="GC"]
@@ -292,6 +406,9 @@ async function setGiftCardPin(tenantId, cardId, pin) {
     cardId,
     tenantId,
   ]);
+  /* A staff PIN reset also lifts a PIN lockout. */
+  clearGiftCardPinFailures(tenantId, cardId);
+  mirrorPinSuccessToDb(tenantId, cardId);
   return getGiftCard(tenantId, cardId);
 }
 
@@ -306,8 +423,20 @@ async function verifyGiftCardPin(tenantId, cardId, pin) {
   if (!card.pin_hash) {
     throw AppError.badRequest("PIN_NOT_SET", "This gift card has no PIN");
   }
+  if (isGiftCardPinLocked(tenantId, cardId) || (await isGiftCardPinLockedFromDb(tenantId, cardId))) {
+    throw AppError.tooManyRequests(
+      "GIFT_CARD_PIN_LOCKED",
+      "Too many incorrect PIN attempts. This gift card is temporarily locked, please try again later."
+    );
+  }
   const matches = await bcrypt.compare(String(pin || "").trim(), card.pin_hash);
-  if (!matches) throw AppError.unauthorized("PIN_INVALID", "Incorrect PIN");
+  if (!matches) {
+    recordGiftCardPinFailure(tenantId, cardId);
+    mirrorPinFailureToDb(tenantId, cardId);
+    throw AppError.unauthorized("PIN_INVALID", "Incorrect PIN");
+  }
+  clearGiftCardPinFailures(tenantId, cardId);
+  mirrorPinSuccessToDb(tenantId, cardId);
   return { verified: true, card };
 }
 
@@ -384,8 +513,20 @@ async function redeemGiftCard(tenantId, payload = {}) {
     if (!payload.pin) {
       throw AppError.badRequest("PIN_REQUIRED", "The PIN of this gift card is required");
     }
+    if (isGiftCardPinLocked(tenantId, card.id) || (await isGiftCardPinLockedFromDb(tenantId, card.id))) {
+      throw AppError.tooManyRequests(
+        "GIFT_CARD_PIN_LOCKED",
+        "Too many incorrect PIN attempts. This gift card is temporarily locked, please try again later."
+      );
+    }
     const matches = await bcrypt.compare(String(payload.pin).trim(), card.pin_hash);
-    if (!matches) throw AppError.unauthorized("PIN_INVALID", "Incorrect PIN");
+    if (!matches) {
+      recordGiftCardPinFailure(tenantId, card.id);
+      mirrorPinFailureToDb(tenantId, card.id);
+      throw AppError.unauthorized("PIN_INVALID", "Incorrect PIN");
+    }
+    clearGiftCardPinFailures(tenantId, card.id);
+    mirrorPinSuccessToDb(tenantId, card.id);
   }
 
   const requested = readAmountMinor(payload);
@@ -560,6 +701,8 @@ async function listTransactions(tenantId, cardId, filters = {}) {
 module.exports = {
   GIFT_CARD_STATUSES,
   GIFT_CARD_TRANSACTION_TYPES,
+  GIFT_CARD_MAX_PIN_ATTEMPTS,
+  GIFT_CARD_PIN_LOCK_MS,
   generateCardNumber,
   readAmountMinor,
   isCardExpired,
@@ -577,4 +720,12 @@ module.exports = {
   writeOffBreakage,
   expireGiftCards,
   listTransactions,
+  giftCardPinAttemptKey,
+  isGiftCardPinLocked,
+  isGiftCardPinLockedKey,
+  recordGiftCardPinFailure,
+  recordGiftCardPinFailureKey,
+  clearGiftCardPinFailures,
+  clearGiftCardPinFailuresKey,
+  getGiftCardPinAttemptState,
 };

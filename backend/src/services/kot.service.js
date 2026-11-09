@@ -8,13 +8,23 @@
  * Lifecycle: pending -> preparing -> ready -> served, plus `cancelled` and
  * `recalled` (recall of a completed ticket).
  *
- * The DB layer is required lazily so the pure lifecycle helpers below stay
- * unit-testable without a MySQL driver present.
+ * The DB layer is required lazily so the pure lifecycle helpers
+ * (`kot/pure.js`) stay unit-testable without a MySQL driver present.
+ * Pure helpers/constants live in `./kot/pure.js`; this file keeps the
+ * DB-touching functions and re-exports the pure ones (facade pattern).
  */
 
 const { AppError } = require("../utils/errors");
 const events = require("./events.service");
 const stationService = require("./station.service");
+const {
+  KOT_STATUSES, KOT_TRANSITIONS, OPEN_STATUSES,
+  deriveSendState, isInPreparingQueue, canTransition, applyStatusChange,
+  formatKotNumber, secondsBetween, waitLevel,
+  DEFAULT_MAX_TICKETS_PER_STATION, DEFAULT_AVG_PREP_SECONDS,
+  percentile, summarizePrepTimes, shouldHoldTicket, resolveThrottleLimit,
+  computePromisedReadyAt, parseAddonIds,
+} = require("./kot/pure");
 
 let _pool = null;
 function db() {
@@ -22,234 +32,6 @@ function db() {
   return _pool;
 }
 
-const KOT_STATUSES = ["pending", "preparing", "ready", "served", "cancelled", "recalled"];
-
-/** Allowed status transitions. */
-const KOT_TRANSITIONS = {
-  pending: ["preparing", "ready", "cancelled"],
-  preparing: ["ready", "cancelled"],
-  ready: ["served", "cancelled", "recalled"],
-  served: ["recalled"],
-  cancelled: ["recalled"],
-  recalled: [],
-};
-
-/** Statuses that still occupy a kitchen slot. */
-const OPEN_STATUSES = ["pending", "preparing"];
-
-/**
- * Pure: derive the send state of items routed to a station.
- *
- * - `made_on_send` stations (bar / pre-made counters) consider the item
- *   prepared the moment the KOT is fired: batch + items are created "ready",
- *   ready_at == sent_at, and the ticket NEVER sits in the preparing queue.
- * - `holds_items` stations (pass / expo) keep the order items uncompleted
- *   ("held") until the waiter collects — collection is the "served" bump.
- *
- * @param {object|number} station station row or 0/1 flag for made_on_send
- * @param {boolean} [holdsItems] holds_items flag (when passing a bare flag)
- * @returns {{kotStatus: "pending"|"ready", itemStatus: "pending"|"ready", orderItemStatus: "preparing"|"completed"|"held", readyAtEqualsSentAt: boolean, inPreparingQueue: boolean, held: boolean}}
- */
-function deriveSendState(station, holdsItems) {
-  const row = typeof station === "object" && station !== null ? station : {};
-  const madeOnSend =
-    typeof station === "object" ? Number(station.made_on_send) === 1 : Number(station) === 1;
-  const holds =
-    typeof station === "object" ? Number(station.holds_items) === 1 : holdsItems === true;
-
-  if (madeOnSend) {
-    return {
-      kotStatus: "ready",
-      itemStatus: "ready",
-      orderItemStatus: holds ? "held" : "completed",
-      readyAtEqualsSentAt: true,
-      inPreparingQueue: false,
-      held: holds,
-    };
-  }
-
-  return {
-    kotStatus: "pending",
-    itemStatus: "pending",
-    orderItemStatus: "preparing",
-    readyAtEqualsSentAt: false,
-    inPreparingQueue: true,
-    held: holds,
-  };
-}
-
-/**
- * Pure: would a batch with this status appear in the "preparing" queue?
- * Made-on-send tickets jump straight to ready, so they must never surface
- * there.
- */
-function isInPreparingQueue(status, station) {
-  if (status === "preparing") return true;
-  return status === "pending" && !(station && Number(station.made_on_send) === 1);
-}
-
-/**
- * Pure: is a status transition allowed?
- * @param {string} from
- * @param {string} to
- */
-function canTransition(from, to) {
-  if (!KOT_STATUSES.includes(from) || !KOT_STATUSES.includes(to)) return false;
-  if (from === to) return true;
-  return (KOT_TRANSITIONS[from] || []).includes(to);
-}
-
-/**
- * Pure: apply a status change and return the timestamp columns to write.
- *
- * @param {object} batch current batch (snake_case columns)
- * @param {string} to next status
- * @param {Date|string} [now]
- * @returns {{status: string, started_at: any, ready_at: any, served_at: any, cancelled_at: any, recalled_at: any}}
- */
-function applyStatusChange(batch, to, now) {
-  const stamp = now || new Date();
-  const current = batch || {};
-  const next = {
-    status: to,
-    started_at: current.started_at || null,
-    ready_at: current.ready_at || null,
-    served_at: current.served_at || null,
-    cancelled_at: current.cancelled_at || null,
-    recalled_at: current.recalled_at || null,
-  };
-
-  if (to === "preparing" && !next.started_at) next.started_at = stamp;
-  if (to === "ready") {
-    if (!next.started_at) next.started_at = stamp;
-    next.ready_at = stamp;
-  }
-  if (to === "served") {
-    if (!next.started_at) next.started_at = stamp;
-    if (!next.ready_at) next.ready_at = stamp;
-    next.served_at = stamp;
-  }
-  if (to === "cancelled") next.cancelled_at = stamp;
-  if (to === "recalled") next.recalled_at = stamp;
-
-  return next;
-}
-
-/**
- * Pure: build the human readable KOT number.
- * @param {string} stationCode
- * @param {string|Date} businessDate
- * @param {number} sequence
- */
-function formatKotNumber(stationCode, businessDate, sequence) {
-  const code = String(stationCode || "KOT").toUpperCase().replace(/[^A-Z0-9]/g, "");
-  const date = businessDate instanceof Date ? businessDate : new Date(businessDate);
-  const y = date.getUTCFullYear();
-  const m = String(date.getUTCMonth() + 1).padStart(2, "0");
-  const d = String(date.getUTCDate()).padStart(2, "0");
-  return `${code}-${y}${m}${d}-${String(sequence).padStart(3, "0")}`;
-}
-
-/**
- * Pure: elapsed seconds between two timestamps.
- */
-function secondsBetween(from, to) {
-  if (!from || !to) return null;
-  const start = from instanceof Date ? from.getTime() : new Date(from).getTime();
-  const end = to instanceof Date ? to.getTime() : new Date(to).getTime();
-  if (Number.isNaN(start) || Number.isNaN(end)) return null;
-  return Math.max(0, Math.round((end - start) / 1000));
-}
-
-/**
- * Pure: wait level of a ticket against the configured thresholds.
- * @param {number|null} elapsedSeconds
- * @param {number} warnMinutes
- * @param {number} criticalMinutes
- * @returns {"normal"|"warn"|"critical"}
- */
-function waitLevel(elapsedSeconds, warnMinutes = 10, criticalMinutes = 20) {
-  if (elapsedSeconds === null || elapsedSeconds === undefined) return "normal";
-  const minutes = elapsedSeconds / 60;
-  if (minutes >= criticalMinutes) return "critical";
-  if (minutes >= warnMinutes) return "warn";
-  return "normal";
-}
-
-/** Default cap on open tickets per station before new fires are held. */
-const DEFAULT_MAX_TICKETS_PER_STATION = 50;
-/** Fallback prep estimate (seconds) when a station has no completed history. */
-const DEFAULT_AVG_PREP_SECONDS = 300;
-
-/**
- * Pure: nearest-rank percentile of an ascending-sorted list.
- * @param {number[]} sorted
- * @param {number} p 0-100
- */
-function percentile(sorted, p) {
-  if (!sorted || !sorted.length) return null;
-  const index = Math.min(sorted.length - 1, Math.max(0, Math.floor((p / 100) * sorted.length)));
-  return sorted[index];
-}
-
-/**
- * Pure: summarise a list of prep times (seconds) into count + avg + p50 + p95.
- */
-function summarizePrepTimes(values) {
-  const sorted = (values || [])
-    .filter((value) => Number.isFinite(Number(value)))
-    .map(Number)
-    .sort((a, b) => a - b);
-  if (!sorted.length) {
-    return { count: 0, avg: null, p50: null, p95: null, min: null, max: null };
-  }
-  const avg = Math.round(sorted.reduce((sum, v) => sum + v, 0) / sorted.length);
-  return {
-    count: sorted.length,
-    avg,
-    p50: percentile(sorted, 50),
-    p95: percentile(sorted, 95),
-    min: sorted[0],
-    max: sorted[sorted.length - 1],
-  };
-}
-
-/**
- * Pure: should a new fire be held because the station is at its cap?
- */
-function shouldHoldTicket(openCount, limit) {
-  const cap = Number(limit) || DEFAULT_MAX_TICKETS_PER_STATION;
-  return Number(openCount || 0) >= cap;
-}
-
-/** Pure: resolve the throttle cap from options / env / default. */
-function resolveThrottleLimit(options = {}) {
-  const fromOption = options.maxTicketsPerStation ?? options.max_tickets_per_station;
-  if (Number.isInteger(fromOption) && fromOption > 0) return fromOption;
-  const env = Number(process.env.KOT_MAX_TICKETS_PER_STATION);
-  if (Number.isInteger(env) && env > 0) return env;
-  return DEFAULT_MAX_TICKETS_PER_STATION;
-}
-
-/**
- * Pure: promised-ready estimate = now + own prep + backlog (pending x avg).
- * @returns {{promised_ready_at: Date, eta_seconds: number, eta_minutes: number}}
- */
-function computePromisedReadyAt({ now, prepSecondsTotal, pendingCount = 0, avgPrepSeconds } = {}) {
-  const base = now instanceof Date ? now : new Date(now ?? Date.now());
-  const own = Math.max(0, Math.round(Number(prepSecondsTotal) || 0));
-  const pending = Math.max(0, Number(pendingCount) || 0);
-  let avg = Number(avgPrepSeconds);
-  if (!Number.isFinite(avg) || avg <= 0) avg = own > 0 ? own : DEFAULT_AVG_PREP_SECONDS;
-  avg = Math.round(avg);
-  const etaSeconds = own > 0 || pending > 0 ? own + pending * avg : avg;
-  const at = new Date(base.getTime() + etaSeconds * 1000);
-  return {
-    promised_ready_at: at,
-    eta_seconds: etaSeconds,
-    eta_minutes: Math.max(1, Math.ceil(etaSeconds / 60)),
-  };
-}
 
 /**
  * Count open (pending+preparing) tickets for a station, pool- or conn-aware.
@@ -342,6 +124,17 @@ async function allocateKotNumber(conn, tenantId, stationId, stationCode, busines
  * batch per station and queue a KOT print job for every station that has a
  * printer configured.
  *
+ * Idempotency: in the same style as the order `client_request_id` replay
+ * guard in pos.service, the order row is locked (FOR UPDATE) inside the
+ * transaction and every (order_item, station) pair that already has a live
+ * KOT batch (status NOT IN cancelled/recalled) is treated as already fired.
+ * A fully-already-fired fire returns the existing batches with
+ * `replayed: true` and creates no new batches or print jobs; a partially
+ * already-fired fire only creates batches for the fresh pairs. The optional
+ * `clientRequestId` (Idempotency-Key header / body client_request_id) is
+ * accepted for traceability; the invariant above is what makes the retry
+ * safe, with or without a key.
+ *
  * @param {number} tenantId
  * @param {number} orderId
  * @param {object} [options]
@@ -349,19 +142,31 @@ async function allocateKotNumber(conn, tenantId, stationId, stationCode, busines
  * @param {Array<number>} [options.stationIds] restrict to these stations
  * @param {string} [options.notes]
  * @param {string} [options.createdBy]
+ * @param {string} [options.clientRequestId] Idempotency-Key / client_request_id
+ * @param {string} [options.idempotencyKey] alias of clientRequestId
  * @param {boolean} [options.print=true] queue the KOT print jobs
- * @returns {Promise<{batches: Array, skipped: Array}>}
+ * @returns {Promise<{batches: Array, skipped: Array, replayed: boolean}>}
  */
+async function normalizeClientRequestId(raw) {
+  if (raw === null || raw === undefined) return null;
+  const trimmed = String(raw).trim().slice(0, 191);
+  return trimmed || null;
+}
+
 async function fireOrderToKitchen(tenantId, orderId, options = {}) {
   const { withTransaction } = db();
   const priority = options.priority === "rush" ? "rush" : "normal";
   const onlyStations = (options.stationIds || []).map(Number).filter(Boolean);
+  const clientRequestId = await normalizeClientRequestId(
+    options.clientRequestId ?? options.idempotencyKey ?? options.client_request_id ?? null
+  );
 
   const created = await withTransaction(async (conn) => {
     const [orderRows] = await conn.query(
-      `SELECT id, token_no, date, delivery_type, customer_type, customer_id, table_id, status
+      `SELECT id, token_no, date, delivery_type, customer_type, customer_id, table_id, status, outlet_id
          FROM orders
-        WHERE id = ? AND tenant_id = ?`,
+        WHERE id = ? AND tenant_id = ?
+        FOR UPDATE`,
       [orderId, tenantId]
     );
     if (!orderRows.length) throw AppError.notFound("ORDER_NOT_FOUND", "Order not found");
@@ -392,15 +197,144 @@ async function fireOrderToKitchen(tenantId, orderId, options = {}) {
       conn
     );
 
-    const groups = stationService
+    const preGroups = stationService
       .groupItemsByStation(routableItems, routed)
       .filter((group) => !onlyStations.length || onlyStations.includes(group.stationId));
 
-    if (!groups.length) {
+    if (!preGroups.length) {
       throw AppError.badRequest(
         "NO_STATION_ROUTE",
         "No kitchen station is configured for these dishes. Create a station or assign a route."
       );
+    }
+
+    // Double-fire guard: an (order_item, station) pair that already has a
+    // live ticket must never produce a second batch. Cancelled/recalled
+    // tickets are intentionally ignored so a recalled dish can be re-fired.
+    // The check runs inside the transaction (the order row is locked above),
+    // so two concurrent fires serialise and the second one replays.
+    const allOrderItemIds = [
+      ...new Set(preGroups.flatMap((groups) => groups.items.map((item) => Number(item.id)))),
+    ].filter((id) => Number.isInteger(id) && id > 0);
+    const firedPairs = new Set();
+    let firedBatchIds = [];
+    if (allOrderItemIds.length) {
+      const pairPlaceholders = allOrderItemIds.map(() => "?").join(",");
+      const [firedRows] = await conn.query(
+        `SELECT kbi.order_item_id, kb.id AS batch_id, kb.station_id
+           FROM kot_batch_items kbi
+           JOIN kot_batches kb ON kb.id = kbi.batch_id AND kb.tenant_id = kbi.tenant_id
+          WHERE kbi.tenant_id = ? AND kb.tenant_id = ? AND kbi.order_item_id IN (${pairPlaceholders})
+            AND kb.status NOT IN ('cancelled', 'recalled')
+          FOR UPDATE`,
+        [tenantId, tenantId, ...allOrderItemIds]
+      );
+      for (const row of firedRows) {
+        firedPairs.add(`${Number(row.order_item_id)}:${Number(row.station_id)}`);
+      }
+      firedBatchIds = [...new Set(firedRows.map((row) => Number(row.batch_id)))].filter(Boolean);
+    }
+
+    const skippedAlreadyFired = [];
+    const groups = [];
+    for (const group of preGroups) {
+      const fresh = group.items.filter(
+        (item) => !firedPairs.has(`${Number(item.id)}:${Number(group.stationId)}`)
+      );
+      const alreadyCount = group.items.length - fresh.length;
+      if (alreadyCount > 0) {
+        skippedAlreadyFired.push({
+          stationId: group.stationId,
+          reason: "already_fired",
+          item_count: alreadyCount,
+        });
+      }
+      if (fresh.length) groups.push({ ...group, items: fresh });
+    }
+
+    if (!groups.length) {
+      // Every requested (item, station) pair is already live: replay the
+      // existing tickets instead of minting a second set + second print job.
+      const batchPlaceholders = firedBatchIds.map(() => "?").join(",");
+      const [existingRows] = firedBatchIds.length
+        ? await conn.query(
+            `SELECT kb.id, kb.order_id, kb.station_id, kb.kot_number, kb.status, kb.priority,
+                    kb.notes, kb.sent_at, kb.started_at, kb.ready_at, kb.business_date,
+                    kb.station_code, kb.item_count, kb.prep_seconds_total, kb.throttled,
+                    ks.name AS station_name, ks.code AS station_code_name
+               FROM kot_batches kb
+               JOIN kitchen_stations ks ON ks.id = kb.station_id AND ks.tenant_id = kb.tenant_id
+              WHERE kb.tenant_id = ? AND kb.id IN (${batchPlaceholders})
+              ORDER BY kb.id ASC`,
+            [tenantId, ...firedBatchIds]
+          )
+        : [[]];
+      let existingItems = [];
+      if (firedBatchIds.length) {
+        const [itemData] = await conn.query(
+          `SELECT batch_id, order_item_id, menu_item_id, title, variant_title, quantity, notes,
+                  addons, prep_seconds_estimate
+             FROM kot_batch_items
+            WHERE tenant_id = ? AND batch_id IN (${batchPlaceholders})
+            ORDER BY id ASC`,
+          [tenantId, ...firedBatchIds]
+        );
+        existingItems = itemData;
+      }
+      const itemsByBatch = new Map();
+      for (const item of existingItems) {
+        const key = Number(item.batch_id);
+        if (!itemsByBatch.has(key)) itemsByBatch.set(key, []);
+        itemsByBatch.get(key).push({
+          order_item_id: item.order_item_id,
+          menu_item_id: item.menu_item_id,
+          title: item.title,
+          variant_title: item.variant_title,
+          quantity: item.quantity,
+          notes: item.notes,
+          addons: parseAddonIds(item.addons),
+          prep_seconds_estimate: item.prep_seconds_estimate ?? null,
+        });
+      }
+      const existingBatches = existingRows.map((row) => {
+        const throttled = Number(row.throttled) === 1;
+        const eta = computePromisedReadyAt({
+          now: row.sent_at || new Date(),
+          prepSecondsTotal: row.prep_seconds_total || 0,
+          pendingCount: 0,
+          avgPrepSeconds: row.ready_at ? secondsBetween(row.sent_at, row.ready_at) : null,
+        });
+        return {
+          id: row.id,
+          order_id: row.order_id ?? order.id,
+          station_id: row.station_id,
+          station_name: row.station_name || null,
+          station_code: row.station_code || row.station_code_name || null,
+          kot_number: row.kot_number,
+          status: row.status,
+          priority: row.priority,
+          held: throttled,
+          throttled,
+          promised_ready_at: row.ready_at || eta.promised_ready_at,
+          eta_seconds: eta.eta_seconds,
+          eta_minutes: eta.eta_minutes,
+          business_date: row.business_date ?? null,
+          sent_at: row.sent_at,
+          started_at: row.started_at,
+          ready_at: row.ready_at,
+          item_count: row.item_count,
+          prep_seconds_total: row.prep_seconds_total,
+          items: itemsByBatch.get(Number(row.id)) || [],
+        };
+      });
+      return {
+        batches: existingBatches,
+        order,
+        skipped: skippedAlreadyFired,
+        defaults,
+        replayed: true,
+        client_request_id: clientRequestId,
+      };
     }
 
     const stationIds = groups.map((group) => group.stationId);
@@ -415,7 +349,7 @@ async function fireOrderToKitchen(tenantId, orderId, options = {}) {
 
     const now = new Date();
     const batches = [];
-    const skipped = [];
+    const skipped = [...skippedAlreadyFired];
 
     // Resolve addon titles once - order_items only stores addon ids.
     const addonIds = new Set();
@@ -573,8 +507,18 @@ async function fireOrderToKitchen(tenantId, orderId, options = {}) {
       throw AppError.badRequest("NO_STATION_ROUTE", "No active kitchen station could accept this order");
     }
 
-    return { batches, order, skipped, defaults };
+    return { batches, order, skipped, defaults, replayed: false, client_request_id: clientRequestId };
   });
+
+  // Replay: no new tickets, so no new events, stage seeds or print jobs.
+  if (created.replayed) {
+    return {
+      batches: created.batches,
+      skipped: created.skipped,
+      replayed: true,
+      client_request_id: created.client_request_id ?? null,
+    };
+  }
 
   for (const batch of created.batches) {
     events.emit("kot.created", {
@@ -633,24 +577,14 @@ async function fireOrderToKitchen(tenantId, orderId, options = {}) {
     }
   }
 
-  return { batches: created.batches, skipped: created.skipped };
+  return {
+    batches: created.batches,
+    skipped: created.skipped,
+    replayed: false,
+    client_request_id: created.client_request_id ?? null,
+  };
 }
 
-/**
- * Parse the JSON addon id list stored on order_items.
- * @param {string|Array|null} value
- * @returns {Array}
- */
-function parseAddonIds(value) {
-  if (!value) return [];
-  if (Array.isArray(value)) return value;
-  try {
-    const parsed = JSON.parse(value);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (error) {
-    return [];
-  }
-}
 
 /**
  * List KOT batches for the KDS board.
@@ -947,6 +881,16 @@ async function updateBatchStatus(tenantId, batchId, status, options = {}) {
       ]
     );
 
+    // Recall bookkeeping is written in the same transaction so a status flip
+    // never commits without its actor/reason (previously a separate pooled
+    // query ran after commit and could leave a half-recalled ticket).
+    if (status === "recalled") {
+      await conn.query(
+        `UPDATE kot_batches SET recalled_by = ?, recall_reason = ? WHERE id = ? AND tenant_id = ?`,
+        [options.actor || null, options.reason || null, batchId, tenantId]
+      );
+    }
+
     // Mirror the state onto the ticket lines.
     const itemStatus = status === "served" ? "served" : status === "cancelled" ? "cancelled" : status;
     await conn.query(
@@ -966,7 +910,12 @@ async function updateBatchStatus(tenantId, batchId, status, options = {}) {
       );
     }
 
-    return { ...current, ...next };
+    const merged = { ...current, ...next };
+    if (status === "recalled") {
+      merged.recalled_by = options.actor || null;
+      merged.recall_reason = options.reason || null;
+    }
+    return merged;
   });
 
   if (status === "ready") {
@@ -1079,14 +1028,12 @@ async function markAllServed(tenantId, stationId) {
 
 /**
  * Recall a completed ticket (served / ready / cancelled).
+ *
+ * The status flip and the recalled_by / recall_reason bookkeeping run in the
+ * single transaction owned by updateBatchStatus.
  */
 async function recallBatch(tenantId, batchId, options = {}) {
   const batch = await updateBatchStatus(tenantId, batchId, "recalled", options);
-  const { query } = db();
-  await query(
-    `UPDATE kot_batches SET recalled_by = ?, recall_reason = ? WHERE id = ? AND tenant_id = ?`,
-    [options.actor || null, options.reason || null, batchId, tenantId]
-  );
   return batch;
 }
 

@@ -141,7 +141,7 @@ const ROUTES = [
   { path: "/api/v1/announcements", file: "announcements.routes.js", addon: "announcements" },
   { path: "/api/v1/agency", file: "agency.routes.js", addon: "agency" },
   { path: "/api/v1/client-errors", file: "client-errors.routes.js" },
-  { path: "/api/v1/two-factor", file: "two-factor.routes.js" },
+  { path: "/api/v1/two-factor", file: "two-factor.routes.js", auth: true },
   { path: "/api/v1/platform/licence", file: "licence.routes.js" },
   { path: "/api/v1/dashboard-layout", file: "dashboard-layout.routes.js" },
 ];

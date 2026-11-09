@@ -307,7 +307,26 @@ exports.validateCouponDB = async (tenantId, code, context = {}) => {
     }
   }
 
-  if (coupon.per_user_limit !== null && coupon.per_user_limit !== undefined && customerPhone) {
+  /* Per-user / first-order coupons cannot be anonymous: without a phone we
+     cannot prove the per-customer limit or the first-order condition, so
+     the coupon is rejected instead of silently bypassing both checks. */
+  const hasPerUserLimit =
+    coupon.per_user_limit !== null && coupon.per_user_limit !== undefined && coupon.per_user_limit !== "";
+  const isFirstOrderOnly =
+    coupon.first_order_only === true ||
+    coupon.first_order_only === 1 ||
+    coupon.first_order_only === "1" ||
+    coupon.first_order_only === "true";
+  const normalisedPhone = customerPhone ? String(customerPhone).trim() : "";
+  if ((hasPerUserLimit || isFirstOrderOnly) && !normalisedPhone) {
+    return {
+      valid: false,
+      code: "COUPON_CUSTOMER_REQUIRED",
+      message: "Customer phone is required for this coupon",
+    };
+  }
+
+  if (hasPerUserLimit && normalisedPhone) {
     const used = await queryOne(
       `SELECT COUNT(*) AS total FROM coupon_redemptions WHERE tenant_id = ? AND coupon_id = ? AND customer_phone = ?`,
       [tenantId, coupon.id, String(customerPhone)]
@@ -321,7 +340,7 @@ exports.validateCouponDB = async (tenantId, code, context = {}) => {
     }
   }
 
-  if (coupon.first_order_only && customerPhone) {
+  if (isFirstOrderOnly && normalisedPhone) {
     const used = await queryOne(
       `SELECT COUNT(*) AS total FROM coupon_redemptions WHERE tenant_id = ? AND coupon_id = ? AND customer_phone = ?`,
       [tenantId, coupon.id, String(customerPhone)]
@@ -426,7 +445,9 @@ exports.redeemCouponDB = async (tenantId, code, payload = {}) => {
         lines,
         discounts: [couponToDiscount(coupon)],
         now,
-        context: { manualDiscountIds: [String(coupon.id)] },
+        /* the engine matches manual ids against `coupon_<id>` (see
+           couponToDiscount); the bare id is kept for older callers */
+        context: { manualDiscountIds: [`coupon_${coupon.id}`, String(coupon.id)] },
       });
       const applied = evaluation.applied[0];
       if (!applied) {

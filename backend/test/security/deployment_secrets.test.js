@@ -27,6 +27,7 @@ const { checkSecrets, assertSecrets } = require("../../src/config/preflight");
 
 const STRONG_JWT = crypto.randomBytes(32).toString("hex");
 const STRONG_KEY = crypto.randomBytes(32).toString("hex");
+const OTHER_STRONG_KEY = crypto.randomBytes(32).toString("hex");
 const ZERO_KEY = "0".repeat(64);
 
 function env(overrides = {}) {
@@ -85,11 +86,17 @@ test("every problem is reported at once", () => {
 
 test("a configured credential key is validated, an absent one is allowed", () => {
   assert.equal(checkSecrets(env({ CREDENTIAL_ENCRYPTION_KEY: "" })).ok, true);
-  assert.equal(checkSecrets(env({ CREDENTIAL_ENCRYPTION_KEY: STRONG_KEY })).ok, true);
+  assert.equal(checkSecrets(env({ CREDENTIAL_ENCRYPTION_KEY: OTHER_STRONG_KEY })).ok, true);
 
   const placeholder = checkSecrets(env({ CREDENTIAL_ENCRYPTION_KEY: ZERO_KEY }));
   assert.equal(placeholder.ok, false);
   assert.match(placeholder.errors.join(" "), /CREDENTIAL_ENCRYPTION_KEY/);
+});
+
+test("reusing the encryption key as the credential key is refused (domain separation)", () => {
+  const reused = checkSecrets(env({ CREDENTIAL_ENCRYPTION_KEY: STRONG_KEY }));
+  assert.equal(reused.ok, false);
+  assert.match(reused.errors.join(" "), /different/);
 });
 
 test("assertSecrets throws a structured error", () => {
