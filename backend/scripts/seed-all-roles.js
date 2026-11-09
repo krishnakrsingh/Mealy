@@ -35,7 +35,7 @@ async function main() {
     }
 
     // 2. Ensure Plan & Tenant Association
-    const productId = "prod_demo_full";
+    const productId = "demo-seed-full-access";
     await conn.query(
       `INSERT INTO plans (id, title, payment_gateway, payment_gateway_product_id, is_trial, trial_days, features, is_deleted)
        VALUES (1, 'Demo Enterprise Full Access', 'demo', ?, 0, 0, ?, 0)

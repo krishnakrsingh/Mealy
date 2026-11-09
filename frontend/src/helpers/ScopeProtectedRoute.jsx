@@ -9,22 +9,22 @@ const ScopeProtectedRoute = ({ children, scopes }) => {
   ? user?.planFeatures
   : String(user?.planFeatures || "").split(",");
 
-  const isActive = user?.is_active
+  const isActive = user?.is_active;
 
-  if(!isActive) return <Navigate to="/dashboard/inactive-subscription" replace />
+  if (!isActive) return <Navigate to="/dashboard/inactive-subscription" replace />;
 
-  // check plan scopes
-  const hasPlanAccess = scopes?.some((scope)=> userPlanFeatures?.includes(scope));
-
-  if(!hasPlanAccess){
-    return <Navigate to="/no-access" replace />
-  }
-  
-  if(role == "admin") {
+  if (role === "admin") {
     return children;
   }
 
-  if(!scopes) {
+  // check plan scopes
+  const hasPlanAccess = scopes?.some((scope) => userPlanFeatures?.includes(scope));
+
+  if (!hasPlanAccess) {
+    return <Navigate to="/no-access" replace />;
+  }
+
+  if (!scopes) {
     return children;
   }
 

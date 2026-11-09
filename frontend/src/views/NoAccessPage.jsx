@@ -18,9 +18,20 @@ export default function NoAccessPage() {
       <img src={theme === "dark" ? LogoDark : Logo} alt="logo" className="h-14 block mb-6" />
       <h3 className="text-2xl text-center">{t('no_access.title')}</h3>
 
-      <button onClick={() => navigate(-1)} className='btn btn-sm mt-6 px-3 py-1 rounded-xl hover:bg-restro-button-hover'>
-        <IconChevronLeft stroke={iconStroke} /> {t('no_access.go_back')}
-      </button>
+      <div className="flex items-center gap-3 mt-6">
+        <button onClick={() => navigate(-1)} className='btn btn-sm px-3 py-1 rounded-xl hover:bg-restro-button-hover'>
+          <IconChevronLeft stroke={iconStroke} /> {t('no_access.go_back')}
+        </button>
+        <button
+          onClick={() => {
+            localStorage.clear();
+            navigate('/login', { replace: true });
+          }}
+          className='btn btn-sm btn-primary px-4 py-1 rounded-xl text-white'
+        >
+          Relogin ➔
+        </button>
+      </div>
     </Page>
   )
 }
