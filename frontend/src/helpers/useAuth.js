@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { getUserDetailsInLocalStorage } from "./UserDetails";
+import {
+  clearUserDetailsInLocalStorage,
+  getUserDetailsInLocalStorage,
+} from "./UserDetails";
+import Cookie from "js-cookie";
 import { refreshAccessToken } from "../controllers/auth.controller";
 
 /* Proactive polling must not rotate the refresh token on every
@@ -37,6 +41,7 @@ export default function useAuth() {
       if (location.pathname === "/refresh" || location.pathname === "/login") return;
       if (navigatingRef.current) return;
       navigatingRef.current = true;
+      Cookie.remove("restroprosaas__authenticated");
       navigate("/refresh", { replace: true });
     }
   }, [navigate, location.pathname]);

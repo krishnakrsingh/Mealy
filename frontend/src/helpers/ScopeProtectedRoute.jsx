@@ -17,23 +17,23 @@ const ScopeProtectedRoute = ({ children, scopes }) => {
     return children;
   }
 
+  if (!scopes || scopes.length === 0) {
+    return children;
+  }
+
   // check plan scopes
-  const hasPlanAccess = scopes?.some((scope) => userPlanFeatures?.includes(scope));
+  const hasPlanAccess = scopes.some((scope) => userPlanFeatures?.includes(scope));
 
   if (!hasPlanAccess) {
     return <Navigate to="/no-access" replace />;
   }
 
-  if (!scopes) {
-    return children;
-  }
-
   const userScopes = String(user?.scope || "").split(",");
 
   // check scopes
-  const hasAccess = scopes?.some((scope)=>userScopes?.includes(scope));
+  const hasAccess = scopes.some((scope) => userScopes?.includes(scope));
 
-  if(hasAccess) {
+  if (hasAccess) {
     return children;
   }
 

@@ -19,6 +19,9 @@ export { default as PayrollRunsPage } from "./PayrollRunsPage";
 export { default as PayrollRunDetailPage } from "./PayrollRunDetailPage";
 export { default as LabourCostPage } from "./LabourCostPage";
 export { default as TipDistributionPage } from "./TipDistributionPage";
+export { default as CommissionsPage } from "./CommissionsPage";
+export { default as ContractsPage } from "./ContractsPage";
+export { default as ContractTemplatesPage } from "./ContractTemplatesPage";
 
 export { default as api } from "./api";
 export * from "./api";

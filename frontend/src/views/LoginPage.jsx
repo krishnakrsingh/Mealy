@@ -140,12 +140,25 @@ export default function LoginPage() {
 
         const result = res.data.user;
 
+        let planFeatures = [];
+        try {
+          if (Array.isArray(result?.features)) planFeatures = result.features;
+          else if (typeof result?.features === "string") planFeatures = JSON.parse(result.features);
+        } catch { planFeatures = []; }
+
+        let features_description = null;
+        try {
+          if (typeof result?.features_description === "string") {
+            features_description = JSON.parse(result.features_description);
+          } else {
+            features_description = result?.features_description || null;
+          }
+        } catch { features_description = null; }
+
         const user = {
           ...result,
-          planFeatures: result.features ? JSON.parse(result.features) : null,
-          features_description: result.features_description
-            ? JSON.parse(result.features_description)
-            : null,
+          planFeatures,
+          features_description,
         };
         saveUserDetailsInLocalStorage(user);
 
@@ -373,6 +386,24 @@ export default function LoginPage() {
             >
               {t("login.create_account")}
             </Link>
+
+            <button
+              type="button"
+              onClick={() => {
+                localStorage.clear();
+                sessionStorage.clear();
+                document.cookie.split(";").forEach((c) => {
+                  document.cookie = c
+                    .replace(/^ +/, "")
+                    .replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+                });
+                toast.success("Session reset! Reloading...");
+                setTimeout(() => window.location.reload(), 300);
+              }}
+              className="mt-3 block w-full text-center text-xs text-gray-400 hover:text-red-400 hover:underline transition"
+            >
+              🧹 Reset Session & Clear Stale Cookies
+            </button>
           </form>
         </div>
 
