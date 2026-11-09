@@ -50,7 +50,13 @@ function computeDue(totalMinor, depositMinor) {
  * @returns {{ applied_ids: number[], applied_minor: number, overpaid_minor: number }}
  */
 function reconcileDeposits(deposits, paidMinor) {
-  const held = (Array.isArray(deposits) ? deposits : []).filter((d) => String(d.status) === "held");
+  /* Callers once did `rows[0]` on a mysql2 result (an array), handing us a
+     single row instead of the list and silently reconciling nothing. Accept
+     both shapes: a single held row is treated as a one-element list. */
+  const list = deposits === null || deposits === undefined
+    ? []
+    : Array.isArray(deposits) ? deposits : [deposits];
+  const held = list.filter((d) => String(d.status) === "held");
   const paid = Math.max(0, Math.round(Number(paidMinor) || 0));
   let appliedMinor = 0;
   const appliedIds = [];
@@ -259,7 +265,11 @@ exports.reconcileOrderDepositsDB = async (tenantId, orderId, paidMinor = null, u
       `SELECT * FROM order_deposits WHERE tenant_id = ? AND (order_id = ?) AND status = 'held' FOR UPDATE`,
       [tenantId, orderId]
     );
-    const held = rows[0] || [];
+    /* mysql2 returns [rows, fields]: the destructured `rows` already IS the
+       array of held deposits. `rows[0]` here used to take only the first
+       deposit row object, so reconcileDeposits saw a non-array and applied
+       nothing. */
+    const held = rows || [];
 
     let paid = paidMinor;
     if (paid === null || paid === undefined) {

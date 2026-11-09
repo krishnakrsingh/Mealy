@@ -144,6 +144,15 @@ function createSyncService(adapter, options = {}) {
       );
     }
 
+    // SECURITY (cursor rewind): a handshake may only move the victim
+    // terminal's cursor forward. A caller replaying the victim's
+    // terminal_id with last_cursor=0 must not overwrite the real cursor
+    // and force a full replay — use GREATEST(existing, incoming).
+    const existingTerminal = await findTerminalForTenant(tenantId, terminalId);
+    const incomingCursor = Number(payload.last_cursor ?? payload.lastCursor ?? 0) || 0;
+    const existingCursor = Number(existingTerminal?.last_cursor || 0);
+    const effectiveCursor = Math.max(existingCursor, incomingCursor);
+
     const terminal = await adapter.registerTerminal(tenantId, {
       terminal_id: terminalId,
       label: payload.label ?? null,
@@ -151,7 +160,7 @@ function createSyncService(adapter, options = {}) {
       protocol_version: protocolVersion,
       schema_version: schemaVersion,
       metadata: payload.metadata ?? null,
-      last_cursor: Number(payload.last_cursor ?? payload.lastCursor ?? 0) || 0,
+      last_cursor: effectiveCursor,
       heartbeat_at: new Date(now()),
     });
 
@@ -296,9 +305,26 @@ function createSyncService(adapter, options = {}) {
       );
     }
 
+    // Terminal binding: the terminal must belong to this tenant.
+    await findTerminalForTenant(tenantId, terminalId);
+
     const existing = await adapter.getNumberReservation(tenantId, reservationId);
     if (existing) {
       if (existing.series !== series || Number(existing.count) !== count) {
+        throw AppError.conflict(
+          "RESERVATION_ID_REUSED",
+          "This reservation id was already used with different parameters."
+        );
+      }
+      // SECURITY (replay ownership): a different terminal replaying the
+      // victim's reservation_id must not receive the victim's range.
+      if (String(existing.terminal_id) !== String(terminalId)) {
+        throw AppError.conflict(
+          "RESERVATION_ID_REUSED",
+          "This reservation id belongs to a different terminal."
+        );
+      }
+      if (String(existing.scope_id ?? "") !== String(scopeId ?? "")) {
         throw AppError.conflict(
           "RESERVATION_ID_REUSED",
           "This reservation id was already used with different parameters."
@@ -370,6 +396,11 @@ function createSyncService(adapter, options = {}) {
     if (operations.length > 200) {
       throw AppError.badRequest("TOO_MANY_OPERATIONS", "operations must contain at most 200 items");
     }
+
+    // Terminal binding: when the terminal is registered, its row must
+    // belong to this tenant. A terminal id from another tenant is rejected
+    // even if the string matches.
+    await findTerminalForTenant(tenantId, terminalId);
 
     const accepted = [];
     const conflicts = [];
@@ -672,7 +703,11 @@ function createSyncService(adapter, options = {}) {
       });
     }
 
-    if (operation.offline) {
+    // SECURITY: sync push is offline-origin by definition. Offline truth
+    // is derived server-side (normalizeOperation already forces
+    // operation.offline=true) — a client-sent `offline:false` must not
+    // bypass the cash-only rule. Empty payments are also rejected.
+    {
       const methodTypes = await adapter.getPaymentMethodTypes(
         tenantId,
         (checkout.payments || []).map((p) => p?.payment_method_id)
@@ -761,7 +796,9 @@ function createSyncService(adapter, options = {}) {
       });
     }
 
-    if (operation.offline) {
+    // SECURITY: same server-derived offline rule as CREATE_ORDER —
+    // always cash-only for a sync push, regardless of the client's flag.
+    {
       const methodTypes = await adapter.getPaymentMethodTypes(
         tenantId,
         [operation.payload.payment_method_id]
@@ -1073,6 +1110,8 @@ function createSyncService(adapter, options = {}) {
       throw AppError.badRequest("TERMINAL_ID_REQUIRED", "terminal_id is required");
     }
 
+    await findTerminalForTenant(tenantId, terminalId);
+
     const limit = Math.min(Math.max(Number(payload.limit) || 200, 1), 500);
     const cursor = cursors.normalizeCursor(payload.cursor ?? payload.last_cursor ?? 0);
 
@@ -1189,6 +1228,7 @@ function createMysqlAdapter(options = {}) {
                                  protocol_version = VALUES(protocol_version),
                                  schema_version = VALUES(schema_version),
                                  status = 'active',
+                                 last_cursor = GREATEST(last_cursor, VALUES(last_cursor)),
                                  last_heartbeat_at = VALUES(last_heartbeat_at),
                                  metadata = VALUES(metadata)`,
         [

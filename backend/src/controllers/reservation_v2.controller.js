@@ -462,13 +462,32 @@ exports.cancelPublicReservation = async (req, res) => {
 exports.createPublicReservation = async (req, res) => {
   try {
     const tenantId = await resolveGuestTenant(req);
+    // SECURITY: explicit allowlist for guest input. The previous
+    // `...req.body` spread let a guest inject deposit / prepaid /
+    // table / outlet / duration (and other privileged fields) that
+    // only staff may set. Only guest-safe fields are forwarded.
+    const b = req.body || {};
+    const pick = (...keys) => {
+      for (const k of keys) {
+        if (b[k] !== undefined) return b[k];
+      }
+      return undefined;
+    };
+    const guestNotes = pick("notes", "client_notes");
     const reservation = await reservationService.createReservation(
       tenantId,
       {
-        ...req.body,
+        guest_name: pick("guest_name", "guestName"),
+        phone: pick("phone"),
+        guest_email: pick("email", "guest_email"),
+        people_count: pick("people_count", "peopleCount"),
+        booking_date: pick("date", "booking_date"),
+        booking_time: pick("time", "booking_time"),
+        occasion: pick("occasion"),
+        notes: guestNotes ?? null,
+        client_notes: guestNotes ?? null,
         source: "public",
         owner_notes: null,
-        client_notes: req.body.client_notes ?? null,
       },
       { source: "public" }
     );

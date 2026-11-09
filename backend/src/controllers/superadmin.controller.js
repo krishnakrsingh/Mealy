@@ -1,12 +1,22 @@
 const Stripe = require("stripe");
 const { CONFIG } = require("../config");
-const { removeRefreshTokenDB, addRefreshTokenDB, verifyRefreshTokenDB } = require("../services/auth.service");
+const {
+  removeRefreshTokenDB,
+  addRefreshTokenDB,
+  verifyRefreshTokenDB,
+  isRefreshTokenUsable,
+  rotateRefreshTokenDB,
+  findRefreshTombstoneDB,
+  revokeAllUserSessionsDB,
+  hashToken,
+  isSuperadminEmail,
+} = require("../services/auth.service");
 const {
   cookieOptions: baseCookieOptions,
   clearCookieOptions,
 } = require("../utils/cookie");
 const { signInDB, getAdminUserDB, getActiveTenantsDB, getInActiveTenantsDB, getAllTenantsDB, getOrdersProcessedTodayDB, getSalesVolumeTodayDB, getMRRValueDB, getARRValueDB, getRestaurantsTotalCustomersDB, getSuperAdminTopSellingItemsDB, getSuperAdminSalesVolumeDB, getSuperAdminOrdersProcessedDB, getTenantsDB, addTenantDB, updateTenantDB, getTenantCntByIdDB, getTenantDetailsByIdDB, logoutAllUsersOfTenantDB, deleteTenantDB, getTenantsDataByStatusDB, getTenantSubscriptionHistoryDB, getTenantTotalUsersDB, getTenantDetailsDB, getTenantStoreDetailsDB, upsertGatewayDB, getGatewayDB, updateGatewayStatusDB, getAllPaymentGatewaysDB, activatePaymentGatewayDB } = require("../services/superadmin.service")
-const { generateAccessToken, generateRefreshToken } = require("../utils/jwt");
+const { generateAccessToken, generateRefreshToken, verifyToken } = require("../utils/jwt");
 const { checkEmailExistsSuperadminDB } = require('../services/auth.service');
 const { encryptCredentials, sanitizeCredentialsForUI } = require("../utils/encryptCredentials");
 
@@ -124,43 +134,25 @@ exports.signOut = async (req, res) => {
     }
 }
 
+function clearSessionCookies(res) {
+    res.clearCookie('accessToken', clearCookieOptions());
+    res.clearCookie('refreshToken', clearCookieOptions());
+    res.clearCookie('restroprosaas__authenticated', {
+        ...clearCookieOptions(),
+        httpOnly: false,
+    });
+}
+
 exports.getNewAccessToken = async (req, res) => {
     try {
-        const user = req.user;
-        const refreshToken = req.cookies.refreshToken;
+        const refreshToken =
+            req.refreshToken ||
+            req.cookies.refreshToken ||
+            req.headers["x-refresh-token"] ||
+            req.body?.refreshToken;
 
-        // verify the refresh token with the DB
-        const isExist = await verifyRefreshTokenDB(refreshToken);
-
-        if (isExist) {
-            // generate new access token
-            // set cookie
-            const cookieOptions = {
-                ...baseCookieOptions(),
-                expires: new Date(Date.now() + parseInt(CONFIG.COOKIE_EXPIRY)),
-            };
-            const u = await getAdminUserDB(user.username);
-            const payload = {
-                username: u.email,
-                name: u.name,
-                role: "superadmin",
-            }
-            const accessToken = generateAccessToken(payload);
-
-            res.cookie('accessToken', accessToken, cookieOptions);
-
-            return res.status(200).json({
-                success: true,
-                message: req.__("new_token_created_successfully"), // Translate message
-                accessToken
-            });
-        } else {
-            res.clearCookie('accessToken', clearCookieOptions());
-            res.clearCookie('refreshToken', clearCookieOptions());
-            res.clearCookie('restroprosaas__authenticated', {
-                ...clearCookieOptions(),
-                httpOnly: false,
-            });
+        if (!refreshToken) {
+            clearSessionCookies(res);
             return res.status(401).json({
                 success: false,
                 loginNeeded: true,
@@ -168,12 +160,168 @@ exports.getNewAccessToken = async (req, res) => {
             });
         }
 
+        // 1) The presented JWT must itself be a platform principal.
+        // hasRefreshToken already verified the JWT, but verify again here so
+        // direct controller calls (and tests) get the same guarantee: a
+        // tenant refresh token can never mint a superadmin access token.
+        let decoded = null;
+        try {
+            decoded = verifyToken(refreshToken, "refresh");
+        } catch (error) {
+            if (error && error.status) throw error;
+            clearSessionCookies(res);
+            return res.status(401).json({
+                success: false,
+                loginNeeded: true,
+                message: req.__("login_again_to_access") // Translate message
+            });
+        }
+
+        if (decoded.tenant_id != null || decoded.role !== "superadmin") {
+            clearSessionCookies(res);
+            return res.status(401).json({
+                success: false,
+                loginNeeded: true,
+                code: "SUPERADMIN_SESSION_REQUIRED",
+                message: req.__("login_again_to_access") // Translate message
+            });
+        }
+
+        // 2) The session row must exist and must be a platform session.
+        // Defence in depth: even a token whose JWT claims look right is
+        // rejected when the stored session belongs to a tenant. This is
+        // what stops a tenant user whose username equals a superadmin
+        // e-mail from being promoted via /superadmin/refresh-token.
+        const session = await verifyRefreshTokenDB(refreshToken);
+
+        if (!session) {
+            // A JWT-valid token with no row was rotated away or revoked.
+            // A tombstoned hash means replay of a superseded token: revoke
+            // every platform session of that principal, mirroring the
+            // tenant flow.
+            try {
+                const tombstone = await findRefreshTombstoneDB(hashToken(refreshToken));
+                if (tombstone) {
+                    if (tombstone.tenant_id != null) {
+                        clearSessionCookies(res);
+                        return res.status(401).json({
+                            success: false,
+                            loginNeeded: true,
+                            code: "SUPERADMIN_SESSION_REQUIRED",
+                            message: req.__("login_again_to_access") // Translate message
+                        });
+                    }
+                    await revokeAllUserSessionsDB(tombstone.username, null).catch(
+                        (revokeError) => {
+                            console.error("[superadmin] reuse revocation failed:", revokeError.message);
+                        }
+                    );
+                    clearSessionCookies(res);
+                    return res.status(401).json({
+                        success: false,
+                        loginNeeded: true,
+                        code: "REFRESH_TOKEN_REUSE",
+                        message: req.__("login_again_to_access") // Translate message
+                    });
+                }
+            } catch (tombError) {
+                if (tombError && tombError.status) throw tombError;
+            }
+            clearSessionCookies(res);
+            return res.status(401).json({
+                success: false,
+                loginNeeded: true,
+                message: req.__("login_again_to_access") // Translate message
+            });
+        }
+
+        if (session.tenant_id != null) {
+            clearSessionCookies(res);
+            return res.status(401).json({
+                success: false,
+                loginNeeded: true,
+                code: "SUPERADMIN_SESSION_REQUIRED",
+                message: req.__("login_again_to_access") // Translate message
+            });
+        }
+
+        // 3) The session must not be expired. Without this check an expired
+        // session could mint access tokens forever.
+        if (!isRefreshTokenUsable(session)) {
+            clearSessionCookies(res);
+            return res.status(401).json({
+                success: false,
+                loginNeeded: true,
+                code: "SESSION_EXPIRED",
+                message: req.__("login_again_to_access") // Translate message
+            });
+        }
+
+        const u = await getAdminUserDB(session.username || decoded.username);
+        if (!u) {
+            clearSessionCookies(res);
+            return res.status(401).json({
+                success: false,
+                loginNeeded: true,
+                message: req.__("login_again_to_access") // Translate message
+            });
+        }
+
+        const payload = {
+            username: u.email,
+            name: u.name,
+            role: "superadmin",
+        }
+
+        const accessToken = generateAccessToken(payload);
+        const newRefreshToken = generateRefreshToken(payload);
+
+        const cookieOptions = {
+            ...baseCookieOptions(),
+            expires: new Date(Date.now() + parseInt(CONFIG.COOKIE_EXPIRY)),
+        };
+
+        const refreshTokenExpiry = new Date(Date.now() + parseInt(CONFIG.COOKIE_EXPIRY_REFRESH));
+        const cookieRefreshTokenOptions = {
+            ...baseCookieOptions(),
+            expires: refreshTokenExpiry,
+        };
+
+        // Rotate: the old row is deleted and its hash tombstoned, the new
+        // hash inserted in the same transaction (mirrors the tenant flow).
+        // The old token is single-use from here on; idle-timeout capping is
+        // intentionally not applied to platform sessions.
+        await rotateRefreshTokenDB({
+            username: session.username || u.email,
+            tenantId: null,
+            oldRefreshToken: refreshToken,
+            newRefreshToken,
+            expiry: refreshTokenExpiry,
+            deviceIP: session.device_ip ?? req.ip ?? null,
+            deviceName: session.device_name ?? null,
+            deviceLocation: session.device_location ?? null,
+        });
+
+        res.cookie('accessToken', accessToken, cookieOptions);
+        res.cookie('refreshToken', newRefreshToken, cookieRefreshTokenOptions);
+
+        return res.status(200).json({
+            success: true,
+            message: req.__("new_token_created_successfully"), // Translate message
+            accessToken,
+            refreshToken: newRefreshToken,
+            newRefreshToken,
+        });
+
     } catch (error) {
       if (error && error.status) throw error;
         console.error(error);
-        return res.status(500).json({
+        clearSessionCookies(res);
+        return res.status(401).json({
             success: false,
-            message: req.__("something_went_wrong_try_later") // Translate message
+            loginNeeded: true,
+            code: error?.code || "REFRESH_FAILED",
+            message: req.__("login_again_to_access") // Translate message
         });
     }
 };
@@ -266,6 +414,17 @@ exports.addTenant = async (req, res) => {
             });
         }
 
+        // Block creating a tenant whose username matches a superadmin
+        // e-mail: that name would let a tenant refresh mint a superadmin
+        // session (mirrors the signUpDB reservation check).
+        if (await isSuperadminEmail(email)) {
+            return res.status(409).json({
+                success: false,
+                code: "USERNAME_RESERVED",
+                message: req.__("that_username_is_reserved") // Translate message
+            });
+        }
+
         const isAdmin = 1;
 
         const tenantData = await addTenantDB({ name, email, password, isAdmin, isActive });
@@ -277,6 +436,14 @@ exports.addTenant = async (req, res) => {
 
         if (error == "User already exist! Try Different Email!") {
             return res.status(409).json({ message: req.__("user_already_exist_try_different_email") }); // Translate message
+        }
+
+        if (error && error.code === "USERNAME_RESERVED") {
+            return res.status(409).json({
+                success: false,
+                code: "USERNAME_RESERVED",
+                message: req.__("that_username_is_reserved") // Translate message
+            });
         }
 
         return res.status(500).json({ message: req.__("error_adding_tenant") }); // Translate message
@@ -312,6 +479,15 @@ exports.updateTenant = async (req, res) => {
                 return res.status(400).json({
                     success: false,
                     message: req.__("account_exists_try_login") // Translate message
+                });
+            }
+
+            // Block renaming a tenant login to a superadmin e-mail.
+            if (await isSuperadminEmail(email)) {
+                return res.status(409).json({
+                    success: false,
+                    code: "USERNAME_RESERVED",
+                    message: req.__("that_username_is_reserved") // Translate message
                 });
             }
         }

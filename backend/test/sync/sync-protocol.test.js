@@ -222,7 +222,7 @@ test("a card payment without an explicit method is still refused offline", async
   assert.equal(adapter.state.orders.size, 0);
 });
 
-test("the same card payment is accepted when the terminal is online", async () => {
+test("the same card payment is refused even when the terminal claims to be online (offline flag is server-derived)", async () => {
   const { service, adapter } = build();
 
   const result = await service.push(TENANT_ID, {
@@ -242,8 +242,13 @@ test("the same card payment is accepted when the terminal is online", async () =
     ],
   });
 
-  assert.deepEqual(result.conflicts, []);
-  assert.equal(adapter.state.orders.size, 1);
+  // Sync push is offline-origin by definition: the server derives
+  // offline=true and ignores the client's offline:false, so a card
+  // payment is still refused (online card sales use the POS API).
+  assert.deepEqual(result.accepted, []);
+  assert.equal(result.conflicts.length, 1);
+  assert.equal(result.conflicts[0].code, CONFLICT_CODES.OFFLINE_NON_CASH_PAYMENT);
+  assert.equal(adapter.state.orders.size, 0);
 });
 
 test("a non-owner terminal cannot mutate an order it does not own", async () => {

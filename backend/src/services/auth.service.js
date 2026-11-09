@@ -206,11 +206,55 @@ exports.checkEmailExistsSuperadminDB = async (email, tenantId) => {
     }
 };
 
+/**
+ * Whether a tenant username is reserved because it matches a superadmin
+ * e-mail. Mirrors the guard in `user.service addUserDB` (SEC-01 locks
+ * privilege to the token principal; this removes the ambiguity at
+ * creation time). Returns true for a reserved name.
+ * @param {string} email
+ * @param {import('mysql2/promise').PoolConnection} [conn] reuse caller's connection when given
+ */
+async function isSuperadminEmail(connOrEmail, maybeEmail) {
+  let conn = connOrEmail;
+  let email = maybeEmail;
+  // Support both call shapes: isSuperadminEmail(conn, email) internally and
+  // isSuperadminEmail(email) from controllers.
+  if (typeof connOrEmail === "string" || connOrEmail == null) {
+    email = typeof connOrEmail === "string" ? connOrEmail : maybeEmail;
+    conn = null;
+  }
+  if (!email) return false;
+  let activeConn = conn || null;
+  const ownsConn = !conn;
+  if (ownsConn) activeConn = await getMySqlPromiseConnection();
+  try {
+    const [rows] = await activeConn.query(
+      `SELECT email FROM superadmins WHERE email = ? LIMIT 1`,
+      [email]
+    );
+    return Array.isArray(rows) ? rows.length > 0 : false;
+  } finally {
+    if (ownsConn && activeConn) activeConn.release();
+  }
+}
+
+exports.isSuperadminEmail = isSuperadminEmail;
+
 exports.signUpDB = async (bizName, username, password) => {
 
     const conn = await getMySqlPromiseConnection();
 
     try {
+        // Q-05/SEC-01: a tenant username matching a superadmin e-mail
+        // would let a tenant refresh mint a superadmin session. Block at
+        // creation (mirrors user.service addUserDB).
+        if (await isSuperadminEmail(conn, username)) {
+            throw AppError.conflict(
+                "USERNAME_RESERVED",
+                "That username is reserved and cannot be used for a tenant user"
+            );
+        }
+
         const [result] = await conn.query(`INSERT INTO tenants (name, is_active, subscription_id) VALUES (?, 0, null)`, [bizName])
 
         const sql = `

@@ -339,6 +339,10 @@ exports.createCheckout = async (req, res) => {
     const tenantId = req.user.tenant_id;
     const username = req.user.username;
 
+    /* GST scheme/inter_state/inclusive/operator_supply are tenant
+       configuration, not client input: never forward them. The service
+       derives the bill's GST treatment server-side (regular scheme,
+       intra-state, exclusive) and shapes inclusiveness per line tax_type. */
     const {
       cart = [],
       delivery_type = null,
@@ -350,7 +354,6 @@ exports.createCheckout = async (req, res) => {
       discount_ids = [],
       coupon_code = null,
       reason_id = null,
-      gst = {},
       payments = [],
       client_request_id = null,
       notes = null,
@@ -368,7 +371,8 @@ exports.createCheckout = async (req, res) => {
       coupon_code,
       reason_id: reason_id ? Number(reason_id) : null,
       is_manager: req.user.role === "admin",
-      gst,
+      /* stripped: client-supplied GST options are ignored */
+      gst: {},
       payments,
       client_request_id:
         client_request_id || req.get("Idempotency-Key") || null,

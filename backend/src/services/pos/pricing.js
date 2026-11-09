@@ -12,7 +12,13 @@ const { AppError } = require("../../utils/errors");
  * A discount that needs approval is never quietly applied and billed:
  * a cashier is refused with `DISCOUNT_APPROVAL_REQUIRED`; a manager must
  * approve with a reason, and the approver is recorded on the order rows.
- * A non-manager's combined *manual* discounts are capped per role.
+ * A non-manager's combined discounts are capped per role.
+ *
+ * `context.discountIds` is the set of discount ids counted against the
+ * cashier cap. From the POS checkout this is *every* discount that reached
+ * the engine — manually requested, automatic, payment-method and coupon
+ * (`coupon_<id>`) — so none of them can bypass DISCOUNT_EXCEEDS_CASHIER_CAP.
+ * Direct callers that pass a narrow list keep the old manual-only meaning.
  */
 function assertDiscountApproval(evaluation, context = {}) {
   const {

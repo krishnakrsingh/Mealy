@@ -673,6 +673,36 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
     cash_session_id = null,
   } = payload;
 
+  /* ---- GST (scheme injection defence) ---------------------------------- */
+  /* The client never decides the bill's GST treatment. `scheme`,
+     `inter_state`, `inclusive` and `operator_supply_line_ids` used to be
+     copied verbatim into computeGst(), so a forged `scheme: "composition"`
+     (or operator-supply ids) silently zeroed the tax. Instead:
+       - an unknown scheme value is rejected outright;
+       - every recognised value is *ignored*: the bill is always computed
+         under the server-side regular scheme, intra-state, exclusive —
+         the tax-inclusive shape of each line still follows its `taxes.row`
+         (tax_type), which the server loaded from the database above.
+     No store_details column overrides the scheme today — the only safe
+     default is "regular" — so the lookup is intentionally not performed. */
+  const ALLOWED_GST_SCHEMES = ["regular", "composition", "unregistered", "operator_supply"];
+  const rawGst = gst && typeof gst === "object" ? gst : {};
+  if (
+    rawGst.scheme !== undefined &&
+    rawGst.scheme !== null &&
+    rawGst.scheme !== "" &&
+    !ALLOWED_GST_SCHEMES.includes(String(rawGst.scheme).toLowerCase())
+  ) {
+    throw AppError.badRequest("INVALID_GST_SCHEME", "Unknown GST scheme");
+  }
+  const gstConfig = {
+    inclusive: false,
+    interState: false,
+    scheme: "regular",
+    compositionRate: null,
+    operatorSupplyLineIds: [],
+  };
+
   if (!Array.isArray(cart) || cart.length === 0) {
     throw AppError.badRequest("CART_EMPTY", "The cart is empty");
   }
@@ -969,9 +999,18 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
     },
   });
 
+  /* Cashier cap covers coupon + automatic + payment-method discounts too,
+     not just the ids the cashier typed: pass every discount that reached
+     the engine so a large automatic/coupon/method discount cannot slip
+     past DISCOUNT_EXCEEDS_CASHIER_CAP. */
+  const cappedDiscountIds = [
+    ...discountRows.map((d) => d.id),
+    ...methodDiscounts.map((d) => d.id),
+    ...(couponDiscount ? [couponDiscount.id] : []),
+  ];
   assertDiscountApproval(evaluation, {
     isManager: is_manager,
-    discountIds: discount_ids,
+    discountIds: cappedDiscountIds,
     reasonId: reason_id,
     cashierCapPercent: Number(process.env.CASHIER_MAX_DISCOUNT_PERCENT ?? 10),
   });
@@ -985,7 +1024,7 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
       quantity: l.quantity,
       parcel_charge: l.menu?.parcel_charge ?? null,
     })),
-    gst_inclusive: gst?.inclusive === true,
+    gst_inclusive: gstConfig.inclusive,
   });
   const packingChargeMinor = packing.charge_minor;
 
@@ -1029,11 +1068,11 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
   }
 
   const gstResult = computeGst(gstLines, {
-    inclusive: gst?.inclusive === true,
-    interState: gst?.inter_state === true,
-    scheme: gst?.scheme || "regular",
-    compositionRate: gst?.composition_rate ?? null,
-    operatorSupplyLineIds: gst?.operator_supply_line_ids || [],
+    inclusive: gstConfig.inclusive,
+    interState: gstConfig.interState,
+    scheme: gstConfig.scheme,
+    compositionRate: gstConfig.compositionRate,
+    operatorSupplyLineIds: gstConfig.operatorSupplyLineIds,
   });
 
   /* ---- totals --------------------------------------------------------- */
@@ -1264,6 +1303,55 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
       ) {
         throw AppError.badRequest("COUPON_LIMIT_REACHED", "Coupon usage limit reached");
       }
+      /* Re-check the per-customer limits inside the transaction: the
+         pre-transaction validation cannot see a redemption committed by a
+         concurrent checkout, so without this lock-time recount two
+         checkouts could both pass a per_user_limit of 1. */
+      const lockedNeedsPhone =
+        (locked.per_user_limit !== null &&
+          locked.per_user_limit !== undefined &&
+          locked.per_user_limit !== "") ||
+        locked.first_order_only === true ||
+        locked.first_order_only === 1 ||
+        locked.first_order_only === "1" ||
+        locked.first_order_only === "true";
+      if (lockedNeedsPhone) {
+        const phone = customerPhone ? String(customerPhone).trim() : "";
+        if (!phone) {
+          throw AppError.badRequest(
+            "COUPON_CUSTOMER_REQUIRED",
+            "Customer phone is required for this coupon"
+          );
+        }
+        const [perUserRows] = await conn.query(
+          `SELECT COUNT(*) AS total FROM coupon_redemptions WHERE tenant_id = ? AND coupon_id = ? AND customer_phone = ?`,
+          [tenantId, Number(locked.id), phone]
+        );
+        const perUserCount = Number(perUserRows[0]?.total || 0);
+        if (
+          locked.per_user_limit !== null &&
+          locked.per_user_limit !== undefined &&
+          locked.per_user_limit !== "" &&
+          perUserCount >= Number(locked.per_user_limit)
+        ) {
+          throw AppError.badRequest(
+            "COUPON_PER_USER_LIMIT",
+            "Coupon per-customer limit reached"
+          );
+        }
+        if (
+          (locked.first_order_only === true ||
+            locked.first_order_only === 1 ||
+            locked.first_order_only === "1" ||
+            locked.first_order_only === "true") &&
+          perUserCount > 0
+        ) {
+          throw AppError.badRequest(
+            "COUPON_FIRST_ORDER_ONLY",
+            "Coupon can only be used on the first order"
+          );
+        }
+      }
       await conn.query(
         `INSERT INTO coupon_redemptions (coupon_id, order_id, invoice_id, customer_phone, discount_amount, tenant_id)
          VALUES (?, ?, ?, ?, ?, ?)`,
@@ -1353,7 +1441,9 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
         `SELECT * FROM order_deposits WHERE tenant_id = ? AND reservation_id = ? AND status = 'held' FOR UPDATE`,
         [tenantId, Number(payload.reservation_id)]
       );
-      const held = depRows[0] || [];
+      /* depRows is the mysql2 result array itself; depRows[0] used to
+         keep only the first deposit and silently drop the rest. */
+      const held = depRows || [];
       const plan = depositService.reconcileDeposits(held, totalMinor);
       for (const id of plan.applied_ids) {
         await conn.query(
