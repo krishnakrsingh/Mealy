@@ -102,6 +102,7 @@ function buildPoolConfig(databaseUrl, env = process.env) {
     database,
     multipleStatements: false,
     dateStrings: false,
+    timezone: env.DB_TIMEZONE || "Z",
     waitForConnections: true,
     connectionLimit,
     queueLimit,

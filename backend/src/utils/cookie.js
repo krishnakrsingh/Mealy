@@ -34,13 +34,25 @@ function sameSite() {
 
 function baseOptions() {
   const value = sameSite();
-  return {
+  const domain =
+    !CONFIG.FRONTEND_DOMAIN_COOKIE ||
+    CONFIG.FRONTEND_DOMAIN_COOKIE === "localhost" ||
+    CONFIG.FRONTEND_DOMAIN_COOKIE === "127.0.0.1"
+      ? undefined
+      : CONFIG.FRONTEND_DOMAIN_COOKIE;
+
+  const options = {
     httpOnly: true,
     path: "/",
     sameSite: value,
     secure: isProduction || value === "none",
-    domain: CONFIG.FRONTEND_DOMAIN_COOKIE,
   };
+
+  if (domain) {
+    options.domain = domain;
+  }
+
+  return options;
 }
 
 /** The access/refresh/authenticated cookies. */
