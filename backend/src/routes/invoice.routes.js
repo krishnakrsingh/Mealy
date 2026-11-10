@@ -18,7 +18,7 @@ const {
 
 const router = Router();
 
-const guard = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.INVOICES, SCOPES.POS])];
+const guard = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.INVOICES])];
 
 router.get("/search", ...guard, searchInvoices);
 router.get("/", ...guard, getInvoices);
