@@ -11,7 +11,6 @@ import {
   getUserDetailsInLocalStorage,
   saveUserDetailsInLocalStorage,
 } from "../helpers/UserDetails";
-import { SCOPES } from "../config/scopes";
 import { getDefaultDashboardRoute } from "../helpers/routeHelper";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../contexts/ThemeContext";

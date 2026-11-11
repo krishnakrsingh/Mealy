@@ -41,7 +41,7 @@ import {
   updatePlan,
   updatePaystackPlan,
 } from "../../controllers/plans.controller";
-import { PLAN_FEATURES, SCOPES } from "../../config/scopes";
+import { PLAN_FEATURES } from "../../config/scopes";
 import { STRIPE_SUPPORTCURRENCIES, PAYSTACK_SUPPORTCURRENCIES } from "../../config/currencies.config";
 
 export default function SuperAdminTenantsPage() {

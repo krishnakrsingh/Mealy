@@ -1,28 +1,12 @@
-export const SCOPES = {
-    DASHBOARD: "DASHBOARD",
-    POS: "POS",
-    CUSTOMER_DISPLAY: "CUSTOMER_DISPLAY",
-    KITCHEN_DISPLAY: "KITCHEN_DISPLAY",
-    ORDER_STATUS_DISPLAY: "ORDER_STATUS_DISPLAY",
-    ORDER_STATUS: "ORDER_STATUS",
-    ORDERS: "ORDERS",
-    KITCHEN: "KITCHEN",
-    RESERVATIONS: "RESERVATIONS",
-    VIEW_RESERVATIONS: "VIEW_RESERVATIONS",
-    MANAGE_RESERVATIONS: "MANAGE_RESERVATIONS",
-    CUSTOMERS: "CUSTOMERS",
-    VIEW_CUSTOMERS: "VIEW_CUSTOMERS",
-    MANAGE_CUSTOMERS: "MANAGE_CUSTOMERS",
-    INVOICES: "INVOICES",
-    MEMBERSHIP: "MEMBERSHIP",
-    INVENTORY: "INVENTORY",
-    VIEW_INVENTORY: "VIEW_INVENTORY",
-    MANAGE_INVENTORY: "MANAGE_INVENTORY",
-    SETTINGS: "SETTINGS",
-    REPORTS: "REPORTS",
-    FEEDBACK: "FEEDBACK",
-    USER: "USER"
-}
+/**
+ * SaaS Plan Features.
+ *
+ * Used for tenant subscription tier gates (e.g. whether the restaurant's
+ * paid plan includes Inventory, Reservations, Kitchen Display, etc.).
+ *
+ * Staff authorization is governed independently by canonical database-backed
+ * permissions (see ./permissions.js).
+ */
 
 export const PLAN_FEATURES = {
     DASHBOARD: "DASHBOARD",
@@ -39,4 +23,4 @@ export const PLAN_FEATURES = {
     FEEDBACK: "FEEDBACK",
     USER: "USER",
     QRMENU: "QRMENU"
-}
+};

@@ -3,7 +3,6 @@ import Logo from "../assets/logo.svg";
 import LogoDark from "../assets/LogoDark.svg"
 import { toast } from "react-hot-toast";
 import { Link, useNavigate } from "react-router-dom";
-import { SCOPES } from "../config/scopes";
 import { signUp } from "../controllers/auth.controller";
 import { validateEmail } from "../utils/emailValidator";
 import { useTranslation } from "react-i18next";
