@@ -102,15 +102,19 @@ async function run() {
     }
 
     // Test positive vs negative endpoint authorization
-    // 1. Settings endpoint (requires 'settings.general' or 'settings.view')
     const authHeader = { Authorization: `Bearer ${res.data.accessToken}` };
-    const settingsRes = await getJson("/api/v1/settings", authHeader);
 
-    // 2. Orders endpoint (requires 'orders.view')
+    // 1. Settings endpoint (requires 'settings.view')
+    const settingsRes = await getJson("/api/v1/settings/store-setting", authHeader);
+
+    // 2. Users endpoint (requires 'users.view')
+    const usersRes = await getJson("/api/v1/users", authHeader);
+
+    // 3. Orders endpoint (requires 'orders.view')
     const ordersRes = await getJson("/api/v1/orders", authHeader);
 
     console.log(
-      `  API Checks -> /api/v1/settings: ${settingsRes.status} | /api/v1/orders: ${ordersRes.status}`
+      `  API Checks -> /settings/store-setting: ${settingsRes.status} | /users: ${usersRes.status} | /orders: ${ordersRes.status}`
     );
   }
 }

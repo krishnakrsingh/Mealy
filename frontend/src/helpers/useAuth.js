@@ -32,17 +32,12 @@ export default function useAuth() {
       lastProactiveSuccessAt = Date.now();
     } catch (error) {
       console.error("Token refresh failed:", error);
-
-      // optional: clear auth state / storage
-      // localStorage.clear();
-
-      const user = getUserDetailsInLocalStorage();
-      if (!user) return;
-      if (location.pathname === "/refresh" || location.pathname === "/login") return;
+      clearUserDetailsInLocalStorage();
+      Cookie.remove("restroprosaas__authenticated");
+      if (location.pathname === "/login") return;
       if (navigatingRef.current) return;
       navigatingRef.current = true;
-      Cookie.remove("restroprosaas__authenticated");
-      navigate("/refresh", { replace: true });
+      navigate("/login", { replace: true });
     }
   }, [navigate, location.pathname]);
 

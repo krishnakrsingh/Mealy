@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { IconAlertTriangle } from "@tabler/icons-react";
 import { useNavigate } from "react-router-dom";
 import { signIn, signOut } from "../controllers/auth.controller";
@@ -15,17 +16,19 @@ export default function RefreshPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
 
-  const handleTryAgain = async () => {
-    try {
-      const { refreshAccessToken } = await import("../controllers/auth.controller");
-      await refreshAccessToken();
-      const user = getUserDetailsInLocalStorage();
-      navigate(user ? getDefaultDashboardRoute(user) : "/login", { replace: true });
-    } catch {
-      clearUserDetailsInLocalStorage();
-      Cookie.remove("restroprosaas__authenticated");
+  useEffect(() => {
+    clearUserDetailsInLocalStorage();
+    Cookie.remove("restroprosaas__authenticated");
+    const timer = setTimeout(() => {
       navigate("/login", { replace: true });
-    }
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [navigate]);
+
+  const handleTryAgain = () => {
+    clearUserDetailsInLocalStorage();
+    Cookie.remove("restroprosaas__authenticated");
+    navigate("/login", { replace: true });
   };
 
   const btnLogout = async () => {
