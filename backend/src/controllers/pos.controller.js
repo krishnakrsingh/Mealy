@@ -15,6 +15,7 @@ const { createOrderDB, getPOSQROrdersCountDB, getPOSQROrdersDB, updateQROrderSta
 const { getPrinterConfigsDB, addPrinterConfigDB, updatePrinterConfigDB, deletePrinterConfigDB } = require("../services/printer.service");
 const { voidOrderDB, voidOrderItemDB } = require("../services/void.service");
 const { AppError } = require("../utils/errors");
+const permissionService = require("../services/permission.service");
 
 exports.getPOSInitData = async (req, res) => {
   try {
@@ -156,6 +157,8 @@ exports.createOrderAndInvoice = async (req, res) => {
     /* The service charge comes from the tenant configuration inside the
        checkout; the totals that used to arrive from the browser are gone. */
 
+    const isManager = await permissionService.userHasPermission(username, tenantId, "pos.discount.override");
+
     const result = await createPosCheckoutDB(tenantId, {
       cart,
       delivery_type: deliveryType || null,
@@ -163,7 +166,7 @@ exports.createOrderAndInvoice = async (req, res) => {
       customer_id: customerPhone,
       table_id: tableId || null,
       order_type: orderType,
-      is_manager: req.user.role === "admin",
+      is_manager: isManager,
       payments: [{ payment_method_id: Number(selectedPaymentType) }],
       client_request_id: req.get("Idempotency-Key") || null,
       username,
@@ -370,7 +373,7 @@ exports.createCheckout = async (req, res) => {
       discount_ids,
       coupon_code,
       reason_id: reason_id ? Number(reason_id) : null,
-      is_manager: req.user.role === "admin",
+      is_manager: await permissionService.userHasPermission(username, tenantId, "pos.discount.override"),
       /* stripped: client-supplied GST options are ignored */
       gst: {},
       payments,
@@ -398,10 +401,12 @@ exports.voidOrder = async (req, res) => {
     const username = req.user.username;
     const { reason_id, note = null } = req.body || {};
 
+    const isManager = await permissionService.userHasPermission(username, tenantId, "orders.void");
+
     const result = await voidOrderDB(tenantId, Number(req.params.id), {
       reason_id: reason_id ? Number(reason_id) : null,
       username,
-      is_manager: req.user.role === "admin",
+      is_manager: isManager,
       note,
     });
 
@@ -431,10 +436,12 @@ exports.voidOrderItem = async (req, res) => {
     const username = req.user.username;
     const { reason_id, note = null } = req.body || {};
 
+    const isManager = await permissionService.userHasPermission(username, tenantId, "orders.void");
+
     const result = await voidOrderItemDB(tenantId, Number(req.params.id), {
       reason_id: reason_id ? Number(reason_id) : null,
       username,
-      is_manager: req.user.role === "admin",
+      is_manager: isManager,
       note,
     });
 

@@ -10,6 +10,7 @@ const accountService = require("../services/account_identity.service");
 const idleTimeout = require("../services/idle_timeout.service");
 const audit = require("../services/audit.service");
 const twoFactor = require("../services/two_factor.service");
+const permissionService = require("../services/permission.service");
 const { CONFIG } = require("../config");
 const { generateAccessToken, generateRefreshToken } = require("../utils/jwt");
 const {
@@ -372,7 +373,7 @@ exports.setIdleTimeout = handle(async (req, res) => {
   const tenantId = req.user.tenant_id;
   const username = req.user.username;
   const body = req.body || {};
-  const isAdmin = req.user.role === "admin";
+  const isAdmin = await permissionService.userHasPermission(username, tenantId, "settings.general");
 
   const targetUser = body.username === undefined ? username : body.username;
   if (targetUser !== username && !isAdmin) {

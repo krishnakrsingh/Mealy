@@ -4,7 +4,7 @@ const { isLoggedIn, isAuthenticated,
     authorize,
     isSubscriptionActive,
   } = require("../middlewares/auth.middleware");
-  const { SCOPES } = require("../config/user.config");
+  const { PERMISSIONS } = require("../config/permissions.config");
 const {
   getKitchenOrders,
   updateKitchenOrderItemStatus,
@@ -19,7 +19,7 @@ const auth = [
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.KITCHEN, SCOPES.KITCHEN_DISPLAY]),
+  authorize([PERMISSIONS.KITCHEN_VIEW, PERMISSIONS.KITCHEN_VIEW]),
 ];
 
 // Legacy flat KDS — kept for backward compatibility with the existing frontend.

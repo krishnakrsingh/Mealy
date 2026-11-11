@@ -54,9 +54,8 @@ function installStub() {
         role: params[3],
         phone: params[4],
         email: params[5],
-        scope: params[6],
-        designation: params[7],
-        tenant_id: params[8],
+        designation: params[6],
+        tenant_id: params[7],
       };
       state.users.push(user);
       return { insertId: state.nextId++ };
@@ -229,7 +228,6 @@ test("accepting an invite creates the account with the assigned role and scopes"
     const user = state.users.find((u) => u.username === "priya");
     assert.ok(user, "the user account exists");
     assert.equal(user.role, "admin");
-    assert.equal(user.scope, "orders.view");
     assert.notEqual(user.password, "secret123", "the password is stored hashed");
     assert.ok(state.userRoles.some((r) => r.username === "priya" && r.role_id === 5));
   } finally {

@@ -1,7 +1,7 @@
 const { Router } = require("express");
 
 const { isLoggedIn, isAuthenticated, isSubscriptionActive, authorize } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, param, query } = require("../utils/validation");
 const controller = require("../controllers/support.controller");
 
@@ -33,7 +33,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([query("status").optional({ values: "falsy" }).isIn(["active", "expired", "revoked"])]),
   controller.listGrants
 );
@@ -43,7 +43,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     body("supportUsername").isString().trim().isLength({ min: 3, max: 255 }),
     body("hours").optional({ values: "falsy" }).isInt({ min: 1, max: 720 }),
@@ -58,7 +58,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([param("id").isInt({ min: 1 }).withMessage("must be a grant id")]),
   controller.revokeGrant
 );
@@ -68,7 +68,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([param("id").isInt({ min: 1 }).withMessage("must be a grant id")]),
   controller.listGrantActions
 );
@@ -82,7 +82,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   controller.getUnreadCount
 );
 
@@ -91,7 +91,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     query("status").optional({ values: "falsy" }).isIn(["open", "pending", "resolved", "closed"]),
     query("priority").optional({ values: "falsy" }).isIn(["low", "normal", "high", "urgent"]),
@@ -106,7 +106,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     body("subject").isString().trim().isLength({ min: 3, max: 255 }),
     body("body").isString().trim().isLength({ min: 1, max: 8000 }),
@@ -121,7 +121,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([param("id").isInt({ min: 1 }).withMessage("must be a conversation id")]),
   controller.getConversation
 );
@@ -131,7 +131,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     param("id").isInt({ min: 1 }).withMessage("must be a conversation id"),
     body("body").isString().trim().isLength({ min: 1, max: 8000 }),
@@ -144,7 +144,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     param("id").isInt({ min: 1 }).withMessage("must be a conversation id"),
     body("status").isIn(["open", "pending", "resolved", "closed"]),
@@ -157,7 +157,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([param("id").isInt({ min: 1 }).withMessage("must be a conversation id")]),
   controller.markRead
 );

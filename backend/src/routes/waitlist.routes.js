@@ -12,7 +12,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   validate,
   body,
@@ -27,11 +27,11 @@ const controller = require("../controllers/waitlist.controller");
 const router = Router();
 
 const staff = [isLoggedIn, isAuthenticated, isSubscriptionActive];
-const manage = authorize([SCOPES.RESERVATIONS, SCOPES.MANAGE_RESERVATIONS]);
+const manage = authorize([PERMISSIONS.RESERVATIONS_VIEW, PERMISSIONS.RESERVATIONS_MANAGE]);
 const view = authorize([
-  SCOPES.RESERVATIONS,
-  SCOPES.MANAGE_RESERVATIONS,
-  SCOPES.VIEW_RESERVATIONS,
+  PERMISSIONS.RESERVATIONS_VIEW,
+  PERMISSIONS.RESERVATIONS_MANAGE,
+  PERMISSIONS.RESERVATIONS_VIEW,
 ]);
 
 const publicWriteLimiter = rateLimit({

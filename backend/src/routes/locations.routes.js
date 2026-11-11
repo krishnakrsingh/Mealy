@@ -9,7 +9,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   validate,
   body,
@@ -22,8 +22,8 @@ const controller = require("../controllers/location.controller");
 
 const router = Router();
 
-const READ_SCOPES = [SCOPES.INVENTORY, SCOPES.VIEW_INVENTORY, SCOPES.MANAGE_INVENTORY];
-const WRITE_SCOPES = [SCOPES.INVENTORY, SCOPES.MANAGE_INVENTORY];
+const READ_PERMISSIONS = [PERMISSIONS.INVENTORY_VIEW, PERMISSIONS.INVENTORY_VIEW, PERMISSIONS.INVENTORY_ITEMS_MANAGE];
+const WRITE_PERMISSIONS = [PERMISSIONS.INVENTORY_VIEW, PERMISSIONS.INVENTORY_ITEMS_MANAGE];
 
 const idParam = param("id").isInt({ min: 1 }).withMessage("must be a positive integer");
 
@@ -32,7 +32,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([
     query("includeInactive").optional({ values: "falsy" }).isBoolean(),
     query("outletId").optional({ values: "falsy" }).isInt({ min: 1 }),
@@ -45,7 +45,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   controller.listAllStock
 );
 
@@ -54,7 +54,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     requiredString("name", { min: 2, max: 150 }),
     optionalString("code", { max: 30 }),
@@ -73,7 +73,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([idParam]),
   controller.getLocation
 );
@@ -83,7 +83,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([idParam, query("search").optional({ values: "falsy" }).isString().isLength({ max: 100 })]),
   controller.getLocationStock
 );
@@ -93,7 +93,7 @@ router.put(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     idParam,
     body("name").optional({ values: "falsy" }).isString().trim().isLength({ min: 2, max: 150 }),
@@ -113,7 +113,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([idParam]),
   controller.deleteLocation
 );

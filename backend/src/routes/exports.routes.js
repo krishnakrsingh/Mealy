@@ -12,7 +12,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, param, query } = require("../utils/validation");
 const controller = require("../controllers/export.controller");
 
@@ -23,7 +23,7 @@ const guard = [
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.REPORTS, SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.REPORTS_VIEW, PERMISSIONS.SETTINGS_VIEW]),
 ];
 
 router.get("/entities", ...guard, controller.listEntities);

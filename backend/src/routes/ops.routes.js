@@ -6,7 +6,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, param, query } = require("../utils/validation");
 const controller = require("../controllers/ops.controller");
 
@@ -32,12 +32,12 @@ const opsAccess = (scopes) => async (req, res, next) => {
 
 const auth = [isLoggedIn, isAuthenticated, subscriptionForTenant];
 
-router.get("/health", ...auth, opsAccess([SCOPES.SETTINGS]), controller.health);
+router.get("/health", ...auth, opsAccess([PERMISSIONS.SETTINGS_VIEW]), controller.health);
 
 router.get(
   "/jobs",
   ...auth,
-  opsAccess([SCOPES.SETTINGS]),
+  opsAccess([PERMISSIONS.SETTINGS_VIEW]),
   validate([query("limit").optional({ values: "falsy" }).isInt({ min: 1, max: 100 })]),
   controller.listJobs
 );
@@ -45,7 +45,7 @@ router.get(
 router.post(
   "/jobs/:name/run",
   ...auth,
-  opsAccess([SCOPES.SETTINGS]),
+  opsAccess([PERMISSIONS.SETTINGS_VIEW]),
   validate([param("name").isString().trim().isLength({ min: 1, max: 128 })]),
   controller.runJob
 );
@@ -53,7 +53,7 @@ router.post(
 router.get(
   "/audit-logs",
   ...auth,
-  opsAccess([SCOPES.SETTINGS, SCOPES.REPORTS]),
+  opsAccess([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW]),
   validate([
     query("action").optional({ values: "falsy" }).isString().trim().isLength({ max: 50 }),
     query("entity").optional({ values: "falsy" }).isString().trim().isLength({ max: 64 }),
@@ -66,8 +66,8 @@ router.get(
   controller.listAuditLogs
 );
 
-router.get("/usage", ...auth, opsAccess([SCOPES.SETTINGS]), controller.usage);
+router.get("/usage", ...auth, opsAccess([PERMISSIONS.SETTINGS_VIEW]), controller.usage);
 
-router.get("/metrics", ...auth, opsAccess([SCOPES.SETTINGS]), controller.metrics);
+router.get("/metrics", ...auth, opsAccess([PERMISSIONS.SETTINGS_VIEW]), controller.metrics);
 
 module.exports = router;

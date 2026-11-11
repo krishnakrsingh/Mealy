@@ -9,7 +9,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   validate,
   body,
@@ -22,8 +22,8 @@ const controller = require("../controllers/buffet.controller");
 
 const router = Router();
 
-const READ_SCOPES = [SCOPES.INVENTORY, SCOPES.VIEW_INVENTORY, SCOPES.MANAGE_INVENTORY];
-const WRITE_SCOPES = [SCOPES.INVENTORY, SCOPES.MANAGE_INVENTORY, SCOPES.ORDERS];
+const READ_PERMISSIONS = [PERMISSIONS.INVENTORY_VIEW, PERMISSIONS.INVENTORY_VIEW, PERMISSIONS.INVENTORY_ITEMS_MANAGE];
+const WRITE_PERMISSIONS = [PERMISSIONS.INVENTORY_VIEW, PERMISSIONS.INVENTORY_ITEMS_MANAGE, PERMISSIONS.ORDERS_VIEW];
 
 const idParam = param("id").isInt({ min: 1 }).withMessage("must be a positive integer");
 
@@ -36,7 +36,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([query("is_active").optional({ values: "falsy" }).isBoolean()]),
   controller.listMenus
 );
@@ -46,7 +46,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([idParam]),
   controller.getMenu
 );
@@ -56,7 +56,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     requiredString("name", { min: 2, max: 200 }),
     body("price_per_cover").isFloat({ min: 0 }).withMessage("must be a positive number"),
@@ -74,7 +74,7 @@ router.put(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     idParam,
     body("name").optional({ values: "falsy" }).isString().trim().isLength({ min: 2, max: 200 }),
@@ -95,7 +95,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([
     query("status").optional({ values: "falsy" }).isIn(["open", "closed", "cancelled", "all"]),
     query("from").optional({ values: "falsy" }).isISO8601(),
@@ -109,7 +109,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([
     query("from").optional({ values: "falsy" }).isISO8601(),
     query("to").optional({ values: "falsy" }).isISO8601(),
@@ -123,7 +123,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([idParam]),
   controller.getSession
 );
@@ -133,7 +133,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     body("buffet_menu_id").isInt({ min: 1 }).withMessage("must be a positive integer"),
     body("expected_covers").optional({ values: "falsy" }).isInt({ min: 0 }),
@@ -148,7 +148,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([idParam, body("actual_covers").isInt({ min: 0 }).withMessage("must be a positive integer")]),
   controller.recordCovers
 );
@@ -158,7 +158,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     idParam,
     body("actual_covers").optional({ values: "falsy" }).isInt({ min: 0 }),

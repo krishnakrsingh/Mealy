@@ -9,7 +9,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   validate,
   body,
@@ -21,8 +21,8 @@ const controller = require("../controllers/central_kitchen.controller");
 
 const router = Router();
 
-const READ_SCOPES = [SCOPES.INVENTORY, SCOPES.VIEW_INVENTORY, SCOPES.MANAGE_INVENTORY];
-const WRITE_SCOPES = [SCOPES.INVENTORY, SCOPES.MANAGE_INVENTORY];
+const READ_PERMISSIONS = [PERMISSIONS.INVENTORY_VIEW, PERMISSIONS.INVENTORY_VIEW, PERMISSIONS.INVENTORY_ITEMS_MANAGE];
+const WRITE_PERMISSIONS = [PERMISSIONS.INVENTORY_VIEW, PERMISSIONS.INVENTORY_ITEMS_MANAGE];
 
 const idParam = param("id").isInt({ min: 1 }).withMessage("must be a positive integer");
 
@@ -33,7 +33,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([
     query("status").optional({ values: "falsy" }).isIn(["draft", "in_production", "ready", "dispatched", "completed", "cancelled", "all"]),
   ]),
@@ -45,7 +45,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([idParam]),
   controller.getBatch
 );
@@ -55,7 +55,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     body("items").exists({ checkFalsy: true }).isArray({ min: 1 }).withMessage("items must be a non-empty array"),
     body("items.*.inventory_item_id").isInt({ min: 1 }),
@@ -72,7 +72,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     idParam,
     body("status").isIn(["in_production", "ready", "dispatched", "completed", "cancelled"]).withMessage("unsupported status"),
@@ -86,7 +86,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     idParam,
     body("destinations").exists({ checkFalsy: true }).isArray({ min: 1 }).withMessage("destinations must be a non-empty array"),
@@ -106,7 +106,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([
     query("outlet_id").optional({ values: "falsy" }).isInt({ min: 1 }),
     query("status").optional({ values: "falsy" }).isIn(["pending", "dispatched", "received", "cancelled", "all"]),
@@ -119,7 +119,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([idParam]),
   controller.getDispatch
 );
@@ -129,7 +129,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     idParam,
     body("scans").exists({ checkFalsy: true }).isArray({ min: 1 }).withMessage("scans must be a non-empty array"),

@@ -1,4 +1,4 @@
-﻿const { getUserDB } = require("../services/user.service");
+const { getUserDB } = require("../services/user.service");
 const { verifyToken, generateAccessToken, generateRefreshToken } = require("../utils/jwt");
 const { ROLES } = require("../config/user.config");
 const { getAdminUserDB } = require("../services/superadmin.service");
@@ -222,14 +222,21 @@ exports.parseScopeList = parseScopeList;
 
 /**
  * Authorize a request against BOTH the tenant's plan entitlements and the staff
- * member's granted scopes.
+ * member's database-backed canonical permissions.
  *
- * - The plan check always applies (even to admins): a tenant without the paid
- *   feature must not reach the feature, regardless of staff role.
- * - The staff-scope check applies to non-admin users.
+ * Single Authoritative Relational RBAC:
+ * - The plan check always applies: a tenant without the paid feature cannot reach the endpoint.
+ * - The RBAC permission check evaluates effective permissions from the database.
+ * - NO hardcoded role === "admin" bypass. All access is granted via relational permissions.
+ * - Supports explicit AND / OR semantics (mode: "ANY" [default] or mode: "ALL").
+ *
+ * @param {string|string[]} requiredPermissions - Canonical permission code(s)
+ * @param {{ mode?: "ANY" | "ALL" }} [options] - Authorization mode
  */
-exports.authorize = (requiredScopes) => {
-    const required = Array.isArray(requiredScopes) ? requiredScopes : [requiredScopes];
+const authorize = (requiredPermissions, options = {}) => {
+    const required = Array.isArray(requiredPermissions) ? requiredPermissions : [requiredPermissions];
+    const mode = String(options?.mode || "ANY").toUpperCase();
+
     return async (req, res, next) => {
         try {
             const { username, tenant_id } = req.user;
@@ -254,10 +261,15 @@ exports.authorize = (requiredScopes) => {
 
             // 1) Plan entitlement check (applies to every role).
             const planFeatures = parseScopeList(user.plan_features);
-            const hasPlanAccess = required.some((reqItem) => {
-                const mappedPlanFeature = permissionService.mapRequirementToPlanFeature(reqItem);
-                return planFeatures.includes(mappedPlanFeature);
-            });
+            const hasPlanAccess = mode === "ALL"
+                ? required.every((reqItem) => {
+                    const mappedPlanFeature = permissionService.mapRequirementToPlanFeature(reqItem);
+                    return planFeatures.includes(mappedPlanFeature);
+                })
+                : required.some((reqItem) => {
+                    const mappedPlanFeature = permissionService.mapRequirementToPlanFeature(reqItem);
+                    return planFeatures.includes(mappedPlanFeature);
+                });
 
             if (!hasPlanAccess) {
                 return res.status(403).json({
@@ -267,20 +279,17 @@ exports.authorize = (requiredScopes) => {
                 });
             }
 
-            // 2) Tenant Admin bypass for staff-scope checks only.
-            if (user.role === ROLES.ADMIN) {
-                return next();
-            }
-
-            // 3) Database-backed RBAC permission check (authoritative relational model).
+            // 2) Database-backed RBAC permission check (authoritative relational model).
+            // Zero hardcoded admin role bypass: effective permissions must satisfy the requirement.
             const userPermissions = await permissionService.getEffectivePermissions(username, tenant_id);
-            const isOperationAllowed = permissionService.isAllowedByPermissions(userPermissions, required);
+            const isOperationAllowed = permissionService.isAllowedByPermissions(userPermissions, required, { mode });
 
             if (!isOperationAllowed) {
                 return res.status(403).json({
                     success: false,
                     code: "INSUFFICIENT_SCOPE",
                     message: req.__("operation_not_allowed"),
+                    required,
                 });
             }
 
@@ -295,6 +304,11 @@ exports.authorize = (requiredScopes) => {
         }
     };
 };
+
+authorize.any = (permissions) => authorize(permissions, { mode: "ANY" });
+authorize.all = (permissions) => authorize(permissions, { mode: "ALL" });
+
+exports.authorize = authorize;
 
 /**
  * Platform-only guard.

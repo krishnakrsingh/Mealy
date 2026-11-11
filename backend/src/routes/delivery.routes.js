@@ -12,7 +12,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   validate,
   body,
@@ -30,8 +30,8 @@ const aggregatorController = require("../controllers/aggregator.controller");
 const router = Router();
 
 const staff = [isLoggedIn, isAuthenticated, isSubscriptionActive];
-const manage = authorize([SCOPES.ORDERS, SCOPES.SETTINGS]);
-const view = authorize([SCOPES.ORDERS, SCOPES.SETTINGS]);
+const manage = authorize([PERMISSIONS.ORDERS_VIEW, PERMISSIONS.SETTINGS_VIEW]);
+const view = authorize([PERMISSIONS.ORDERS_VIEW, PERMISSIONS.SETTINGS_VIEW]);
 
 const webhookLimiter = rateLimit({
   windowMs: 60 * 1000,

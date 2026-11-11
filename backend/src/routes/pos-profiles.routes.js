@@ -17,7 +17,7 @@ const {
   authorize,
   isSubscriptionActive,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   validate,
   body,
@@ -33,7 +33,7 @@ const auth = [
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS, SCOPES.POS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.POS_ACCESS]),
 ];
 
 router.get(

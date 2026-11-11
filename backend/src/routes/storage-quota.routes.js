@@ -1,7 +1,7 @@
 const { Router } = require("express");
 
 const { isLoggedIn, isAuthenticated, isSubscriptionActive, authorize } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, query } = require("../utils/validation");
 const controller = require("../controllers/storage_quota.controller");
 
@@ -12,7 +12,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   controller.getUsage
 );
 
@@ -21,7 +21,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   controller.getQuota
 );
 
@@ -30,7 +30,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     body("additionalBytes").optional({ values: "falsy" }).isInt({ min: 0 }),
     body("fileBytes").optional({ values: "falsy" }).isInt({ min: 0 }),
@@ -43,7 +43,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([]),
   controller.measure
 );
@@ -53,7 +53,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([query("limit").optional({ values: "falsy" }).isInt({ min: 1, max: 200 })]),
   controller.listUsage
 );
@@ -63,7 +63,7 @@ router.put(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     body("quotaBytes").isInt({ min: 0 }).withMessage("must be a number of bytes"),
     body("maxFileBytes").optional({ values: "falsy" }).isInt({ min: 0 }),

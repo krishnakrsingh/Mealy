@@ -6,14 +6,14 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, param, query } = require("../utils/validation");
 const controller = require("../controllers/campaign.controller");
 
 const router = Router();
 
 const auth = [isLoggedIn, isAuthenticated, isSubscriptionActive];
-const manageScope = authorize([SCOPES.SETTINGS, SCOPES.CUSTOMERS, SCOPES.MANAGE_CUSTOMERS]);
+const manageScope = authorize([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.CUSTOMERS_UPDATE]);
 
 router.get(
   "/repeat-report",

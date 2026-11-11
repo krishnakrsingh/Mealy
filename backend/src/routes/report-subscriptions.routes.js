@@ -6,14 +6,14 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, param } = require("../utils/validation");
 const controller = require("../controllers/report_subscription.controller");
 
 const router = Router();
 
 const auth = [isLoggedIn, isAuthenticated, isSubscriptionActive];
-const scope = authorize([SCOPES.REPORTS, SCOPES.SETTINGS]);
+const scope = authorize([PERMISSIONS.REPORTS_VIEW, PERMISSIONS.SETTINGS_VIEW]);
 
 router.get("/", ...auth, scope, controller.listSubscriptions);
 

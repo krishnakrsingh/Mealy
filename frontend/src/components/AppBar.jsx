@@ -31,7 +31,8 @@ import { signOut } from "../controllers/auth.controller";
 import { toast } from "react-hot-toast";
 import { Link, useNavigate } from "react-router-dom";
 import { getUserDetailsInLocalStorage } from "../helpers/UserDetails";
-import { PLAN_FEATURES, SCOPES } from "../config/scopes";
+import { PLAN_FEATURES } from "../config/scopes";
+import { PERMISSIONS } from "../config/permissions";
 import { hasPermission } from "../helpers/permissionHelper";
 import AppBarDropdown from "./AppBarDropdown";
 import { useTranslation } from "react-i18next";
@@ -89,15 +90,15 @@ export default function AppBar() {
       description: "",
       icon: <IconLayoutDashboard stroke={iconStroke} />,
       link: "/dashboard/home",
-      scopes: [SCOPES.DASHBOARD],
-      features: [PLAN_FEATURES.DASHBOARD]
+      scopes: [PERMISSIONS.DASHBOARD_VIEW, PERMISSIONS.REPORTS_VIEW],
+      features: [PLAN_FEATURES.DASHBOARD],
     },
     {
       title: t("appbar.pos"),
       description: "",
       icon: <IconDeviceTablet stroke={iconStroke} />,
       link: "/dashboard/pos",
-      scopes: [SCOPES.POS],
+      scopes: [PERMISSIONS.POS_ACCESS],
       features: [PLAN_FEATURES.POS],
     },
     {
@@ -105,15 +106,15 @@ export default function AppBar() {
       description: "",
       icon: <IconChefHat stroke={iconStroke} />,
       link: "/dashboard/kitchen",
-      scopes: [SCOPES.KITCHEN, SCOPES.KITCHEN_DISPLAY],
-      features: [PLAN_FEATURES.KITCHEN]
+      scopes: [PERMISSIONS.KITCHEN_VIEW, PERMISSIONS.KITCHEN_KOT_VIEW, PERMISSIONS.KITCHEN_DISPLAY_MANAGE],
+      features: [PLAN_FEATURES.KITCHEN],
     },
     {
       title: t("appbar.orders"),
       description: "",
       icon: <IconToolsKitchen3 stroke={iconStroke} />,
       link: "/dashboard/orders",
-      scopes: [SCOPES.POS, SCOPES.ORDERS, SCOPES.ORDER_STATUS, SCOPES.ORDER_STATUS_DISPLAY],
+      scopes: [PERMISSIONS.ORDERS_VIEW, PERMISSIONS.POS_ACCESS],
       features: [PLAN_FEATURES.ORDERS],
     },
     {
@@ -121,16 +122,15 @@ export default function AppBar() {
       description: "",
       icon: <IconArmchair2 stroke={iconStroke} />,
       link: "/dashboard/reservation",
-      scopes: [SCOPES.RESERVATIONS, SCOPES.VIEW_RESERVATIONS, SCOPES.MANAGE_RESERVATIONS],
+      scopes: [PERMISSIONS.RESERVATIONS_VIEW],
       features: [PLAN_FEATURES.RESERVATIONS],
     },
     {
-      // title: t("appbar.customers"),
-      title: "abcd",
+      title: t("appbar.customers"),
       description: "",
       icon: <IconFriends stroke={iconStroke} />,
       link: "/dashboard/customers",
-      scopes: [SCOPES.CUSTOMERS, SCOPES.VIEW_CUSTOMERS, SCOPES.MANAGE_CUSTOMERS],
+      scopes: [PERMISSIONS.CUSTOMERS_VIEW],
       features: [PLAN_FEATURES.CUSTOMERS],
     },
     {
@@ -138,7 +138,7 @@ export default function AppBar() {
       description: "",
       icon: <IconFileInvoice stroke={iconStroke} />,
       link: "/dashboard/invoices",
-      scopes: [SCOPES.INVOICES],
+      scopes: [PERMISSIONS.BILLING_VIEW, PERMISSIONS.FINANCE_VIEW],
       features: [PLAN_FEATURES.INVOICES],
     },
     {
@@ -146,7 +146,7 @@ export default function AppBar() {
       description: "",
       icon: <IconUsersGroup stroke={iconStroke} />,
       link: "/dashboard/users",
-      scopes: [SCOPES.SETTINGS],
+      scopes: [PERMISSIONS.STAFF_VIEW],
       features: [PLAN_FEATURES.SETTINGS],
     },
     {
@@ -154,7 +154,7 @@ export default function AppBar() {
       description: "",
       icon: <IconChartArea stroke={iconStroke} />,
       link: "/dashboard/reports",
-      scopes: [SCOPES.REPORTS],
+      scopes: [PERMISSIONS.REPORTS_VIEW],
       features: [PLAN_FEATURES.REPORTS],
     },
     {
@@ -162,7 +162,7 @@ export default function AppBar() {
       description: "",
       icon: <IconInfoSquareRounded stroke={iconStroke} />,
       link: "/dashboard/settings",
-      scopes: [SCOPES.SETTINGS],
+      scopes: [PERMISSIONS.SETTINGS_STORE, PERMISSIONS.SETTINGS_VIEW],
       features: [PLAN_FEATURES.SETTINGS],
     },
     {
@@ -170,7 +170,7 @@ export default function AppBar() {
       description: "",
       icon: <IconPrinter stroke={iconStroke} />,
       link: "/dashboard/settings/print-settings",
-      scopes: [SCOPES.SETTINGS],
+      scopes: [PERMISSIONS.SETTINGS_PRINTING, PERMISSIONS.SETTINGS_VIEW],
       features: [PLAN_FEATURES.SETTINGS],
     },
     {
@@ -178,7 +178,7 @@ export default function AppBar() {
       description: "",
       icon: <IconArmchair2 stroke={iconStroke} />,
       link: "/dashboard/settings/tables",
-      scopes: [SCOPES.SETTINGS],
+      scopes: [PERMISSIONS.POS_TABLE_MANAGE, PERMISSIONS.SETTINGS_VIEW],
       features: [PLAN_FEATURES.SETTINGS],
     },
     {
@@ -186,7 +186,7 @@ export default function AppBar() {
       description: "",
       icon: <IconBook stroke={iconStroke} />,
       link: "/dashboard/settings/menu-items",
-      scopes: [SCOPES.SETTINGS],
+      scopes: [PERMISSIONS.SETTINGS_GENERAL, PERMISSIONS.SETTINGS_VIEW],
       features: [PLAN_FEATURES.SETTINGS],
     },
     {
@@ -194,7 +194,8 @@ export default function AppBar() {
       description: "",
       icon: <IconReceiptTax stroke={iconStroke} />,
       link: "/dashboard/settings/tax-setup",
-      scopes: [PLAN_FEATURES.SETTINGS]
+      scopes: [PERMISSIONS.SETTINGS_TAXES, PERMISSIONS.SETTINGS_VIEW],
+      features: [PLAN_FEATURES.SETTINGS],
     },
     {
       title: t("appbar.devices"),
@@ -280,10 +281,6 @@ export default function AppBar() {
               })
               .filter((navItem)=>{
                 const requiredScopes = navItem.scopes;
-                if(String(userRole || "").toLowerCase() === "admin") {
-                  return true;
-                }
-
                 if(!requiredScopes || requiredScopes.length == 0) {
                   return true;
                 }

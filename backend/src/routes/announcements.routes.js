@@ -7,7 +7,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, param, query } = require("../utils/validation");
 const controller = require("../controllers/announcement.controller");
 
@@ -88,7 +88,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS, SCOPES.REPORTS, SCOPES.DASHBOARD]),
+  authorize([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW, PERMISSIONS.DASHBOARD_VIEW]),
   controller.listForTenant
 );
 
@@ -97,7 +97,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS, SCOPES.REPORTS, SCOPES.DASHBOARD]),
+  authorize([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW, PERMISSIONS.DASHBOARD_VIEW]),
   validate([param("id").isInt({ min: 1 }).withMessage("must be an announcement id")]),
   controller.dismiss
 );

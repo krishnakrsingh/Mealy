@@ -6,21 +6,21 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, param, query, requiredString, optionalString } = require("../utils/validation");
 const controller = require("../controllers/outlet.controller");
 
 const router = Router();
 
 /** Reads are open to any staff member that can work the till. */
-const READ_SCOPES = [SCOPES.SETTINGS, SCOPES.POS, SCOPES.ORDERS];
+const READ_PERMISSIONS = [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.POS_ACCESS, PERMISSIONS.ORDERS_VIEW];
 
 router.get(
   "/",
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([query("includeInactive").optional({ values: "falsy" }).isBoolean()]),
   controller.listOutlets
 );
@@ -30,7 +30,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   controller.getDefaultOutlet
 );
 
@@ -39,7 +39,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([param("id").isInt({ min: 1 }).withMessage("must be a positive integer")]),
   controller.getOutlet
 );
@@ -49,7 +49,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     requiredString("name", { min: 2, max: 150 }),
     optionalString("code", { max: 20 }),
@@ -80,7 +80,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     optionalString("name", { max: 150 }),
     optionalString("code", { max: 20 }),
@@ -95,7 +95,7 @@ router.put(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     param("id").isInt({ min: 1 }).withMessage("must be a positive integer"),
     body("name").optional({ values: "falsy" }).isString().trim().isLength({ min: 2, max: 150 }),
@@ -127,7 +127,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([param("id").isInt({ min: 1 }).withMessage("must be a positive integer")]),
   controller.setDefaultOutlet
 );
@@ -137,7 +137,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     param("id").isInt({ min: 1 }).withMessage("must be a positive integer"),
     body("isActive").isBoolean().withMessage("must be a boolean"),
@@ -150,7 +150,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([param("id").isInt({ min: 1 }).withMessage("must be a positive integer")]),
   controller.deleteOutlet
 );
@@ -172,7 +172,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     body("payloadType").optional({ values: "falsy" }).isIn(["recipe", "price"]),
     body("outletIds").isArray({ min: 1, max: 500 }),
@@ -203,7 +203,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([query("payload_type").optional({ values: "falsy" }).isIn(["recipe", "price"])]),
   async (req, res, next) => {
     try {
@@ -225,7 +225,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   async (req, res, next) => {
     try {
       const franchise = require("../services/franchise.service");
@@ -247,7 +247,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     body("outletId").isInt({ min: 1 }),
     body("royaltyRate").optional({ values: "falsy" }).isFloat({ min: 0, max: 100 }),
@@ -270,7 +270,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     body("outletId").isInt({ min: 1 }),
     body("periodStart").isISO8601(),

@@ -6,7 +6,7 @@ const {
   authorize,
   isSubscriptionActive,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   getOrders,
   getOrdersInit,
@@ -27,10 +27,10 @@ router.get(
   isAuthenticated,
   isSubscriptionActive,
   authorize([
-    SCOPES.POS,
-    SCOPES.ORDERS,
-    SCOPES.ORDER_STATUS,
-    SCOPES.ORDER_STATUS_DISPLAY,
+    PERMISSIONS.POS_ACCESS,
+    PERMISSIONS.ORDERS_VIEW,
+    PERMISSIONS.ORDERS_VIEW,
+    PERMISSIONS.ORDERS_VIEW,
   ]),
   getOrders
 );
@@ -40,10 +40,10 @@ router.get(
   isAuthenticated,
   isSubscriptionActive,
   authorize([
-    SCOPES.POS,
-    SCOPES.ORDERS,
-    SCOPES.ORDER_STATUS,
-    SCOPES.ORDER_STATUS_DISPLAY,
+    PERMISSIONS.POS_ACCESS,
+    PERMISSIONS.ORDERS_VIEW,
+    PERMISSIONS.ORDERS_VIEW,
+    PERMISSIONS.ORDERS_VIEW,
   ]),
   getOrdersInit
 );
@@ -54,10 +54,10 @@ router.post(
   isAuthenticated,
   isSubscriptionActive,
   authorize([
-    SCOPES.POS,
-    SCOPES.ORDERS,
-    SCOPES.ORDER_STATUS,
-    SCOPES.ORDER_STATUS_DISPLAY,
+    PERMISSIONS.POS_ACCESS,
+    PERMISSIONS.ORDERS_VIEW,
+    PERMISSIONS.ORDERS_VIEW,
+    PERMISSIONS.ORDERS_VIEW,
   ]),
   // Permissive: param id follows the void-route precedent; status is
   // type-checked only when present so the controller's 400 is preserved.
@@ -73,10 +73,10 @@ router.post(
   isAuthenticated,
   isSubscriptionActive,
   authorize([
-    SCOPES.POS,
-    SCOPES.ORDERS,
-    SCOPES.ORDER_STATUS,
-    SCOPES.ORDER_STATUS_DISPLAY,
+    PERMISSIONS.POS_ACCESS,
+    PERMISSIONS.ORDERS_VIEW,
+    PERMISSIONS.ORDERS_VIEW,
+    PERMISSIONS.ORDERS_VIEW,
   ]),
   cancelKitchenOrder
 );
@@ -86,10 +86,10 @@ router.post(
   isAuthenticated,
   isSubscriptionActive,
   authorize([
-    SCOPES.POS,
-    SCOPES.ORDERS,
-    SCOPES.ORDER_STATUS,
-    SCOPES.ORDER_STATUS_DISPLAY,
+    PERMISSIONS.POS_ACCESS,
+    PERMISSIONS.ORDERS_VIEW,
+    PERMISSIONS.ORDERS_VIEW,
+    PERMISSIONS.ORDERS_VIEW,
   ]),
   // Permissive: orderIds type-checked only when present; the controller's
   // empty/missing 400 `invalid_request` is preserved.
@@ -105,10 +105,10 @@ router.post(
   isAuthenticated,
   isSubscriptionActive,
   authorize([
-    SCOPES.POS,
-    SCOPES.ORDERS,
-    SCOPES.ORDER_STATUS,
-    SCOPES.ORDER_STATUS_DISPLAY,
+    PERMISSIONS.POS_ACCESS,
+    PERMISSIONS.ORDERS_VIEW,
+    PERMISSIONS.ORDERS_VIEW,
+    PERMISSIONS.ORDERS_VIEW,
   ]),
   getOrdersPaymentSummary
 );
@@ -118,10 +118,10 @@ router.post(
   isAuthenticated,
   isSubscriptionActive,
   authorize([
-    SCOPES.POS,
-    SCOPES.ORDERS,
-    SCOPES.ORDER_STATUS,
-    SCOPES.ORDER_STATUS_DISPLAY,
+    PERMISSIONS.POS_ACCESS,
+    PERMISSIONS.ORDERS_VIEW,
+    PERMISSIONS.ORDERS_VIEW,
+    PERMISSIONS.ORDERS_VIEW,
   ]),
   payAndCompleteKitchenOrder
 );
@@ -132,10 +132,10 @@ router.post(
   isAuthenticated,
   isSubscriptionActive,
   authorize([
-    SCOPES.POS,
-    SCOPES.ORDERS,
-    SCOPES.ORDER_STATUS,
-    SCOPES.ORDER_STATUS_DISPLAY,
+    PERMISSIONS.POS_ACCESS,
+    PERMISSIONS.ORDERS_VIEW,
+    PERMISSIONS.ORDERS_VIEW,
+    PERMISSIONS.ORDERS_VIEW,
   ]),
   getInvoiceIdFromOrderId
 );

@@ -9,7 +9,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   validate,
   body,
@@ -22,8 +22,8 @@ const controller = require("../controllers/serial.controller");
 
 const router = Router();
 
-const READ_SCOPES = [SCOPES.INVENTORY, SCOPES.VIEW_INVENTORY, SCOPES.MANAGE_INVENTORY];
-const WRITE_SCOPES = [SCOPES.INVENTORY, SCOPES.MANAGE_INVENTORY, SCOPES.ORDERS];
+const READ_PERMISSIONS = [PERMISSIONS.INVENTORY_VIEW, PERMISSIONS.INVENTORY_VIEW, PERMISSIONS.INVENTORY_ITEMS_MANAGE];
+const WRITE_PERMISSIONS = [PERMISSIONS.INVENTORY_VIEW, PERMISSIONS.INVENTORY_ITEMS_MANAGE, PERMISSIONS.ORDERS_VIEW];
 
 const idParam = param("id").isInt({ min: 1 }).withMessage("must be a positive integer");
 const serialLine = () =>
@@ -36,7 +36,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([
     query("inventory_item_id").optional({ values: "falsy" }).isInt({ min: 1 }),
     query("status").optional({ values: "falsy" }).isIn(["available", "reserved", "sold", "returned", "defective", "scrapped", "lost", "all"]),
@@ -53,7 +53,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([idParam]),
   controller.getSerialHistory
 );
@@ -63,7 +63,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     itemId(),
     body("serials").optional({ values: "falsy" }).isArray({ max: 5000 }),
@@ -80,7 +80,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([itemId(), serialLine(), body("order_id").optional({ values: "falsy" }).isInt({ min: 1 })]),
   controller.reserve
 );
@@ -90,7 +90,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     itemId(),
     serialLine(),
@@ -105,7 +105,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     itemId(),
     serialLine(),
@@ -121,7 +121,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     itemId(),
     requiredString("serial", { max: 96 }),

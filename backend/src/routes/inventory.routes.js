@@ -5,7 +5,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 
 const {
   addInventoryItem,
@@ -24,7 +24,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.INVENTORY]),
+  authorize([PERMISSIONS.INVENTORY_VIEW]),
   addInventoryItem
 );
 
@@ -33,7 +33,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.INVENTORY]),
+  authorize([PERMISSIONS.INVENTORY_VIEW]),
   getInventoryItems
 );
 
@@ -42,7 +42,7 @@ router.put(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.INVENTORY]),
+  authorize([PERMISSIONS.INVENTORY_VIEW]),
   updateInventoryItem
 );
 
@@ -51,7 +51,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.INVENTORY]),
+  authorize([PERMISSIONS.INVENTORY_VIEW]),
   addInventoryItemStockMovement
 );
 
@@ -60,7 +60,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.INVENTORY]),
+  authorize([PERMISSIONS.INVENTORY_VIEW]),
   deleteInventoryItem
 );
 
@@ -69,7 +69,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.INVENTORY]),
+  authorize([PERMISSIONS.INVENTORY_VIEW]),
   getInventoryLogs
 );
 
@@ -78,7 +78,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.INVENTORY]),
+  authorize([PERMISSIONS.INVENTORY_VIEW]),
   getInventoryDashboardData
 );
 

@@ -6,7 +6,7 @@ const {
   authorize,
   isSubscriptionActive,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, query, body } = require("../utils/validation");
 const controller = require("../controllers/closing_cycle.controller");
 
@@ -31,8 +31,8 @@ const dryRunBody = [
   body("dry_run").optional().isBoolean(),
 ];
 
-const auth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.POS, SCOPES.SETTINGS, SCOPES.REPORTS])];
-const admin = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.SETTINGS])];
+const auth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.POS_ACCESS, PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW])];
+const admin = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.SETTINGS_VIEW])];
 
 router.get(
   "/config",

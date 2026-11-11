@@ -11,7 +11,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   validate,
   body,
@@ -26,8 +26,8 @@ const controller = require("../controllers/floor.controller");
 const router = Router();
 
 const staff = [isLoggedIn, isAuthenticated, isSubscriptionActive];
-const manage = authorize([SCOPES.SETTINGS, SCOPES.ORDERS, SCOPES.POS]);
-const view = authorize([SCOPES.SETTINGS, SCOPES.ORDERS, SCOPES.POS, SCOPES.RESERVATIONS]);
+const manage = authorize([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.ORDERS_VIEW, PERMISSIONS.POS_ACCESS]);
+const view = authorize([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.ORDERS_VIEW, PERMISSIONS.POS_ACCESS, PERMISSIONS.RESERVATIONS_VIEW]);
 
 router.get("/", ...staff, view, controller.listFloors);
 

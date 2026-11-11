@@ -10,7 +10,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, query, param, idParam, requiredString } = require("../utils/validation");
 const controller = require("../controllers/bar_tab.controller");
 
@@ -20,7 +20,7 @@ const guard = [
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS, SCOPES.ORDERS, SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.POS_ACCESS, PERMISSIONS.ORDERS_VIEW, PERMISSIONS.SETTINGS_VIEW]),
 ];
 
 router.get(

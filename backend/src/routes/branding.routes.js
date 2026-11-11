@@ -10,14 +10,14 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, query } = require("../utils/validation");
 const controller = require("../controllers/branding.controller");
 
 const router = Router();
 
 const staff = [isLoggedIn, isAuthenticated, isSubscriptionActive];
-const scopes = authorize([SCOPES.SETTINGS]);
+const scopes = authorize([PERMISSIONS.SETTINGS_VIEW]);
 
 router.get("/packs", ...staff, scopes, controller.listPacks);
 

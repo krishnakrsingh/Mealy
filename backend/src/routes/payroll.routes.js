@@ -6,7 +6,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   validate,
   body,
@@ -22,10 +22,10 @@ const controller = require("../controllers/payroll.controller");
 const router = Router();
 
 /** Reading payroll calculations, draft runs, and profiles */
-const PAYROLL_READ_SCOPES = [SCOPES.SETTINGS, SCOPES.REPORTS];
+const PAYROLL_READ_PERMISSIONS = [PERMISSIONS.STAFF_PAYROLL_VIEW, PERMISSIONS.STAFF_PAYROLL_MANAGE];
 
 /** Executive approval and payout execution */
-const PAYROLL_ADMIN_SCOPES = [SCOPES.SETTINGS];
+const PAYROLL_ADMIN_PERMISSIONS = [PERMISSIONS.STAFF_PAYROLL_MANAGE];
 
 /* -------------------------------------------------------------------------- */
 /* Pay profiles                                                                */
@@ -36,7 +36,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(PAYROLL_READ_SCOPES),
+  authorize(PAYROLL_READ_PERMISSIONS),
   validate([
     query("includeInactive").optional({ values: "falsy" }).isBoolean(),
     query("employee_id").optional({ values: "falsy" }).isInt({ min: 1 }),
@@ -52,7 +52,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(PAYROLL_ADMIN_SCOPES),
+  authorize(PAYROLL_ADMIN_PERMISSIONS),
   validate([
     requiredString("name", { max: 150 }),
     body("pay_type").isIn([
@@ -79,7 +79,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(PAYROLL_ADMIN_SCOPES),
+  authorize(PAYROLL_ADMIN_PERMISSIONS),
   validate([
     idParam("id"),
     optionalString("name", { max: 150 }),
@@ -101,7 +101,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(PAYROLL_ADMIN_SCOPES),
+  authorize(PAYROLL_ADMIN_PERMISSIONS),
   validate([idParam("id")]),
   controller.deletePayProfile
 );
@@ -115,7 +115,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(PAYROLL_READ_SCOPES),
+  authorize(PAYROLL_READ_PERMISSIONS),
   validate([
     query("from").isISO8601(),
     query("to").isISO8601(),
@@ -130,7 +130,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(PAYROLL_READ_SCOPES),
+  authorize(PAYROLL_READ_PERMISSIONS),
   validate([
     query("from").isISO8601(),
     query("to").isISO8601(),
@@ -149,7 +149,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(PAYROLL_READ_SCOPES),
+  authorize(PAYROLL_READ_PERMISSIONS),
   validate([
     query("business_date").optional({ values: "falsy" }).isISO8601(),
     query("status").optional({ values: "falsy" }).isIn(["draft", "approved", "paid"]),
@@ -166,7 +166,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(PAYROLL_READ_SCOPES),
+  authorize(PAYROLL_READ_PERMISSIONS),
   validate([
     body("business_date").isISO8601(),
     body("shift_id").optional({ values: "falsy" }).isInt({ min: 1 }),
@@ -183,7 +183,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(PAYROLL_READ_SCOPES),
+  authorize(PAYROLL_READ_PERMISSIONS),
   validate([idParam("id")]),
   controller.getTip
 );
@@ -193,7 +193,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(PAYROLL_ADMIN_SCOPES),
+  authorize(PAYROLL_ADMIN_PERMISSIONS),
   validate([idParam("id")]),
   controller.approveTip
 );
@@ -203,7 +203,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(PAYROLL_ADMIN_SCOPES),
+  authorize(PAYROLL_ADMIN_PERMISSIONS),
   validate([idParam("id")]),
   controller.payTip
 );
@@ -217,7 +217,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(PAYROLL_READ_SCOPES),
+  authorize(PAYROLL_READ_PERMISSIONS),
   validate([
     query("status").optional({ values: "falsy" }).isIn(["draft", "processing", "completed", "cancelled"]),
     query("page").optional({ values: "falsy" }).isInt({ min: 1 }),
@@ -231,7 +231,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(PAYROLL_READ_SCOPES),
+  authorize(PAYROLL_READ_PERMISSIONS),
   validate([
     body("period_start").isISO8601(),
     body("period_end").isISO8601(),
@@ -246,7 +246,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(PAYROLL_READ_SCOPES),
+  authorize(PAYROLL_READ_PERMISSIONS),
   validate([idParam("id")]),
   controller.getRun
 );
@@ -256,7 +256,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(PAYROLL_READ_SCOPES),
+  authorize(PAYROLL_READ_PERMISSIONS),
   validate([idParam("id")]),
   controller.processRun
 );
@@ -266,7 +266,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(PAYROLL_ADMIN_SCOPES),
+  authorize(PAYROLL_ADMIN_PERMISSIONS),
   validate([idParam("id")]),
   controller.approveRun
 );
@@ -276,7 +276,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(PAYROLL_ADMIN_SCOPES),
+  authorize(PAYROLL_ADMIN_PERMISSIONS),
   validate([idParam("id")]),
   controller.payRun
 );
@@ -286,7 +286,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(PAYROLL_ADMIN_SCOPES),
+  authorize(PAYROLL_ADMIN_PERMISSIONS),
   validate([idParam("id")]),
   controller.cancelRun
 );
@@ -300,7 +300,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(PAYROLL_READ_SCOPES),
+  authorize(PAYROLL_READ_PERMISSIONS),
   validate([idParam("id")]),
   controller.getSlip
 );
@@ -310,7 +310,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(PAYROLL_ADMIN_SCOPES),
+  authorize(PAYROLL_ADMIN_PERMISSIONS),
   validate([
     idParam("id"),
     body("kind").isIn(["bonus", "deduction"]),

@@ -6,14 +6,14 @@ const {
   authorize,
   isSubscriptionActive,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, query } = require("../utils/validation");
 const controller = require("../controllers/dayclose.controller");
 
 const router = Router();
 
-const readAuth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.POS, SCOPES.SETTINGS])];
-const executeAuth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.SETTINGS])];
+const readAuth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.BILLING_DAY_CLOSE_EXECUTE])];
+const executeAuth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.SETTINGS_VIEW])];
 
 router.get(
   "/business-date",

@@ -17,6 +17,12 @@
  */
 
 const { AppError } = require("../utils/errors");
+const {
+  PERMISSIONS,
+  PERMISSION_CATALOGUE,
+  PERMISSION_CODE_SET,
+  PERMISSION_MODULES,
+} = require("../config/permissions.config");
 
 let poolModule = null;
 function db() {
@@ -26,150 +32,6 @@ function db() {
 
 /** Cache lifetime for a resolved permission set. */
 const DEFAULT_PERMISSION_CACHE_TTL_MS = 30 * 1000;
-
-/**
- * The permission catalogue, grouped by module.
- * ~70 granular codes covering the whole platform surface.
- * @type {{code: string, module: string, description: string}[]}
- */
-const PERMISSION_CATALOGUE = [
-  // -- POS ----------------------------------------------------------------
-  { code: "pos.access", module: "pos", description: "Open the point of sale screen" },
-  { code: "pos.order.create", module: "pos", description: "Create a new order from the POS" },
-  { code: "pos.order.cancel", module: "pos", description: "Cancel an order from the POS" },
-  { code: "pos.discount.apply", module: "pos", description: "Apply a discount at the till" },
-  { code: "pos.discount.override", module: "pos", description: "Override a discount limit" },
-  { code: "pos.complimentary", module: "pos", description: "Mark an item as complimentary" },
-  { code: "pos.table.manage", module: "pos", description: "Assign and move tables" },
-  { code: "pos.held_orders.manage", module: "pos", description: "Hold, recall and park orders" },
-  { code: "pos.shift.close", module: "pos", description: "Close the current shift" },
-  { code: "pos.cash_session.manage", module: "pos", description: "Open and close the cash drawer session" },
-
-  // -- Orders -------------------------------------------------------------
-  { code: "orders.view", module: "orders", description: "View orders" },
-  { code: "orders.view_all", module: "orders", description: "View orders of every outlet and staff member" },
-  { code: "orders.create", module: "orders", description: "Create orders" },
-  { code: "orders.update", module: "orders", description: "Update order lines and notes" },
-  { code: "orders.cancel", module: "orders", description: "Cancel orders" },
-  { code: "orders.void", module: "orders", description: "Void an order or an order line" },
-  { code: "orders.refund", module: "orders", description: "Refund a paid order" },
-  { code: "orders.reprint", module: "orders", description: "Reprint a receipt" },
-  { code: "orders.hold", module: "orders", description: "Hold and recall orders" },
-  { code: "orders.transfer", module: "orders", description: "Transfer an order between tables or outlets" },
-  { code: "orders.split_bill", module: "orders", description: "Split a bill" },
-  { code: "orders.tips.manage", module: "orders", description: "Add and adjust tips" },
-
-  // -- Kitchen ------------------------------------------------------------
-  { code: "kitchen.view", module: "kitchen", description: "View the kitchen display" },
-  { code: "kitchen.kot.view", module: "kitchen", description: "View kitchen tickets" },
-  { code: "kitchen.kot.create", module: "kitchen", description: "Send a ticket to the kitchen" },
-  { code: "kitchen.kot.update", module: "kitchen", description: "Update the status of a kitchen ticket" },
-  { code: "kitchen.kot.recall", module: "kitchen", description: "Recall a completed kitchen ticket" },
-  { code: "kitchen.stations.manage", module: "kitchen", description: "Manage kitchen stations and routing" },
-  { code: "kitchen.display.manage", module: "kitchen", description: "Manage the kitchen display settings" },
-  { code: "kitchen.print.manage", module: "kitchen", description: "Manage kitchen printers" },
-
-  // -- Inventory ----------------------------------------------------------
-  { code: "inventory.view", module: "inventory", description: "View inventory and stock" },
-  { code: "inventory.items.manage", module: "inventory", description: "Create and edit inventory items" },
-  { code: "inventory.stock.adjust", module: "inventory", description: "Adjust stock levels" },
-  { code: "inventory.purchase.manage", module: "inventory", description: "Manage purchase orders" },
-  { code: "inventory.receipts.manage", module: "inventory", description: "Record purchase receipts" },
-  { code: "inventory.transfers.manage", module: "inventory", description: "Manage stock transfers" },
-  { code: "inventory.suppliers.manage", module: "inventory", description: "Manage suppliers" },
-  { code: "inventory.wastage.record", module: "inventory", description: "Record wastage" },
-  { code: "inventory.recipes.manage", module: "inventory", description: "Manage item recipes and yields" },
-
-  // -- Reports ------------------------------------------------------------
-  { code: "reports.view", module: "reports", description: "Open the reports section" },
-  { code: "reports.sales", module: "reports", description: "View sales reports" },
-  { code: "reports.kitchen", module: "reports", description: "View kitchen performance reports" },
-  { code: "reports.inventory", module: "reports", description: "View inventory and food-cost reports" },
-  { code: "reports.staff", module: "reports", description: "View staff performance reports" },
-  { code: "reports.finance", module: "reports", description: "View finance reports" },
-  { code: "reports.export", module: "reports", description: "Export reports" },
-  { code: "reports.schedule", module: "reports", description: "Manage scheduled report digests" },
-
-  // -- Settings -----------------------------------------------------------
-  { code: "settings.view", module: "settings", description: "Open the settings section" },
-  { code: "settings.general", module: "settings", description: "Edit general settings" },
-  { code: "settings.store", module: "settings", description: "Edit store details" },
-  { code: "settings.outlets", module: "settings", description: "Manage outlets and branches" },
-  { code: "settings.taxes", module: "settings", description: "Manage taxes" },
-  { code: "settings.payment_types", module: "settings", description: "Manage payment types" },
-  { code: "settings.printing", module: "settings", description: "Manage printing settings" },
-  { code: "settings.feature_flags", module: "settings", description: "Toggle platform feature flags" },
-  { code: "settings.roles", module: "settings", description: "Manage roles and permissions" },
-  { code: "settings.audit", module: "settings", description: "Read the audit trail" },
-
-  // -- Staff --------------------------------------------------------------
-  { code: "staff.view", module: "staff", description: "View the staff list" },
-  { code: "staff.create", module: "staff", description: "Add staff members" },
-  { code: "staff.update", module: "staff", description: "Edit staff members" },
-  { code: "staff.delete", module: "staff", description: "Remove staff members" },
-  { code: "staff.invite", module: "staff", description: "Invite staff members" },
-  { code: "staff.roles.manage", module: "staff", description: "Assign roles to staff members" },
-  { code: "staff.permissions.manage", module: "staff", description: "Grant and revoke permissions" },
-  { code: "staff.attendance.view", module: "staff", description: "View attendance records" },
-  { code: "staff.shifts.manage", module: "staff", description: "Manage shifts and rosters" },
-  { code: "staff.payroll.view", module: "staff", description: "View payroll" },
-
-  // -- Finance ------------------------------------------------------------
-  { code: "finance.view", module: "finance", description: "Open the finance section" },
-  { code: "finance.payments.view", module: "finance", description: "View payments" },
-  { code: "finance.refunds.approve", module: "finance", description: "Approve refunds" },
-  { code: "finance.cash_session.view", module: "finance", description: "View cash sessions" },
-  { code: "finance.cash_session.close", module: "finance", description: "Close cash sessions" },
-  { code: "finance.expenses.manage", module: "finance", description: "Manage expenses" },
-  { code: "finance.reports.view", module: "finance", description: "View finance reports" },
-
-  // -- Customers ----------------------------------------------------------
-  { code: "customers.view", module: "customers", description: "View customers" },
-  { code: "customers.create", module: "customers", description: "Add customers" },
-  { code: "customers.update", module: "customers", description: "Edit customers" },
-  { code: "customers.delete", module: "customers", description: "Remove customers" },
-  { code: "customers.loyalty.manage", module: "customers", description: "Manage loyalty points and tiers" },
-
-  // -- Accounting ---------------------------------------------------------
-  { code: "accounting.view", module: "accounting", description: "View chart of accounts and general ledger" },
-  { code: "accounting.manage", module: "accounting", description: "Manage chart of accounts and fiscal closing" },
-  { code: "accounting.journals.manage", module: "accounting", description: "Create and post journal entries" },
-  { code: "accounting.reports.view", module: "accounting", description: "View balance sheet and profit & loss reports" },
-  { code: "accounting.audit.view", module: "accounting", description: "View accounting audit trail" },
-
-  // -- Billing ------------------------------------------------------------
-  { code: "billing.view", module: "billing", description: "View billing and payment configurations" },
-  { code: "billing.discounts.manage", module: "billing", description: "Create and manage store discount programs" },
-  { code: "billing.refunds.manage", module: "billing", description: "Issue and approve customer refunds" },
-  { code: "billing.day_close.execute", module: "billing", description: "Execute store business day close" },
-  { code: "billing.invoices.manage", module: "billing", description: "Manage invoices, tax receipts, and split bills" },
-
-  // -- Gateways -----------------------------------------------------------
-  { code: "gateways.view", module: "gateways", description: "View configured payment gateways" },
-  { code: "gateways.manage", module: "gateways", description: "Configure and rotate payment gateway credentials" },
-  { code: "gateways.credentials.rotate", module: "gateways", description: "Rotate payment gateway keys and webhook secrets" },
-  { code: "gateways.test", module: "gateways", description: "Test gateway connectivity and transactions" },
-  { code: "gateways.logs.view", module: "gateways", description: "View payment gateway webhook and transaction logs" },
-];
-
-/** Every module present in the catalogue. */
-const PERMISSION_MODULES = [
-  "pos",
-  "orders",
-  "kitchen",
-  "inventory",
-  "reports",
-  "settings",
-  "staff",
-  "finance",
-  "customers",
-  "accounting",
-  "billing",
-  "gateways",
-];
-
-/** Fast lookup of the catalogue by code. */
-const PERMISSION_CODE_SET = new Set(PERMISSION_CATALOGUE.map((p) => p.code));
 
 /* -------------------------------------------------------------------------- */
 /* Pure helpers                                                                */
@@ -256,13 +118,17 @@ function mapRequirementToPlanFeature(reqItem) {
       return "CUSTOMERS";
     case "finance":
     case "accounting":
-      return "INVOICES";
     case "billing":
-      return "POS";
+      return "INVOICES";
     case "reservations":
     case "view_reservations":
     case "manage_reservations":
       return "RESERVATIONS";
+    case "feedback":
+      return "FEEDBACK";
+    case "dashboard":
+    case "notifications":
+      return "DASHBOARD";
     default:
       return upper;
   }
@@ -272,76 +138,40 @@ function mapRequirementToPlanFeature(reqItem) {
  * Determine whether a staff user's effective permissions satisfy the authorization requirements.
  *
  * Evaluates strictly against database-resolved permissions:
- * 1. Admin superuser / wildcard ('*') -> full grant
+ * 1. Root wildcard ('*') -> full grant
  * 2. Exact permission code ('pos.order.create') or module wildcard ('pos.*')
- * 3. Domain scope mapping for module-level route guards (e.g. SCOPES.POS -> checks for any pos.* permission)
  *
- * @param {string[]} userPermissions
- * @param {string|string[]} requirements
+ * Explicit AND / OR semantics:
+ * - By default (mode === "ANY" or omitted), at least one requirement must be satisfied.
+ * - When mode === "ALL", every requirement in the array must be satisfied.
+ *
+ * NO DOMAIN PREFIX FALLBACKS. NO STARTWITH SHIMS. ZERO COARSE TRANSLATION.
+ *
+ * @param {string[]} userPermissions - Effective permissions loaded from DB
+ * @param {string|string[]} requirements - Canonical permission code(s) required
+ * @param {{ mode?: "ANY" | "ALL" }} [options] - Evaluation mode (default "ANY")
  * @returns {boolean}
  */
-function isAllowedByPermissions(userPermissions, requirements) {
+function isAllowedByPermissions(userPermissions, requirements, options = {}) {
   if (!Array.isArray(userPermissions) || userPermissions.length === 0) return false;
   if (userPermissions.includes("*")) return true;
 
   const reqs = Array.isArray(requirements) ? requirements : [requirements];
   if (reqs.length === 0) return false;
 
+  const mode = String(options?.mode || "ANY").toUpperCase();
+
+  if (mode === "ALL") {
+    return reqs.every((req) => {
+      if (!req) return false;
+      return hasPermission(userPermissions, String(req).trim());
+    });
+  }
+
+  // Default: ANY mode (at least one required permission must be held)
   return reqs.some((req) => {
     if (!req) return false;
-    const reqStr = String(req).trim();
-
-    // 1. Direct permission code or wildcard
-    if (hasPermission(userPermissions, reqStr)) return true;
-
-    // 2. Domain scope mapping for legacy / coarse route requirements
-    const upper = reqStr.toUpperCase();
-    switch (upper) {
-      case "POS":
-        return userPermissions.some((p) => p.startsWith("pos."));
-      case "ORDERS":
-      case "ORDER_STATUS":
-      case "ORDER_STATUS_DISPLAY":
-        return userPermissions.some((p) => p.startsWith("orders."));
-      case "KITCHEN":
-      case "KITCHEN_DISPLAY":
-        return userPermissions.some((p) => p.startsWith("kitchen."));
-      case "INVENTORY":
-      case "VIEW_INVENTORY":
-      case "MANAGE_INVENTORY":
-        return userPermissions.some((p) => p.startsWith("inventory."));
-      case "REPORTS":
-        return userPermissions.some((p) => p.startsWith("reports."));
-      case "SETTINGS":
-        return userPermissions.some(
-          (p) => p.startsWith("settings.") || p.startsWith("gateways.") || p.startsWith("billing.") || p.startsWith("staff.")
-        );
-      case "STAFF":
-        return userPermissions.some((p) => p.startsWith("staff."));
-      case "CUSTOMERS":
-      case "VIEW_CUSTOMERS":
-      case "MANAGE_CUSTOMERS":
-      case "MEMBERSHIP":
-        return userPermissions.some((p) => p.startsWith("customers."));
-      case "INVOICES":
-        return userPermissions.some(
-          (p) => p.startsWith("finance.") || p.startsWith("accounting.") || p.startsWith("billing.")
-        );
-      case "RESERVATIONS":
-      case "VIEW_RESERVATIONS":
-      case "MANAGE_RESERVATIONS":
-        return userPermissions.some(
-          (p) => p === "pos.table.manage" || p.startsWith("orders.") || p.startsWith("customers.")
-        );
-      case "DASHBOARD":
-        return userPermissions.some(
-          (p) => p.startsWith("reports.") || p.startsWith("orders.") || p.startsWith("settings.")
-        );
-      default: {
-        const modulePrefix = reqStr.toLowerCase() + ".";
-        return userPermissions.some((p) => p.startsWith(modulePrefix));
-      }
-    }
+    return hasPermission(userPermissions, String(req).trim());
   });
 }
 
@@ -463,11 +293,6 @@ async function loadRolePermissions(username, tenantId) {
   if (rows[0] && rows[0].code !== undefined) {
     return rows.map((r) => r.code).filter(Boolean);
   }
-  // Mock test stub compatibility (tests that only intercept users without user_roles)
-  if (rows[0] && rows[0].scope) {
-    const scopes = String(rows[0].scope).split(",").map((s) => s.trim().toLowerCase());
-    return scopes.map((s) => `${s}.*`);
-  }
   return [];
 }
 
@@ -492,11 +317,6 @@ async function loadUserPermissions(username, tenantId) {
   if (!rows || !rows.length) return [];
   if (rows[0] && rows[0].code !== undefined) {
     return rows.map((r) => r.code).filter(Boolean);
-  }
-  // Mock test stub compatibility (tests that only intercept users without user_roles)
-  if (rows[0] && rows[0].scope) {
-    const scopes = String(rows[0].scope).split(",").map((s) => s.trim().toLowerCase());
-    return scopes.map((s) => `${s}.*`);
   }
   return [];
 }
@@ -708,6 +528,7 @@ async function listUserPermissions(tenantId, username) {
 }
 
 module.exports = {
+  PERMISSIONS,
   PERMISSION_CATALOGUE,
   PERMISSION_MODULES,
   PERMISSION_CODE_SET,

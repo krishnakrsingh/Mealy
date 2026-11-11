@@ -11,7 +11,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, query, param, idParam } = require("../utils/validation");
 const controller = require("../controllers/cost_change.controller");
 
@@ -21,7 +21,7 @@ const guard = [
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.INVENTORY, SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.INVENTORY_VIEW, PERMISSIONS.SETTINGS_VIEW]),
 ];
 
 const SOURCES = ["purchase", "recipe", "manual", "wastage", "revaluation", "import", "production"];

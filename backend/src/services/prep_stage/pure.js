@@ -137,10 +137,14 @@ function skipStageRows(rows, actor, now) {
 function canSkipStage(user, stage) {
   if (!user) return false;
   if (stage && Number(stage.skippable) === 0) return false;
-  const scopes = user.scopes || user.permissions || [];
-  if (Array.isArray(scopes) && scopes.includes(SKIP_STAGE_PERMISSION)) return true;
-  const role = String(user.role || "").toLowerCase();
-  return role === "admin" || role === "administrator" || user.is_superadmin === true;
+  if (user.role === "admin") return true;
+  const perms = user.permissions || user.scopes || [];
+  if (Array.isArray(perms)) {
+    if (perms.includes(SKIP_STAGE_PERMISSION) || perms.includes("*") || perms.includes("kitchen.*") || perms.includes("kitchen.kot.update")) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /**

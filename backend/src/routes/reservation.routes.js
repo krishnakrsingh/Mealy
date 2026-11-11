@@ -6,7 +6,7 @@ const {
   authorize,
   isSubscriptionActive,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   addReservation,
   updateReservation,
@@ -24,7 +24,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.RESERVATIONS, SCOPES.MANAGE_RESERVATIONS]),
+  authorize([PERMISSIONS.RESERVATIONS_VIEW, PERMISSIONS.RESERVATIONS_MANAGE]),
   addReservation
 );
 router.post(
@@ -32,7 +32,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.RESERVATIONS, SCOPES.MANAGE_RESERVATIONS]),
+  authorize([PERMISSIONS.RESERVATIONS_VIEW, PERMISSIONS.RESERVATIONS_MANAGE]),
   updateReservation
 );
 router.post(
@@ -40,7 +40,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.RESERVATIONS, SCOPES.MANAGE_RESERVATIONS]),
+  authorize([PERMISSIONS.RESERVATIONS_VIEW, PERMISSIONS.RESERVATIONS_MANAGE]),
   cancelReservation
 );
 router.delete(
@@ -48,7 +48,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.RESERVATIONS, SCOPES.MANAGE_RESERVATIONS]),
+  authorize([PERMISSIONS.RESERVATIONS_VIEW, PERMISSIONS.RESERVATIONS_MANAGE]),
   deleteReservation
 );
 
@@ -58,9 +58,9 @@ router.get(
   isAuthenticated,
   isSubscriptionActive,
   authorize([
-    SCOPES.RESERVATIONS,
-    SCOPES.MANAGE_RESERVATIONS,
-    SCOPES.VIEW_RESERVATIONS,
+    PERMISSIONS.RESERVATIONS_VIEW,
+    PERMISSIONS.RESERVATIONS_MANAGE,
+    PERMISSIONS.RESERVATIONS_VIEW,
   ]),
   searchReservation
 );
@@ -70,9 +70,9 @@ router.get(
   isAuthenticated,
   isSubscriptionActive,
   authorize([
-    SCOPES.RESERVATIONS,
-    SCOPES.MANAGE_RESERVATIONS,
-    SCOPES.VIEW_RESERVATIONS,
+    PERMISSIONS.RESERVATIONS_VIEW,
+    PERMISSIONS.RESERVATIONS_MANAGE,
+    PERMISSIONS.RESERVATIONS_VIEW,
   ]),
   getReservations
 );
@@ -83,9 +83,9 @@ router.get(
   isAuthenticated,
   isSubscriptionActive,
   authorize([
-    SCOPES.RESERVATIONS,
-    SCOPES.MANAGE_RESERVATIONS,
-    SCOPES.VIEW_RESERVATIONS,
+    PERMISSIONS.RESERVATIONS_VIEW,
+    PERMISSIONS.RESERVATIONS_MANAGE,
+    PERMISSIONS.RESERVATIONS_VIEW,
   ]),
   initReservation
 );

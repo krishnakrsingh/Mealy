@@ -14,7 +14,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, param, query } = require("../utils/validation");
 const controller = require("../controllers/ai.controller");
 
@@ -30,21 +30,21 @@ const guards = [isLoggedIn, isAuthenticated, isSubscriptionActive];
 router.get(
   "/status",
   ...guards,
-  authorize([SCOPES.REPORTS]),
+  authorize([PERMISSIONS.REPORTS_VIEW]),
   controller.getStatus
 );
 
 router.get(
   "/health",
   ...guards,
-  authorize([SCOPES.REPORTS]),
+  authorize([PERMISSIONS.REPORTS_VIEW]),
   controller.getHealth
 );
 
 router.get(
   "/tools",
   ...guards,
-  authorize([SCOPES.REPORTS]),
+  authorize([PERMISSIONS.REPORTS_VIEW]),
   controller.listTools
 );
 
@@ -55,7 +55,7 @@ router.get(
 router.post(
   "/assistant/chat",
   ...guards,
-  authorize([SCOPES.REPORTS]),
+  authorize([PERMISSIONS.REPORTS_VIEW]),
   validate([
     body("question").isString().trim().isLength({ min: 1, max: 2000 }),
     body("conversation_id").optional({ values: "falsy" }).isInt({ min: 1 }),
@@ -66,7 +66,7 @@ router.post(
 router.get(
   "/assistant/conversations",
   ...guards,
-  authorize([SCOPES.REPORTS]),
+  authorize([PERMISSIONS.REPORTS_VIEW]),
   validate([query("limit").optional({ values: "falsy" }).isInt({ min: 1, max: 100 })]),
   controller.listConversations
 );
@@ -74,7 +74,7 @@ router.get(
 router.get(
   "/assistant/conversations/:id",
   ...guards,
-  authorize([SCOPES.REPORTS]),
+  authorize([PERMISSIONS.REPORTS_VIEW]),
   validate([param("id").isInt({ min: 1 })]),
   controller.getConversation
 );
@@ -82,7 +82,7 @@ router.get(
 router.delete(
   "/assistant/conversations/:id",
   ...guards,
-  authorize([SCOPES.REPORTS]),
+  authorize([PERMISSIONS.REPORTS_VIEW]),
   validate([param("id").isInt({ min: 1 })]),
   controller.deleteConversation
 );
@@ -94,7 +94,7 @@ router.delete(
 router.post(
   "/report",
   ...guards,
-  authorize([SCOPES.REPORTS]),
+  authorize([PERMISSIONS.REPORTS_VIEW]),
   validate([
     body("question").isString().trim().isLength({ min: 1, max: 2000 }),
     body("type").optional({ values: "falsy" }).isString().isLength({ max: 32 }),
@@ -111,7 +111,7 @@ router.post(
 router.post(
   "/import/menu-photo",
   ...guards,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     body("mime_type").optional({ values: "falsy" }).isString().isLength({ max: 120 }),
     body("filename").optional({ values: "falsy" }).isString().isLength({ max: 255 }),
@@ -123,7 +123,7 @@ router.post(
 router.post(
   "/import/recipe-photo",
   ...guards,
-  authorize([SCOPES.INVENTORY]),
+  authorize([PERMISSIONS.INVENTORY_VIEW]),
   validate([
     body("mime_type").optional({ values: "falsy" }).isString().isLength({ max: 120 }),
     body("filename").optional({ values: "falsy" }).isString().isLength({ max: 255 }),
@@ -135,7 +135,7 @@ router.post(
 router.post(
   "/import/columns",
   ...guards,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     body("headers").isArray({ min: 1, max: 100 }),
     body("kind").optional({ values: "falsy" }).isIn(["menu", "recipe"]),
@@ -146,7 +146,7 @@ router.post(
 router.post(
   "/import/pipeline",
   ...guards,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     body("kind").optional({ values: "falsy" }).isIn(["menu", "recipe"]),
     body("source_kind").optional({ values: "falsy" }).isIn(["csv", "excel", "pdf", "image", "text", "clipboard"]),
@@ -157,7 +157,7 @@ router.post(
 router.get(
   "/import/staged",
   ...guards,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([query("limit").optional({ values: "falsy" }).isInt({ min: 1, max: 100 })]),
   controller.listStaged
 );
@@ -165,7 +165,7 @@ router.get(
 router.post(
   "/import/commit",
   ...guards,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     body("records").isArray({ min: 1, max: 2000 }),
     body("kind").optional({ values: "falsy" }).isIn(["menu", "recipe"]),
@@ -181,7 +181,7 @@ router.post(
 router.get(
   "/warnings",
   ...guards,
-  authorize([SCOPES.REPORTS]),
+  authorize([PERMISSIONS.REPORTS_VIEW]),
   validate([
     query("acknowledged").optional({ values: "falsy" }).isIn(["0", "1"]),
     query("severity").optional({ values: "falsy" }).isIn(["info", "warning", "critical"]),
@@ -195,7 +195,7 @@ router.get(
 router.post(
   "/warnings/evaluate",
   ...guards,
-  authorize([SCOPES.REPORTS]),
+  authorize([PERMISSIONS.REPORTS_VIEW]),
   validate([body("event").optional({ values: "falsy" }).isString().isLength({ max: 64 })]),
   controller.evaluateWarnings
 );
@@ -203,7 +203,7 @@ router.post(
 router.post(
   "/warnings/:id/acknowledge",
   ...guards,
-  authorize([SCOPES.REPORTS]),
+  authorize([PERMISSIONS.REPORTS_VIEW]),
   validate([param("id").isInt({ min: 1 })]),
   controller.acknowledgeWarning
 );
@@ -215,7 +215,7 @@ router.post(
 router.get(
   "/anomalies",
   ...guards,
-  authorize([SCOPES.REPORTS]),
+  authorize([PERMISSIONS.REPORTS_VIEW]),
   validate([
     query("type").optional({ values: "falsy" }).isString().isLength({ max: 64 }),
     query("severity").optional({ values: "falsy" }).isIn(["info", "warning", "critical"]),
@@ -228,7 +228,7 @@ router.get(
 router.post(
   "/anomalies/scan",
   ...guards,
-  authorize([SCOPES.REPORTS]),
+  authorize([PERMISSIONS.REPORTS_VIEW]),
   validate([
     body("hours").optional({ values: "falsy" }).isInt({ min: 1, max: 720 }),
     body("notify").optional({ values: "falsy" }).isBoolean(),
@@ -239,7 +239,7 @@ router.post(
 router.post(
   "/anomalies/:id/acknowledge",
   ...guards,
-  authorize([SCOPES.REPORTS]),
+  authorize([PERMISSIONS.REPORTS_VIEW]),
   validate([param("id").isInt({ min: 1 })]),
   controller.acknowledgeAnomaly
 );
@@ -251,7 +251,7 @@ router.post(
 router.get(
   "/proposals",
   ...guards,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     query("status").optional({ values: "falsy" }).isIn(["pending", "approved", "rejected", "applied", "failed"]),
     query("operation").optional({ values: "falsy" }).isString().isLength({ max: 64 }),
@@ -264,14 +264,14 @@ router.get(
 router.get(
   "/proposals/operations",
   ...guards,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   controller.listOperations
 );
 
 router.post(
   "/proposals",
   ...guards,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     body("operation").isString().trim().isLength({ min: 1, max: 64 }),
     body("payload").isObject(),
@@ -283,7 +283,7 @@ router.post(
 router.post(
   "/proposals/:id/approve",
   ...guards,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([param("id").isInt({ min: 1 })]),
   controller.approveProposal
 );
@@ -291,7 +291,7 @@ router.post(
 router.post(
   "/proposals/:id/reject",
   ...guards,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([param("id").isInt({ min: 1 })]),
   controller.rejectProposal
 );
@@ -303,7 +303,7 @@ router.post(
 router.get(
   "/usage",
   ...guards,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([query("limit").optional({ values: "falsy" }).isInt({ min: 1, max: 200 })]),
   controller.getUsage
 );
@@ -311,14 +311,14 @@ router.get(
 router.get(
   "/settings",
   ...guards,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   controller.getSettings
 );
 
 router.put(
   "/settings",
   ...guards,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     body("is_enabled").optional({ values: "falsy" }).isBoolean(),
     body("daily_call_limit").optional({ values: "falsy" }).isInt({ min: 0, max: 1000000 }),

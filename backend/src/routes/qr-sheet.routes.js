@@ -11,14 +11,14 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, param, query, idParam } = require("../utils/validation");
 const controller = require("../controllers/qr_sheet.controller");
 
 const router = Router();
 
 const staff = [isLoggedIn, isAuthenticated, isSubscriptionActive];
-const manage = authorize([SCOPES.SETTINGS, SCOPES.ORDERS]);
+const manage = authorize([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.ORDERS_VIEW]);
 
 router.get(
   "/outlets/:outletId",

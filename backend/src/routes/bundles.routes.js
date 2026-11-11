@@ -10,7 +10,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, idParam, body, requiredString, optionalString } = require("../utils/validation");
 const controller = require("../controllers/bundle.controller");
 
@@ -20,7 +20,7 @@ const guard = [
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS, SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.POS_ACCESS, PERMISSIONS.SETTINGS_VIEW]),
 ];
 
 const itemRules = [

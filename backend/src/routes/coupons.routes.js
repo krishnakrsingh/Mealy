@@ -6,7 +6,7 @@ const {
   authorize,
   isSubscriptionActive,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   validate,
   body,
@@ -18,7 +18,7 @@ const controller = require("../controllers/coupon.controller");
 
 const router = Router();
 
-const auth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.POS])];
+const auth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.BILLING_DISCOUNTS_MANAGE])];
 
 router.get(
   "/",

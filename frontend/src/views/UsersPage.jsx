@@ -9,7 +9,6 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { iconStroke } from "../config/config";
-import { SCOPES } from "../config/scopes";
 import { toast } from "react-hot-toast";
 import { mutate } from "swr";
 import { addNewUser, deleteUser, resetUserPassword, updateUser, useUsers } from "../controllers/users.controller";
@@ -21,7 +20,6 @@ import { useRoles } from "./features/core/api";
 export default function UsersPage() {
   const { t } = useTranslation();
   const [state, setState] = useState({
-    selectedScopes: [],
     selectedRoleId: "",
   });
 
@@ -53,16 +51,12 @@ export default function UsersPage() {
     return <Page>{t("users.error_loading")}</Page>;
   }
 
-  const { selectedScopes } = state;
-
   const btnAdd = async () => {
     const name = nameRef.current.value;
     const username = usernameRef.current.value;
     const password = passwordRef.current.value;
     const phone = phoneRef.current.value || null;
     const designation = designationRef.current.value || null;
-
-    const userScopes = selectedScopes;
 
     if (!name) {
       toast.error(t("users.name_error"));
@@ -90,7 +84,7 @@ export default function UsersPage() {
         designation,
         phone,
         null,
-        userScopes,
+        [],
         state.selectedRoleId || null
       );
 
@@ -105,7 +99,6 @@ export default function UsersPage() {
 
         setState({
           ...state,
-          selectedScopes: [],
           selectedRoleId: "",
         });
 
@@ -190,7 +183,7 @@ export default function UsersPage() {
     }
   };
 
-  const btnShowUpdate = (username, name, phone, email, designation, scope, role_id) => {
+  const btnShowUpdate = (username, name, phone, email, designation, role_id) => {
     usernameUpdateRef.current.value = username;
     nameUpdateRef.current.value = name;
     phoneUpdateRef.current.value = phone;
@@ -198,7 +191,6 @@ export default function UsersPage() {
 
     setState({
       ...state,
-      selectedScopes: scope ? new String(scope).split(",") : [],
       selectedRoleId: role_id || "",
     });
 
@@ -210,8 +202,6 @@ export default function UsersPage() {
     const name = nameUpdateRef.current.value;
     const phone = phoneUpdateRef.current.value;
     const designation = designationUpdateRef.current.value;
-
-    const userScopes = selectedScopes;
 
     if (!name) {
       toast.error(t("users.name_error"));
@@ -226,7 +216,7 @@ export default function UsersPage() {
       toast.loading(t("users.loading_message"));
       const res = await updateUser(
         username,
-        name, designation, phone, null, userScopes,
+        name, designation, phone, null, [],
         state.selectedRoleId || null
       );
 
@@ -240,7 +230,6 @@ export default function UsersPage() {
 
         setState({
           ...state,
-          selectedScopes: [],
           selectedRoleId: "",
         });
 
@@ -278,10 +267,7 @@ export default function UsersPage() {
             designation,
             phone,
             email,
-            scope,
           } = user;
-
-          const userScopes = scope ? new String(scope).split(",") : [];
 
           return (
             <div
@@ -319,29 +305,13 @@ export default function UsersPage() {
                     <IconMail stroke={iconStroke} size={18} /> {email}
                   </p>
                 )}
-
-                {userScopes.length > 0 && (
-                  <div>
-                    <p className="text-xs mt-2 mb-2">{t("users.scopes")}:</p>
-                    <div className="flex flex-wrap gap-2 w-full">
-                      {userScopes.map((s, i) => (
-                        <div
-                          key={i}
-                          className='text-xs dark:rounded-full gap-1 flex items-center px-2 py-1 border rounded-full bg-restro-gray border-restro-border-green text-restro-text outline-restro-border-green-light'
-                        >
-                          {s}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
 
               {role != "admin" && (
                 <div className="flex flex-wrap gap-2 mt-4 ">
                   <button
                     onClick={() => {
-                      btnShowUpdate(username, name, phone, null, designation, scope, user.role_id);
+                      btnShowUpdate(username, name, phone, null, designation, user.role_id);
                     }}
                     // className="btn btn-xs text-gray-500 flex-1"
                     className='btn btn-xs flex-1 transition active:scale-95 hover:shadow-lg px-4 py-1 h-9 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'
@@ -475,73 +445,6 @@ export default function UsersPage() {
             </select>
           </div>
 
-          <div className="flex gap-4 w-full mt-4">
-            <div className="flex-1">
-              <label
-                htmlFor="scope"
-                className="mb-1 text-restro-text text-sm flex items-center gap-1"
-              >
-                {t("users.scope_label")}
-                <div
-                  className="tooltip tooltip-right"
-                  data-tip={t("users.scope_tooltip")}
-                >
-                  <IconInfoCircle
-                    className="text-gray-400"
-                    stroke={iconStroke}
-                    size={14}
-                  />
-                </div>
-              </label>
-              <select
-                onChange={(e) => {
-                  if (e.target.value) {
-                    setState({
-                      ...state,
-                      selectedScopes: [
-                        ...new Set([...selectedScopes, e.target.value]),
-                      ],
-                    });
-                  }
-                }}
-                name="scope"
-                className='text-sm w-full rounded-lg px-2 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green'
-                placeholder={t("users.scope_placeholder")}
-              >
-                <option value="">{t("users.scope_select")}</option>
-                {Object.values(SCOPES).map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2 w-full mt-4">
-            {selectedScopes.map((s, i) => (
-              <div
-                key={i}
-                className='text-sm rounded-full gap-1 flex items-center p-2 bg-restro-gray '
-              >
-                {s}
-                <button
-                  onClick={() => {
-                    setState({
-                      ...state,
-                      selectedScopes: selectedScopes.filter(
-                        (scope) => scope != s
-                      ),
-                    });
-                  }}
-                  className="text-restro-red"
-                >
-                  <IconX stroke={iconStroke} size={18} />
-                </button>
-              </div>
-            ))}
-          </div>
-
           <div className="modal-action mt-4">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
@@ -650,73 +553,6 @@ export default function UsersPage() {
                 </option>
               ))}
             </select>
-          </div>
-
-          <div className="flex gap-4 w-full mt-4">
-            <div className="flex-1">
-              <label
-                htmlFor="scope"
-                className="mb-1 text-gray-500 text-sm flex items-center gap-1"
-              >
-                {t("users.scope_label")}
-                <div
-                  className="tooltip tooltip-right"
-                  data-tip={t("users.scope_tooltip")}
-                >
-                  <IconInfoCircle
-                    className="text-gray-400"
-                    stroke={iconStroke}
-                    size={14}
-                  />
-                </div>
-              </label>
-              <select
-                onChange={(e) => {
-                  if (e.target.value) {
-                    setState({
-                      ...state,
-                      selectedScopes: [
-                        ...new Set([...selectedScopes, e.target.value]),
-                      ],
-                    });
-                  }
-                }}
-                name="scope"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green'
-                placeholder={t("users.scope_placeholder")}
-              >
-                <option value="">{t("users.scope_select")}</option>
-                {Object.values(SCOPES).map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2 w-full mt-4">
-            {selectedScopes.map((s, i) => (
-              <div
-                key={i}
-                className={`text-sm border dark:rounded-full gap-1 flex items-center p-2 outline-restro-border-green-light ${theme === 'dark' ? 'bg-restro-bg-hover-dark-mode border-gray-700 rounded-full focus:outline-restro-placeholder-outline-dark-mode' : 'bg-gray-100 border rounded-full text-gray-400'}`}
-              >
-                {s}
-                <button
-                  onClick={() => {
-                    setState({
-                      ...state,
-                      selectedScopes: selectedScopes.filter(
-                        (scope) => scope != s
-                      ),
-                    });
-                  }}
-                  className="text-red-400"
-                >
-                  <IconX stroke={iconStroke} size={18} />
-                </button>
-              </div>
-            ))}
           </div>
 
           <div className="modal-action mt-4">

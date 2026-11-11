@@ -14,7 +14,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, query } = require("../utils/validation");
 const { push, pull, status } = require("../controllers/branch_sync.controller");
 const { BRANCH_TABLES } = require("../services/branch_sync.service");
@@ -29,7 +29,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     body("branch_id").isInt({ min: 1 }),
     body("changes").isArray({ min: 1, max: 500 }),
@@ -45,7 +45,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     query("branch_id").isInt({ min: 1 }),
     query("table").isIn([...BRANCH_TABLES]),
@@ -63,7 +63,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([query("branch_id").isInt({ min: 1 })]),
   status
 );

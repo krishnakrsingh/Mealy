@@ -19,7 +19,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, param, query } = require("../utils/validation");
 const controller = require("../controllers/public_menu.controller");
 const publicMenuService = require("../services/public_menu.service");
@@ -72,7 +72,7 @@ router.get(
 
 const staff = [isLoggedIn, isAuthenticated, isSubscriptionActive];
 
-router.get("/settings", ...staff, authorize([SCOPES.SETTINGS]), async (req, res, next) => {
+router.get("/settings", ...staff, authorize([PERMISSIONS.SETTINGS_VIEW]), async (req, res, next) => {
   try {
     const settings = await publicMenuService.getPublicMenuSettings(req.user.tenant_id);
     return res.status(200).json({ success: true, settings });
@@ -84,7 +84,7 @@ router.get("/settings", ...staff, authorize([SCOPES.SETTINGS]), async (req, res,
 router.put(
   "/settings",
   ...staff,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     body("is_enabled").optional().isBoolean(),
     body("cache_seconds").optional().isInt({ min: 30, max: 3600 }),

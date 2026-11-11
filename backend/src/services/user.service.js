@@ -9,7 +9,6 @@ exports.getUserDB = async (username, tenantId) => {
            SELECT 
             u.username,
             u.role,
-            u.scope,
             p.features AS plan_features,
             t.is_active,
             t.name
@@ -40,7 +39,7 @@ exports.getAllUsersDB = async (tenantId) => {
 
         const sql = `
         SELECT 
-            u.username, u.name, u.role, u.photo, u.designation, u.phone, u.email, u.scope,
+            u.username, u.name, u.role, u.photo, u.designation, u.phone, u.email,
             r.id AS role_id, r.name AS role_name, r.slug AS role_slug
         FROM users u
         LEFT JOIN user_roles ur ON ur.username = u.username AND ur.tenant_id = u.tenant_id
@@ -100,12 +99,12 @@ exports.addUserDB = async (tenantId, username, encryptedPassword, name, role, ph
 
         const sql = `
         INSERT INTO users
-        (username, password, name, role, photo, designation, phone, email, scope, tenant_id)
+        (username, password, name, role, photo, designation, phone, email, tenant_id)
         VALUES
-        (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        (?, ?, ?, ?, ?, ?, ?, ?, ?)
         `;
 
-        await conn.query(sql, [username, encryptedPassword, name, role, photo, designation, phone, email, scope, tenantId]);
+        await conn.query(sql, [username, encryptedPassword, name, role, photo, designation, phone, email, tenantId]);
         return;
     } catch (error) {
         console.error(error);
@@ -150,17 +149,19 @@ exports.deleteUserRefreshTokensDB = async (username, tenantId) => {
 };
 
 exports.updateUserDB = async (username, name, photo, designation, phone, email, scope, tenantId) => {
+    // Note: scope parameter preserved for call-site backwards compatibility, but not written to DB
+    const actualTenantId = tenantId !== undefined ? tenantId : scope;
     const conn = await getMySqlPromiseConnection();
     try {
 
         const sql = `
         UPDATE users
         SET
-        name = ?, photo = ?, designation = ?, phone = ?, email = ?, scope = ?
+        name = ?, photo = ?, designation = ?, phone = ?, email = ?
         WHERE username = ? AND tenant_id = ?;
         `;
 
-        await conn.query(sql, [name, photo, designation, phone, email, scope, username, tenantId]);
+        await conn.query(sql, [name, photo, designation, phone, email, username, actualTenantId]);
         return;
     } catch (error) {
         console.error(error);

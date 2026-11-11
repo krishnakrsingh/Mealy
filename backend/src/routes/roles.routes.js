@@ -6,14 +6,14 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, param, query, requiredString, optionalString } = require("../utils/validation");
 const controller = require("../controllers/role.controller");
 
 const router = Router();
 
 /** Everyone may read the role catalogue of their own tenant. */
-const READ_SCOPES = [SCOPES.SETTINGS, SCOPES.ORDERS, SCOPES.POS];
+const READ_PERMISSIONS = [PERMISSIONS.SETTINGS_ROLES, PERMISSIONS.STAFF_ROLES_MANAGE, PERMISSIONS.SETTINGS_VIEW];
 
 /* -------------------------------------------------------------------------- */
 /* Permission catalogue                                                        */
@@ -24,7 +24,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([query("module").optional({ values: "falsy" }).isString().trim().isLength({ max: 64 })]),
   controller.listPermissions
 );
@@ -34,7 +34,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([param("module").isString().trim().isLength({ min: 1, max: 64 })]),
   controller.listPermissionsByModule
 );
@@ -48,7 +48,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   controller.listRoles
 );
 
@@ -57,7 +57,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   controller.listDefaultRoles
 );
 
@@ -66,7 +66,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_ROLES]),
   controller.listUsers
 );
 
@@ -75,7 +75,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_ROLES]),
   validate([param("username").isString().trim().isLength({ min: 1, max: 255 })]),
   controller.getUserRoles
 );
@@ -85,7 +85,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([param("id").isInt({ min: 1 }).withMessage("must be a positive integer")]),
   controller.getRole
 );
@@ -95,7 +95,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_ROLES]),
   validate([
     requiredString("name", { min: 2, max: 64 }),
     optionalString("slug", { max: 64 }),
@@ -114,7 +114,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_ROLES]),
   controller.seedDefaultRoles
 );
 
@@ -123,7 +123,7 @@ router.put(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_ROLES]),
   validate([
     param("id").isInt({ min: 1 }).withMessage("must be a positive integer"),
     body("name").optional({ values: "falsy" }).isString().trim().isLength({ min: 2, max: 64 }),
@@ -140,7 +140,7 @@ router.put(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_ROLES]),
   validate([
     param("id").isInt({ min: 1 }).withMessage("must be a positive integer"),
     body("permissionCodes")
@@ -155,7 +155,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_ROLES]),
   validate([param("id").isInt({ min: 1 }).withMessage("must be a positive integer")]),
   controller.deleteRole
 );
@@ -169,7 +169,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_ROLES]),
   validate([
     param("username").isString().trim().isLength({ min: 1, max: 255 }),
     body("role_id").isInt({ min: 1 }).withMessage("must be a positive integer"),
@@ -182,7 +182,7 @@ router.put(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_ROLES]),
   validate([
     param("username").isString().trim().isLength({ min: 1, max: 255 }),
     body("grant").optional({ values: "falsy" }).isArray({ max: 500 }),
@@ -196,7 +196,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_ROLES]),
   validate([
     param("username").isString().trim().isLength({ min: 1, max: 255 }),
     param("roleId").isInt({ min: 1 }).withMessage("must be a positive integer"),

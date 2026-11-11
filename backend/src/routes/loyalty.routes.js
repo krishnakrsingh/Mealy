@@ -12,7 +12,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   validate,
   body,
@@ -29,7 +29,7 @@ const giftCardController = require("../controllers/gift_card.controller");
 const router = Router();
 
 const staff = [isLoggedIn, isAuthenticated, isSubscriptionActive];
-const manage = authorize([SCOPES.MEMBERSHIP, SCOPES.CUSTOMERS, SCOPES.MANAGE_CUSTOMERS]);
+const manage = authorize([PERMISSIONS.CUSTOMERS_LOYALTY_MANAGE, PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.CUSTOMERS_UPDATE]);
 
 const publicWriteLimiter = rateLimit({
   windowMs: 60 * 1000,
@@ -43,10 +43,10 @@ const publicWriteLimiter = rateLimit({
   },
 });
 const view = authorize([
-  SCOPES.MEMBERSHIP,
-  SCOPES.CUSTOMERS,
-  SCOPES.VIEW_CUSTOMERS,
-  SCOPES.MANAGE_CUSTOMERS,
+  PERMISSIONS.CUSTOMERS_LOYALTY_MANAGE,
+  PERMISSIONS.CUSTOMERS_VIEW,
+  PERMISSIONS.CUSTOMERS_VIEW,
+  PERMISSIONS.CUSTOMERS_UPDATE,
 ]);
 
 /* -------------------------------------------------------------------------- */

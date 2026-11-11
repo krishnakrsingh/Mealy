@@ -6,6 +6,7 @@ const { AppError, asyncHandler } = require("../utils/errors");
 const twoFactor = require("../services/two_factor.service");
 const authService = require("../services/auth.service");
 const audit = require("../services/audit.service");
+const permissionService = require("../services/permission.service");
 const { CONFIG } = require("../config");
 const { generateAccessToken, generateRefreshToken } = require("../utils/jwt");
 const {
@@ -100,9 +101,9 @@ exports.confirm = handle(async (req, res) => {
 exports.disable = handle(async (req, res) => {
   const principal = principalOf(req);
 
-  // A tenant that REQUIRES 2FA must not let its admins turn it off silently.
+  // A tenant that REQUIRES 2FA must not let anyone turn it off silently.
   const settings = await twoFactor.getTenantSettings(req.user.tenant_id || null);
-  if (Number(settings.is_required) === 1 && req.user.role === "admin") {
+  if (Number(settings.is_required) === 1) {
     throw AppError.forbidden("TWO_FACTOR_REQUIRED", "Two factor authentication is required for this tenant");
   }
 
@@ -131,8 +132,9 @@ exports.regenerateRecoveryCodes = handle(async (req, res) => {
  * The tenant policy (administrators only).
  */
 exports.setTenantSettings = handle(async (req, res) => {
-  if (req.user.role !== "admin") {
-    throw AppError.forbidden("ADMIN_REQUIRED", "Only an administrator can change the 2FA policy");
+  const allowed = await permissionService.userHasPermission(req.user.username, req.user.tenant_id, "settings.general");
+  if (!allowed) {
+    throw AppError.forbidden("INSUFFICIENT_PERMISSION", "Only an administrator with settings.general can change the 2FA policy");
   }
   const settings = await twoFactor.setTenantSettings({
     tenantId: req.user.tenant_id,
@@ -196,6 +198,10 @@ exports.verifyLogin = handle(async (req, res) => {
   const user = await authService.getUserDB(principalId, challenge.tenant_id);
   if (!user) throw AppError.unauthorized("UNAUTHENTICATED", "The user no longer exists");
 
+  const effectivePermissions = await permissionService.getEffectivePermissions(user.username, user.tenant_id).catch(() => []);
+  delete user.scope;
+  user.permissions = effectivePermissions;
+
   const payload = {
     tenant_id: user.tenant_id,
     username: user.username,
@@ -203,8 +209,6 @@ exports.verifyLogin = handle(async (req, res) => {
     role: user.role,
     tokenVersion: user.token_version,
     is_active: user.is_active,
-    scope: user.scope,
-    planFeautures: JSON.parse(user.planFeatures || "[]"),
   };
 
   const accessToken = generateAccessToken(payload);

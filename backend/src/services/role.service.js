@@ -10,7 +10,6 @@
  */
 
 const { AppError } = require("../utils/errors");
-const { SCOPES } = require("../config/user.config");
 const {
   PERMISSION_CATALOGUE,
   ensurePermissionsSeeded,
@@ -40,7 +39,7 @@ const DEFAULT_ROLES = [
     name: "Owner",
     level: 100,
     description: "Full access to every module and every outlet",
-    legacyScopes: Object.values(SCOPES),
+    legacyScopes: ["DASHBOARD", "POS", "ORDERS", "KITCHEN", "RESERVATIONS", "CUSTOMERS", "INVOICES", "INVENTORY", "SETTINGS", "REPORTS"],
     permissionSelectors: ["*"],
   },
   {
@@ -48,29 +47,7 @@ const DEFAULT_ROLES = [
     name: "Manager",
     level: 80,
     description: "Runs day-to-day operations across every outlet",
-    legacyScopes: [
-      SCOPES.DASHBOARD,
-      SCOPES.POS,
-      SCOPES.ORDERS,
-      SCOPES.ORDER_STATUS,
-      SCOPES.CUSTOMER_DISPLAY,
-      SCOPES.KITCHEN_DISPLAY,
-      SCOPES.ORDER_STATUS_DISPLAY,
-      SCOPES.KITCHEN,
-      SCOPES.RESERVATIONS,
-      SCOPES.VIEW_RESERVATIONS,
-      SCOPES.MANAGE_RESERVATIONS,
-      SCOPES.CUSTOMERS,
-      SCOPES.VIEW_CUSTOMERS,
-      SCOPES.MANAGE_CUSTOMERS,
-      SCOPES.INVOICES,
-      SCOPES.INVENTORY,
-      SCOPES.VIEW_INVENTORY,
-      SCOPES.MANAGE_INVENTORY,
-      SCOPES.REPORTS,
-      SCOPES.FEEDBACK,
-      SCOPES.SETTINGS,
-    ],
+    legacyScopes: ["DASHBOARD", "POS", "ORDERS", "KITCHEN", "RESERVATIONS", "CUSTOMERS", "INVOICES", "INVENTORY", "REPORTS"],
     permissionSelectors: [
       "pos.*",
       "orders.*",
@@ -78,6 +55,10 @@ const DEFAULT_ROLES = [
       "inventory.*",
       "reports.*",
       "customers.*",
+      "reservations.*",
+      "feedback.*",
+      "notifications.*",
+      "dashboard.view",
       "billing.view",
       "billing.discounts.manage",
       "billing.day_close.execute",
@@ -88,6 +69,7 @@ const DEFAULT_ROLES = [
       "staff.roles.manage",
       "staff.shifts.manage",
       "staff.attendance.view",
+      "staff.attendance.manage",
       "finance.view",
       "finance.payments.view",
       "finance.cash_session.view",
@@ -105,15 +87,7 @@ const DEFAULT_ROLES = [
     name: "Cashier",
     level: 40,
     description: "Takes payments, prints receipts and manages the till",
-    legacyScopes: [
-      SCOPES.POS,
-      SCOPES.ORDERS,
-      SCOPES.INVOICES,
-      SCOPES.ORDER_STATUS,
-      SCOPES.CUSTOMER_DISPLAY,
-      SCOPES.ORDER_STATUS_DISPLAY,
-      SCOPES.VIEW_CUSTOMERS,
-    ],
+    legacyScopes: ["POS", "ORDERS", "INVOICES", "CUSTOMERS"],
     permissionSelectors: [
       "pos.access",
       "pos.order.create",
@@ -130,6 +104,8 @@ const DEFAULT_ROLES = [
       "customers.view",
       "customers.create",
       "finance.payments.view",
+      "dashboard.view",
+      "notifications.view",
     ],
   },
   {
@@ -137,13 +113,7 @@ const DEFAULT_ROLES = [
     name: "Waiter",
     level: 30,
     description: "Takes orders, serves tables and manages reservations",
-    legacyScopes: [
-      SCOPES.POS,
-      SCOPES.ORDERS,
-      SCOPES.ORDER_STATUS,
-      SCOPES.VIEW_CUSTOMERS,
-      SCOPES.VIEW_RESERVATIONS,
-    ],
+    legacyScopes: ["POS", "ORDERS", "CUSTOMERS", "RESERVATIONS"],
     permissionSelectors: [
       "pos.access",
       "pos.order.create",
@@ -156,6 +126,9 @@ const DEFAULT_ROLES = [
       "customers.view",
       "customers.create",
       "kitchen.kot.view",
+      "reservations.view",
+      "reservations.manage",
+      "notifications.view",
     ],
   },
   {
@@ -163,19 +136,15 @@ const DEFAULT_ROLES = [
     name: "Chef / Kitchen",
     level: 30,
     description: "Runs the kitchen, manages tickets and station routing",
-    legacyScopes: [SCOPES.KITCHEN, SCOPES.KITCHEN_DISPLAY, SCOPES.ORDERS],
-    permissionSelectors: ["kitchen.*", "orders.view", "inventory.view"],
+    legacyScopes: ["KITCHEN", "ORDERS", "INVENTORY"],
+    permissionSelectors: ["kitchen.*", "orders.view", "inventory.view", "notifications.view"],
   },
   {
     slug: "accountant",
     name: "Accountant",
     level: 50,
     description: "Handles payments, day close, expenses and finance reports",
-    legacyScopes: [
-      SCOPES.INVOICES,
-      SCOPES.REPORTS,
-      SCOPES.DASHBOARD,
-    ],
+    legacyScopes: ["INVOICES", "REPORTS", "ORDERS", "INVENTORY"],
     permissionSelectors: [
       "finance.*",
       "accounting.*",
@@ -184,6 +153,10 @@ const DEFAULT_ROLES = [
       "orders.view_all",
       "inventory.view",
       "customers.view",
+      "dashboard.view",
+      "staff.payroll.view",
+      "staff.payroll.manage",
+      "notifications.view",
     ],
   },
   {
@@ -191,36 +164,27 @@ const DEFAULT_ROLES = [
     name: "Store Manager",
     level: 60,
     description: "Manages one outlet: stock, staff rota, customers and tables",
-    legacyScopes: [
-      SCOPES.POS,
-      SCOPES.ORDERS,
-      SCOPES.ORDER_STATUS,
-      SCOPES.KITCHEN,
-      SCOPES.INVENTORY,
-      SCOPES.VIEW_INVENTORY,
-      SCOPES.MANAGE_INVENTORY,
-      SCOPES.REPORTS,
-      SCOPES.VIEW_CUSTOMERS,
-      SCOPES.RESERVATIONS,
-      SCOPES.MANAGE_RESERVATIONS,
-    ],
+    legacyScopes: ["INVENTORY", "POS", "ORDERS", "CUSTOMERS", "REPORTS"],
     permissionSelectors: [
-      "pos.*",
-      "orders.*",
-      "kitchen.view",
+      "inventory.*",
+      "pos.access",
+      "pos.order.create",
+      "pos.table.manage",
+      "orders.view",
+      "orders.create",
       "kitchen.kot.view",
-      "inventory.view",
-      "inventory.items.manage",
-      "inventory.stock.adjust",
-      "reports.sales",
-      "reports.inventory",
-      "staff.view",
-      "staff.shifts.manage",
-      "staff.attendance.view",
       "customers.view",
       "customers.create",
-      "customers.update",
-      "settings.store",
+      "reports.inventory",
+      "reports.sales",
+      "staff.view",
+      "staff.attendance.view",
+      "staff.attendance.manage",
+      "staff.shifts.manage",
+      "reservations.view",
+      "reservations.manage",
+      "dashboard.view",
+      "notifications.view",
     ],
   },
 ];
@@ -283,18 +247,18 @@ function slugify(name) {
  * @returns {string}
  */
 function mergeLegacyScopes(existing, additions) {
-  const set = new Set();
-  const push = (value) => {
-    if (!value) return;
-    String(value)
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .forEach((s) => set.add(s));
+  const list = [];
+  const add = (v) => {
+    if (!v) return;
+    const items = Array.isArray(v) ? v : String(v).split(",");
+    for (const item of items) {
+      const trimmed = String(item).trim();
+      if (trimmed && !list.includes(trimmed)) list.push(trimmed);
+    }
   };
-  push(existing);
-  push(Array.isArray(additions) ? additions.join(",") : additions);
-  return Array.from(set).join(",");
+  add(existing);
+  add(additions);
+  return list.join(",");
 }
 
 /* -------------------------------------------------------------------------- */
@@ -392,7 +356,7 @@ async function listUserRoles(tenantId, username) {
 async function listTenantUsers(tenantId) {
   const { query } = db();
   return query(
-    `SELECT username, name, email, phone, role, designation, scope
+    `SELECT username, name, email, phone, role, designation
        FROM users
       WHERE tenant_id = ?
       ORDER BY name ASC`,
@@ -574,7 +538,7 @@ async function assignRoleToUser(tenantId, username, roleId) {
   const { withTransaction, queryOne } = db();
 
   const user = await queryOne(
-    `SELECT username, scope FROM users WHERE username = ? AND tenant_id = ? LIMIT 1`,
+    `SELECT username FROM users WHERE username = ? AND tenant_id = ? LIMIT 1`,
     [username, tenantId]
   );
   if (!user) throw AppError.notFound("USER_NOT_FOUND", "User not found");
@@ -585,18 +549,12 @@ async function assignRoleToUser(tenantId, username, roleId) {
   );
   if (!role) throw AppError.notFound("ROLE_NOT_FOUND", "Role not found");
 
-  const legacyScopes = legacyScopesForRole(tenantId, role.slug);
-
   await withTransaction(async (conn) => {
     await conn.query(
       `INSERT INTO user_roles (username, role_id, tenant_id)
             VALUES (?, ?, ?)
        ON DUPLICATE KEY UPDATE tenant_id = VALUES(tenant_id)`,
       [username, roleId, tenantId]
-    );
-    await conn.query(
-      `UPDATE users SET scope = ? WHERE username = ? AND tenant_id = ?`,
-      [mergeLegacyScopes(user.scope, legacyScopes), username, tenantId]
     );
   });
 
@@ -634,9 +592,8 @@ async function removeRoleFromUser(tenantId, username, roleId) {
  * @param {string} slug
  * @returns {string[]}
  */
-function legacyScopesForRole(tenantId, slug) {
-  const defaultRole = DEFAULT_ROLES.find((r) => r.slug === slug);
-  return defaultRole ? defaultRole.legacyScopes : [];
+function legacyScopesForRole() {
+  return [];
 }
 
 /* -------------------------------------------------------------------------- */

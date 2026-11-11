@@ -6,7 +6,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, param, idParam, requiredString, optionalString, bool } = require("../utils/validation");
 const {
   listStations,
@@ -22,7 +22,7 @@ const {
 
 const router = Router();
 
-const auth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.KITCHEN, SCOPES.KITCHEN_DISPLAY])];
+const auth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.KITCHEN_VIEW, PERMISSIONS.KITCHEN_VIEW])];
 
 // Dish routing (must be declared before "/:id").
 router.get("/routes", ...auth, listDishRoutes);

@@ -6,7 +6,7 @@ const {
   authorize,
   isSubscriptionActive,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   validate,
   body,
@@ -21,8 +21,8 @@ const controller = require("../controllers/discount.controller");
 
 const router = Router();
 
-const readAuth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.POS, SCOPES.SETTINGS])];
-const manageAuth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.SETTINGS])];
+const readAuth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.BILLING_DISCOUNTS_MANAGE, PERMISSIONS.POS_DISCOUNT_APPLY])];
+const manageAuth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.SETTINGS_VIEW])];
 
 /* --- discount reasons (must come before /:id) ------------------------- */
 

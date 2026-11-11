@@ -6,7 +6,7 @@ const {
   authorize,
   isSubscriptionActive,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { getDashboardData } = require("../controllers/dashboard.controller");
 
 const router = Router();
@@ -16,7 +16,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.DASHBOARD]),
+  authorize([PERMISSIONS.DASHBOARD_VIEW]),
   getDashboardData
 );
 

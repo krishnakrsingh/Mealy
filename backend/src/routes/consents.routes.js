@@ -10,7 +10,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, query, param, requiredString } = require("../utils/validation");
 const controller = require("../controllers/consent.controller");
 
@@ -20,7 +20,7 @@ const guard = [
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.CUSTOMERS, SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.SETTINGS_VIEW]),
 ];
 
 const phoneQuery = query("phone").isString().trim().isLength({ min: 4, max: 20 });

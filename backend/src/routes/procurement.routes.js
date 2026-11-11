@@ -21,7 +21,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   validate,
   body,
@@ -38,8 +38,8 @@ const locationController = require("../controllers/location.controller");
 
 const router = Router();
 
-const READ_SCOPES = [SCOPES.INVENTORY, SCOPES.VIEW_INVENTORY, SCOPES.MANAGE_INVENTORY];
-const WRITE_SCOPES = [SCOPES.INVENTORY, SCOPES.MANAGE_INVENTORY];
+const READ_PERMISSIONS = [PERMISSIONS.INVENTORY_VIEW, PERMISSIONS.INVENTORY_VIEW, PERMISSIONS.INVENTORY_ITEMS_MANAGE];
+const WRITE_PERMISSIONS = [PERMISSIONS.INVENTORY_VIEW, PERMISSIONS.INVENTORY_ITEMS_MANAGE];
 
 const idParam = param("id").isInt({ min: 1 }).withMessage("must be a positive integer");
 
@@ -52,7 +52,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([query("includeInactive").optional({ values: "falsy" }).isBoolean()]),
   wastageController.listReasons
 );
@@ -62,7 +62,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     requiredString("reason", { min: 2, max: 200 }),
     body("category")
@@ -89,7 +89,7 @@ router.put(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     idParam,
     body("reason").optional({ values: "falsy" }).isString().trim().isLength({ min: 2, max: 200 }),
@@ -117,7 +117,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([idParam]),
   wastageController.deleteReason
 );
@@ -127,7 +127,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([
     query("from").optional({ values: "falsy" }).isISO8601(),
     query("to").optional({ values: "falsy" }).isISO8601(),
@@ -141,7 +141,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([
     query("itemId").optional({ values: "falsy" }).isInt({ min: 1 }),
     query("reasonId").optional({ values: "falsy" }).isInt({ min: 1 }),
@@ -157,7 +157,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     body("inventory_item_id").isInt({ min: 1 }).withMessage("must be a positive integer"),
     body("reason_id").isInt({ min: 1 }).withMessage("a wastage reason is required"),
@@ -173,7 +173,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([idParam]),
   wastageController.approveWastage
 );
@@ -183,7 +183,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([idParam]),
   wastageController.rejectWastage
 );
@@ -197,7 +197,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   recipeCostController.listUnitConversions
 );
 
@@ -206,7 +206,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([
     body("quantity").isFloat({ min: 0 }).withMessage("must be a number"),
     requiredString("from_unit", { max: 20 }),
@@ -221,7 +221,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([requiredString("text", { max: 100 })]),
   recipeCostController.parseQuantity
 );
@@ -231,7 +231,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     requiredString("from_unit", { max: 20 }),
     requiredString("to_unit", { max: 20 }),
@@ -246,7 +246,7 @@ router.put(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     idParam,
     body("from_unit").optional({ values: "falsy" }).isString().isLength({ max: 20 }),
@@ -262,7 +262,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([idParam]),
   recipeCostController.deleteUnitConversion
 );
@@ -276,7 +276,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([query("days").optional({ values: "falsy" }).isInt({ min: 1, max: 365 })]),
   locationController.getExpiryReport
 );
@@ -286,7 +286,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([
     query("itemId").optional({ values: "falsy" }).isInt({ min: 1 }),
     query("locationId").optional({ values: "falsy" }).isInt({ min: 1 }),
@@ -301,7 +301,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     body("inventory_item_id").isInt({ min: 1 }).withMessage("must be a positive integer"),
     body("quantity").isFloat({ gt: 0 }).withMessage("must be greater than zero"),
@@ -319,7 +319,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     body("inventory_item_id").isInt({ min: 1 }).withMessage("must be a positive integer"),
     body("quantity").isFloat({ gt: 0 }).withMessage("must be greater than zero"),
@@ -333,7 +333,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([idParam]),
   locationController.getBatch
 );
@@ -343,7 +343,7 @@ router.put(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     idParam,
     optionalString("batch_code", { max: 96 }),
@@ -362,7 +362,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     idParam,
     body("status")
@@ -381,7 +381,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([
     query("status").optional({ values: "falsy" }).isString().isLength({ max: 40 }),
     query("locationId").optional({ values: "falsy" }).isInt({ min: 1 }),
@@ -394,7 +394,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     body("location_id").isInt({ min: 1 }).withMessage("must be a positive integer"),
     body("outlet_id").optional({ values: "falsy" }).isInt({ min: 1 }),
@@ -408,7 +408,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([idParam]),
   locationController.getStockCount
 );
@@ -418,7 +418,7 @@ router.put(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     idParam,
     body("items").isArray({ min: 1 }).withMessage("at least one item is required"),
@@ -431,7 +431,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([idParam]),
   locationController.submitStockCount
 );
@@ -441,7 +441,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([idParam]),
   locationController.approveStockCount
 );
@@ -451,7 +451,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([idParam]),
   locationController.postStockCount
 );
@@ -465,7 +465,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([
     query("method")
       .optional({ values: "falsy" })
@@ -480,7 +480,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([
     query("categoryId").optional({ values: "falsy" }).isInt({ min: 1 }),
     query("onlyLossMaking").optional({ values: "falsy" }).isBoolean(),
@@ -494,7 +494,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([
     param("menuItemId").isInt({ min: 1 }).withMessage("must be a positive integer"),
     query("variantId").optional({ values: "falsy" }).isInt({ min: 1 }),
@@ -512,7 +512,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([
     query("days").optional({ values: "falsy" }).isInt({ min: 1, max: 365 }),
     query("locationId").optional({ values: "falsy" }).isInt({ min: 1 }),
@@ -525,7 +525,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([query("locationId").optional({ values: "falsy" }).isInt({ min: 1 })]),
   reorderController.getLowStockAlerts
 );
@@ -535,7 +535,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     body("supplierId").optional({ values: "falsy" }).isInt({ min: 1 }),
     body("outletId").optional({ values: "falsy" }).isInt({ min: 1 }),
@@ -555,7 +555,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([
     query("search").optional({ values: "falsy" }).isString().isLength({ max: 100 }),
     query("status").optional({ values: "falsy" }).isString().isLength({ max: 20 }),
@@ -572,7 +572,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([body("items").isArray({ min: 1 }).withMessage("at least one item is required")]),
   reorderController.bulkPriceUpdate
 );
@@ -582,7 +582,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([body("items").isArray({ min: 1 }).withMessage("at least one item is required")]),
   reorderController.previewBulkStockAdjustment
 );
@@ -592,7 +592,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([body("items").isArray({ min: 1 }).withMessage("at least one item is required")]),
   reorderController.applyBulkStockAdjustment
 );
@@ -602,7 +602,7 @@ router.put(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WRITE_SCOPES),
+  authorize(WRITE_PERMISSIONS),
   validate([
     idParam,
     body("title").optional({ values: "falsy" }).isString().trim().isLength({ min: 1, max: 255 }),
@@ -630,7 +630,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([
     query("month")
       .optional({ values: "falsy" })
@@ -651,7 +651,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(READ_SCOPES),
+  authorize(READ_PERMISSIONS),
   validate([
     body("menuItemId").isInt({ min: 1 }).withMessage("menuItemId is required"),
     body("newPrice").isFloat({ min: 0 }).withMessage("newPrice must be a non-negative number"),

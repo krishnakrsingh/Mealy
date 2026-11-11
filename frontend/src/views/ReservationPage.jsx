@@ -22,7 +22,7 @@ import {
   useReservationsInit,
 } from "../controllers/reservations.controller";
 import ReservationCard from "../components/ReservationCard";
-import { SCOPES } from "../config/scopes";
+import { PERMISSIONS } from "../config/permissions";
 import { getUserDetailsInLocalStorage } from "../helpers/UserDetails";
 import { hasPermission } from "../helpers/permissionHelper";
 import AsyncCreatableSelect from 'react-select/async-creatable';
@@ -218,9 +218,10 @@ export default function ReservationPage() {
 
   const user = getUserDetailsInLocalStorage();
   const { role } = user || {};
-  const isManageAllowed =
-    String(role || "").toLowerCase() === "admin" ||
-    hasPermission(user, ["pos.table.manage", "orders.create", SCOPES.MANAGE_RESERVATIONS, SCOPES.RESERVATIONS]);
+  const isManageAllowed = hasPermission(user, [
+    PERMISSIONS.RESERVATIONS_MANAGE,
+    PERMISSIONS.POS_TABLE_MANAGE,
+  ]);
 
   const filters = [
     { key: "today", value: t("reservations.filters.today") },

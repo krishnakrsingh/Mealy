@@ -6,7 +6,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, param, query } = require("../utils/validation");
 const controller = require("../controllers/featureflag.controller");
 
@@ -17,7 +17,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_FEATURE_FLAGS]),
   controller.listFeatureFlags
 );
 
@@ -26,7 +26,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_FEATURE_FLAGS]),
   controller.listEffectiveFlags
 );
 
@@ -35,7 +35,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_FEATURE_FLAGS]),
   validate([
     query("limit").optional({ values: "falsy" }).isInt({ min: 1, max: 200 }),
     query("offset").optional({ values: "falsy" }).isInt({ min: 0 }),
@@ -49,7 +49,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_FEATURE_FLAGS]),
   controller.seedFeatureFlags
 );
 
@@ -58,7 +58,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_FEATURE_FLAGS]),
   validate([param("code").isString().trim().isLength({ min: 1, max: 96 })]),
   controller.getFeatureFlag
 );
@@ -68,7 +68,7 @@ router.put(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_FEATURE_FLAGS]),
   validate([
     param("code").isString().trim().isLength({ min: 1, max: 96 }),
     body("enabled").isBoolean().withMessage("must be a boolean"),

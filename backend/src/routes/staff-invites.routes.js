@@ -6,7 +6,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, param, query, optionalString } = require("../utils/validation");
 const controller = require("../controllers/staff_invite.controller");
 
@@ -45,7 +45,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.STAFF_INVITE]),
   validate([
     query("status")
       .optional({ values: "falsy" })
@@ -61,7 +61,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.STAFF_INVITE]),
   validate([
     body("email").isEmail().withMessage("must be a valid email"),
     optionalString("name", { max: 150 }),
@@ -79,7 +79,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.STAFF_INVITE]),
   controller.expireStaleInvites
 );
 
@@ -88,7 +88,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.STAFF_INVITE]),
   validate([param("id").isInt({ min: 1 }).withMessage("must be a positive integer")]),
   controller.getInvite
 );
@@ -98,7 +98,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.STAFF_INVITE]),
   validate([param("id").isInt({ min: 1 }).withMessage("must be a positive integer")]),
   controller.revokeInvite
 );

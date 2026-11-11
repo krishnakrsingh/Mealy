@@ -4,12 +4,12 @@ const { isLoggedIn, isAuthenticated,
     authorize,
     isSubscriptionActive,
   } = require("../middlewares/auth.middleware");
-  const { SCOPES } = require("../config/user.config");
+  const { PERMISSIONS } = require("../config/permissions.config");
 const { getReports, getReportById } = require("../controllers/reports.controller");
 
 const router = Router();
 
-router.get("/", isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.REPORTS]), getReports);
-router.get("/:reportId", isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.REPORTS]), getReportById);
+router.get("/", isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.REPORTS_VIEW]), getReports);
+router.get("/:reportId", isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.REPORTS_VIEW]), getReportById);
 
 module.exports = router;

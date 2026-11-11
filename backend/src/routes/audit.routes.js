@@ -6,7 +6,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, param, query } = require("../utils/validation");
 const controller = require("../controllers/audit.controller");
 
@@ -17,7 +17,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS, SCOPES.REPORTS]),
+  authorize([PERMISSIONS.SETTINGS_AUDIT]),
   validate([
     query("action").optional({ values: "falsy" }).isString().trim().isLength({ max: 50 }),
     query("entity").optional({ values: "falsy" }).isString().trim().isLength({ max: 64 }),
@@ -42,7 +42,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS, SCOPES.REPORTS]),
+  authorize([PERMISSIONS.SETTINGS_AUDIT]),
   controller.listAuditFilters
 );
 
@@ -51,7 +51,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS, SCOPES.REPORTS]),
+  authorize([PERMISSIONS.SETTINGS_AUDIT]),
   validate([param("id").isInt({ min: 1 }).withMessage("must be a positive integer")]),
   controller.getAuditLog
 );

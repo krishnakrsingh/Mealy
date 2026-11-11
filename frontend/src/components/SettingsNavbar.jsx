@@ -19,7 +19,8 @@ import {
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../contexts/ThemeContext";
-import { PLAN_FEATURES, SCOPES } from "../config/scopes";
+import { PLAN_FEATURES } from "../config/scopes";
+import { PERMISSIONS } from "../config/permissions";
 import { FEATURE_ROUTES } from "../config/featureRoutes";
 import { getUserDetailsInLocalStorage } from "../helpers/UserDetails";
 import { hasPermission } from "../helpers/permissionHelper";
@@ -36,112 +37,112 @@ const getSettingsItems = (t) => [
     icon: <IconInfoSquareRounded stroke={iconStroke} />,
     text: t("settings.details"),
     path: "/dashboard/settings",
-    scopes: [SCOPES.SETTINGS],
+    scopes: [PERMISSIONS.SETTINGS_STORE, PERMISSIONS.SETTINGS_VIEW],
     features: [PLAN_FEATURES.SETTINGS],
   },
   {
     icon: <IconPrinter stroke={iconStroke} />,
     text: t("settings.print_settings"),
     path: "/dashboard/settings/print-settings",
-    scopes: [SCOPES.SETTINGS],
+    scopes: [PERMISSIONS.SETTINGS_PRINTING, PERMISSIONS.SETTINGS_VIEW],
     features: [PLAN_FEATURES.SETTINGS],
   },
   {
     icon: <IconArmchair2 stroke={iconStroke} />,
     text: t("settings.tables"),
     path: "/dashboard/settings/tables",
-    scopes: [SCOPES.SETTINGS],
+    scopes: [PERMISSIONS.POS_TABLE_MANAGE, PERMISSIONS.SETTINGS_VIEW],
     features: [PLAN_FEATURES.SETTINGS],
   },
   {
     icon: <IconBook stroke={iconStroke} />,
     text: t("settings.menu_items"),
     path: "/dashboard/settings/menu-items",
-    scopes: [SCOPES.SETTINGS],
+    scopes: [PERMISSIONS.SETTINGS_GENERAL, PERMISSIONS.SETTINGS_VIEW],
     features: [PLAN_FEATURES.SETTINGS],
   },
   {
     icon: <IconReceiptTax stroke={iconStroke} />,
     text: t("settings.tax_setup"),
     path: "/dashboard/settings/tax-setup",
-    scopes: [SCOPES.SETTINGS],
+    scopes: [PERMISSIONS.SETTINGS_TAXES, PERMISSIONS.SETTINGS_VIEW],
     features: [PLAN_FEATURES.SETTINGS],
   },
   {
     icon: <IconCreditCard stroke={iconStroke} />,
     text: t("settings.payment_types"),
     path: "/dashboard/settings/payment-types",
-    scopes: [SCOPES.SETTINGS],
+    scopes: [PERMISSIONS.SETTINGS_PAYMENT_TYPES, PERMISSIONS.SETTINGS_VIEW],
     features: [PLAN_FEATURES.SETTINGS],
   },
   {
     icon: <IconPercentage stroke={iconStroke} />,
     text: t("navbar.gst_settings"),
     path: FEATURE_ROUTES.billing.gstSettings,
-    scopes: [SCOPES.SETTINGS],
+    scopes: [PERMISSIONS.SETTINGS_TAXES, PERMISSIONS.SETTINGS_VIEW],
     features: [PLAN_FEATURES.SETTINGS],
   },
   {
     icon: <IconTool stroke={iconStroke} />,
     text: t("navbar.number_policies"),
     path: FEATURE_ROUTES.billing.numberPolicies,
-    scopes: [SCOPES.SETTINGS],
+    scopes: [PERMISSIONS.SETTINGS_STORE, PERMISSIONS.SETTINGS_VIEW],
     features: [PLAN_FEATURES.SETTINGS],
   },
   {
     icon: <IconPrinter stroke={iconStroke} />,
     text: t("navbar.print_templates"),
     path: FEATURE_ROUTES.kitchen.printTemplates,
-    scopes: [SCOPES.SETTINGS, SCOPES.KITCHEN],
+    scopes: [PERMISSIONS.SETTINGS_PRINTING, PERMISSIONS.KITCHEN_PRINT_MANAGE],
     features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.KITCHEN],
   },
   {
     icon: <IconTool stroke={iconStroke} />,
     text: t("navbar.kitchen_stations"),
     path: FEATURE_ROUTES.kitchen.stations,
-    scopes: [SCOPES.KITCHEN, SCOPES.KITCHEN_DISPLAY],
+    scopes: [PERMISSIONS.KITCHEN_STATIONS_MANAGE, PERMISSIONS.SETTINGS_VIEW],
     features: [PLAN_FEATURES.KITCHEN],
   },
   {
     icon: <IconBuildingStore stroke={iconStroke} />,
     text: t("navbar.outlets"),
     path: FEATURE_ROUTES.core.outlets,
-    scopes: [SCOPES.SETTINGS],
+    scopes: [PERMISSIONS.SETTINGS_OUTLETS, PERMISSIONS.SETTINGS_VIEW],
     features: [PLAN_FEATURES.SETTINGS],
   },
   {
     icon: <IconShieldCheck stroke={iconStroke} />,
     text: t("navbar.roles"),
     path: FEATURE_ROUTES.core.roles,
-    scopes: [SCOPES.SETTINGS],
+    scopes: [PERMISSIONS.SETTINGS_ROLES, PERMISSIONS.STAFF_ROLES_MANAGE],
     features: [PLAN_FEATURES.SETTINGS],
   },
   {
     icon: <IconShieldCheck stroke={iconStroke} />,
     text: t("navbar.feature_flags"),
     path: FEATURE_ROUTES.core.featureFlags,
-    scopes: [SCOPES.SETTINGS],
+    scopes: [PERMISSIONS.SETTINGS_FEATURE_FLAGS, PERMISSIONS.SETTINGS_VIEW],
     features: [PLAN_FEATURES.SETTINGS],
   },
   {
     icon: <IconShieldCheck stroke={iconStroke} />,
     text: t("navbar.staff_invites"),
     path: FEATURE_ROUTES.core.staffInvites,
-    scopes: [SCOPES.SETTINGS],
+    scopes: [PERMISSIONS.STAFF_INVITE, PERMISSIONS.STAFF_CREATE],
     features: [PLAN_FEATURES.SETTINGS],
   },
   {
     icon: <IconShieldCheck stroke={iconStroke} />,
     text: t("navbar.audit_log"),
     path: FEATURE_ROUTES.core.auditLog,
-    scopes: [SCOPES.REPORTS, SCOPES.SETTINGS],
+    scopes: [PERMISSIONS.SETTINGS_AUDIT, PERMISSIONS.REPORTS_VIEW],
     features: [PLAN_FEATURES.REPORTS, PLAN_FEATURES.SETTINGS],
   },
   {
     icon: <IconBellRinging stroke={iconStroke} />,
     text: t("navbar.integrations"),
     path: FEATURE_ROUTES.analytics.integrations,
-    scopes: [SCOPES.SETTINGS],
+    scopes: [PERMISSIONS.SETTINGS_GENERAL, PERMISSIONS.SETTINGS_VIEW],
     features: [PLAN_FEATURES.SETTINGS],
   },
   {
@@ -176,7 +177,6 @@ export default function SettingsNavbar() {
     if (requiredFeatures.length > 0 && !requiredFeatures.some((feature) => userPlanFeatures.includes(feature))) {
       return false;
     }
-    if (String(userRole || "").toLowerCase() === "admin") return true;
     const requiredScopes = item.scopes || [];
     if (requiredScopes.length === 0) return true;
     return hasPermission(user, requiredScopes);

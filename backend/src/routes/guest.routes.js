@@ -7,7 +7,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const controller = require("../controllers/guest.controller");
 
 const router = Router();
@@ -129,21 +129,21 @@ const staff = [isLoggedIn, isAuthenticated, isSubscriptionActive];
 router.post(
   "/tables/:tableId/qr",
   ...staff,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   controller.generateTableQr
 );
 
 router.post(
   "/tables/:tableId/qr/rotate",
   ...staff,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   controller.rotateTableQr
 );
 
 router.post(
   "/tables/:tableId/pin",
   ...staff,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     pinValidator,
     body("ttl_minutes").optional().isInt({ min: 0, max: 10080 }),
@@ -154,21 +154,21 @@ router.post(
 router.delete(
   "/tables/:tableId/pin",
   ...staff,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   controller.clearTablePin
 );
 
 router.post(
   "/tables/:tableId/activate",
   ...staff,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   controller.activateTable
 );
 
 router.post(
   "/tables/:tableId/close",
   ...staff,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   controller.closeTable
 );
 
@@ -176,7 +176,7 @@ router.post(
 router.put(
   "/menu-settings",
   ...staff,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   validate([
     body("primary_color").optional().isString().isLength({ max: 20 }),
     body("theme_mode").optional().isIn(["light", "dark", "system"]),
@@ -194,7 +194,7 @@ router.put(
 router.patch(
   "/orders/:orderId/status",
   ...staff,
-  authorize([SCOPES.ORDERS]),
+  authorize([PERMISSIONS.ORDERS_VIEW]),
   validate([
     body("status").isIn(["received", "preparing", "ready", "served", "cancelled"]),
     body("reason").optional().isString().isLength({ max: 500 }),
@@ -206,14 +206,14 @@ router.patch(
 router.post(
   "/checkouts/:token/retry",
   ...staff,
-  authorize([SCOPES.ORDERS]),
+  authorize([PERMISSIONS.ORDERS_VIEW]),
   controller.retryCheckout
 );
 
 router.post(
   "/checkouts/:token/settle",
   ...staff,
-  authorize([SCOPES.ORDERS]),
+  authorize([PERMISSIONS.ORDERS_VIEW]),
   controller.settleCheckout
 );
 

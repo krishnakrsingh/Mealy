@@ -13,7 +13,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, query } = require("../utils/validation");
 const {
   handshake,
@@ -39,7 +39,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS]),
+  authorize([PERMISSIONS.POS_ACCESS]),
   validate([
     terminalId(body),
     body("protocol_version").isInt({ min: 1, max: 100 }),
@@ -59,7 +59,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS]),
+  authorize([PERMISSIONS.POS_ACCESS]),
   validate([
     terminalId(body),
     body("since").optional({ values: "falsy" }).isInt({ min: 0 }),
@@ -79,7 +79,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS]),
+  authorize([PERMISSIONS.POS_ACCESS]),
   validate([
     terminalId(body),
     body("reservation_id").isString().trim().isLength({ min: 8, max: 128 }),
@@ -98,7 +98,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS]),
+  authorize([PERMISSIONS.POS_ACCESS]),
   validate([
     terminalId(body),
     body("operations").isArray({ min: 1, max: 200 }),
@@ -114,7 +114,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS]),
+  authorize([PERMISSIONS.POS_ACCESS]),
   validate([
     terminalId(query),
     query("cursor").optional({ values: "falsy" }).isInt({ min: 0 }),
@@ -131,7 +131,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS]),
+  authorize([PERMISSIONS.POS_ACCESS]),
   validate([
     query("terminal_id").optional({ values: "falsy" }).isString().trim().isLength({ max: 64 }),
   ]),

@@ -6,7 +6,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   validate,
   body,
@@ -20,7 +20,7 @@ const controller = require("../controllers/leave.controller");
 
 const router = Router();
 
-const WORKFORCE_SCOPES = [SCOPES.SETTINGS, SCOPES.REPORTS];
+const WORKFORCE_PERMISSIONS = [PERMISSIONS.STAFF_SHIFTS_MANAGE];
 
 /* -------------------------------------------------------------------------- */
 /* Leave types                                                                 */
@@ -31,7 +31,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([query("includeInactive").optional({ values: "falsy" }).isBoolean()]),
   controller.listTypes
 );
@@ -41,7 +41,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([
     requiredString("name", { max: 120 }),
     body("is_paid").optional({ values: "falsy" }).isBoolean(),
@@ -58,7 +58,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([
     idParam("id"),
     optionalString("name", { max: 120 }),
@@ -76,7 +76,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([idParam("id")]),
   controller.deleteType
 );
@@ -90,7 +90,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([
     query("employee_id").optional({ values: "falsy" }).isInt({ min: 1 }),
     query("year").optional({ values: "falsy" }).isInt({ min: 2000, max: 2100 }),
@@ -103,7 +103,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([
     body("employee_id").isInt({ min: 1 }),
     body("leave_type_id").isInt({ min: 1 }),
@@ -120,7 +120,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([
     query("employee_id").optional({ values: "falsy" }).isInt({ min: 1 }),
     query("year").optional({ values: "falsy" }).isInt({ min: 2000, max: 2100 }),
@@ -139,7 +139,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([
     query("status")
       .optional({ values: "falsy" })
@@ -158,7 +158,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([idParam("id")]),
   controller.getRequest
 );
@@ -168,7 +168,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([
     body("employee_id").isInt({ min: 1 }),
     body("leave_type_id").isInt({ min: 1 }),
@@ -185,7 +185,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([idParam("id"), optionalString("note", { max: 500 })]),
   controller.approveRequest
 );
@@ -195,7 +195,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([idParam("id"), optionalString("note", { max: 500 })]),
   controller.rejectRequest
 );
@@ -205,7 +205,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([idParam("id"), optionalString("note", { max: 500 })]),
   controller.cancelRequest
 );

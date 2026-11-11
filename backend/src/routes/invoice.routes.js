@@ -6,7 +6,7 @@ const {
   authorize,
   isSubscriptionActive,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, idParam, body } = require("../utils/validation");
 const {
   getInvoices,
@@ -18,7 +18,7 @@ const {
 
 const router = Router();
 
-const guard = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.INVOICES])];
+const guard = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.BILLING_VIEW])];
 
 router.get("/search", ...guard, searchInvoices);
 router.get("/", ...guard, getInvoices);

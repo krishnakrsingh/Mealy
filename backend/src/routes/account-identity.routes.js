@@ -1,7 +1,7 @@
 const { Router } = require("express");
 
 const { isLoggedIn, isAuthenticated, isSubscriptionActive, authorize } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body } = require("../utils/validation");
 const controller = require("../controllers/account_identity.controller");
 
@@ -106,7 +106,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.SETTINGS_VIEW]),
   controller.listIdleTimeouts
 );
 

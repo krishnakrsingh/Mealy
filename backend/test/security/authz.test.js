@@ -421,8 +421,8 @@ test("the staff management routes require the SETTINGS scope", () => {
       `src/routes/user.routes.js: staff mutation "${route.path}" has no authorize() check`
     );
     assert.ok(
-      route.chain.some((c) => /SCOPES\.SETTINGS/.test(c)),
-      `src/routes/user.routes.js: staff mutation "${route.path}" does not require SCOPES.SETTINGS`
+      route.chain.some((c) => /PERMISSIONS\.STAFF_|SCOPES\.SETTINGS/.test(c)),
+      `src/routes/user.routes.js: staff mutation "${route.path}" does not require PERMISSIONS.STAFF_*`
     );
   }
 });

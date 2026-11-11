@@ -12,14 +12,14 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body } = require("../utils/validation");
 const controller = require("../controllers/tenant_data.controller");
 
 const router = Router();
 
 /** The guard chain of every route of this area. */
-const guard = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.SETTINGS])];
+const guard = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.SETTINGS_VIEW])];
 
 router.get("/status", ...guard, controller.status);
 

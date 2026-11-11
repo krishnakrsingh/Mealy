@@ -34,7 +34,7 @@ import {clsx} from "clsx";
 import { toast } from "react-hot-toast";
 import { mutate } from "swr";
 import { getUserDetailsInLocalStorage } from "../helpers/UserDetails";
-import { SCOPES } from "../config/scopes";
+import { PERMISSIONS } from "../config/permissions";
 import { hasPermission } from "../helpers/permissionHelper";
 import { validateEmail } from "../utils/emailValidator";
 import { validatePhone } from "../utils/phoneValidator";
@@ -54,9 +54,11 @@ export default function CustomersPage() {
   const { role } = user || {};
   const {theme} = useTheme();
 
-  const isManageAllowed =
-    String(role || "").toLowerCase() === "admin" ||
-    hasPermission(user, ["customers.create", "customers.update", "customers.delete", SCOPES.CUSTOMERS, SCOPES.MANAGE_CUSTOMERS]);
+  const isManageAllowed = hasPermission(user, [
+    PERMISSIONS.CUSTOMERS_CREATE,
+    PERMISSIONS.CUSTOMERS_UPDATE,
+    PERMISSIONS.CUSTOMERS_DELETE,
+  ]);
 
   const navigate = useNavigate();
 

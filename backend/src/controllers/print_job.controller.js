@@ -14,7 +14,6 @@ async function assertCanRetryPrintJob(user) {
   if (!user || !user.username || !user.tenant_id) {
     throw AppError.unauthorized("UNAUTHENTICATED", "Please sign in again");
   }
-  if (user.role === "admin") return;
   const permissionService = require("../services/permission.service");
   for (const code of RETRY_PERMISSION_CODES) {
     // eslint-disable-next-line no-await-in-loop

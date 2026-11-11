@@ -40,11 +40,39 @@ function createDbStub(options = {}) {
 
   function resolveRows(sql) {
     for (const rule of rules) {
+      // Skip generic user rules if this is an RBAC join query
+      if (/user_roles/i.test(sql) || /user_permissions/i.test(sql) || /role_permissions/i.test(sql)) {
+        if (/users/i.test(String(rule.match)) && !/user_roles/i.test(String(rule.match))) {
+          continue;
+        }
+      }
       const matched =
         typeof rule.match === "string" ? sql.includes(rule.match) : rule.match.test(sql);
       if (!matched) continue;
       return typeof rule.rows === "function" ? rule.rows(sql) : rule.rows;
     }
+
+    // Default RBAC stub for integration tests that don't explicitly mock role_permissions
+    if (/user_roles/i.test(sql) || /user_permissions/i.test(sql) || /role_permissions/i.test(sql)) {
+      const userRule = rules.find((r) => r.match && /users/i.test(String(r.match)));
+      if (userRule) {
+        const rows = typeof userRule.rows === "function" ? userRule.rows("") : userRule.rows;
+        const u = Array.isArray(rows) && rows[0] ? rows[0] : null;
+        if (u) {
+          if (Array.isArray(u.permissions)) {
+            return u.permissions.map((c) => ({ code: c }));
+          }
+          if (typeof u.scope === "string") {
+            const sc = u.scope.toUpperCase();
+            if (sc === "POS") return [{ code: "pos.access" }, { code: "pos.order.create" }, { code: "orders.view" }, { code: "orders.cancel" }];
+            if (sc === "KITCHEN") return [{ code: "kitchen.kot.view" }, { code: "kitchen.view" }];
+            if (sc === "SETTINGS") return [{ code: "settings.general" }, { code: "staff.view" }, { code: "staff.create" }];
+          }
+        }
+      }
+      return [{ code: "*" }];
+    }
+
     return [];
   }
 

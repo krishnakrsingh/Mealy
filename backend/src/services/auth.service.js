@@ -34,7 +34,6 @@ exports.signInDB = async (username, password, tenantHint) => {
             u.designation,
             u.phone,
             u.email,
-            u.scope,
             u.tenant_id,
             t.name AS tenant_name,
             t.is_active,
@@ -114,7 +113,6 @@ exports.getUserDB = async (username, tenantId) => {
         u.photo,
         u.phone,
         u.email,
-        u.scope,
         u.tenant_id,
 
         t.token_version,
@@ -258,11 +256,25 @@ exports.signUpDB = async (bizName, username, password) => {
 
         const [result] = await conn.query(`INSERT INTO tenants (name, is_active, subscription_id) VALUES (?, 0, null)`, [bizName])
 
+        const tenantId = result.insertId;
+
         const sql = `
         INSERT INTO users (username, password, name, role, tenant_id) VALUES (?, ?, ?, 'admin', ?);
         `;
 
-        await conn.query(sql, [username, password, bizName, result.insertId]);
+        await conn.query(sql, [username, password, bizName, tenantId]);
+
+        // Authoritative RBAC: seed default tenant roles and assign Owner role to the new admin
+        try {
+            const roleService = require("./role.service");
+            await roleService.seedDefaultRoles(tenantId);
+            const [ownerRole] = await conn.query("SELECT id FROM roles WHERE tenant_id = ? AND slug = 'owner' LIMIT 1", [tenantId]);
+            if (ownerRole && ownerRole[0]) {
+                await conn.query("INSERT IGNORE INTO user_roles (username, role_id, tenant_id) VALUES (?, ?, ?)", [username, ownerRole[0].id, tenantId]);
+            }
+        } catch (seedErr) {
+            console.error("[signUpDB] Failed to seed roles for new tenant:", seedErr);
+        }
     } catch (error) {
         console.error(error);
         throw error;

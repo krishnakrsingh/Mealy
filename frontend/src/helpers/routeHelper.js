@@ -1,5 +1,5 @@
 import { hasPermission } from "./permissionHelper";
-import { SCOPES } from "../config/scopes";
+import { PERMISSIONS } from "../config/permissions";
 
 /**
  * Resolve the authoritative operational landing workspace for any authenticated user
@@ -10,25 +10,41 @@ import { SCOPES } from "../config/scopes";
  */
 export function getDefaultDashboardRoute(user) {
   if (!user) return "/login";
-  const role = String(user.role || "").toLowerCase();
-  if (role === "admin" || role === "superadmin") return "/dashboard/home";
 
   // Dedicated Kitchen role (e.g. Chef, KDS station) -> /dashboard/kitchen
-  if (hasPermission(user, "kitchen.kot.view") && !hasPermission(user, "pos.access") && !hasPermission(user, "reports.view")) {
+  if (
+    hasPermission(user, PERMISSIONS.KITCHEN_KOT_VIEW) &&
+    !hasPermission(user, PERMISSIONS.POS_ACCESS) &&
+    !hasPermission(user, PERMISSIONS.REPORTS_VIEW)
+  ) {
     return "/dashboard/kitchen";
   }
 
   // Dedicated Inventory / Store role -> /dashboard/inventory
-  if ((hasPermission(user, "inventory.items.manage") || hasPermission(user, "inventory.manage") || hasPermission(user, "inventory.view")) && !hasPermission(user, "pos.access") && !hasPermission(user, "reports.view")) {
+  if (
+    hasPermission(user, [
+      PERMISSIONS.INVENTORY_ITEMS_MANAGE,
+      PERMISSIONS.INVENTORY_STOCK_ADJUST,
+      PERMISSIONS.INVENTORY_VIEW,
+    ]) &&
+    !hasPermission(user, PERMISSIONS.POS_ACCESS) &&
+    !hasPermission(user, PERMISSIONS.REPORTS_VIEW)
+  ) {
     return "/dashboard/inventory";
   }
-  if ((hasPermission(user, "inventory.items.manage") || hasPermission(user, "inventory.manage")) && !hasPermission(user, "reports.view")) {
+  if (
+    hasPermission(user, [
+      PERMISSIONS.INVENTORY_ITEMS_MANAGE,
+      PERMISSIONS.INVENTORY_STOCK_ADJUST,
+    ]) &&
+    !hasPermission(user, PERMISSIONS.REPORTS_VIEW)
+  ) {
     return "/dashboard/inventory";
   }
 
   // Operational POS staff (Cashier, Waiter) without executive reports access -> /dashboard/pos
-  if (hasPermission(user, "pos.access")) {
-    if (!hasPermission(user, "reports.view")) {
+  if (hasPermission(user, PERMISSIONS.POS_ACCESS)) {
+    if (!hasPermission(user, PERMISSIONS.REPORTS_VIEW)) {
       return "/dashboard/pos";
     }
     // Management with both POS and Reports -> /dashboard/home
@@ -36,17 +52,23 @@ export function getDefaultDashboardRoute(user) {
   }
 
   // Executives, Accountants, Auditors with reporting / dashboard permissions -> /dashboard/home
-  if (hasPermission(user, SCOPES.DASHBOARD) || hasPermission(user, "reports.view") || hasPermission(user, "accounting.view")) {
+  if (
+    hasPermission(user, [
+      PERMISSIONS.DASHBOARD_VIEW,
+      PERMISSIONS.REPORTS_VIEW,
+      PERMISSIONS.ACCOUNTING_VIEW,
+    ])
+  ) {
     return "/dashboard/home";
   }
 
   // Kitchen display
-  if (hasPermission(user, "kitchen.display.manage")) {
+  if (hasPermission(user, PERMISSIONS.KITCHEN_DISPLAY_MANAGE)) {
     return "/dashboard/kitchen";
   }
 
   // Orders only
-  if (hasPermission(user, "orders.view")) {
+  if (hasPermission(user, PERMISSIONS.ORDERS_VIEW)) {
     return "/dashboard/orders";
   }
 

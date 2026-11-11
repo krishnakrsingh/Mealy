@@ -16,6 +16,7 @@ const {
   deleteVoidReasonDB,
 } = require("../services/void.service");
 const { AppError } = require("../utils/errors");
+const permissionService = require("../services/permission.service");
 
 exports.getDiscounts = async (req, res) => {
   try {
@@ -222,11 +223,13 @@ exports.applyDiscounts = async (req, res) => {
     const { discount_ids = [], coupon_ids = [], reason_id = null, customer_segment = null } =
       req.body || {};
 
+    const isManager = await permissionService.userHasPermission(username, tenantId, "pos.discount.override");
+
     const result = await applyDiscountsToOrderDB(tenantId, req.params.orderId, {
       discount_ids,
       coupon_ids,
       reason_id,
-      is_manager: req.user.role === "admin",
+      is_manager: isManager,
       username,
       customer_segment,
     });

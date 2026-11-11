@@ -24,7 +24,7 @@ const { Router } = require("express");
 const { rateLimit } = require("express-rate-limit");
 const { validate, body, param, query } = require("../utils/validation");
 const { isLoggedIn, isAuthenticated, isSubscriptionActive, authorize } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const controller = require("../controllers/display.controller");
 
 const router = Router();
@@ -73,7 +73,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.ORDERS]),
+  authorize([PERMISSIONS.ORDERS_VIEW]),
   validate([
     param("outletId").isInt({ min: 1 }),
     body("token_no").isString().isLength({ min: 1, max: 32 }),

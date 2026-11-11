@@ -6,14 +6,14 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, param, query } = require("../utils/validation");
 const controller = require("../controllers/notification.controller");
 
 const router = Router();
 
 const auth = [isLoggedIn, isAuthenticated, isSubscriptionActive];
-const settingsScope = authorize([SCOPES.SETTINGS, SCOPES.REPORTS]);
+const settingsScope = authorize([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW]);
 
 // --- Inbox ------------------------------------------------------------------
 router.get(

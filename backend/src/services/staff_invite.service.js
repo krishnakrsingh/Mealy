@@ -363,11 +363,9 @@ async function acceptInvite(token, payload = {}) {
       throw AppError.conflict("USERNAME_TAKEN", "This username is already taken");
     }
 
-    const scopeCsv = normalizeScopes(invite.scopes);
-
     await conn.query(
-      `INSERT INTO users (username, password, name, role, phone, email, scope, designation, tenant_id)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO users (username, password, name, role, phone, email, designation, tenant_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         username,
         hashed,
@@ -375,7 +373,6 @@ async function acceptInvite(token, payload = {}) {
         invite.role,
         payload.phone ? String(payload.phone).trim() : null,
         payload.email ? String(payload.email).trim().toLowerCase() : invite.email,
-        scopeCsv || null,
         payload.designation ? String(payload.designation).trim() : null,
         invite.tenant_id,
       ]
@@ -386,16 +383,6 @@ async function acceptInvite(token, payload = {}) {
         `INSERT INTO user_roles (username, role_id, tenant_id) VALUES (?, ?, ?)`,
         [username, invite.role_id, invite.tenant_id]
       );
-      const roleRow = await conn.query(`SELECT slug FROM roles WHERE id = ? LIMIT 1`, [
-        invite.role_id,
-      ]);
-      const legacy = roleRow[0] ? legacyScopesForRole(invite.tenant_id, roleRow[0].slug) : [];
-      if (legacy.length) {
-        await conn.query(
-          `UPDATE users SET scope = ? WHERE username = ? AND tenant_id = ?`,
-          [normalizeScopes(`${scopeCsv},${legacy.join(",")}`), username, invite.tenant_id]
-        );
-      }
     }
 
     let permissionCodes = [];

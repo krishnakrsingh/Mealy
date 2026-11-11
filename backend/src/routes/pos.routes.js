@@ -6,7 +6,7 @@ const {
   authorize,
   isSubscriptionActive,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   getPOSInitData,
   createOrder,
@@ -31,7 +31,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS]),
+  authorize([PERMISSIONS.POS_ACCESS]),
   getPOSInitData
 );
 router.post(
@@ -39,7 +39,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS]),
+  authorize([PERMISSIONS.POS_ACCESS]),
   // Permissive: type-check the cart only when present; the controller's
   // own empty-cart 400 is preserved (no required-field 422 here).
   validate([
@@ -52,7 +52,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS]),
+  authorize([PERMISSIONS.POS_ACCESS]),
   createOrderAndInvoice
 );
 
@@ -65,7 +65,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS]),
+  authorize([PERMISSIONS.POS_ACCESS]),
   validate([
     body("cart").isArray({ min: 1 }),
     body("discount_ids").optional().isArray(),
@@ -82,7 +82,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS]),
+  authorize([PERMISSIONS.POS_ACCESS]),
   validate([param("id").isInt({ min: 1 }), body("reason_id").isInt({ min: 1 })]),
   voidOrder
 );
@@ -92,7 +92,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS]),
+  authorize([PERMISSIONS.POS_ACCESS]),
   validate([param("id").isInt({ min: 1 }), body("reason_id").isInt({ min: 1 })]),
   voidOrderItem
 );
@@ -102,7 +102,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS]),
+  authorize([PERMISSIONS.POS_ACCESS]),
   getPOSQROrdersCount
 )
 
@@ -111,7 +111,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS]),
+  authorize([PERMISSIONS.POS_ACCESS]),
   getPOSQROrders
 )
 
@@ -120,7 +120,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS]),
+  authorize([PERMISSIONS.POS_ACCESS]),
   updatePOSQROrderStatus
 )
 
@@ -129,7 +129,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS]),
+  authorize([PERMISSIONS.POS_ACCESS]),
   cancelAllQROrders
 )
 
@@ -140,7 +140,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS]),
+  authorize([PERMISSIONS.POS_ACCESS]),
   addPrinterConfig
 );
 
@@ -149,7 +149,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS]),
+  authorize([PERMISSIONS.POS_ACCESS]),
   updatePrinterConfig
 );
 
@@ -158,7 +158,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS]),
+  authorize([PERMISSIONS.POS_ACCESS]),
   deletePrinterConfig
 );
 

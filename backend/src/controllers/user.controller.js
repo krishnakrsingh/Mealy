@@ -1,8 +1,10 @@
 const { CONFIG } = require("../config");
-const { ROLES, SCOPES } = require("../config/user.config");
+const { ROLES } = require("../config/user.config");
+const { PERMISSIONS, PERMISSION_CATALOGUE } = require("../config/permissions.config");
 const { getAllUsersDB, doUserExistDB, addUserDB, deleteUserDB, deleteUserRefreshTokensDB, updateUserDB, updateUserPasswordDB } = require("../services/user.service");
 const { getUserDB } = require("../services/auth.service");
 const roleService = require("../services/role.service");
+const permissionService = require("../services/permission.service");
 const bcrypt = require("bcryptjs");
 
 exports.getAllUsers = async (req, res) => {
@@ -30,9 +32,8 @@ exports.getAllUsers = async (req, res) => {
 
 exports.getAllScopes = async (req, res) => {
     try {
-        const scopes = Object.values(SCOPES);
-
-        return res.status(200).json(scopes);
+        const permissions = PERMISSION_CATALOGUE.map(p => p.code);
+        return res.status(200).json(permissions);
     } catch (error) {
       if (error && error.status) throw error;
         console.error(error);
@@ -73,16 +74,6 @@ exports.addUser = async (req, res) => {
             });
         }
 
-        // Validate scopes if provided
-        const allScopes = Object.values(SCOPES);
-        if(userScopes.length > 0 && !userScopes.every(s=>allScopes.includes(s))) {
-            console.error("User provided invalid scope!");
-            return res.status(400).json({
-                success: false,
-                message: req.__("invalid_request") // Translate message
-            });
-        }
-
         // 1. find if user exist (scoped to this tenant)
         const userExist = await doUserExistDB(username, tenantId);
         if(userExist) {
@@ -95,8 +86,8 @@ exports.addUser = async (req, res) => {
         // 2. generate encrypted password
         const encryptedPassword = await bcrypt.hash(password, CONFIG.PASSWORD_SALT);
 
-        // 3. create user record
-        await addUserDB(tenantId, username, encryptedPassword, name, role, null, designation, phone, email, userScopes.join(","));
+        // 3. create user record (pure relational user)
+        await addUserDB(tenantId, username, encryptedPassword, name, role, null, designation, phone, email);
 
         // 4. Assign relational role in user_roles
         if (roleId) {
@@ -201,18 +192,8 @@ exports.updateUser = async (req, res) => {
             });
         }
 
-        // Validate scopes if provided
-        const allScopes = Object.values(SCOPES);
-        if(userScopes.length > 0 && !userScopes.every(s=>allScopes.includes(s))) {
-            console.error("User provided invalid scope!");
-            return res.status(400).json({
-                success: false,
-                message: req.__("invalid_request") // Translate message
-            });
-        }
-
         await deleteUserRefreshTokensDB(username, tenantId);
-        await updateUserDB(username, name, null, designation, phone, email, userScopes.join(","), tenantId);
+        await updateUserDB(username, name, null, designation, phone, email, tenantId);
 
         // Update relational role assignment if roleId provided
         if (roleId) {

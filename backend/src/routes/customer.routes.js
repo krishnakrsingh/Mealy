@@ -6,7 +6,7 @@ const {
   authorize,
   isSubscriptionActive,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   addCustomer,
   getCustomers,
@@ -25,7 +25,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.MANAGE_CUSTOMERS]),
+  authorize([PERMISSIONS.CUSTOMERS_UPDATE]),
   addCustomer
 );
 
@@ -34,7 +34,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.CUSTOMERS, SCOPES.VIEW_CUSTOMERS]),
+  authorize([PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.CUSTOMERS_VIEW]),
   getCustomers
 );
 
@@ -43,7 +43,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.CUSTOMERS, SCOPES.VIEW_CUSTOMERS]),
+  authorize([PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.CUSTOMERS_VIEW]),
   getAllCustomers
 );
 
@@ -52,7 +52,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.CUSTOMERS, SCOPES.VIEW_CUSTOMERS]),
+  authorize([PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.CUSTOMERS_VIEW]),
   uploadBulkCustomers
 );
 
@@ -61,7 +61,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.CUSTOMERS, SCOPES.VIEW_CUSTOMERS]),
+  authorize([PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.CUSTOMERS_VIEW]),
   getCustomer
 );
 router.get(
@@ -69,7 +69,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.CUSTOMERS, SCOPES.VIEW_CUSTOMERS]),
+  authorize([PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.CUSTOMERS_VIEW]),
   searchCustomer
 );
 
@@ -78,7 +78,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.CUSTOMERS, SCOPES.MANAGE_CUSTOMERS]),
+  authorize([PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.CUSTOMERS_UPDATE]),
   updateCustomer
 );
 router.delete(
@@ -86,7 +86,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.CUSTOMERS, SCOPES.MANAGE_CUSTOMERS]),
+  authorize([PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.CUSTOMERS_UPDATE]),
   deleteCustomer
 );
 

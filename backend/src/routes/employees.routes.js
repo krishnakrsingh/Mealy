@@ -6,7 +6,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   validate,
   body,
@@ -21,13 +21,13 @@ const controller = require("../controllers/employee.controller");
 const router = Router();
 
 /** Reading workforce master data (reports, rosters, payroll calculation) */
-const WORKFORCE_READ_SCOPES = [SCOPES.SETTINGS, SCOPES.REPORTS];
+const WORKFORCE_READ_PERMISSIONS = [PERMISSIONS.STAFF_VIEW];
 
 /** Managing workforce master data (hiring, editing, terminating, organization structure) */
-const WORKFORCE_MANAGE_SCOPES = [SCOPES.SETTINGS];
+const WORKFORCE_MANAGE_PERMISSIONS = [PERMISSIONS.STAFF_CREATE, PERMISSIONS.STAFF_UPDATE, PERMISSIONS.STAFF_DELETE];
 
 /** Every staff member may read their own record. */
-const SELF_SCOPES = [SCOPES.SETTINGS, SCOPES.REPORTS, SCOPES.POS];
+const SELF_PERMISSIONS = [PERMISSIONS.STAFF_VIEW, PERMISSIONS.POS_ACCESS];
 
 /* -------------------------------------------------------------------------- */
 /* Departments                                                                 */
@@ -38,7 +38,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_READ_SCOPES),
+  authorize(WORKFORCE_READ_PERMISSIONS),
   validate([query("includeInactive").optional({ values: "falsy" }).isBoolean()]),
   controller.listDepartments
 );
@@ -48,7 +48,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_MANAGE_SCOPES),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([
     requiredString("name", { max: 120 }),
     optionalString("description", { max: 255 }),
@@ -62,7 +62,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_MANAGE_SCOPES),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([
     idParam("id"),
     optionalString("name", { max: 120 }),
@@ -78,7 +78,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_MANAGE_SCOPES),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([idParam("id")]),
   controller.deleteDepartment
 );
@@ -92,7 +92,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_READ_SCOPES),
+  authorize(WORKFORCE_READ_PERMISSIONS),
   validate([
     query("includeInactive").optional({ values: "falsy" }).isBoolean(),
     query("department_id").optional({ values: "falsy" }).isInt({ min: 1 }),
@@ -105,7 +105,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_MANAGE_SCOPES),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([
     requiredString("name", { max: 120 }),
     body("department_id").optional({ values: "falsy" }).isInt({ min: 1 }),
@@ -120,7 +120,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_MANAGE_SCOPES),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([
     idParam("id"),
     optionalString("name", { max: 120 }),
@@ -136,7 +136,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_MANAGE_SCOPES),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([idParam("id")]),
   controller.deletePosition
 );
@@ -150,7 +150,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_READ_SCOPES),
+  authorize(WORKFORCE_READ_PERMISSIONS),
   validate([query("includeInactive").optional({ values: "falsy" }).isBoolean()]),
   controller.listCostCenters
 );
@@ -160,7 +160,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_MANAGE_SCOPES),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([
     requiredString("name", { max: 120 }),
     optionalString("code", { max: 50 }),
@@ -174,7 +174,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_MANAGE_SCOPES),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([
     idParam("id"),
     optionalString("name", { max: 120 }),
@@ -189,7 +189,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_MANAGE_SCOPES),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([idParam("id")]),
   controller.deleteCostCenter
 );
@@ -203,7 +203,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(SELF_SCOPES),
+  authorize(SELF_PERMISSIONS),
   controller.getMyProfile
 );
 
@@ -215,7 +215,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_MANAGE_SCOPES),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   controller.listLinkableLogins
 );
 
@@ -228,7 +228,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_READ_SCOPES),
+  authorize(WORKFORCE_READ_PERMISSIONS),
   validate([
     query("status").optional({ values: "falsy" }).isString(),
     query("employment_type").optional({ values: "falsy" }).isString(),
@@ -246,7 +246,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_READ_SCOPES),
+  authorize(WORKFORCE_READ_PERMISSIONS),
   validate([idParam("id")]),
   controller.getEmployee
 );
@@ -256,7 +256,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_MANAGE_SCOPES),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([
     requiredString("full_name", { max: 200 }),
     optionalString("employee_code", { max: 50 }),
@@ -287,7 +287,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_MANAGE_SCOPES),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([
     idParam("id"),
     optionalString("full_name", { max: 200 }),
@@ -319,7 +319,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_MANAGE_SCOPES),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([
     idParam("id"),
     body("date_left").optional({ values: "falsy" }).isISO8601(),

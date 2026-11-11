@@ -12,14 +12,14 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, param } = require("../utils/validation");
 const controller = require("../controllers/menu_channel.controller");
 
 const router = Router();
 
 const staff = [isLoggedIn, isAuthenticated, isSubscriptionActive];
-const scopes = authorize([SCOPES.POS, SCOPES.SETTINGS]);
+const scopes = authorize([PERMISSIONS.POS_ACCESS, PERMISSIONS.SETTINGS_VIEW]);
 
 /* -------------------------------------------------------------------------- */
 /* Validators                                                                  */

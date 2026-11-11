@@ -6,7 +6,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   validate,
   body,
@@ -20,8 +20,8 @@ const controller = require("../controllers/attendance.controller");
 
 const router = Router();
 
-const WORKFORCE_SCOPES = [SCOPES.SETTINGS, SCOPES.REPORTS];
-const SELF_SCOPES = [SCOPES.SETTINGS, SCOPES.REPORTS, SCOPES.POS];
+const WORKFORCE_PERMISSIONS = [PERMISSIONS.STAFF_ATTENDANCE_MANAGE];
+const SELF_PERMISSIONS = [PERMISSIONS.STAFF_ATTENDANCE_VIEW, PERMISSIONS.POS_ACCESS];
 
 /* -------------------------------------------------------------------------- */
 /* Clock in / out                                                              */
@@ -32,7 +32,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(SELF_SCOPES),
+  authorize(SELF_PERMISSIONS),
   validate([
     body("employee_id").optional({ values: "falsy" }).isInt({ min: 1 }),
     body("date").optional({ values: "falsy" }).isISO8601(),
@@ -48,7 +48,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(SELF_SCOPES),
+  authorize(SELF_PERMISSIONS),
   validate([
     body("employee_id").optional({ values: "falsy" }).isInt({ min: 1 }),
     body("date").optional({ values: "falsy" }).isISO8601(),
@@ -62,7 +62,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(SELF_SCOPES),
+  authorize(SELF_PERMISSIONS),
   validate([
     body("employee_id").optional({ values: "falsy" }).isInt({ min: 1 }),
     body("date").optional({ values: "falsy" }).isISO8601(),
@@ -76,7 +76,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(SELF_SCOPES),
+  authorize(SELF_PERMISSIONS),
   validate([
     body("employee_id").optional({ values: "falsy" }).isInt({ min: 1 }),
     body("date").optional({ values: "falsy" }).isISO8601(),
@@ -89,7 +89,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([
     body("employee_ids").isArray({ min: 1, max: 200 }),
     body("employee_ids.*").isInt({ min: 1 }),
@@ -110,7 +110,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   controller.listQrSecrets
 );
 
@@ -119,7 +119,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([
     body("outlet_id").optional({ values: "falsy" }).isInt({ min: 1 }),
     optionalString("label", { max: 120 }),
@@ -133,7 +133,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([idParam("id")]),
   controller.revokeQrSecret
 );
@@ -143,7 +143,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(SELF_SCOPES),
+  authorize(SELF_PERMISSIONS),
   validate([
     requiredString("qr_payload", { max: 2048 }),
     body("employee_id").optional({ values: "falsy" }).isInt({ min: 1 }),
@@ -161,7 +161,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([
     query("from").optional({ values: "falsy" }).isISO8601(),
     query("to").optional({ values: "falsy" }).isISO8601(),
@@ -176,7 +176,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([
     query("from").isISO8601(),
     query("to").isISO8601(),
@@ -191,7 +191,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([
     query("from").optional({ values: "falsy" }).isISO8601(),
     query("to").optional({ values: "falsy" }).isISO8601(),
@@ -211,7 +211,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([idParam("id")]),
   controller.getEntry
 );
@@ -221,7 +221,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_SCOPES),
+  authorize(WORKFORCE_PERMISSIONS),
   validate([
     idParam("id"),
     body("clock_in_at").optional({ values: "falsy" }).isISO8601(),

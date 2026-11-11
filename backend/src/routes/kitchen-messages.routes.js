@@ -6,7 +6,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, idParam, requiredString, optionalString, bool } = require("../utils/validation");
 const {
   listMessages,
@@ -17,7 +17,7 @@ const {
 
 const router = Router();
 
-const auth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([SCOPES.KITCHEN, SCOPES.KITCHEN_DISPLAY, SCOPES.ORDERS])];
+const auth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.KITCHEN_VIEW, PERMISSIONS.KITCHEN_VIEW, PERMISSIONS.ORDERS_VIEW])];
 
 router.get("/", ...auth, listMessages);
 router.get("/badge", ...auth, badge);

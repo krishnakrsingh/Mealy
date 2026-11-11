@@ -20,7 +20,7 @@ const {
   authorize,
   isSubscriptionActive,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const {
   validate,
   body,
@@ -39,7 +39,7 @@ const gatewayAdminAuth = [
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.GATEWAYS_MANAGE]),
 ];
 
 /** Operational access (e.g. generating UPI QR for an order during checkout) */
@@ -47,7 +47,7 @@ const tillAuth = [
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([SCOPES.POS, SCOPES.SETTINGS]),
+  authorize([PERMISSIONS.POS_ACCESS, PERMISSIONS.SETTINGS_VIEW]),
 ];
 
 /* --- the payment method discounts (mounted first) ------------------------ */

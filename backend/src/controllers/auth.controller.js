@@ -153,6 +153,7 @@ exports.signIn = async (req, res) => {
       };
 
       result.password = undefined;
+      delete result.scope;
       result.permissions = await getEffectivePermissions(result.username, result.tenant_id).catch(() => []);
 
       const payload = {
@@ -497,11 +498,13 @@ exports.getNewAccessToken = async (req, res) => {
 
     const effectivePermissions = await getEffectivePermissions(user.username, user.tenant_id).catch(() => []);
 
+    delete user.scope;
     const userDetails = {
       ...user,
       permissions: effectivePermissions,
       planFeautures: JSON.parse(user.planFeatures || "[]"),
     };
+    delete userDetails.scope;
 
     const payload = {
       user_id: user.user_id,
@@ -511,8 +514,6 @@ exports.getNewAccessToken = async (req, res) => {
       role: user.role,
       is_active: user.is_active,
       tokenVersion: user.token_version,
-      scope: user.scope,
-      planFeautures: JSON.parse(user.planFeatures || "[]"),
     };
 
     // 5️⃣ Generate new tokens and ROTATE the refresh token: the old row is

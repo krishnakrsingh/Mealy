@@ -10,14 +10,14 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { SCOPES } = require("../config/user.config");
+const { PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, param } = require("../utils/validation");
 const controller = require("../controllers/waiter.controller");
 
 const router = Router();
 
 const staff = [isLoggedIn, isAuthenticated, isSubscriptionActive];
-const scopes = authorize([SCOPES.POS, SCOPES.ORDERS]);
+const scopes = authorize([PERMISSIONS.POS_ACCESS, PERMISSIONS.ORDERS_VIEW]);
 
 const cartItems = body("items").isArray({ min: 1, max: 60 });
 

@@ -26,6 +26,8 @@ import {
 } from "../../../components/ui";
 import { iconStroke } from "../../../config/config";
 import { getUserDetailsInLocalStorage } from "../../../helpers/UserDetails";
+import { hasPermission } from "../../../helpers/permissionHelper";
+import { PERMISSIONS } from "../../../config/permissions";
 import toast from "react-hot-toast";
 import {
   advancePrepStageItem,
@@ -86,10 +88,10 @@ export default function PrepStagesPage({ embedded = false }) {
   const { data: stations } = useStations();
 
   const user = getUserDetailsInLocalStorage();
-  const userScopes = String(user?.scope || "").split(",");
-  const canSkipStage =
-    String(user?.role || "").toLowerCase() === "admin" ||
-    userScopes.includes("KITCHEN_STAGE_SKIP");
+  const canSkipStage = hasPermission(user, [
+    PERMISSIONS.KITCHEN_KOT_UPDATE,
+    PERMISSIONS.KITCHEN_STATIONS_MANAGE,
+  ]);
 
   const [templateModal, setTemplateModal] = useState(null);
   const [templateForm, setTemplateForm] = useState(EMPTY_TEMPLATE);
