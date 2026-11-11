@@ -13,7 +13,7 @@ const controller = require("../controllers/role.controller");
 const router = Router();
 
 /** Everyone may read the role catalogue of their own tenant. */
-const READ_PERMISSIONS = [PERMISSIONS.SETTINGS_ROLES, PERMISSIONS.STAFF_ROLES_MANAGE, PERMISSIONS.SETTINGS_VIEW];
+const READ_PERMISSIONS = [PERMISSIONS.SETTINGS_ROLES, PERMISSIONS.STAFF_ROLES_MANAGE, PERMISSIONS.STAFF_VIEW, PERMISSIONS.SETTINGS_VIEW];
 
 /* -------------------------------------------------------------------------- */
 /* Permission catalogue                                                        */
@@ -66,7 +66,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_ROLES]),
+  authorize([PERMISSIONS.SETTINGS_ROLES, PERMISSIONS.STAFF_VIEW]),
   controller.listUsers
 );
 
@@ -75,7 +75,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_ROLES]),
+  authorize([PERMISSIONS.SETTINGS_ROLES, PERMISSIONS.STAFF_VIEW]),
   validate([param("username").isString().trim().isLength({ min: 1, max: 255 })]),
   controller.getUserRoles
 );

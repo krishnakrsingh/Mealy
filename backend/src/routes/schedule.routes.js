@@ -20,7 +20,8 @@ const controller = require("../controllers/schedule.controller");
 
 const router = Router();
 
-const WORKFORCE_PERMISSIONS = [PERMISSIONS.STAFF_SHIFTS_MANAGE];
+const WORKFORCE_READ_PERMISSIONS = [PERMISSIONS.STAFF_ATTENDANCE_VIEW, PERMISSIONS.STAFF_SHIFTS_MANAGE, PERMISSIONS.STAFF_VIEW];
+const WORKFORCE_MANAGE_PERMISSIONS = [PERMISSIONS.STAFF_SHIFTS_MANAGE];
 
 /**
  * A wall-clock time (`HH:MM` or `HH:MM:SS`).
@@ -51,7 +52,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_PERMISSIONS),
+  authorize(WORKFORCE_READ_PERMISSIONS),
   controller.listTemplates
 );
 
@@ -60,7 +61,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_PERMISSIONS),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([
     requiredString("name", { max: 120 }),
     timeString("start_time"),
@@ -78,7 +79,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_PERMISSIONS),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([
     idParam("id"),
     optionalString("name", { max: 120 }),
@@ -97,7 +98,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_PERMISSIONS),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([idParam("id")]),
   controller.deleteTemplate
 );
@@ -111,7 +112,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_PERMISSIONS),
+  authorize(WORKFORCE_READ_PERMISSIONS),
   validate([
     query("from").optional({ values: "falsy" }).isISO8601(),
     query("to").optional({ values: "falsy" }).isISO8601(),
@@ -125,7 +126,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_PERMISSIONS),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([
     body("holiday_date").isISO8601(),
     requiredString("name", { max: 150 }),
@@ -140,7 +141,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_PERMISSIONS),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([
     idParam("id"),
     body("holiday_date").optional({ values: "falsy" }).isISO8601(),
@@ -156,7 +157,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_PERMISSIONS),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([idParam("id")]),
   controller.deleteHoliday
 );
@@ -170,7 +171,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_PERMISSIONS),
+  authorize(WORKFORCE_READ_PERMISSIONS),
   validate([
     query("from").optional({ values: "falsy" }).isISO8601(),
     query("to").optional({ values: "falsy" }).isISO8601(),
@@ -185,7 +186,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_PERMISSIONS),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([
     body("week_start").isISO8601(),
     body("assignments").optional({ values: "falsy" }).isArray({ max: 200 }),
@@ -202,7 +203,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_PERMISSIONS),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([
     body("source_week").isISO8601(),
     body("target_week").isISO8601(),
@@ -220,7 +221,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_PERMISSIONS),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([
     idParam("id"),
     timeString("start_time", { optional: true }),
@@ -241,7 +242,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize(WORKFORCE_PERMISSIONS),
+  authorize(WORKFORCE_MANAGE_PERMISSIONS),
   validate([idParam("id")]),
   controller.deleteShift
 );

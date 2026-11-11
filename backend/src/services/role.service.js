@@ -374,6 +374,9 @@ async function listTenantUsers(tenantId) {
  * @param {{name: string, slug?: string, description?: string, level?: number, permissionCodes?: string[]}} payload
  */
 async function createRole(tenantId, payload = {}) {
+  if (!tenantId) {
+    throw AppError.forbidden("TENANT_REQUIRED", "Tenant context is required; cannot create global roles");
+  }
   const { withTransaction } = db();
   const name = String(payload.name || "").trim();
   if (!name) throw AppError.badRequest("ROLE_NAME_REQUIRED", "Role name is required");
@@ -384,6 +387,9 @@ async function createRole(tenantId, payload = {}) {
   }
 
   const permissionCodes = Array.from(new Set(payload.permissionCodes || [])).filter(Boolean);
+  if (permissionCodes.includes("*")) {
+    throw AppError.forbidden("ROOT_WILDCARD_PROHIBITED", "Root wildcard '*' cannot be assigned to tenant roles");
+  }
   assertKnownPermissions(permissionCodes);
   const permissionRows = await resolvePermissionRows(permissionCodes);
 
@@ -502,15 +508,24 @@ async function deleteRole(tenantId, roleId) {
  * @param {string[]} permissionCodes
  */
 async function setRolePermissions(tenantId, roleId, permissionCodes) {
+  if (!tenantId) {
+    throw AppError.forbidden("TENANT_REQUIRED", "Tenant context is required");
+  }
   const { withTransaction, queryOne } = db();
 
   const role = await queryOne(
-    `SELECT id FROM roles WHERE id = ? AND tenant_id = ? LIMIT 1`,
+    `SELECT id, is_system FROM roles WHERE id = ? AND tenant_id = ? LIMIT 1`,
     [roleId, tenantId]
   );
   if (!role) throw AppError.notFound("ROLE_NOT_FOUND", "Role not found");
+  if (role.is_system) {
+    throw AppError.forbidden("SYSTEM_ROLE_IMMUTABLE", "Global system role definitions cannot be modified by tenants");
+  }
 
   const codes = Array.from(new Set(permissionCodes || [])).filter(Boolean);
+  if (codes.includes("*")) {
+    throw AppError.forbidden("ROOT_WILDCARD_PROHIBITED", "Root wildcard '*' cannot be assigned to tenant roles");
+  }
   assertKnownPermissions(codes);
   const permissionRows = await resolvePermissionRows(codes);
 

@@ -450,9 +450,16 @@ function assertKnownPermissions(codes) {
  * @param {string[]} codes
  */
 async function grantUserPermissions(tenantId, username, codes) {
+  if (!tenantId) {
+    throw AppError.forbidden("TENANT_REQUIRED", "Tenant context is required");
+  }
+  const cleanCodes = Array.from(new Set(codes || [])).filter(Boolean);
+  if (cleanCodes.includes("*")) {
+    throw AppError.forbidden("ROOT_WILDCARD_PROHIBITED", "Root wildcard '*' cannot be directly granted to users");
+  }
   const { withTransaction } = db();
-  assertKnownPermissions(codes);
-  const rows = await resolvePermissionRows(codes);
+  assertKnownPermissions(cleanCodes);
+  const rows = await resolvePermissionRows(cleanCodes);
 
   await withTransaction(async (conn) => {
     const [user] = await conn.query(

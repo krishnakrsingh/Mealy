@@ -151,4 +151,49 @@ test("RBAC Security Acceptance: Least-Privilege & Boundary Enforcement", async (
       "ALL mode fails when any permission is missing"
     );
   });
+
+  await t.test("Platform Security: Tenant administrators cannot escalate privileges or create global entities", async () => {
+    const roleService = require("../../src/services/role.service");
+    const permissionService = require("../../src/services/permission.service");
+
+    // 1. Cannot create role without tenant_id (global role)
+    await assert.rejects(
+      async () => {
+        await roleService.createRole(null, { name: "Global Admin", slug: "global_admin" });
+      },
+      (err) => err.code === "TENANT_REQUIRED",
+      "Must reject role creation when tenant_id is NULL"
+    );
+
+    // 2. Cannot assign root '*' wildcard in role creation
+    await assert.rejects(
+      async () => {
+        await roleService.createRole(1, {
+          name: "Attacker Role",
+          slug: "attacker_role",
+          permissionCodes: ["*"],
+        });
+      },
+      (err) => err.code === "ROOT_WILDCARD_PROHIBITED",
+      "Must reject role creation containing root '*' wildcard"
+    );
+
+    // 3. Cannot assign root '*' wildcard in direct user permission grants
+    await assert.rejects(
+      async () => {
+        await permissionService.grantUserPermissions(1, "user@tenant1.test", ["*"]);
+      },
+      (err) => err.code === "ROOT_WILDCARD_PROHIBITED",
+      "Must reject direct user permission grants containing root '*' wildcard"
+    );
+
+    // 4. Cannot grant permissions with NULL tenant_id
+    await assert.rejects(
+      async () => {
+        await permissionService.grantUserPermissions(null, "user@tenant1.test", ["pos.access"]);
+      },
+      (err) => err.code === "TENANT_REQUIRED",
+      "Must reject user permission grants when tenant_id is NULL"
+    );
+  });
 });
