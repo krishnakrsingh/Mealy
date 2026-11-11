@@ -30,6 +30,7 @@ import { getUserDetailsInLocalStorage } from "../helpers/UserDetails";
 import { NavbarContext } from "../contexts/NavbarContext";
 import { toggleNavbar } from "../helpers/NavbarSettings";
 import { PLAN_FEATURES, SCOPES } from "../config/scopes";
+import { hasPermission } from "../helpers/permissionHelper";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../contexts/ThemeContext";
 import { FEATURE_ROUTES } from "../config/featureRoutes";
@@ -988,23 +989,22 @@ export const getNavbarItems = (t) => [
  * @param {object} user
  */
 export function canSeeItem(item, user) {
-  const { role: userRole, scope, planFeatures } = user || {};
-  const userScopes = scope?.split(",") || [];
+  const { role: userRole, planFeatures } = user || {};
   const userPlanFeatures = Array.isArray(planFeatures)
     ? planFeatures
-    : planFeatures?.split(",") || [];
+    : (typeof planFeatures === "string" ? planFeatures.split(",") : []);
 
   const requiredFeatures = item.features || [];
   if (requiredFeatures.length > 0 && !requiredFeatures.some((feature) => userPlanFeatures.includes(feature))) {
     return false;
   }
 
-  if (userRole === "admin") return true;
+  if (String(userRole || "").toLowerCase() === "admin") return true;
 
-  const requiredScopes = item.scopes || [];
-  if (requiredScopes.length === 0) return false;
+  const requirements = item.permissions || item.scopes || [];
+  if (requirements.length === 0) return false;
 
-  return requiredScopes.some((itemScope) => userScopes.includes(itemScope));
+  return hasPermission(user, requirements);
 }
 
 /**

@@ -82,9 +82,19 @@ let retryCounter = 0;
 /* Single-flight lives in controllers/auth.controller.js (refreshAccessToken)
  * so the interceptor and useAuth share one POST globally. Loaded lazily
  * here to avoid a static circular import (controller imports this client). */
-async function doRefresh() {
-  const { refreshAccessToken } = await import("../controllers/auth.controller.js");
-  return refreshAccessToken();
+let refreshInFlightPromise = null;
+function doRefresh() {
+  if (!refreshInFlightPromise) {
+    refreshInFlightPromise = (async () => {
+      try {
+        const { refreshAccessToken } = await import("../controllers/auth.controller.js");
+        return await refreshAccessToken();
+      } finally {
+        refreshInFlightPromise = null;
+      }
+    })();
+  }
+  return refreshInFlightPromise;
 }
 
 /* Response interceptor (M1, restored): 401/403 triggers a single-flight

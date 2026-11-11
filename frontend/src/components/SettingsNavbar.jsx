@@ -22,6 +22,7 @@ import { useTheme } from "../contexts/ThemeContext";
 import { PLAN_FEATURES, SCOPES } from "../config/scopes";
 import { FEATURE_ROUTES } from "../config/featureRoutes";
 import { getUserDetailsInLocalStorage } from "../helpers/UserDetails";
+import { hasPermission } from "../helpers/permissionHelper";
 
 /**
  * The navigation of the settings.
@@ -165,21 +166,20 @@ export default function SettingsNavbar() {
   const { theme } = useTheme();
   const user = getUserDetailsInLocalStorage();
 
-  const { role: userRole, scope, planFeatures } = user || {};
-  const userScopes = scope?.split(",") || [];
+  const { role: userRole, planFeatures } = user || {};
   const userPlanFeatures = Array.isArray(planFeatures)
     ? planFeatures
-    : planFeatures?.split(",") || [];
+    : (typeof planFeatures === "string" ? planFeatures.split(",") : []);
 
   const items = getSettingsItems(t).filter((item) => {
     const requiredFeatures = item.features || [];
     if (requiredFeatures.length > 0 && !requiredFeatures.some((feature) => userPlanFeatures.includes(feature))) {
       return false;
     }
-    if (userRole === "admin") return true;
+    if (String(userRole || "").toLowerCase() === "admin") return true;
     const requiredScopes = item.scopes || [];
     if (requiredScopes.length === 0) return true;
-    return requiredScopes.some((itemScope) => userScopes.includes(itemScope));
+    return hasPermission(user, requiredScopes);
   });
 
   return (

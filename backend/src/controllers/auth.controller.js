@@ -414,6 +414,24 @@ exports.getNewAccessToken = async (req, res) => {
       // theft and revoke every session of that user + tenant.
       const tombstone = await findRefreshTombstoneDB(hashToken(refreshToken));
       if (tombstone) {
+        // RFC 6819 Grace Period:
+        // In SPAs and concurrent tab environments, a refresh token may rotate while an
+        // in-flight network request carrying the just-superseded token is still arriving.
+        // A grace period (30s) prevents network jitter / React StrictMode concurrency
+        // from revoking legitimate user sessions.
+        const supersededAt = tombstone.superseded_at ? new Date(tombstone.superseded_at).getTime() : 0;
+        const now = Date.now();
+        const gracePeriodMs = 30 * 1000;
+
+        if (supersededAt && (now - supersededAt) < gracePeriodMs) {
+          logger.warn(`[auth] Refresh token rotated within grace period (${Math.round((now - supersededAt) / 1000)}s ago) for ${tombstone.username}. Gracefully rejecting without session revocation.`);
+          return res.status(401).json({
+            success: false,
+            code: "TOKEN_ALREADY_ROTATED",
+            message: "Token already rotated",
+          });
+        }
+
         await revokeAllUserSessionsDB(tombstone.username, tombstone.tenant_id ?? null).catch(
           (revokeError) => {
             console.error("[auth] reuse revocation failed:", revokeError.message);

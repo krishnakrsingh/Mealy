@@ -32,6 +32,7 @@ import { toast } from "react-hot-toast";
 import { Link, useNavigate } from "react-router-dom";
 import { getUserDetailsInLocalStorage } from "../helpers/UserDetails";
 import { PLAN_FEATURES, SCOPES } from "../config/scopes";
+import { hasPermission } from "../helpers/permissionHelper";
 import AppBarDropdown from "./AppBarDropdown";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../contexts/ThemeContext";
@@ -55,11 +56,10 @@ export default function AppBar() {
   }, []);
 
   const user = getUserDetailsInLocalStorage();
-  const { role: userRole, scope, planFeatures } = user;
-  const userScopes = scope?.split(",");
+  const { role: userRole, planFeatures } = user || {};
   const userPlanFeatures = Array.isArray(planFeatures)
   ? planFeatures
-  : planFeatures?.split(",") || [];
+  : (typeof planFeatures === "string" ? planFeatures.split(",") : []);
 
   const btnLogout = async () => {
     try {
@@ -280,15 +280,15 @@ export default function AppBar() {
               })
               .filter((navItem)=>{
                 const requiredScopes = navItem.scopes;
-                if(userRole == "admin") {
+                if(String(userRole || "").toLowerCase() === "admin") {
                   return true;
                 }
 
-                if(requiredScopes.length == 0) {
+                if(!requiredScopes || requiredScopes.length == 0) {
                   return true;
                 }
 
-                return requiredScopes.some((scope)=>userScopes.includes(scope));
+                return hasPermission(user, requiredScopes);
               })
               .filter((item)=>item.title.toLowerCase().includes(search.trim().toLowerCase())).map((item, index)=>{
                 return <button

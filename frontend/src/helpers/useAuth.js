@@ -74,9 +74,7 @@ export default function useAuth() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [safeRefresh]);
 
-  // p4: get token when path changes, (optional) -- require for upgrade/downgrade
-  useEffect(() => {
-    safeRefresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.pathname, safeRefresh]);
+  // Token refresh is managed proactively on a 13-minute cadence (before the 15-min JWT expires)
+  // and reactively via ApiClient's 401 response interceptor when an access token expires.
+  // We do NOT refresh on every path transition, avoiding token thrashing and race conditions.
 }

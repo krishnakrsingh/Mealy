@@ -39,9 +39,14 @@ exports.getAllUsersDB = async (tenantId) => {
     try {
 
         const sql = `
-        SELECT username, name, role, photo, designation, phone, email, scope FROM users
-        WHERE tenant_id = ?
-        ORDER BY role, name;
+        SELECT 
+            u.username, u.name, u.role, u.photo, u.designation, u.phone, u.email, u.scope,
+            r.id AS role_id, r.name AS role_name, r.slug AS role_slug
+        FROM users u
+        LEFT JOIN user_roles ur ON ur.username = u.username AND ur.tenant_id = u.tenant_id
+        LEFT JOIN roles r ON r.id = ur.role_id AND r.tenant_id = u.tenant_id
+        WHERE u.tenant_id = ?
+        ORDER BY u.role, u.name;
         `;
 
         const [result] = await conn.query(sql, [tenantId]);
@@ -113,13 +118,10 @@ exports.addUserDB = async (tenantId, username, encryptedPassword, name, role, ph
 exports.deleteUserDB = async (username, tenantId) => {
     const conn = await getMySqlPromiseConnection();
     try {
-
-        const sql = `
-        DELETE FROM refresh_tokens WHERE username = ? AND tenant_id = ?;
-        DELETE FROM users WHERE username = ? AND tenant_id = ?;
-        `;
-
-        await conn.query(sql, [username, tenantId, username, tenantId]);
+        await conn.query("DELETE FROM user_permissions WHERE username = ? AND tenant_id = ?", [username, tenantId]);
+        await conn.query("DELETE FROM user_roles WHERE username = ? AND tenant_id = ?", [username, tenantId]);
+        await conn.query("DELETE FROM refresh_tokens WHERE username = ? AND tenant_id = ?", [username, tenantId]);
+        await conn.query("DELETE FROM users WHERE username = ? AND tenant_id = ?", [username, tenantId]);
         return;
     } catch (error) {
         console.error(error);

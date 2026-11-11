@@ -16,11 +16,13 @@ import { addNewUser, deleteUser, resetUserPassword, updateUser, useUsers } from 
 import { validateEmail } from "../utils/emailValidator";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../contexts/ThemeContext";
+import { useRoles } from "./features/core/api";
 
 export default function UsersPage() {
   const { t } = useTranslation();
   const [state, setState] = useState({
     selectedScopes: [],
+    selectedRoleId: "",
   });
 
   const nameRef = useRef();
@@ -39,6 +41,7 @@ export default function UsersPage() {
   const designationUpdateRef = useRef();
 
   const { APIURL, data: users, error, isLoading } = useUsers();
+  const { data: roles } = useRoles();
   const {theme} = useTheme();
 
   if (isLoading) {
@@ -87,7 +90,8 @@ export default function UsersPage() {
         designation,
         phone,
         null,
-        userScopes
+        userScopes,
+        state.selectedRoleId || null
       );
 
       if (res.status == 200) {
@@ -102,6 +106,7 @@ export default function UsersPage() {
         setState({
           ...state,
           selectedScopes: [],
+          selectedRoleId: "",
         });
 
         toast.dismiss();
@@ -185,7 +190,7 @@ export default function UsersPage() {
     }
   };
 
-  const btnShowUpdate = (username, name, phone, email, designation, scope) => {
+  const btnShowUpdate = (username, name, phone, email, designation, scope, role_id) => {
     usernameUpdateRef.current.value = username;
     nameUpdateRef.current.value = name;
     phoneUpdateRef.current.value = phone;
@@ -193,10 +198,11 @@ export default function UsersPage() {
 
     setState({
       ...state,
-      selectedScopes: scope ? new String(scope).split(",") : []
-    })
+      selectedScopes: scope ? new String(scope).split(",") : [],
+      selectedRoleId: role_id || "",
+    });
 
-    document.getElementById("modal-update").showModal()
+    document.getElementById("modal-update").showModal();
   };
 
   const btnUpdate = async () => {
@@ -220,7 +226,8 @@ export default function UsersPage() {
       toast.loading(t("users.loading_message"));
       const res = await updateUser(
         username,
-        name, designation, phone, null, userScopes
+        name, designation, phone, null, userScopes,
+        state.selectedRoleId || null
       );
 
       if (res.status == 200) {
@@ -234,6 +241,7 @@ export default function UsersPage() {
         setState({
           ...state,
           selectedScopes: [],
+          selectedRoleId: "",
         });
 
         toast.dismiss();
@@ -286,10 +294,16 @@ export default function UsersPage() {
                     <IconUser size={32} stroke={iconStroke} />
                   </div>
                   <div>
-                    <p>{name}</p>
-                    <p className="text-xs text-gray-500">
-                      {role.toUpperCase()} 
-                    </p>
+                    <p className="font-medium text-base">{name}</p>
+                    <div className="flex items-center justify-center gap-1 my-1">
+                      {user.role_name ? (
+                        <span className="badge badge-sm badge-success font-semibold px-2 py-1 text-xs">
+                          {user.role_name}
+                        </span>
+                      ) : (
+                        <p className="text-xs text-gray-500">{role.toUpperCase()}</p>
+                      )}
+                    </div>
                     <p className="flex gap-1 text-xs text-gray-500"><IconMail stroke={iconStroke} size={18} /> {username}</p>
                     {designation && <p className="text-xs text-white bg-restro-green rounded-full w-fit px-2 mx-auto mt-1">{designation}</p>}
                   </div>
@@ -327,7 +341,7 @@ export default function UsersPage() {
                 <div className="flex flex-wrap gap-2 mt-4 ">
                   <button
                     onClick={() => {
-                      btnShowUpdate(username, name, phone, null, designation, scope);
+                      btnShowUpdate(username, name, phone, null, designation, scope, user.role_id);
                     }}
                     // className="btn btn-xs text-gray-500 flex-1"
                     className='btn btn-xs flex-1 transition active:scale-95 hover:shadow-lg px-4 py-1 h-9 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'
@@ -441,6 +455,24 @@ export default function UsersPage() {
                 placeholder={t("users.designation_placeholder")}
               />
             </div>
+          </div>
+
+          <div className="w-full mt-4">
+            <label className="mb-1 block text-restro-text text-sm">
+              Role (Database RBAC)
+            </label>
+            <select
+              value={state.selectedRoleId || ""}
+              onChange={(e) => setState({ ...state, selectedRoleId: e.target.value })}
+              className='text-sm w-full rounded-lg px-2 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green'
+            >
+              <option value="">Select Database Role</option>
+              {(roles || []).map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name} ({r.slug})
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="flex gap-4 w-full mt-4">
@@ -600,6 +632,24 @@ export default function UsersPage() {
                 placeholder={t("users.designation_placeholder")}
               />
             </div>
+          </div>
+
+          <div className="w-full mt-4">
+            <label className="mb-1 block text-restro-text text-sm">
+              Role (Database RBAC)
+            </label>
+            <select
+              value={state.selectedRoleId || ""}
+              onChange={(e) => setState({ ...state, selectedRoleId: e.target.value })}
+              className='text-sm w-full rounded-lg px-2 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green'
+            >
+              <option value="">Select Database Role</option>
+              {(roles || []).map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name} ({r.slug})
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="flex gap-4 w-full mt-4">

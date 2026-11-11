@@ -35,6 +35,7 @@ import { toast } from "react-hot-toast";
 import { mutate } from "swr";
 import { getUserDetailsInLocalStorage } from "../helpers/UserDetails";
 import { SCOPES } from "../config/scopes";
+import { hasPermission } from "../helpers/permissionHelper";
 import { validateEmail } from "../utils/emailValidator";
 import { validatePhone } from "../utils/phoneValidator";
 import { useNavigate } from "react-router-dom";
@@ -49,18 +50,13 @@ import {
 export default function CustomersPage() {
   const { t } = useTranslation();
   const { t: dt } = useDiningTranslation();
-  const { role, scope } = getUserDetailsInLocalStorage();
-  const userScopes = scope?.split(",");
+  const user = getUserDetailsInLocalStorage();
+  const { role } = user || {};
   const {theme} = useTheme();
 
-  let isManageAllowed = false;
-  if(role == "admin") {
-    isManageAllowed = true;
-  } else {
-    if(userScopes.includes(SCOPES.CUSTOMERS) || userScopes.includes(SCOPES.MANAGE_CUSTOMERS)) {
-      isManageAllowed = true;
-    }
-  }
+  const isManageAllowed =
+    String(role || "").toLowerCase() === "admin" ||
+    hasPermission(user, ["customers.create", "customers.update", "customers.delete", SCOPES.CUSTOMERS, SCOPES.MANAGE_CUSTOMERS]);
 
   const navigate = useNavigate();
 

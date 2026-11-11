@@ -63,6 +63,7 @@ function tenantRules(overrides = {}) {
  * @returns {Promise<{status:number, body:any, headers:object}>}
  */
 async function request(stub, options) {
+  require(path.join(BACKEND_ROOT, "src", "services", "permission.service")).clearPermissionCache();
   const app = require(path.join(BACKEND_ROOT, "src", "app.js"));
   const server = http.createServer(app);
 

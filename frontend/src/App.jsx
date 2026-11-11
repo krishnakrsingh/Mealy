@@ -39,6 +39,7 @@ import PrintTokenPage from "./views/PrintTokenPage";
 import NoAccessPage from "./views/NoAccessPage";
 import ProfilePage from "./views/ProfilePage";
 import { SCOPES } from "./config/scopes";
+import { hasPermission } from "./helpers/permissionHelper";
 import ScopeProtectedRoute from "./helpers/ScopeProtectedRoute";
 import { getDefaultDashboardRoute } from "./helpers/routeHelper";
 import { getUserDetailsInLocalStorage } from "./helpers/UserDetails";
@@ -308,7 +309,7 @@ const dash = (absolute) => absolute.replace(/^\/dashboard\/?/, "");
 const DashboardIndexRoute = () => {
   const user = getUserDetailsInLocalStorage();
   const target = getDefaultDashboardRoute(user);
-  if (target === "/dashboard/home" && (user?.role === "admin" || String(user?.scope || "").includes(SCOPES.DASHBOARD))) {
+  if (target === "/dashboard/home" && (user?.role === "admin" || hasPermission(user, SCOPES.DASHBOARD))) {
     return withSuspense(<DashboardPage />);
   }
   return <Navigate to={target} replace />;

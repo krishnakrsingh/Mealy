@@ -2,6 +2,7 @@ const { CONFIG } = require("../config");
 const { ROLES, SCOPES } = require("../config/user.config");
 const { getAllUsersDB, doUserExistDB, addUserDB, deleteUserDB, deleteUserRefreshTokensDB, updateUserDB, updateUserPasswordDB } = require("../services/user.service");
 const { getUserDB } = require("../services/auth.service");
+const roleService = require("../services/role.service");
 const bcrypt = require("bcryptjs");
 
 exports.getAllUsers = async (req, res) => {
@@ -54,7 +55,8 @@ exports.addUser = async (req, res) => {
         const designation = req.body.designation;
         const phone = req.body.phone;
         const email = req.body.email;
-        const userScopes = req.body.userScopes;
+        const roleId = req.body.role_id;
+        const userScopes = Array.isArray(req.body.userScopes) ? req.body.userScopes : [];
 
         if(!(username && password && name && role)) {
             return res.status(400).json({
@@ -71,9 +73,9 @@ exports.addUser = async (req, res) => {
             });
         }
 
-        // check scopes
+        // Validate scopes if provided
         const allScopes = Object.values(SCOPES);
-        if(!Array.isArray(userScopes) || !userScopes.every(s=>allScopes.includes(s))) {
+        if(userScopes.length > 0 && !userScopes.every(s=>allScopes.includes(s))) {
             console.error("User provided invalid scope!");
             return res.status(400).json({
                 success: false,
@@ -93,8 +95,19 @@ exports.addUser = async (req, res) => {
         // 2. generate encrypted password
         const encryptedPassword = await bcrypt.hash(password, CONFIG.PASSWORD_SALT);
 
-        // 3. create user
+        // 3. create user record
         await addUserDB(tenantId, username, encryptedPassword, name, role, null, designation, phone, email, userScopes.join(","));
+
+        // 4. Assign relational role in user_roles
+        if (roleId) {
+            await roleService.assignRoleToUser(tenantId, username, Number(roleId));
+        } else {
+            const roles = await roleService.listRoles(tenantId);
+            const defaultRole = roles.find(r => r.slug === "cashier") || roles[0];
+            if (defaultRole) {
+                await roleService.assignRoleToUser(tenantId, username, defaultRole.id);
+            }
+        }
 
         return res.status(200).json({
             success: true,
@@ -136,6 +149,7 @@ exports.deleteUser = async (req, res) => {
         }
 
         await deleteUserDB(username, tenantId);
+        roleService.invalidatePermissionCache(username, tenantId);
 
         return res.status(200).json({
             success: true,
@@ -161,7 +175,8 @@ exports.updateUser = async (req, res) => {
         const designation = req.body.designation;
         const phone = req.body.phone;
         const email = req.body.email;
-        const userScopes = req.body.userScopes || [];
+        const roleId = req.body.role_id;
+        const userScopes = Array.isArray(req.body.userScopes) ? req.body.userScopes : [];
 
         if(!(username && name)) {
             return res.status(400).json({
@@ -186,9 +201,9 @@ exports.updateUser = async (req, res) => {
             });
         }
 
-        // check scopes
+        // Validate scopes if provided
         const allScopes = Object.values(SCOPES);
-        if(!Array.isArray(userScopes) || !userScopes.every(s=>allScopes.includes(s))) {
+        if(userScopes.length > 0 && !userScopes.every(s=>allScopes.includes(s))) {
             console.error("User provided invalid scope!");
             return res.status(400).json({
                 success: false,
@@ -198,6 +213,12 @@ exports.updateUser = async (req, res) => {
 
         await deleteUserRefreshTokensDB(username, tenantId);
         await updateUserDB(username, name, null, designation, phone, email, userScopes.join(","), tenantId);
+
+        // Update relational role assignment if roleId provided
+        if (roleId) {
+            await roleService.assignRoleToUser(tenantId, username, Number(roleId));
+        }
+        roleService.invalidatePermissionCache(username, tenantId);
 
         return res.status(200).json({
             success: true,

@@ -23,7 +23,8 @@ export async function addNewUser(
   designation,
   phone,
   email,
-  userScopes
+  userScopes,
+  role_id
 ) {
   try {
     const response = await ApiClient.post("/users/add", {
@@ -34,6 +35,7 @@ export async function addNewUser(
       phone,
       email,
       userScopes,
+      role_id,
     });
     return response;
   } catch (error) {
@@ -67,7 +69,8 @@ export async function updateUser(
   designation,
   phone,
   email,
-  userScopes
+  userScopes,
+  role_id
 ) {
   try {
     const response = await ApiClient.post(`/users/update/${username}`, {
@@ -76,6 +79,7 @@ export async function updateUser(
       phone,
       email,
       userScopes,
+      role_id,
     });
     return response;
   } catch (error) {

@@ -24,6 +24,7 @@ import {
 import ReservationCard from "../components/ReservationCard";
 import { SCOPES } from "../config/scopes";
 import { getUserDetailsInLocalStorage } from "../helpers/UserDetails";
+import { hasPermission } from "../helpers/permissionHelper";
 import AsyncCreatableSelect from 'react-select/async-creatable';
 import DialogAddCustomer from '../components/DialogAddCustomer';
 import { useTheme } from "../contexts/ThemeContext";
@@ -215,16 +216,11 @@ export default function ReservationPage() {
   const {t: dt} = useDiningTranslation();
   const {theme} = useTheme();
 
-  const { role, scope } = getUserDetailsInLocalStorage();
-  const userScopes = scope?.split(",");
-  let isManageAllowed = false;
-  if(role == "admin") {
-    isManageAllowed = true;
-  } else {
-    if(userScopes.includes(SCOPES.MANAGE_RESERVATIONS) || userScopes.includes(SCOPES.RESERVATIONS)) {
-      isManageAllowed = true;
-    }
-  }
+  const user = getUserDetailsInLocalStorage();
+  const { role } = user || {};
+  const isManageAllowed =
+    String(role || "").toLowerCase() === "admin" ||
+    hasPermission(user, ["pos.table.manage", "orders.create", SCOPES.MANAGE_RESERVATIONS, SCOPES.RESERVATIONS]);
 
   const filters = [
     { key: "today", value: t("reservations.filters.today") },

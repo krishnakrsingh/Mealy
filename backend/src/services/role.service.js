@@ -17,6 +17,7 @@ const {
   resolvePermissionRows,
   assertKnownPermissions,
   invalidatePermissionCache,
+  clearPermissionCache,
 } = require("./permission.service");
 
 let poolModule = null;
@@ -559,6 +560,7 @@ async function setRolePermissions(tenantId, roleId, permissionCodes) {
     }
   });
 
+  clearPermissionCache();
   return getRole(tenantId, roleId);
 }
 

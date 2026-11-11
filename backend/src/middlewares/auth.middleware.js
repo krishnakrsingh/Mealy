@@ -6,6 +6,7 @@ const { getTenantById, addRefreshTokenDB } = require("../services/auth.service")
 const { CONFIG } = require("../config");
 const { clearCookieOptions } = require("../utils/cookie");
 const { runWithTenantContext } = require("../config/mysql.db");
+const permissionService = require("../services/permission.service");
 
 exports.isLoggedIn = (req, res, next) => {
     let token;
@@ -253,7 +254,10 @@ exports.authorize = (requiredScopes) => {
 
             // 1) Plan entitlement check (applies to every role).
             const planFeatures = parseScopeList(user.plan_features);
-            const hasPlanAccess = required.some((scope) => planFeatures.includes(scope));
+            const hasPlanAccess = required.some((reqItem) => {
+                const mappedPlanFeature = permissionService.mapRequirementToPlanFeature(reqItem);
+                return planFeatures.includes(mappedPlanFeature);
+            });
 
             if (!hasPlanAccess) {
                 return res.status(403).json({
@@ -263,15 +267,14 @@ exports.authorize = (requiredScopes) => {
                 });
             }
 
-            // 2) Admin bypass for staff-scope checks only.
+            // 2) Tenant Admin bypass for staff-scope checks only.
             if (user.role === ROLES.ADMIN) {
                 return next();
             }
 
-            // 3) Staff scope check. A NULL/empty scope list means "no permissions",
-            //    never "all permissions" â€” it must deny, not crash.
-            const userScopes = parseScopeList(user.scope);
-            const isOperationAllowed = required.some((scope) => userScopes.includes(scope));
+            // 3) Database-backed RBAC permission check (authoritative relational model).
+            const userPermissions = await permissionService.getEffectivePermissions(username, tenant_id);
+            const isOperationAllowed = permissionService.isAllowedByPermissions(userPermissions, required);
 
             if (!isOperationAllowed) {
                 return res.status(403).json({

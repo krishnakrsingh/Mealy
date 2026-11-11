@@ -1,5 +1,6 @@
 import { Navigate } from "react-router-dom";
 import { getUserDetailsInLocalStorage } from "./UserDetails";
+import { hasPermission } from "./permissionHelper";
 
 const ScopeProtectedRoute = ({ children, scopes }) => {
   const user = getUserDetailsInLocalStorage();
@@ -23,13 +24,8 @@ const ScopeProtectedRoute = ({ children, scopes }) => {
     return <Navigate to="/no-access" replace />;
   }
 
-  const rawScopes = user?.scope || "";
-  const userScopes = typeof rawScopes === "string"
-    ? rawScopes.split(",").map((s) => s.trim())
-    : (Array.isArray(rawScopes) ? rawScopes : []);
-
-  // Check whether user possesses at least one required scope
-  const hasAccess = scopes.some((scope) => userScopes.includes(scope));
+  // Single authoritative check against database-backed permissions
+  const hasAccess = hasPermission(user, scopes);
 
   if (hasAccess) {
     return children;
