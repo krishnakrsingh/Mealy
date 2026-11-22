@@ -213,10 +213,42 @@ const PRIORITY_TABLES = [
   { table: "audit_logs", label: "Audit log" },
 ];
 
-/** The tables that are never exported in the raw form. */
+/**
+ * Columns that must never leave the tenant in an export bundle.
+ *
+ * A bundle is a portable JSON file: it is emailed, stored on disks and passed
+ * around, so a credential in it is a credential out in the open. These are
+ * dropped (not merely blanked) so an accidental re-import cannot overwrite a
+ * live secret with a placeholder value.
+ */
 const EXCLUDED_COLUMNS = {
   users: ["password"],
+  gateway_credentials: ["credentials"],
+  refresh_tokens: ["refresh_token"],
+  gift_cards: ["card_number", "pin_hash"],
+  venue_clockin_secrets: ["secret_encrypted", "secret_hash"],
+  guest_sessions: ["session_token"],
+  print_agents: ["token_hash"],
+  aggregator_integrations: ["webhook_secret", "settings"],
 };
+
+/**
+ * Fail-closed backstop: drop any column whose NAME looks like a credential,
+ * including columns introduced by future migrations that are not in the
+ * explicit list above. Anchored on word boundaries so ordinary columns such
+ * as `sequence_no`, `author_id` or `status` are untouched.
+ */
+const SENSITIVE_COLUMN_RE =
+  /(?:^|_)(?:password|passwd|pwd|secret|token|credentials?|api_?key|api_?secret|private_?key|encryption_?key|access_?key|card_?number|pin|auth)(?:_|$)/i;
+
+/**
+ * Is a column name one that must never be exported?
+ * @param {string} column
+ * @returns {boolean}
+ */
+function isSensitiveColumn(column) {
+  return SENSITIVE_COLUMN_RE.test(String(column || ""));
+}
 
 /** A table name must be a plain SQL identifier. */
 const IDENTIFIER_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -405,11 +437,19 @@ async function readTenantTable(tenantId, table) {
   const rows = await query("SELECT * FROM " + tableName(table) + " WHERE tenant_id = ?", [
     tenantId,
   ]);
-  if (!excluded.length) return rows;
+
+  // Drop both the explicitly listed columns and any column whose name marks
+  // it as a secret. This runs for EVERY table so a credential in a newly
+  // added / unlisted table cannot slip into the bundle.
+  const drop = new Set(excluded);
+  const secretColumns = rows.length
+    ? Object.keys(rows[0]).filter((column) => drop.has(column) || isSensitiveColumn(column))
+    : [];
+  if (!secretColumns.length) return rows;
 
   return rows.map((row) => {
     const copy = { ...row };
-    for (const column of excluded) delete copy[column];
+    for (const column of secretColumns) delete copy[column];
     return copy;
   });
 }
@@ -499,6 +539,46 @@ function assertPurgeConfirmation(expectedName, providedName) {
 }
 
 /**
+ * The minimum role level that may destroy or freeze a tenant. The seeded
+ * `owner` role has level 100; `manager` has 80.
+ */
+const OWNER_ROLE_LEVEL = 100;
+
+/**
+ * Fail-closed owner-only guard at the service boundary.
+ *
+ * The routes require administrative settings permissions, but a tenant can
+ * grant those to a custom role that is not the owner. Re-typing the tenant
+ * name is not a secret either — /status returns it. So the destructive and
+ * tenant-wide state changes additionally require an actual owner-level role,
+ * resolved from `user_roles`/`roles`, for EVERY caller of this service.
+ *
+ * @param {number} tenantId
+ * @param {string|null|undefined} username the principal from the request context
+ * @returns {Promise<void>}
+ * @throws {AppError} 403 when the principal has no owner-level role
+ */
+async function assertOwnerLevel(tenantId, username) {
+  const denied = AppError.forbidden(
+    "OWNER_REQUIRED",
+    "Only the tenant owner may perform this action."
+  );
+  if (!username) throw denied;
+
+  const rows = await query(
+    `SELECT 1
+       FROM user_roles ur
+       JOIN roles r ON r.id = ur.role_id AND r.tenant_id = ur.tenant_id
+      WHERE ur.username = ? AND ur.tenant_id = ? AND r.is_active = 1
+        AND (r.slug = 'owner' OR r.level >= ?)
+      LIMIT 1`,
+    [username, tenantId, OWNER_ROLE_LEVEL]
+  );
+
+  if (!rows || !rows.length) throw denied;
+}
+
+/**
  * The dry run of a purge: exactly what would be deleted.
  *
  * @param {number} tenantId
@@ -542,6 +622,12 @@ async function planTenantPurge(tenantId) {
  * @returns {Promise<object>} the report of the purge
  */
 async function executeTenantPurge(tenantId, input = {}) {
+  const ctx = input.ctx || {};
+
+  // RBAC at the route is not enough: only an owner-level role may destroy a
+  // tenant. Fail closed here so no other caller can bypass the route guard.
+  await assertOwnerLevel(tenantId, ctx.username);
+
   const name = await getTenantName(tenantId);
   if (name === null) {
     throw AppError.notFound("TENANT_NOT_FOUND", "The tenant does not exist.");
@@ -550,7 +636,6 @@ async function executeTenantPurge(tenantId, input = {}) {
   // The guard: the owner has to re-type the name of the tenant.
   assertPurgeConfirmation(name, input.confirmation);
 
-  const ctx = input.ctx || {};
   const auditCtx = { ...ctx, tenant_id: tenantId };
 
   await audit.record(
@@ -648,6 +733,10 @@ async function executeTenantPurge(tenantId, input = {}) {
  * @returns {Promise<object>}
  */
 async function setTenantArchived(tenantId, archived, options = {}) {
+  // Archiving hides the tenant from every staff member, so it is owner-only
+  // just like the purge. Enforced here, not only at the route.
+  await assertOwnerLevel(tenantId, (options.ctx || {}).username);
+
   const rows = await query("SELECT id, name FROM tenants WHERE id = ? LIMIT 1", [tenantId]);
   if (!rows || !rows.length) {
     throw AppError.notFound("TENANT_NOT_FOUND", "The tenant does not exist.");
@@ -710,8 +799,10 @@ async function listTenants(filters = {}) {
 
 module.exports = {
   EXCLUDED_COLUMNS,
+  OWNER_ROLE_LEVEL,
   PRIORITY_TABLES,
   TENANT_TABLES,
+  assertOwnerLevel,
   assertPurgeConfirmation,
   buildExportMeta,
   buildTenantBundle,

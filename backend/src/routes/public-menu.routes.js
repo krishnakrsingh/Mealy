@@ -44,7 +44,7 @@ const publicLimiter = rateLimit({
 const tenantRefParam = param("tenantRef")
   .isString()
   .isLength({ min: 1, max: 255 })
-  .withMessage("the tenant reference is the tenant id, the store unique_id or the store QR code");
+  .withMessage("the tenant reference is the store unique_id or the store QR code");
 
 router.get(
   "/:tenantRef",

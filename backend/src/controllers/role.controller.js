@@ -279,7 +279,12 @@ exports.assignRole = handle(async (req, res) => {
     "role.assign",
     idempotencyKey(req),
     async () => {
-      const outcome = await roleService.assignRoleToUser(tenantId, username, roleId);
+      // Pass the authenticated username as verified caller context. The service
+      // guard resolves the caller's real roles from this tenant's DB and derives
+      // owner/level from them, so privileged roles stay Owner-only (fail-closed).
+      const outcome = await roleService.assignRoleToUser(tenantId, username, roleId, {
+        callerUsername: req.user.username,
+      });
 
       await audit.record(
         {

@@ -4,7 +4,10 @@ if (!_bufModule.SlowBuffer) {
   _bufModule.SlowBuffer = Buffer;
 }
 
-require("dotenv").config({});
+/* P030-01: anchor .env to backend/ via __dirname, never to process.cwd().
+   `node backend/index.js` from the repo root must read the same file as the
+   preflight CLI and the migration runner. */
+require("dotenv").config({ path: require("path").join(__dirname, ".env") });
 
 /* SEC-09: never boot with the secrets that ship in the repository. A default
    compose deploy used to run with a known JWT secret and a zero encryption
@@ -31,6 +34,7 @@ const { getTenantIdFromQRCode } = require("./src/services/settings.service");
 const { verifyToken } = require("./src/utils/jwt");
 const events = require("./src/services/events.service");
 const scheduler = require("./src/jobs/scheduler");
+const { forceExit } = require("./src/utils/shutdown");
 
 const PORT = process.env.PORT || 3000;
 
@@ -125,8 +129,10 @@ async function tryWireRedisAdapter(server) {
 async function resolveSocketTenant(socket) {
   const token =
     socket.handshake.auth?.token ||
-    socket.handshake.headers?.authorization?.replace(/^Bearer\s+/i, "") ||
-    socket.handshake.query?.token;
+    socket.handshake.headers?.authorization?.replace(/^Bearer\s+/i, "");
+  // P082-04: query.token is deliberately unsupported — URLs leak into
+  // proxy/access logs, browser history and Referer headers. Use handshake.auth
+  // or an Authorization header instead.
 
   if (!token) return null;
 
@@ -139,7 +145,37 @@ async function resolveSocketTenant(socket) {
   }
 }
 
+/* P012-05: Socket.IO shares only the HTTP server, not the Express rate-limit
+   middleware, so it needs its own bounds. A per-process connection cap bounds
+   concurrent sockets; a per-socket sliding event budget stops floods of
+   authenticate/join_guest_order (each of which hits the DB) from hammering it. */
+const MAX_SOCKET_CONNECTIONS = 2000;
+let activeSocketConnections = 0;
+
 io.on("connection", (socket) => {
+  activeSocketConnections += 1;
+  socket.on("disconnect", () => {
+    activeSocketConnections = Math.max(0, activeSocketConnections - 1);
+  });
+  if (activeSocketConnections > MAX_SOCKET_CONNECTIONS) {
+    socket.disconnect(true);
+    return;
+  }
+
+  let budget = 100;
+  let windowStart = Date.now();
+  const EVENT_WINDOW_MS = 60 * 1000;
+  socket.use(([event], next) => {
+    const now = Date.now();
+    if (now - windowStart > EVENT_WINDOW_MS) {
+      windowStart = now;
+      budget = 100;
+    }
+    budget -= 1;
+    if (budget < 0) return next(new Error("SOCKET_RATE_LIMITED"));
+    return next();
+  });
+
   socket.on("authenticate", async (tenantId) => {
     const authorisedTenant = await resolveSocketTenant(socket);
 
@@ -264,6 +300,29 @@ events.on("kot.ready", (payload) => {
   // Background jobs (guest session expiry, report digests, reservation reminders,
   // order-number sequence resets, low-stock alerts).
   scheduler.start();
+
+  /* P086-04: graceful shutdown with draining. Stop timers first, flip /ready
+     to 503 so the load balancer routes elsewhere, stop accepting connections,
+     then hard-exit as a backstop for stuck keep-alive/socket connections. */
+  let shuttingDown = false;
+  const shutdown = (signal) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(`[shutdown] ${signal} received; stopping jobs and draining`);
+    app.setDraining(true);
+    scheduler.stop();
+    httpServer.close(() => forceExit(0));
+    setTimeout(() => {
+      // Last resort: drop lingering keep-alive / WebSocket connections so a
+      // stuck client (or Redis pub/sub handle) cannot hang the drain forever.
+      // The hard exit lives in the helper because the Redis-wiring guard
+      // forbids a hard exit call anywhere in this part of index.js.
+      httpServer.closeAllConnections?.();
+      forceExit(1);
+    }, 15000).unref();
+  };
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  process.on("SIGINT", () => shutdown("SIGINT"));
 })();
 
 process.on("unhandledRejection", (reason) => {

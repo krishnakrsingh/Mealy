@@ -2,6 +2,10 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
+// `npm run stub` (dev + Playwright) listens on 3000; only the prod compose API
+// is on 8080. Keep the dev proxy pointed at the dev backend by default.
+const proxyTarget = process.env.VITE_BACKEND_PROXY_TARGET || "http://localhost:3000";
+
 // https://vitejs.dev/config/
 export default defineConfig({
   build: {
@@ -127,31 +131,21 @@ export default defineConfig({
         // The application shell is bigger than the 2 MiB default of Workbox.
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff,woff2,json}"],
-        globIgnores: ["**/node_modules/**/*", "sw.js", "workbox-*.js"],
+        globIgnores: [
+          "**/node_modules/**/*", "sw.js", "workbox-*.js",
+          // On-demand / large libraries and screens: fetch on first use
+          // instead of taxing every POS terminal with ~1 MB of extra JS.
+          "assets/charts-*.js", "assets/sheets-*.js", "assets/pdf-*.js",
+          "assets/*Page-*.js", "assets/reportExports-*.js",
+          "test-checklist.html", "pwa-screenshot-*.png",
+          "locales/*/translation.json",
+        ],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api\//, /^\/m\//, /^\/superadmin/, /^\/book/, /^\/reservation/],
         runtimeCaching: [
-          {
-            // The master data of the terminal: the menu, the categories, the
-            // tables and the settings. Stale-while-revalidate: the till keeps
-            // showing the last known master data offline, but a price change
-            // reaches the terminal within one sync window (maxAgeSeconds) and
-            // immediately on a `menu_updated` socket event.
-            urlPattern: ({ url, request }) =>
-              request.method === "GET" &&
-              (url.pathname === "/api/v1/pos/init" ||
-                url.pathname.startsWith("/api/v1/menu-items") ||
-                url.pathname.startsWith("/api/v1/settings")),
-            handler: "StaleWhileRevalidate",
-            options: {
-              cacheName: "restropro-master-data",
-              expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
           {
             // The sync protocol is never cached: a stale cursor or a stale
             // snapshot would make the terminal believe the server is behind.
@@ -163,11 +157,13 @@ export default defineConfig({
             options: { cacheName: "restropro-sync-protocol" },
           },
           {
-            // N1: everything under /api/v1/ that is not master data is
-            // NetworkOnly. Dashboard/read responses are per-tenant personal
-            // data and must never be served from cache (stale or leaked
-            // across tenants on a shared terminal). Only master data
-            // (above), locales and static assets are cached.
+            // N1 / FE-04: everything under /api/v1/ is NetworkOnly. All of
+            // these responses are authenticated and per-tenant personal data
+            // (including the so-called master data: /pos/init, /menu-items and
+            // /settings), so none of them may ever be served from cache — a
+            // stale hit or a leak across tenants on a shared terminal would
+            // expose one tenant's settings and pricing to the next operator.
+            // Only locales and static assets are cached.
             urlPattern: ({ url, request }) =>
               request.method === "GET" && url.pathname.startsWith("/api/v1/"),
             handler: "NetworkOnly",
@@ -214,17 +210,17 @@ export default defineConfig({
     port: 5173,
     proxy: {
       "/api": {
-        target: "http://localhost:8080",
+        target: proxyTarget,
         changeOrigin: true,
         secure: false,
       },
       "/uploads": {
-        target: "http://localhost:8080",
+        target: proxyTarget,
         changeOrigin: true,
         secure: false,
       },
       "/socket.io": {
-        target: "http://localhost:8080",
+        target: proxyTarget,
         ws: true,
         changeOrigin: true,
       },

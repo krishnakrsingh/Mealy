@@ -951,7 +951,7 @@ exports.receivePurchaseOrderDB = async (tenantId, purchaseOrderId, payload = {})
 
       /* the purchase order line */
       if (poItem) {
-        const newReceived = Math.round((Number(poItem.received_quantity) || 0) + qty * 10000) / 10000;
+        const newReceived = Math.round(((Number(poItem.received_quantity) || 0) + qty) * 10000) / 10000;
         await conn.query(
           `UPDATE purchase_order_items SET received_quantity = ? WHERE id = ? AND tenant_id = ?`,
           [newReceived, poItem.id, tenantId]
@@ -1120,32 +1120,46 @@ async function upsertBatch(conn, { tenantId, itemId, locationId, batchCode, expi
   if (!batchCode) return null;
 
   const rows = await conn.query(
-    `SELECT id, quantity_received, quantity_remaining, unit_cost, inventory_item_id
+    `SELECT id, quantity_received, quantity_remaining, unit_cost, inventory_item_id, location_id
        FROM stock_batches
       WHERE tenant_id = ? AND batch_code = ?
       FOR UPDATE`,
     [tenantId, batchCode]
   );
 
-  if (rows.length) {
-    const row = rows[0];
-    /* the batch code belongs to another item — the codes are unique per
-       tenant, so the receipt cannot be filed against this code. */
-    if (Number(row.inventory_item_id) !== Number(itemId)) {
-      throw AppError.conflict(
-        "BATCH_CODE_IN_USE",
-        `The batch code "${batchCode}" already belongs to another item`
-      );
-    }
-    const newReceived = Math.round((Number(row.quantity_received) || 0) + receivedQty * 10000) / 10000;
-    const newRemaining = Math.round((Number(row.quantity_remaining) || 0) + receivedQty * 10000) / 10000;
+  /* A batch is keyed by (tenant, item, location, batch_code). The schema only
+     enforces uniqueness on (tenant, batch_code), so a code already used by a
+     different item or location cannot be re-used here. */
+  const batch = rows.find(
+    (r) =>
+      Number(r.inventory_item_id) === Number(itemId) &&
+      Number(r.location_id || 0) === Number(locationId || 0)
+  );
+
+  if (rows.length && !batch) {
+    throw AppError.conflict(
+      "BATCH_CODE_IN_USE",
+      `The batch code "${batchCode}" already belongs to another item or location`
+    );
+  }
+
+  if (batch) {
+    const newReceived = Math.round(((Number(batch.quantity_received) || 0) + receivedQty) * 10000) / 10000;
+    const newRemaining = Math.round(((Number(batch.quantity_remaining) || 0) + receivedQty) * 10000) / 10000;
+    const previousQty = Math.round((Number(batch.quantity_remaining) || 0) * 10000) / 10000;
+    const newUnitCost = inventory().rollForwardAverageCost(
+      previousQty,
+      Number(batch.unit_cost) || 0,
+      receivedQty,
+      unitCost
+    );
     await conn.query(
       `UPDATE stock_batches
-          SET quantity_received = ?, quantity_remaining = ?, expires_at = COALESCE(?, expires_at)
+          SET quantity_received = ?, quantity_remaining = ?, unit_cost = ?, expires_at = COALESCE(?, expires_at)
         WHERE id = ? AND tenant_id = ?`,
-      [newReceived, newRemaining, expiresAt, row.id, tenantId]
+      [newReceived, newRemaining, newUnitCost, expiresAt, batch.id, tenantId]
     );
-    return row.id;
+    return batch.id;
   }
 
   const [inserted] = await conn.query(
@@ -1194,7 +1208,7 @@ exports.updatePurchaseOrderToCompleteDB = async (tenantId, purchaseOrderId, opti
   const items = rows
     .map((row) => {
       const outstanding =
-        Math.round((Number(row.quantity) || 0) - (Number(row.received_quantity) || 0) * 10000) /
+        Math.round(((Number(row.quantity) || 0) - (Number(row.received_quantity) || 0)) * 10000) /
         10000;
       return {
         purchase_order_item_id: row.id,

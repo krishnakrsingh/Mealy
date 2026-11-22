@@ -25,7 +25,9 @@ const fs = require("fs");
 const path = require("path");
 
 const BACKEND = path.resolve(__dirname, "..", "backend");
-const DUMP = path.join(BACKEND, "restropro_saas.sql");
+// backend/restropro_saas.sql is now a comment-only deprecation stub. The legacy
+// DDL is preserved in this archived copy of the original mysqldump.
+const DUMP = path.resolve(__dirname, "..", "archive", "legacy-schema", "restropro_saas.sql");
 const MIGRATIONS = path.join(BACKEND, "migrations");
 const OUT = path.join(MIGRATIONS, "2026_10_22_000_legacy_core.sql");
 const BASELINE_NAME = path.basename(OUT);

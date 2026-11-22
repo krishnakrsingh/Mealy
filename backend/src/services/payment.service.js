@@ -391,7 +391,7 @@ exports.createPaymentDB = async (tenantId, payload = {}) => {
     }
     return n;
   }
-  const amount = Math.round(Number(amount_minor) || 0);
+  const amount = assertMinor("amount_minor", amount_minor);
   const tip = assertMinor("tip_minor", tip_minor);
   const change = assertMinor("change_minor", change_minor);
 
@@ -999,7 +999,7 @@ exports.verifyWebhookSignature = async (tenantId, gateway, rawBody, signature, t
     credentials: record.credentials,
   });
   if (typeof provider.verifyWebhookSignature !== "function") return false;
-  return provider.verifyWebhookSignature(rawBody, signature, timestamp);
+  return provider.verifyWebhookSignature({ rawBody, signature, timestamp });
 };
 
 exports.getPaymentSummaryDB = async (tenantId, filters = {}) => {

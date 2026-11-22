@@ -378,7 +378,7 @@ const getTableTurnoverExtendedReport = async (conn, type, from, to, tenantId, cu
       COUNT(DISTINCT DATE(o.date)) AS active_days,
       COALESCE(SUM(i.total), 0) AS revenue,
       COALESCE(SUM(CASE WHEN o.status = 'cancelled' THEN 1 ELSE 0 END), 0) AS cancelled_orders,
-      COALESCE(SUM(o.id IS NOT NULL AND st.seating_capacity IS NOT NULL THEN st.seating_capacity ELSE 1 END), 0) AS estimated_covers,
+      COALESCE(SUM(CASE WHEN o.id IS NOT NULL AND st.seating_capacity IS NOT NULL THEN st.seating_capacity ELSE 1 END), 0) AS estimated_covers,
       COALESCE(AVG(
         CASE
           WHEN o.completed_at IS NOT NULL THEN TIMESTAMPDIFF(MINUTE, o.date, o.completed_at)
@@ -444,10 +444,10 @@ const getTableTurnoverExtendedReport = async (conn, type, from, to, tenantId, cu
 
 /** Sales, covers, tips and average ticket per waiter. */
 const getWaiterPerformanceReport = async (conn, type, from, to, tenantId, currency, store) => {
-  const { filter, params } = getFilterCondition("o.date", type, from, to);
+  const { filter, params } = getFilterCondition("o2.date", type, from, to);
   const rows = await query(conn, `
     SELECT
-      o.created_by AS username,
+      o.username AS username,
       COALESCE(u.name, o.username, 'Unassigned') AS waiter,
       SUM(o.orders) AS orders,
       SUM(o.revenue) AS revenue,

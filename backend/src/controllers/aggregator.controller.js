@@ -169,6 +169,14 @@ exports.ingestWebhook = async (req, res) => {
       throw AppError.notFound("OUTLET_NOT_FOUND", "Unknown outlet");
     }
 
+    // Always resolve a concrete tenant so the integration lookup is scoped in
+    // SQL by tenant_id (and by outlet_id when the key is an outlet code).
+    // resolveOutlet() yields both; resolveTenant() yields the tenant only.
+    const tenantId = tenant?.tenantId ?? outlet?.tenantId ?? null;
+    if (!tenantId) {
+      throw AppError.notFound("TENANT_NOT_FOUND", "Unknown tenant");
+    }
+
     const signature =
       req.get("x-webhook-signature") ||
       req.get("x-signature") ||
@@ -184,16 +192,13 @@ exports.ingestWebhook = async (req, res) => {
 
     const result = await aggregatorService.ingestWebhook({
       provider,
-      tenantId: tenant?.tenantId ?? null,
+      tenantId,
       outletId: outlet?.outletId ?? null,
       rawBodies: rawBodyCandidates(req),
       payload: Buffer.isBuffer(req.body) ? safeParse(req.body) : req.body,
       signature,
       timestamp,
       ip: req.ip || req.connection?.remoteAddress || null,
-      toleranceSeconds: req.query.tolerance
-        ? Number(req.query.tolerance)
-        : undefined,
     });
 
     return res.status(result.replayed ? 200 : 201).json({ success: true, data: result });

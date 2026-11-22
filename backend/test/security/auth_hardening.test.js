@@ -50,8 +50,8 @@ function fakeResponse() {
       this.body = payload;
       return this;
     },
-    cookie(name, value) {
-      this.cookies.push({ name, value });
+    cookie(name, value, options) {
+      this.cookies.push({ name, value, options });
       return this;
     },
     clearCookie(name) {
@@ -185,8 +185,22 @@ test("refresh rotates the token and hashes both halves", async (t) => {
   const res = fakeResponse();
   await auth.getNewAccessToken(refreshReq(oldToken), res);
   assert.equal(res.statusCode, 200);
-  assert.ok(res.body.newRefreshToken);
-  assert.notEqual(res.body.newRefreshToken, oldToken);
+
+  // AUTH-10: session tokens are delivered ONLY via Set-Cookie HttpOnly cookies.
+  // Echoing them in the JSON body would let any script on the SPA origin read
+  // them, defeating the HttpOnly protection.
+  assert.equal(res.body.newRefreshToken, undefined, "raw refresh token must not appear in the JSON body");
+  assert.equal(res.body.accessToken, undefined, "raw access token must not appear in the JSON body");
+  assert.ok(!JSON.stringify(res.body).includes(oldToken), "the presented refresh token must not be echoed in the JSON body");
+
+  const accessCookie = res.cookies.find((c) => c.name === "accessToken");
+  const refreshCookie = res.cookies.find((c) => c.name === "refreshToken");
+  assert.ok(accessCookie?.value, "the new access token must be set as a cookie");
+  assert.ok(refreshCookie?.value, "the new refresh token must be set as a cookie");
+  assert.equal(accessCookie.options?.httpOnly, true, "access cookie must be HttpOnly");
+  assert.equal(refreshCookie.options?.httpOnly, true, "refresh cookie must be HttpOnly");
+  const newRefreshToken = refreshCookie.value;
+  assert.notEqual(newRefreshToken, oldToken, "rotation must mint a new refresh token");
 
   const del = calls.find((c) => /DELETE FROM refresh_tokens/.test(c.sql));
   const ins = calls.find((c) => /INSERT INTO refresh_tokens/.test(c.sql));
@@ -195,8 +209,37 @@ test("refresh rotates the token and hashes both halves", async (t) => {
   assert.ok(ins, "rotation must insert the new row");
   assert.ok(tomb, "rotation must tombstone the old hash");
   assert.equal(del.params[1], hashToken(oldToken));
-  assert.equal(ins.params[2], hashToken(res.body.newRefreshToken));
-  assert.notEqual(ins.params[2], res.body.newRefreshToken, "new token must be stored hashed");
+  assert.equal(ins.params[2], hashToken(newRefreshToken));
+  assert.notEqual(ins.params[2], newRefreshToken, "new token must be stored hashed");
+});
+
+test("refresh accepts the token only from the HttpOnly cookie", () => {
+  const { hasRefreshToken } = require("../../src/middlewares/auth.middleware");
+  const token = jwt.generateRefreshToken(PAYLOAD);
+
+  // AUTH-11: a validly signed refresh token placed in a header or body must
+  // still be rejected — the browser clients send it only in the HttpOnly cookie.
+  const smuggled = [
+    { cookies: {}, headers: { "x-refresh-token": token }, body: {}, __: (k) => k },
+    { cookies: {}, headers: {}, body: { refreshToken: token }, __: (k) => k },
+  ];
+  for (const req of smuggled) {
+    const res = fakeResponse();
+    let nextCalled = false;
+    hasRefreshToken(req, res, () => { nextCalled = true; });
+    assert.equal(res.statusCode, 401, "a refresh token outside the cookie must not authenticate");
+    assert.equal(nextCalled, false, "a smuggled refresh token must never reach the controller");
+  }
+
+  // The cookie path still works, and the raw token reaches the controller only
+  // through req.refreshToken — it is never written back into a response body.
+  const req = { cookies: { refreshToken: token }, headers: {}, body: {}, __: (k) => k };
+  const res = fakeResponse();
+  let nextCalled = false;
+  hasRefreshToken(req, res, () => { nextCalled = true; });
+  assert.equal(nextCalled, true, "a valid cookie token must pass the refresh gate");
+  assert.equal(req.refreshToken, token);
+  assert.equal(res.body, null, "the refresh gate must not echo the token into the body");
 });
 
 test("a superseded token replay revokes all sessions", async (t) => {
@@ -283,7 +326,9 @@ test("reset with a tenant hint scopes the lookup to that tenant", async (t) => {
     }
     if (/DELETE FROM refresh_tokens/.test(sql)) return [[], []];
     if (/UPDATE users/.test(sql)) return [[], []];
-    if (/DELETE FROM reset_password_tokens/.test(sql)) return [[], []];
+    // AUTH-16: the token is now consumed atomically with a conditional DELETE
+    // that must report exactly one affected row before the password changes.
+    if (/DELETE FROM reset_password_tokens/.test(sql)) return [{ affectedRows: 1 }, []];
     return [[], []];
   });
 
@@ -292,6 +337,14 @@ test("reset with a tenant hint scopes the lookup to that tenant", async (t) => {
   const res = fakeResponse();
   await auth.resetPassword(req, res);
   assert.equal(res.statusCode, 200);
+  const consume = calls.find((c) => /DELETE FROM reset_password_tokens/.test(c.sql));
+  assert.ok(consume, "reset must atomically consume the token (single-use guard)");
+  assert.match(consume.sql, /expires_at\s*>/, "consume must reject expired tokens");
+  assert.equal(
+    consume.params[0],
+    crypto.createHash("sha256").update(token).digest("hex"),
+    "consume must use the hashed reset token"
+  );
   const upd = calls.find((c) => /UPDATE users/.test(c.sql));
   assert.ok(upd, "password update must run for the hinted tenant");
   assert.equal(upd.params[2], 2, "password update must be scoped by tenant_id");

@@ -13,6 +13,7 @@ const crypto = require("crypto");
 const { AppError } = require("../utils/errors");
 const credentialCrypto = require("../utils/crypto");
 const legacyCrypto = require("../utils/encryption");
+const { DEFAULT_TOLERANCE_SECONDS, isFreshTimestamp } = require("./gateway_credential/pure");
 
 const RAZORPAY_API_BASE = "https://api.razorpay.com";
 const DEFAULT_TIMEOUT_MS = 15000;
@@ -72,6 +73,32 @@ function timingSafeEqualHex(a, b) {
   const right = Buffer.from(String(b || ""), "utf8");
   if (left.length !== right.length || left.length === 0) return false;
   return crypto.timingSafeEqual(left, right);
+}
+
+/**
+ * Read the event time Razorpay embeds in the signed webhook body.
+ *
+ * Razorpay signs the raw body only (there is no Stripe-style `t=` prefix), but
+ * every real event carries a top-level `created_at` in epoch seconds. Since the
+ * entire body is HMAC-signed, an attacker cannot alter it, so it is a reliable
+ * basis for a freshness check without changing Razorpay's signing scheme.
+ *
+ * @param {string|Buffer} candidate
+ * @returns {number|null}
+ */
+function extractCreatedAt(candidate) {
+  try {
+    const text = Buffer.isBuffer(candidate) ? candidate.toString("utf8") : String(candidate);
+    const parsed = JSON.parse(text);
+    const value = parsed && parsed.created_at;
+    if (value === undefined || value === null || value === "") return null;
+    const asNumber = Number(value);
+    if (Number.isFinite(asNumber)) return asNumber;
+    const asDate = Date.parse(String(value));
+    return Number.isFinite(asDate) ? asDate / 1000 : null;
+  } catch (error) {
+    return null;
+  }
 }
 
 class RazorpayProvider {
@@ -215,10 +242,15 @@ class RazorpayProvider {
    * `rawBody` may be a single body or a list of candidate encodings (the app
    * parses JSON globally, so the exact bytes are not always available).
    *
-   * @param {{rawBody:string|Buffer|Array, signature:string}} params
+   * Razorpay signs the body without a timestamp prefix, so a freshness check
+   * uses the signed `created_at` field when the event carries one. A captured
+   * webhook replayed later has a stale created_at and is rejected. Bodies that
+   * genuinely carry no event time keep the legacy body-only verification.
+   *
+   * @param {{rawBody:string|Buffer|Array, signature:string, toleranceSeconds?:number}} params
    * @returns {boolean}
    */
-  verifyWebhookSignature({ rawBody, signature } = {}) {
+  verifyWebhookSignature({ rawBody, signature, toleranceSeconds = DEFAULT_TOLERANCE_SECONDS } = {}) {
     if (!this.webhookSecret) return false;
     if (!rawBody || !signature) return false;
 
@@ -229,7 +261,13 @@ class RazorpayProvider {
       if (!candidate) continue;
       const payload = Buffer.isBuffer(candidate) ? candidate : Buffer.from(String(candidate));
       const expected = crypto.createHmac("sha256", this.webhookSecret).update(payload).digest("hex");
-      if (timingSafeEqualHex(expected, expectedSignature)) return true;
+      if (!timingSafeEqualHex(expected, expectedSignature)) continue;
+
+      // Check freshness on the exact bytes that produced the valid HMAC so a
+      // fresh created_at in one candidate cannot mask a signed stale body.
+      const createdAt = extractCreatedAt(candidate);
+      if (createdAt !== null && !isFreshTimestamp(createdAt, toleranceSeconds)) return false;
+      return true;
     }
 
     return false;

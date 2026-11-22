@@ -16,6 +16,7 @@ const {
   deleteVoidReasonDB,
 } = require("../services/void.service");
 const { AppError } = require("../utils/errors");
+const logger = require("../utils/logger");
 const permissionService = require("../services/permission.service");
 
 exports.getDiscounts = async (req, res) => {
@@ -31,8 +32,11 @@ exports.getDiscounts = async (req, res) => {
     return res.status(200).json({ success: true, data });
   } catch (error) {
     if (error && error.status) throw error;
-    if (error.status) throw error;
-    console.error(error);
+    logger.error("discount controller error", {
+      rid: req?.requestId || null,
+      message: error?.message,
+      code: error?.code,
+    });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -44,8 +48,11 @@ exports.getDiscount = async (req, res) => {
     return res.status(200).json({ success: true, data });
   } catch (error) {
     if (error && error.status) throw error;
-    if (error.status) throw error;
-    console.error(error);
+    logger.error("discount controller error", {
+      rid: req?.requestId || null,
+      message: error?.message,
+      code: error?.code,
+    });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -59,8 +66,11 @@ exports.createDiscount = async (req, res) => {
     return res.status(201).json({ success: true, id, data });
   } catch (error) {
     if (error && error.status) throw error;
-    if (error.status) throw error;
-    console.error(error);
+    logger.error("discount controller error", {
+      rid: req?.requestId || null,
+      message: error?.message,
+      code: error?.code,
+    });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -74,8 +84,11 @@ exports.updateDiscount = async (req, res) => {
     return res.status(200).json({ success: true, id, data });
   } catch (error) {
     if (error && error.status) throw error;
-    if (error.status) throw error;
-    console.error(error);
+    logger.error("discount controller error", {
+      rid: req?.requestId || null,
+      message: error?.message,
+      code: error?.code,
+    });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -87,8 +100,11 @@ exports.deleteDiscount = async (req, res) => {
     return res.status(200).json({ success: true });
   } catch (error) {
     if (error && error.status) throw error;
-    if (error.status) throw error;
-    console.error(error);
+    logger.error("discount controller error", {
+      rid: req?.requestId || null,
+      message: error?.message,
+      code: error?.code,
+    });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -102,8 +118,11 @@ exports.getDiscountReasons = async (req, res) => {
     return res.status(200).json({ success: true, data });
   } catch (error) {
     if (error && error.status) throw error;
-    if (error.status) throw error;
-    console.error(error);
+    logger.error("discount controller error", {
+      rid: req?.requestId || null,
+      message: error?.message,
+      code: error?.code,
+    });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -115,8 +134,11 @@ exports.createDiscountReason = async (req, res) => {
     return res.status(201).json({ success: true, id });
   } catch (error) {
     if (error && error.status) throw error;
-    if (error.status) throw error;
-    console.error(error);
+    logger.error("discount controller error", {
+      rid: req?.requestId || null,
+      message: error?.message,
+      code: error?.code,
+    });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -128,8 +150,11 @@ exports.updateDiscountReason = async (req, res) => {
     return res.status(200).json({ success: true, id });
   } catch (error) {
     if (error && error.status) throw error;
-    if (error.status) throw error;
-    console.error(error);
+    logger.error("discount controller error", {
+      rid: req?.requestId || null,
+      message: error?.message,
+      code: error?.code,
+    });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -141,8 +166,11 @@ exports.deleteDiscountReason = async (req, res) => {
     return res.status(200).json({ success: true });
   } catch (error) {
     if (error && error.status) throw error;
-    if (error.status) throw error;
-    console.error(error);
+    logger.error("discount controller error", {
+      rid: req?.requestId || null,
+      message: error?.message,
+      code: error?.code,
+    });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -156,8 +184,11 @@ exports.getVoidReasons = async (req, res) => {
     return res.status(200).json({ success: true, data });
   } catch (error) {
     if (error && error.status) throw error;
-    if (error.status) throw error;
-    console.error(error);
+    logger.error("discount controller error", {
+      rid: req?.requestId || null,
+      message: error?.message,
+      code: error?.code,
+    });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -169,8 +200,11 @@ exports.createVoidReason = async (req, res) => {
     return res.status(201).json({ success: true, id });
   } catch (error) {
     if (error && error.status) throw error;
-    if (error.status) throw error;
-    console.error(error);
+    logger.error("discount controller error", {
+      rid: req?.requestId || null,
+      message: error?.message,
+      code: error?.code,
+    });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -182,8 +216,11 @@ exports.updateVoidReason = async (req, res) => {
     return res.status(200).json({ success: true, id });
   } catch (error) {
     if (error && error.status) throw error;
-    if (error.status) throw error;
-    console.error(error);
+    logger.error("discount controller error", {
+      rid: req?.requestId || null,
+      message: error?.message,
+      code: error?.code,
+    });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -195,8 +232,11 @@ exports.deleteVoidReason = async (req, res) => {
     return res.status(200).json({ success: true });
   } catch (error) {
     if (error && error.status) throw error;
-    if (error.status) throw error;
-    console.error(error);
+    logger.error("discount controller error", {
+      rid: req?.requestId || null,
+      message: error?.message,
+      code: error?.code,
+    });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -210,8 +250,11 @@ exports.getOrderDiscounts = async (req, res) => {
     return res.status(200).json({ success: true, data });
   } catch (error) {
     if (error && error.status) throw error;
-    if (error.status) throw error;
-    console.error(error);
+    logger.error("discount controller error", {
+      rid: req?.requestId || null,
+      message: error?.message,
+      code: error?.code,
+    });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -247,8 +290,11 @@ exports.applyDiscounts = async (req, res) => {
     });
   } catch (error) {
     if (error && error.status) throw error;
-    if (error.status) throw error;
-    console.error(error);
+    logger.error("discount controller error", {
+      rid: req?.requestId || null,
+      message: error?.message,
+      code: error?.code,
+    });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -261,8 +307,11 @@ exports.removeOrderDiscount = async (req, res) => {
     return res.status(200).json({ success: true });
   } catch (error) {
     if (error && error.status) throw error;
-    if (error.status) throw error;
-    console.error(error);
+    logger.error("discount controller error", {
+      rid: req?.requestId || null,
+      message: error?.message,
+      code: error?.code,
+    });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };

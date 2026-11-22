@@ -14,6 +14,8 @@ const money = require("../utils/money");
 const audit = require("./audit.service");
 const events = require("./events.service");
 const slots = require("./reservation_slot.service");
+const tables = require("./table.service");
+const notifications = require("./notification.service");
 const {
   RESERVATION_STATUSES,
   RESERVATION_TRANSITIONS,
@@ -30,6 +32,10 @@ const {
 /* Reservation constants moved to ./reservation_v2/pure.js (facade split). */
 
 const REMINDER_JOB_INTERVAL_MS = 5 * 60 * 1000;
+
+/** How long an unconfirmed pending hold keeps its seats, and how often it is swept. */
+const HOLD_TTL_MS = 15 * 60 * 1000;
+const HOLD_EXPIRY_JOB_INTERVAL_MS = 5 * 60 * 1000;
 
 /** Statuses that still hold a seat in a slot. */
 const SEAT_HOLDING_STATUSES = slots.SEAT_HOLDING_STATUSES;
@@ -336,6 +342,27 @@ async function changeStatus(tenantId, reservationId, status, payload = {}) {
       [tableId, tenantId]
     );
     if (!table) throw AppError.notFound("TABLE_NOT_FOUND", "Table not found");
+
+    // A table assignment must not clash with another live booking or with an
+    // order that is already using the table.
+    const clash = await queryOne(
+      `SELECT id FROM reservations
+         WHERE tenant_id = ? AND table_id = ? AND id <> ?
+           AND status IN ('pending','confirmed','seated')
+         LIMIT 1`,
+      [tenantId, tableId, reservationId]
+    );
+    if (clash) {
+      throw AppError.conflict(
+        "TABLE_ALREADY_RESERVED",
+        "This table is already assigned to another active reservation"
+      );
+    }
+    const openOrders = await tables.getOpenOrders(tenantId, tableId);
+    if (openOrders.length) {
+      throw AppError.conflict("TABLE_OCCUPIED", "This table has an open order");
+    }
+
     sets.push("table_id = ?");
     params.push(tableId);
   }
@@ -345,14 +372,40 @@ async function changeStatus(tenantId, reservationId, status, payload = {}) {
     [...params, reservationId, tenantId]
   );
 
-  // A cancelled or no-show reservation gives its seats back.
-  if ((target === "cancelled" || target === "no_show") && SEAT_HOLDING_STATUSES.includes(current)) {
+  // A cancelled, no-show or completed reservation gives its seats back.
+  if (
+    ["cancelled", "no_show", "completed"].includes(target) &&
+    SEAT_HOLDING_STATUSES.includes(current)
+  ) {
     await slots.releaseBookingSeats(tenantId, {
       outlet_id: existing.outlet_id,
       booking_date: String(existing.booking_date || "").slice(0, 10),
       slot_time: normalizeTime(existing.booking_time),
       seats: Number(existing.people_count || 0),
     });
+  }
+
+  // Keep the floor-plan status of the assigned table in step with the
+  // reservation lifecycle (reserved on confirm, occupied on seat, released
+  // and re-derived from open orders on cancel/complete/no-show).
+  const assignedTableId =
+    payload.table_id !== undefined && payload.table_id !== null
+      ? Number(payload.table_id)
+      : existing.table_id === null || existing.table_id === undefined
+        ? null
+        : Number(existing.table_id);
+  if (assignedTableId) {
+    try {
+      if (target === "confirmed") {
+        await tables.setTableStatus(tenantId, assignedTableId, "reserved", { force: true });
+      } else if (target === "seated") {
+        await tables.setTableStatus(tenantId, assignedTableId, "occupied", { force: true });
+      } else if (["cancelled", "completed", "no_show"].includes(target)) {
+        await tables.deriveStatusForTable(tenantId, assignedTableId);
+      }
+    } catch (error) {
+      console.error("[reservation] could not sync the table status:", error.message);
+    }
   }
 
   events.emit(`reservation.${target}`, {
@@ -600,7 +653,10 @@ async function findDueReminders(tenantId, hoursBefore, now = new Date()) {
 }
 
 /**
- * Mark a reminder as sent and publish the event that triggers the delivery.
+ * Claim a reminder window, deliver synchronously, then mark it sent. The event
+ * bus is fire-and-forget, so the notification engine is awaited directly and
+ * the claim is released when delivery is not accepted (so the sweep retries).
+ *
  * @param {number} tenantId
  * @param {number} reservationId
  * @param {string} windowKey "24h" | "2h"
@@ -611,28 +667,72 @@ async function sendReminder(tenantId, reservationId, windowKey) {
 
   const reservation = await getReservation(tenantId, reservationId);
 
-  await query(
-    `UPDATE reservations SET ${window.column} = NOW() WHERE id = ? AND tenant_id = ? AND ${window.column} IS NULL`,
+  // Atomic claim: no second sweeper can take this window while we deliver.
+  const claim = await query(
+    `UPDATE reservations SET ${window.column} = NOW()
+      WHERE id = ? AND tenant_id = ? AND ${window.column} IS NULL`,
     [reservationId, tenantId]
   );
+  if (!claim.affectedRows) {
+    return { reservation_id: Number(reservationId), window: window.key, skipped: true };
+  }
 
-  events.emit("reservation.reminder_due", {
-    tenant_id: tenantId,
-    reservation_id: Number(reservationId),
-    window: window.key,
-    guest_name: reservation.guest_name,
-    guest_email: reservation.guest_email,
-    customer_id: reservation.customer_id,
-    booking_date: reservation.booking_date,
-    booking_time: reservation.booking_time,
-    people_count: reservation.people_count,
-  });
-
-  return {
-    reservation_id: Number(reservationId),
-    window: window.key,
-    sent_at: new Date().toISOString(),
+  const dedupeKey = `reservation.reminder:${window.key}:${reservationId}`;
+  const rollback = async () => {
+    await query(`UPDATE reservations SET ${window.column} = NULL WHERE id = ? AND tenant_id = ?`, [reservationId, tenantId]).catch(() => {});
+    // Also drop the dedupe claim so the retry is not suppressed.
+    await query("DELETE FROM notification_dedupe WHERE tenant_id = ? AND dedupe_key = ?", [tenantId, dedupeKey]).catch(() => {});
   };
+
+  try {
+    // Guest is the recipient; no email falls back to tenant admins.
+    const recipients = reservation.guest_email
+      ? [{ email: reservation.guest_email, username: reservation.guest_name || null }]
+      : [];
+
+    const outcome = await notifications.notifyWithDelivery(tenantId, {
+      type: "reservation.reminder",
+      eventKey: "reservation.reminder",
+      severity: "info",
+      recipients,
+      entityType: "reservation",
+      entityId: Number(reservationId),
+      actionUrl: "/dashboard/reservation",
+      channels: ["email"],
+      dedupeKey,
+      variables: {
+        customer: reservation.guest_name || reservation.customer_id || "",
+        date: reservation.booking_date || "",
+        time: reservation.booking_time || "",
+        people: reservation.people_count ?? "",
+      },
+    });
+
+    const emailAccepted = outcome.delivered.some(
+      (d) => d.channel === "email" && ["queued", "sent", "delivered"].includes(d.status)
+    );
+    const accepted = reservation.guest_email
+      ? emailAccepted
+      : emailAccepted || outcome.notificationIds.length > 0;
+    if (!accepted) {
+      await rollback();
+      return {
+        reservation_id: Number(reservationId),
+        window: window.key,
+        skipped: true,
+        reason: "DELIVERY_NOT_CONFIRMED",
+      };
+    }
+
+    return {
+      reservation_id: Number(reservationId),
+      window: window.key,
+      sent_at: new Date().toISOString(),
+    };
+  } catch (error) {
+    await rollback();
+    throw error;
+  }
 }
 
 /**
@@ -654,8 +754,8 @@ async function runReminderSweep() {
       const due = await findDueReminders(tenantId, window.hours);
       for (const reservation of due) {
         try {
-          await sendReminder(tenantId, reservation.id, window.key);
-          sent += 1;
+          const result = await sendReminder(tenantId, reservation.id, window.key);
+          if (result.sent_at) sent += 1;
         } catch (error) {
           console.error("[reservation.reminders] failed:", error.message);
         }
@@ -667,11 +767,92 @@ async function runReminderSweep() {
 }
 
 /**
+ * Expire abandoned pending holds so their seats cannot be locked forever.
+ *
+ * `created_at` is used as the hold start, which avoids a schema change. The
+ * row is cancelled with an atomic conditional update, so a concurrent confirm
+ * always wins and is never undone by this sweep. Cancelling also removes the
+ * row from the slot's derived seat count and the seats are explicitly given
+ * back via `releaseBookingSeats`.
+ *
+ * @returns {Promise<{scanned:number, expired:number}>}
+ */
+async function runHoldExpirySweep(now = new Date()) {
+  const cutoff = new Date(now.getTime() - HOLD_TTL_MS);
+  const tenants = await query("SELECT id FROM tenants WHERE COALESCE(is_active, 1) = 1");
+
+  let scanned = 0;
+  let expired = 0;
+  for (const tenant of tenants) {
+    const tenantId = Number(tenant.id);
+    const rows = await query(
+      `SELECT id, outlet_id, booking_date, booking_time, people_count, table_id
+         FROM reservations
+        WHERE tenant_id = ? AND status = 'pending' AND created_at < ?
+        LIMIT 500`,
+      [tenantId, cutoff]
+    );
+    scanned += rows.length;
+
+    for (const row of rows) {
+      try {
+        const claimed = await query(
+          `UPDATE reservations
+              SET status = 'cancelled', cancelled_at = NOW(),
+                  cancel_reason = 'Hold expired'
+            WHERE id = ? AND tenant_id = ? AND status = 'pending' AND created_at < ?`,
+          [row.id, tenantId, cutoff]
+        );
+        if (!claimed.affectedRows) continue;
+
+        await slots.releaseBookingSeats(tenantId, {
+          outlet_id: row.outlet_id,
+          booking_date: String(row.booking_date || "").slice(0, 10),
+          slot_time: normalizeTime(row.booking_time),
+          seats: Number(row.people_count || 0),
+        });
+        if (row.table_id) {
+          try {
+            await tables.deriveStatusForTable(tenantId, Number(row.table_id));
+          } catch (error) {
+            console.error("[reservation.holds] table sync failed:", error.message);
+          }
+        }
+        events.emit("reservation.cancelled", {
+          tenant_id: tenantId,
+          reservation_id: Number(row.id),
+          reason: "Hold expired",
+        });
+        expired += 1;
+      } catch (error) {
+        console.error("[reservation.holds] failed:", error.message);
+      }
+    }
+  }
+
+  return { scanned, expired };
+}
+
+/**
+ * Register the pending-hold expiry job with the scheduler.
+ * @param {object} [scheduler]
+ */
+function registerHoldExpiryJob(scheduler) {
+  const jobs = scheduler || require("../jobs/scheduler");
+  jobs.register("reservation.holds.expire", {
+    everyMs: HOLD_EXPIRY_JOB_INTERVAL_MS,
+    runOnStart: false,
+    handler: async () => runHoldExpirySweep(),
+  });
+  return "reservation.holds.expire";
+}
+
+/**
  * Register the reminder job with the scheduler.
  *
- * The job looks for the reservations whose 24h / 2h window is due, marks them
- * and publishes `reservation.reminder_due` so the notification module can
- * deliver the message.
+ * The job looks for the reservations whose 24h / 2h window is due, claims the
+ * window, delivers the reminder through the notification engine and marks the
+ * window sent only on confirmed delivery.
  *
  * @param {object} [scheduler]
  */
@@ -684,10 +865,11 @@ function registerReminderJob(scheduler) {
   });
 
   // The scheduler is started by the app bootstrap (owned by another
-  // workstream), so the job also keeps a timer of its own.
+  // workstream), so the jobs also keep a timer of their own.
   if (!global.__reservationReminderTimer && process.env.NODE_ENV !== "test") {
     const timer = setInterval(() => {
       jobs.runOnce("reservation.reminders");
+      jobs.runOnce("reservation.holds.expire");
     }, REMINDER_JOB_INTERVAL_MS);
     if (typeof timer.unref === "function") timer.unref();
     global.__reservationReminderTimer = timer;
@@ -697,6 +879,7 @@ function registerReminderJob(scheduler) {
 }
 
 registerReminderJob();
+registerHoldExpiryJob();
 
 module.exports = {
   RESERVATION_STATUSES,

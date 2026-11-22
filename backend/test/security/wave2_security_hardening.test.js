@@ -134,8 +134,6 @@ test("encryption decrypt throws on unrecognized formats instead of echoing plain
   assert.throws(() => encryption.decrypt("not-encrypted"), /Decryption failed/);
   assert.throws(() => encryption.decrypt("a:b:c:d"), /Decryption failed/);
 
-  /* 2-part legacy CBC fallback is kept (conservative): valid hex CBC
-     still decrypts, and non-hex one-colon values are returned as-is. */
   const sealed = encryption.encrypt("legacy-check");
   const [iv, tag, body] = sealed.split(":");
   assert.equal(body.length % 2, 0);
@@ -144,9 +142,40 @@ test("encryption decrypt throws on unrecognized formats instead of echoing plain
   const tampered = `${iv}:${tag}:${body.slice(0, -2)}00`;
   assert.throws(() => encryption.decrypt(tampered));
 
-  /* A plaintext value containing exactly one colon is a 2-part shape
-     and keeps its old passthrough behaviour. */
-  assert.equal(encryption.decrypt("12:30"), "12:30");
+  /* SECURITY: the old one-colon "legacy plaintext" passthrough is gone.
+     The legacy AES-256-CBC (2-part) path now fails CLOSED by default: any
+     2-part value — including attacker-controlled plaintext like "12:30"
+     or even a genuinely valid legacy CBC ciphertext — must throw unless
+     ALLOW_LEGACY_CBC_DECRYPT=true is explicitly set. Values are never
+     echoed back to the caller. */
+  assert.throws(() => encryption.decrypt("12:30"), /Decryption failed/);
+
+  /* Build a genuinely valid legacy AES-256-CBC payload with the active key. */
+  const key = Buffer.from(process.env.ENCRYPTION_KEY, "hex");
+  const cbcIv = crypto.randomBytes(16);
+  const cipher = crypto.createCipheriv("aes-256-cbc", key, cbcIv);
+  const ciphertext = Buffer.concat([cipher.update("legacy-secret", "utf8"), cipher.final()]);
+  const legacyPayload = `${cbcIv.toString("hex")}:${ciphertext.toString("hex")}`;
+
+  const previousFlag = process.env.ALLOW_LEGACY_CBC_DECRYPT;
+  try {
+    /* Default: even a well-formed legacy CBC value is rejected. */
+    delete process.env.ALLOW_LEGACY_CBC_DECRYPT;
+    assert.throws(() => encryption.decrypt(legacyPayload), /Decryption failed/);
+    assert.throws(() => encryption.decrypt("12:30"), /Decryption failed/);
+
+    /* Explicit migration opt-in: only then does legacy CBC decrypt... */
+    process.env.ALLOW_LEGACY_CBC_DECRYPT = "true";
+    assert.equal(encryption.decrypt(legacyPayload), "legacy-secret");
+
+    /* ...but even with the opt-in, malformed / non-hex / attacker-controlled
+       2-part values still fail closed and are never echoed back. */
+    assert.throws(() => encryption.decrypt("zz:nothex"), /Decryption failed/);
+    assert.throws(() => encryption.decrypt("12:30"), /Decryption failed/);
+  } finally {
+    if (previousFlag === undefined) delete process.env.ALLOW_LEGACY_CBC_DECRYPT;
+    else process.env.ALLOW_LEGACY_CBC_DECRYPT = previousFlag;
+  }
 });
 
 /* -------------------------------------------------------------------------- */

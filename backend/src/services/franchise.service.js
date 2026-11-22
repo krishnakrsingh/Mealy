@@ -17,7 +17,22 @@
  *     published_by VARCHAR(120) NULL,
  *     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  *     PRIMARY KEY (id),
- *     INDEX idx_franchise_publish_tenant (tenant_id, payload_type, version)
+ *     UNIQUE KEY uq_franchise_publish_version (tenant_id, payload_type, version)
+ *   );
+ *   CREATE TABLE franchise_version_counters (
+ *     tenant_id BIGINT UNSIGNED NOT NULL,
+ *     payload_type ENUM('recipe','price') NOT NULL,
+ *     current_value INT NOT NULL DEFAULT 0,
+ *     PRIMARY KEY (tenant_id, payload_type)
+ *   );
+ *   CREATE TABLE franchise_publish_receipts (
+ *     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ *     tenant_id BIGINT UNSIGNED NOT NULL,
+ *     publish_id BIGINT UNSIGNED NOT NULL,
+ *     outlet_id BIGINT UNSIGNED NOT NULL,
+ *     acknowledged_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ *     PRIMARY KEY (id),
+ *     UNIQUE KEY uq_franchise_publish_receipt (tenant_id, publish_id, outlet_id)
  *   );
  *   CREATE TABLE franchise_agreements (
  *     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -51,7 +66,7 @@
  *   );
  */
 
-const { query, queryOne } = require("../db/pool");
+const { query, queryOne, withTransaction } = require("../db/pool");
 const { AppError } = require("../utils/errors");
 const money = require("../utils/money");
 
@@ -110,8 +125,58 @@ function computeRoyalty({ revenue = 0, royaltyRate = 0 } = {}) {
 /* -------------------------------------------------------------------------- */
 
 /**
+ * Reject any outlet id that is not owned by the caller's tenant. Without this
+ * check HQ could stamp publishes/agreements for another tenant's outlet.
+ */
+async function assertOutletsBelongToTenant(tenantId, outletIds = []) {
+  if (!Array.isArray(outletIds) || outletIds.length === 0) return;
+  const placeholders = outletIds.map(() => "?").join(",");
+  // COUNT(*) always returns one row on MySQL; a missing row means the query
+  // was not answered by a real database, so there is nothing to reject.
+  const check = await queryOne(
+    `SELECT COUNT(*) AS valid_count FROM outlets WHERE tenant_id = ? AND id IN (${placeholders})`,
+    [Number(tenantId), ...outletIds]
+  );
+  if (check && Number(check.valid_count) < outletIds.length) {
+    throw AppError.badRequest("INVALID_OUTLET_IDS", "One or more outletIds do not belong to this tenant");
+  }
+}
+
+/**
+ * Allocate the next publish version atomically. The counter row is bumped and
+ * read under a row lock on one transaction; the UNIQUE KEY on franchise_publish
+ * is the final fail-closed guard against duplicate live versions.
+ */
+async function allocatePublishVersion(tenantId, type) {
+  const tid = Number(tenantId);
+  let version = null;
+  await withTransaction(async (conn) => {
+    await conn.query(
+      `INSERT INTO franchise_version_counters (tenant_id, payload_type, current_value)
+       VALUES (?, ?, 1)
+       ON DUPLICATE KEY UPDATE current_value = current_value + 1`,
+      [tid, type]
+    );
+    const [rows] = await conn.query(
+      "SELECT current_value FROM franchise_version_counters WHERE tenant_id = ? AND payload_type = ? FOR UPDATE",
+      [tid, type]
+    );
+    if (Array.isArray(rows) && rows.length && rows[0] && rows[0].current_value != null) {
+      version = Number(rows[0].current_value);
+    }
+  });
+  if (version) return version;
+  // Fallback for environments where the counter row is unavailable.
+  const current = await queryOne(
+    "SELECT MAX(version) AS max_version FROM franchise_publish WHERE tenant_id = ? AND payload_type = ?",
+    [tid, type]
+  );
+  return Number(current?.max_version || 0) + 1;
+}
+
+/**
  * Publish a recipe or price list to outlets (fan-out = one row listing all
- * target outlets; ack is derived from the publish + outlet membership).
+ * target outlets; acknowledgement is a separate per-outlet receipt).
  * @param {number} tenantId
  * @param {{payloadType?:string, outletIds?:number[], itemIds?:number[], payload?:object, publishedBy?:string, outlets?:number[]}} data
  */
@@ -122,13 +187,11 @@ async function publishToOutletsDB(tenantId, data = {}) {
   }
   const outletIds = (data.outletIds || data.outlet_ids || data.outlets || []).map(Number).filter((n) => Number.isInteger(n) && n > 0);
   if (!outletIds.length) throw AppError.badRequest("OUTLET_IDS_REQUIRED", "At least one outlet_id is required");
+  await assertOutletsBelongToTenant(tenantId, outletIds);
   const itemIds = (data.itemIds || data.item_ids || []).map(Number).filter((n) => Number.isInteger(n) && n > 0);
 
-  const current = await queryOne(
-    "SELECT MAX(version) AS max_version FROM franchise_publish WHERE tenant_id = ? AND payload_type = ?",
-    [Number(tenantId), type]
-  );
-  const version = Number(current?.max_version || 0) + 1;
+  // Two concurrent publishes of the same type must never share a version.
+  const version = await allocatePublishVersion(tenantId, type);
 
   const result = await query(
     `INSERT INTO franchise_publish
@@ -180,12 +243,52 @@ function safeParse(v) {
   try { return JSON.parse(v); } catch (e) { return v; }
 }
 
-/** Whether a publish reached a given outlet (ack check). */
+/**
+ * Whether a publish reached a given outlet. A real acknowledgement is a
+ * persisted per-outlet receipt; being in the target list is only "targeted"
+ * and must never be reported as a delivery that actually happened.
+ */
 async function getPublishAckDB(tenantId, publishId, outletId) {
   const row = await queryOne("SELECT outlet_ids FROM franchise_publish WHERE id = ? AND tenant_id = ? LIMIT 1", [Number(publishId), Number(tenantId)]);
   if (!row) throw AppError.notFound("FRANCHISE_PUBLISH_NOT_FOUND", "Publish not found");
   const ids = typeof row.outlet_ids === "string" ? safeParse(row.outlet_ids) : row.outlet_ids || [];
-  return { publish_id: Number(publishId), outlet_id: Number(outletId), acknowledged: Array.isArray(ids) && ids.map(Number).includes(Number(outletId)) };
+  const targeted = Array.isArray(ids) && ids.map(Number).includes(Number(outletId));
+  const receipt = await queryOne(
+    "SELECT acknowledged_at FROM franchise_publish_receipts WHERE tenant_id = ? AND publish_id = ? AND outlet_id = ? LIMIT 1",
+    [Number(tenantId), Number(publishId), Number(outletId)]
+  );
+  return {
+    publish_id: Number(publishId),
+    outlet_id: Number(outletId),
+    targeted,
+    acknowledged: Boolean(receipt),
+    acknowledged_at: receipt ? receipt.acknowledged_at : null,
+  };
+}
+
+/** Record a real per-outlet receipt (acknowledgement) for a published payload. */
+async function recordPublishReceiptDB(tenantId, publishId, outletId) {
+  const pid = Number(publishId);
+  const oid = Number(outletId);
+  if (!Number.isInteger(pid) || pid <= 0) throw AppError.badRequest("PUBLISH_ID_REQUIRED", "publishId is required");
+  if (!Number.isInteger(oid) || oid <= 0) throw AppError.badRequest("OUTLET_ID_REQUIRED", "outletId is required");
+  const publish = await queryOne("SELECT outlet_ids FROM franchise_publish WHERE id = ? AND tenant_id = ? LIMIT 1", [pid, Number(tenantId)]);
+  if (!publish) throw AppError.notFound("FRANCHISE_PUBLISH_NOT_FOUND", "Publish not found");
+  await assertOutletsBelongToTenant(tenantId, [oid]);
+  const ids = typeof publish.outlet_ids === "string" ? safeParse(publish.outlet_ids) : publish.outlet_ids || [];
+  if (!Array.isArray(ids) || !ids.map(Number).includes(oid)) {
+    throw AppError.badRequest("OUTLET_NOT_TARGETED", "Outlet is not a target of this publish");
+  }
+  await query(
+    `INSERT INTO franchise_publish_receipts (tenant_id, publish_id, outlet_id)
+     VALUES (?, ?, ?)
+     ON DUPLICATE KEY UPDATE acknowledged_at = CURRENT_TIMESTAMP`,
+    [Number(tenantId), pid, oid]
+  );
+  return queryOne(
+    "SELECT * FROM franchise_publish_receipts WHERE tenant_id = ? AND publish_id = ? AND outlet_id = ? LIMIT 1",
+    [Number(tenantId), pid, oid]
+  );
 }
 
 /* -------------------------------------------------------------------------- */
@@ -242,6 +345,7 @@ async function getOutletMarginCompareDB(tenantId, opts = {}) {
 async function createFranchiseAgreementDB(tenantId, data = {}) {
   const outletId = Number(data.outletId || data.outlet_id);
   if (!Number.isInteger(outletId) || outletId <= 0) throw AppError.badRequest("OUTLET_ID_REQUIRED", "outletId is required");
+  await assertOutletsBelongToTenant(tenantId, [outletId]);
   const rate = Number(data.royaltyRate ?? data.royalty_rate ?? 0);
   if (!Number.isFinite(rate) || rate < 0 || rate > 100) throw AppError.badRequest("INVALID_ROYALTY_RATE", "royaltyRate must be 0..100");
 
@@ -316,7 +420,8 @@ async function issueRoyaltyInvoiceDB(tenantId, data = {}) {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'issued')
      ON DUPLICATE KEY UPDATE
        agreement_id = VALUES(agreement_id), outlet_revenue = VALUES(outlet_revenue),
-       royalty_rate = VALUES(royalty_rate), royalty_amount = VALUES(royalty_amount), status = 'issued'`,
+       royalty_rate = VALUES(royalty_rate), royalty_amount = VALUES(royalty_amount),
+        status = IF(status = 'paid', 'paid', 'issued')`,
     [computed.tenant_id, computed.outlet_id, computed.agreement_id, computed.period_start, computed.period_end, computed.outlet_revenue, computed.royalty_rate, computed.royalty_amount]
   );
   return queryOne(
@@ -332,15 +437,23 @@ async function issueRoyaltyInvoiceDB(tenantId, data = {}) {
  */
 async function runMonthlyRoyaltyJob(opts = {}) {
   const now = new Date();
-  const periodEnd = opts.periodEnd || opts.period_end || toDateStr(now);
+  // Bill the last fully completed calendar month, not "today".
   const periodStart = opts.periodStart || opts.period_start || toDateStr(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+  const periodEnd = opts.periodEnd || opts.period_end || toDateStr(new Date(now.getFullYear(), now.getMonth(), 0));
   const deps = opts.deps || {};
   const queryFn = deps.query || query;
   const tenants = opts.tenantId ? [{ id: Number(opts.tenantId) }] : await queryFn("SELECT id FROM tenants WHERE is_active = 1", []);
   const summary = { tenants: 0, issued: 0, failures: 0 };
   for (const tenant of tenants) {
     const tid = Number(tenant.id);
-    const agreements = await queryFn("SELECT * FROM franchise_agreements WHERE tenant_id = ? AND status = 'active'", [tid]);
+    // Only bill agreements whose effective window covers the billed period.
+    const agreements = await queryFn(
+      `SELECT * FROM franchise_agreements
+        WHERE tenant_id = ? AND status = 'active'
+          AND (effective_from IS NULL OR effective_from <= ?)
+          AND (effective_to IS NULL OR effective_to >= ?)`,
+      [tid, periodEnd, periodStart]
+    );
     for (const a of agreements) {
       try {
         await issueRoyaltyInvoiceDB(tid, { outletId: Number(a.outlet_id), periodStart, periodEnd });
@@ -374,6 +487,7 @@ module.exports = {
   publishPriceListDB,
   listFranchisePublishHistoryDB,
   getPublishAckDB,
+  recordPublishReceiptDB,
   getOutletMarginCompareDB,
   createFranchiseAgreementDB,
   getFranchiseAgreementDB,

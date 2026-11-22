@@ -669,13 +669,21 @@ const graceCleanup = setInterval(() => {
 if (graceCleanup.unref) graceCleanup.unref();
 
 const PORT = Number(process.env.PORT) || 3000;
+/* SEC-14: this stub deliberately ships insecure demo secrets and skips the
+ * production secret preflight, so by default bind to the loopback interface
+ * only — a developer's dev API (and any real data/secrets they drop into it)
+ * is then not reachable from the LAN. A containerised dev stack whose host
+ * port-publishing needs to reach the process from outside its own network
+ * namespace can opt in explicitly with STUB_HOST=0.0.0.0; that exception must
+ * be documented where it is configured. Fail closed to loopback otherwise. */
+const HOST = process.env.STUB_HOST || "127.0.0.1";
 const httpServer = createServer(handleStubRequest);
 
-httpServer.listen(PORT, () => {
+httpServer.listen(PORT, HOST, () => {
   console.log("");
   console.log("  RestroPro stub API (no MySQL)");
-  console.log(`  http://localhost:${PORT}`);
-  console.log(`  health: http://localhost:${PORT}/health`);
+  console.log(`  http://${HOST}:${PORT}`);
+  console.log(`  health: http://${HOST}:${PORT}/health`);
   console.log("  demo login: admin@demo.test / Admin@123");
   console.log("");
 });

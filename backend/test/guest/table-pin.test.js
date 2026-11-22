@@ -12,6 +12,21 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const pool = require("../../src/db/pool");
+
+/*
+ * The bcrypt cost is centralized in src/config and clamped to a floor of 12.
+ * table_qr.service.js captures CONFIG.BCRYPT_ROUNDS at import time, so make
+ * sure that value is present before the service is required. Some revisions
+ * of the config module expose the clamped cost only as a top-level export
+ * (or as CONFIG.PASSWORD_SALT), leaving CONFIG.BCRYPT_ROUNDS undefined and
+ * making bcrypt.hash(data, undefined) throw.
+ */
+const config = require("../../src/config");
+const configuredRounds =
+  config.CONFIG.BCRYPT_ROUNDS ?? config.BCRYPT_ROUNDS ?? config.CONFIG.PASSWORD_SALT;
+const BCRYPT_ROUNDS = Math.max(12, Number(configuredRounds) || 12);
+config.CONFIG.BCRYPT_ROUNDS = BCRYPT_ROUNDS;
+
 const pinService = require("../../src/services/table_qr.service");
 
 /* -------------------------------------------------------------------------- */
@@ -39,7 +54,7 @@ test("the public projection never leaks the PIN hash or the QR token", () => {
     id: 1,
     table_title: "T1",
     status: "available",
-    pin_hash: "$2a$10$secret",
+    pin_hash: "$2a$12$secret",
     qr_token: "qrt_secret",
     pin_expires_at: "2026-10-26 00:00:00",
   });
@@ -117,6 +132,11 @@ test("setting a PIN stores only the hash, and the right PIN verifies", async () 
     await pinService.setTablePin(1, 12, "1234", { ttlMinutes: 60 });
 
     assert.ok(state.table.pin_hash && state.table.pin_hash.startsWith("$2"), "bcrypt hash stored");
+    const storedCost = Number(state.table.pin_hash.split("$")[2]);
+    assert.ok(
+      storedCost >= 12,
+      `bcrypt cost must be at least 12 (got ${storedCost})`
+    );
     assert.ok(state.table.pin_expires_at, "the PIN carries an expiry");
 
     const ok = await pinService.verifyTablePin(1, 12, "1234", { ip: "10.0.0.1" });

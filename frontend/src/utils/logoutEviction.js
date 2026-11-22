@@ -1,3 +1,8 @@
+import Cookie from "js-cookie";
+import {
+  clearUserDetailsInLocalStorage,
+  getUserDetailsInLocalStorage,
+} from "../helpers/UserDetails";
 import { disconnectSocket } from "./socket";
 import { stop as stopSync } from "../infrastructure/offline/syncService";
 import { closeDatabase } from "../infrastructure/offline/idb";
@@ -101,4 +106,51 @@ export async function evictOnLogout() {
   } catch (error) {
     console.warn("[logoutEviction] IndexedDB eviction failed:", error?.message || error);
   }
+}
+
+/* Single central forced-logout path for every non-explicit logout: the 401
+ * response interceptor, a failed proactive refresh (useAuth) and the
+ * no-access page. Previously these paths only dropped the auth cookie /
+ * localStorage user while leaving the restropro-* cache and the terminal
+ * IndexedDB intact, so the next tenant on a shared till inherited the
+ * prior tenant's offline data (PROBLEMS.md 144/216). This mirrors the
+ * explicit controllers' signOut(): revoke the server session, clear local
+ * user state, then await the full eviction — all fail-closed. */
+let forcedLogoutInFlight = null;
+
+export function performForcedLogout() {
+  if (forcedLogoutInFlight) return forcedLogoutInFlight;
+
+  forcedLogoutInFlight = (async () => {
+    let role = "";
+    try {
+      role = getUserDetailsInLocalStorage()?.role || "";
+    } catch { /* storage unavailable — fall back to the non-superadmin endpoint */ }
+
+    // Revoke the server session first (best effort). The HTTP call is routed
+    // through a controller — the only layer allowed to use the shared client
+    // under the api-layer gate. Dynamic import avoids a static cycle: the shared
+    // client imports this module for its 401 path. The controller sets
+    // `skipAuthRefresh` so the interceptor cannot re-enter this logout flow if
+    // the sign-out itself returns 401, plus a short fail-closed timeout.
+    try {
+      const { revokeSession } = await import("../controllers/session.controller.js");
+      await revokeSession(role);
+    } catch (error) {
+      console.warn("[logoutEviction] server sign-out failed:", error?.message || error);
+    }
+
+    try {
+      clearUserDetailsInLocalStorage();
+    } catch (error) {
+      console.warn("[logoutEviction] clearing user storage failed:", error?.message || error);
+    }
+    try {
+      Cookie.remove("restroprosaas__authenticated");
+    } catch { /* cookie unavailable — nothing to clear */ }
+
+    await evictOnLogout();
+  })().finally(() => { forcedLogoutInFlight = null; });
+
+  return forcedLogoutInFlight;
 }

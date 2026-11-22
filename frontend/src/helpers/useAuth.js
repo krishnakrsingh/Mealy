@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import {
-  clearUserDetailsInLocalStorage,
-  getUserDetailsInLocalStorage,
-} from "./UserDetails";
-import Cookie from "js-cookie";
+import { performForcedLogout } from "../utils/logoutEviction";
 import { refreshAccessToken } from "../controllers/auth.controller";
 
 /* Proactive polling must not rotate the refresh token on every
@@ -32,8 +28,9 @@ export default function useAuth() {
       lastProactiveSuccessAt = Date.now();
     } catch (error) {
       console.error("Token refresh failed:", error);
-      clearUserDetailsInLocalStorage();
-      Cookie.remove("restroprosaas__authenticated");
+      // Revoke server session + evict PWA/IndexedDB data on every failed
+      // refresh, not just on an explicit sign-out (shared-till tenant leak).
+      await performForcedLogout();
       if (location.pathname === "/login") return;
       if (navigatingRef.current) return;
       navigatingRef.current = true;

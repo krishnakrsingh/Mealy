@@ -19,6 +19,7 @@
 
 const { query, queryOne, withTransaction } = require("../db/pool");
 const { AppError } = require("../utils/errors");
+const audit = require("./audit.service");
 const {
   RULES,
   DEFAULT_THRESHOLDS,
@@ -52,6 +53,24 @@ async function recordLoginEvent(entry = {}) {
         entry.geoCity ?? null,
       ]
     );
+    // security_login_events drives anomaly rules but is not read by the audit
+    // UI. Mirror failed outcomes into the main audit trail as well.
+    if (entry.outcome === "failure") {
+      await audit.record(
+        {
+          action: audit.ACTIONS.SECURITY,
+          entity: "user",
+          entity_id: entry.username ?? null,
+          summary: "Failed sign-in",
+        },
+        {
+          tenant_id: entry.tenantId ?? null,
+          username: entry.username ?? null,
+          ip: entry.ip ?? null,
+          userAgent: entry.userAgent ?? null,
+        }
+      );
+    }
   } catch (error) {
     console.error("[security-anomaly] could not record login event:", error.message);
   }

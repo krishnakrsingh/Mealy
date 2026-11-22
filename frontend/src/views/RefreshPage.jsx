@@ -12,6 +12,11 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { getDefaultDashboardRoute } from "../helpers/routeHelper";
 
+// One-click demo logins are a testing convenience only. Fail closed in
+// production: available in dev builds or with VITE_ENABLE_DEMO_LOGIN=true.
+const DEMO_LOGIN_ENABLED =
+  import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_LOGIN === "true";
+
 export default function RefreshPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -44,6 +49,7 @@ export default function RefreshPage() {
   };
 
   const handleQuickLogin = async (username, password) => {
+    if (!DEMO_LOGIN_ENABLED) return;
     try {
       toast.loading("Signing in...");
       clearUserDetailsInLocalStorage();
@@ -118,33 +124,35 @@ export default function RefreshPage() {
           </button>
         </div>
 
-        {/* 1-Click Fast Recover / Demo Tiles */}
-        <div className="mt-6 pt-6 border-t border-gray-200">
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Instant Demo Sign In</p>
-          <div className="flex flex-col gap-2">
-            <button
-              onClick={() => handleQuickLogin("owner@demo.test", "Admin@123")}
-              className="w-full flex items-center justify-between px-3 py-2 text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition"
-            >
-              <span>👑 Owner / Admin</span>
-              <span className="text-[10px] text-emerald-600 font-mono">owner@demo.test →</span>
-            </button>
-            <button
-              onClick={() => handleQuickLogin("manager@demo.test", "Admin@123")}
-              className="w-full flex items-center justify-between px-3 py-2 text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 rounded-lg hover:bg-blue-100 transition"
-            >
-              <span>📋 Operations Manager</span>
-              <span className="text-[10px] text-blue-600 font-mono">manager@demo.test →</span>
-            </button>
-            <button
-              onClick={() => handleQuickLogin("cashier@demo.test", "Admin@123")}
-              className="w-full flex items-center justify-between px-3 py-2 text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 rounded-lg hover:bg-amber-100 transition"
-            >
-              <span>💵 Cashier / Till</span>
-              <span className="text-[10px] text-amber-600 font-mono">cashier@demo.test →</span>
-            </button>
+        {/* 1-Click Fast Recover / Demo Tiles — dev/test only */}
+        {DEMO_LOGIN_ENABLED && (
+          <div className="mt-6 pt-6 border-t border-gray-200">
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Instant Demo Sign In</p>
+            <div className="flex flex-col gap-2">
+              <button
+                onClick={() => handleQuickLogin("owner@demo.test", "Admin@123")}
+                className="w-full flex items-center justify-between px-3 py-2 text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition"
+              >
+                <span>👑 Owner / Admin</span>
+                <span className="text-[10px] text-emerald-600 font-mono">owner@demo.test →</span>
+              </button>
+              <button
+                onClick={() => handleQuickLogin("manager@demo.test", "Admin@123")}
+                className="w-full flex items-center justify-between px-3 py-2 text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 rounded-lg hover:bg-blue-100 transition"
+              >
+                <span>📋 Operations Manager</span>
+                <span className="text-[10px] text-blue-600 font-mono">manager@demo.test →</span>
+              </button>
+              <button
+                onClick={() => handleQuickLogin("cashier@demo.test", "Admin@123")}
+                className="w-full flex items-center justify-between px-3 py-2 text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 rounded-lg hover:bg-amber-100 transition"
+              >
+                <span>💵 Cashier / Till</span>
+                <span className="text-[10px] text-amber-600 font-mono">cashier@demo.test →</span>
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
       </div>
     </div>

@@ -11,6 +11,9 @@ const router = Router();
 /* Public                                                                       */
 /* -------------------------------------------------------------------------- */
 
+// Public registration creates only an account. It intentionally accepts no
+// tenantId/role and is not authenticated: linking to an existing tenant must
+// happen through an authenticated, authorized attach flow, never from here.
 router.post(
   "/register",
   validate([
@@ -28,6 +31,18 @@ router.post(
     body("password").isString().isLength({ min: 1, max: 200 }),
   ]),
   controller.signIn
+);
+
+// Second step of a 2FA account sign-in. Public on purpose: the signed,
+// single-use challenge token from /signin is the credential, and it grants
+// nothing on its own. Mirrors the validation of /two-factor/verify-login.
+router.post(
+  "/verify-2fa",
+  validate([
+    body("challengeToken").isString().trim().isLength({ min: 20, max: 2000 }),
+    body("code").isString().trim().isLength({ min: 6, max: 20 }),
+  ]),
+  controller.verifyTwoFactor
 );
 
 router.post(

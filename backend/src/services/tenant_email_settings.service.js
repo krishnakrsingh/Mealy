@@ -15,6 +15,13 @@ const { AppError } = require("../utils/errors");
 const credentialCrypto = require("../utils/crypto");
 
 /**
+ * Domain-separation label (SEC-07). Binds SMTP-password ciphertexts to this
+ * subsystem so they cannot be replayed as credentials in another domain that
+ * shares CREDENTIAL_ENCRYPTION_KEY.
+ */
+const SMTP_PASSWORD_AAD = JSON.stringify(["credential:v1", "tenant-email-settings", "smtp-password"]);
+
+/**
  * Decrypt a stored password envelope.
  * @param {string|null} raw
  * @returns {string|null}
@@ -31,7 +38,13 @@ function decryptSecret(raw) {
   }
   if (!parsed || !parsed.iv || !parsed.content || !parsed.tag) return null;
   try {
-    return credentialCrypto.decrypt(parsed);
+    try {
+      return credentialCrypto.decrypt(parsed, SMTP_PASSWORD_AAD);
+    } catch (aadError) {
+      // Legacy envelopes were written without a domain AAD; keep them
+      // readable until they are re-encrypted on the next settings save.
+      return credentialCrypto.decrypt(parsed);
+    }
   } catch (error) {
     return null;
   }
@@ -122,7 +135,9 @@ async function saveTenantEmailSettingsDB(tenantId, data = {}) {
         "CREDENTIAL_ENCRYPTION_KEY is not configured on the server"
       );
     }
-    encryptedPassword = JSON.stringify(credentialCrypto.encrypt(String(data.password)));
+    encryptedPassword = JSON.stringify(
+      credentialCrypto.encrypt(String(data.password), SMTP_PASSWORD_AAD)
+    );
   }
 
   const existing = await queryOne(

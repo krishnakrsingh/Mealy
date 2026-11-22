@@ -12,9 +12,10 @@
  *      money-named value that is NOT rounded and NOT routed through the money
  *      helpers.
  *
- * The static scan keeps an explicit allow-list of the legacy sites. The list
- * is honest: those modules still contain float money math and are listed as a
- * known limitation (see the header note below).
+ * The static scan keeps an explicit allow-list of legacy NON-critical sites.
+ * High-risk money modules (payments, refunds, pos, coupons, wallet, gift_card,
+ * discount_engine) are never exempted as a whole: every line of them is
+ * scanned, with only narrowly-scoped, justified per-line exceptions honoured.
  */
 
 "use strict";
@@ -24,7 +25,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 
-const { SRC_DIR, walkFiles, rel } = require("./_scanner");
+const { BACKEND_ROOT, SRC_DIR, walkFiles, rel } = require("./_scanner");
 
 const MONEY_JS = path.join(SRC_DIR, "utils", "money.js");
 const money = require(MONEY_JS);
@@ -122,14 +123,11 @@ const MONEY_RIGHT = new RegExp(`[*/]\\s*\\b(${MONEY_NAMES.join("|")})\\b`, "i");
 const ALLOWED_FLOAT_MONEY_MODULES = new Set([
   "src/controllers/orders.controller.js", // legacy kitchen payment summary
   "src/services/orders.service.js",
-  "src/services/payment.service.js", // legacy DECIMAL invoice totals
-  "src/services/refund.service.js",
   "src/services/split.service.js",
   "src/services/tip.service.js",
   "src/services/reports.service.js",
   "src/services/reports/community.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
   "src/services/reports/sales.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
-  "src/services/reports/payments.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
   "src/services/reports/items.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
   "src/services/reports/customers.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
   "src/services/reports/operations.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
@@ -152,20 +150,85 @@ const ALLOWED_FLOAT_MONEY_MODULES = new Set([
   "src/services/loyalty.service.js",
   "src/services/payroll.service.js",
   "src/services/print_job.service.js",
-  "src/services/discount_engine.service.js",
-  "src/services/discount/pure.js", // verbatim move from discount_engine.service.js (god-file split)
   "src/services/void.service.js", // rounds a DECIMAL total to 2 dp
   "src/services/inventory.service.js",
   "src/services/dashboard.service.js", // revenue / target ratio (a percentage, not an amount)
   "src/services/dashboard/pure.js", // revenue / target ratio (a percentage, not an amount)
   "src/services/ops.service.js", // failed / total ratio (a percentage, not an amount)
-  "src/controllers/payment.controller.js",
-  "src/controllers/pos.controller.js",
   "src/controllers/qrmenu.controller.js",
   "src/controllers/guest.controller.js",
-  "src/utils/applyDiscount.js",
-  "src/utils/toStripeAmount.js",
 ]);
+
+/**
+ * High-risk money modules. They are never exempted as a whole; a regression
+ * test below fails if one ever reappears in ALLOWED_FLOAT_MONEY_MODULES.
+ * Every line of these modules is scanned, with only the narrow exceptions
+ * defined immediately below.
+ */
+function isHighRiskMoneyModule(key) {
+  return /(?:^|[/._-])(?:apply|to)?(?:payment|refund|pos|coupon|wallet|gift[_-]?card|discount|stripe)s?(?=$|[/._-]|[A-Z])/i.test(key);
+}
+
+/**
+ * Narrow, per-line exceptions inside high-risk modules. The key is the exact
+ * (trimmed) source line, so an exception can never hide a different expression
+ * and becomes stale the moment that line changes. Every entry must be justified.
+ */
+const NARROW_FLOAT_MONEY_EXCEPTIONS = {
+  "src/services/refund.service.js": new Map([
+    [
+      "[paymentId, tenantId, amount / 100, reason, username, client_request_id]",
+      "legacy minor-to-major conversion at the refund persistence boundary",
+    ],
+    [
+      "(amount / amount paid) of each line, so successive partial refunds",
+      "text inside a block comment, not executable code (false positive)",
+    ],
+    [
+      "const fraction = paid > 0 ? Math.min(amount / paid, 1) : 1;",
+      "pro-rata fraction is a ratio (0..1), not a money amount",
+    ],
+    [
+      "-(amount / 100),",
+      "legacy minor-to-major conversion for credit-note DECIMAL columns (two sites)",
+    ],
+  ]),
+  "src/services/reports/payments.js": new Map([
+    [
+      'share: total ? `${((money(row.total) / total) * 100).toFixed(2)}%` : "0.00%",',
+      "percentage share of a total, rounded with toFixed; not a money amount",
+    ],
+    [
+      '{ label: "Discount % of Revenue", value: revenue > 0 ? Number(((discountTotal / revenue) * 100).toFixed(2)) : 0, type: "number" },',
+      "percentage of revenue, rounded with toFixed; not a money amount",
+    ],
+  ]),
+  "src/utils/applyDiscount.js": new Map([
+    [
+      "const finalAmount = amount - (amount * safeDiscount) / 100;",
+      "legacy percentage-discount float math; return value is rounded with Math.round (known limitation)",
+    ],
+  ]),
+  "src/services/discount/pure.js": new Map([
+    [
+      "const base = Math.round((amount * 100) / (100 + rate));",
+      "inclusive-tax base derivation; the x100 is the percentage scale, result is rounded to whole minor units",
+    ],
+  ]),
+  "src/utils/toStripeAmount.js": new Map([
+    [
+      "return Math.round(amount * 100);",
+      "dedicated major-to-minor conversion helper at the Stripe boundary, rounded to whole minor units",
+    ],
+  ]),
+};
+
+/** Is this exact line exempt, by legacy module or by a narrow, justified exception? */
+function isMoneyLineExempt(key, text) {
+  if (ALLOWED_FLOAT_MONEY_MODULES.has(key)) return true;
+  const narrow = NARROW_FLOAT_MONEY_EXCEPTIONS[key];
+  return Boolean(narrow && narrow.has(text));
+}
 
 /**
  * Yield every source line that is real JavaScript (not inside a template
@@ -231,21 +294,18 @@ test("money arithmetic outside src/utils/money.js is reviewed", () => {
       if (isNoise(text)) continue;
       if (isRoundedOrHelper(text)) continue;
       if (!MONEY_LEFT.test(text) && !MONEY_RIGHT.test(text)) continue;
+      if (isMoneyLineExempt(key, text)) continue;
       violations.push(`${key}:${line} Ã¢â‚¬â€ ${text}`);
     }
   }
 
-  const unexpected = violations.filter((v) => {
-    const file = v.split(":")[0];
-    return !ALLOWED_FLOAT_MONEY_MODULES.has(file);
-  });
-
   assert.deepEqual(
-    unexpected,
+    violations,
     [],
-    `Float arithmetic on a money value outside src/utils/money.js:\n${unexpected.join("\n")}\n\n` +
-      "Use integer minor units (src/utils/money.js) or add the module to " +
-      "ALLOWED_FLOAT_MONEY_MODULES and leave a comment explaining why."
+    `Float arithmetic on a money value outside src/utils/money.js:\n${violations.join("\n")}\n\n` +
+      "Use integer minor units (src/utils/money.js), or add a NON-critical module " +
+      "to ALLOWED_FLOAT_MONEY_MODULES with a comment. High-risk money modules " +
+      "require a narrow, justified entry in NARROW_FLOAT_MONEY_EXCEPTIONS."
   );
 });
 
@@ -267,18 +327,48 @@ test("src/utils/money.js is the only sanctioned minor/major converter", () => {
       if (isNoise(text)) continue;
       if (!/[*/]\s*100\b/.test(text)) continue;
       if (!MONEY_LEFT.test(text) && !MONEY_RIGHT.test(text)) continue;
+      if (isMoneyLineExempt(key, text)) continue;
       offenders.push(`${key}:${line} Ã¢â‚¬â€ ${text}`);
     }
   }
 
-  const unexpected = offenders.filter((v) => {
-    const file = v.split(":")[0];
-    return !ALLOWED_FLOAT_MONEY_MODULES.has(file);
-  });
-
   assert.deepEqual(
-    unexpected,
+    offenders,
     [],
-    `Ad-hoc minor/major conversion outside src/utils/money.js:\n${unexpected.join("\n")}`
+    `Ad-hoc minor/major conversion outside src/utils/money.js:\n${offenders.join("\n")}`
   );
+});
+
+test("high-risk money modules are never module-level allow-listed", () => {
+  // A blanket exemption would make the scan inert for exactly the code that
+  // moves real money. Those modules must be checked line by line instead.
+  const blanket = [...ALLOWED_FLOAT_MONEY_MODULES].filter(isHighRiskMoneyModule);
+  assert.deepEqual(
+    blanket,
+    [],
+    `High-risk money modules must not be in ALLOWED_FLOAT_MONEY_MODULES:\n${blanket.join("\n")}`
+  );
+});
+
+test("narrow money exceptions are justified, scoped and current", () => {
+  const known = new Set(walkFiles(SRC_DIR).map(rel));
+  const problems = [];
+
+  for (const [file, lines] of Object.entries(NARROW_FLOAT_MONEY_EXCEPTIONS)) {
+    if (!known.has(file)) {
+      problems.push(`${file}: unknown source file`);
+      continue;
+    }
+    if (!isHighRiskMoneyModule(file)) {
+      problems.push(`${file}: not a high-risk module (use the module allow-list instead)`);
+    }
+
+    const code = new Set(codeLines(fs.readFileSync(path.join(BACKEND_ROOT, file), "utf8")).map((l) => l.text));
+    for (const [text, reason] of lines) {
+      if (!reason || !reason.trim()) problems.push(`${file}: "${text}" has no justification`);
+      if (!code.has(text)) problems.push(`${file}: "${text}" is no longer in the source (stale exception)`);
+    }
+  }
+
+  assert.deepEqual(problems, [], `Invalid narrow money exceptions:\n${problems.join("\n")}`);
 });

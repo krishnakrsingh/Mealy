@@ -134,7 +134,9 @@ const ROUTES = [
   { path: "/api/v1/public-menu", file: "public-menu.routes.js", addon: "public-menu" },
 
   // --- Platform operations, security hardening and tenant lifecycle ---------
-  { path: "/api/v1/account-identity", file: "account-identity.routes.js" },
+  // Owner/account sign-in lives here; apply the strict auth limiter so the
+  // credential endpoints are not only covered by the global 600/min bucket.
+  { path: "/api/v1/account-identity", file: "account-identity.routes.js", auth: true },
   { path: "/api/v1/setup-wizard", file: "setup-wizard.routes.js" },
   { path: "/api/v1/storage-quota", file: "storage-quota.routes.js" },
   { path: "/api/v1/support", file: "support.routes.js" },

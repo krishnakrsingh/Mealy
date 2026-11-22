@@ -26,6 +26,11 @@ const {
  *   insertTransaction(entry)                 -> { id }
  *   updateMembership(tenantId, membershipId, patch) -> void
  *
+ * Optional, for atomicity of the ledger write + balance update:
+ *   withTransaction?(fn)               -> runs fn(txStore) as one unit of work;
+ *                                         txStore exposes the same write methods
+ *   deleteTransaction?(idempotencyKey) -> removes a just-inserted row (compensation)
+ *
  * @param {{store:object}} options
  */
 function createLoyaltyEngine({ store }) {
@@ -79,21 +84,56 @@ function createLoyaltyEngine({ store }) {
     const stampsAfter = Number(membership.stamps_balance || 0) + stamps;
     const lifetimeAfter = lifetimePoints + points;
 
+    const entry = {
+      tenantId: order.tenantId,
+      membershipId: Number(membership.id),
+      type: "earn",
+      points,
+      stamps,
+      amount: money.toMajor(order.amountMinor),
+      orderId: order.orderId,
+      invoiceId: order.invoiceId,
+      description: `Earned on order ${reference}`,
+      idempotencyKey,
+      balanceAfter,
+    };
+    const patch = {
+      points_balance: balanceAfter,
+      stamps_balance: stampsAfter,
+      lifetime_points: lifetimeAfter,
+      loyalty_tier_id: tier ? Number(tier.id) : membership.loyalty_tier_id ?? null,
+    };
+
+    // The ledger row and the balance update must be one unit of work. If they
+    // are separate statements, a failure between them leaves a persisted row
+    // with no credited balance (or vice versa). Prefer a store-level
+    // transaction; for stores that cannot transact, compensate the insert so
+    // the two never diverge permanently and the order can be retried.
+    const writeEarn = async (txStore = store) => {
+      const inserted = await txStore.insertTransaction(entry);
+      await txStore.updateMembership(order.tenantId, Number(membership.id), patch);
+      return inserted;
+    };
+
     let inserted;
     try {
-      inserted = await store.insertTransaction({
-        tenantId: order.tenantId,
-        membershipId: Number(membership.id),
-        type: "earn",
-        points,
-        stamps,
-        amount: money.toMajor(order.amountMinor),
-        orderId: order.orderId,
-        invoiceId: order.invoiceId,
-        description: `Earned on order ${reference}`,
-        idempotencyKey,
-        balanceAfter,
-      });
+      if (typeof store.withTransaction === "function") {
+        inserted = await store.withTransaction(writeEarn);
+      } else {
+        inserted = await store.insertTransaction(entry);
+        try {
+          await store.updateMembership(order.tenantId, Number(membership.id), patch);
+        } catch (error) {
+          if (typeof store.deleteTransaction === "function") {
+            try {
+              await store.deleteTransaction(idempotencyKey);
+            } catch (cleanupError) {
+              console.error("[loyalty] earn ledger compensation failed:", cleanupError.message);
+            }
+          }
+          throw error;
+        }
+      }
     } catch (error) {
       // The unique idempotency key caught a concurrent duplicate.
       if (error && (error.code === "ER_DUP_ENTRY" || error.errno === 1062)) {
@@ -101,13 +141,6 @@ function createLoyaltyEngine({ store }) {
       }
       throw error;
     }
-
-    await store.updateMembership(order.tenantId, Number(membership.id), {
-      points_balance: balanceAfter,
-      stamps_balance: stampsAfter,
-      lifetime_points: lifetimeAfter,
-      loyalty_tier_id: tier ? Number(tier.id) : membership.loyalty_tier_id ?? null,
-    });
 
     return {
       earned: true,

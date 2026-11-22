@@ -84,9 +84,9 @@ async function recordError(entry = {}) {
   if (existing) {
     await query(
       `UPDATE client_errors
-          SET occurrence_count = occurrence_count + 1, last_seen_at = NOW(), tenant_id = COALESCE(?, tenant_id)
-        WHERE id = ?`,
-      [tenantId, existing.id]
+          SET occurrence_count = occurrence_count + 1, last_seen_at = NOW()
+        WHERE id = ? AND tenant_id <=> ?`,
+      [existing.id, tenantId]
     );
     return { id: existing.id, fingerprint: hash, occurrenceCount: Number(existing.occurrence_count || 0) + 1, duplicate: true };
   }

@@ -111,24 +111,17 @@ export function auditArea({ area, catalogue, legacy = {}, usage = {} }) {
 }
 
 /**
- * A dynamic import that the bundlers do not analyse.
- *
- * The audit is a Node script: it must never end up in a browser bundle, and
- * the import of the Node modules must not break a build that happens to walk
- * over this file.
- *
- * @param {string} specifier
- * @returns {Promise<any>}
- */
-const importNode = new Function("specifier", "return import(specifier)");
-
-/**
  * Run the audit from the command line.
+ *
+ * The `node:` built-ins are always external to a browser bundle, so importing
+ * them directly keeps this development-only script out of the client build
+ * without relying on runtime code-construction indirection, which hardened
+ * CSP policies and static scanners flag.
  */
 export async function main() {
-  const fs = await importNode("node:fs");
-  const path = await importNode("node:path");
-  const url = await importNode("node:url");
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const url = await import("node:url");
 
   const here = path.dirname(url.fileURLToPath(import.meta.url));
   const srcDir = path.resolve(here, "..");

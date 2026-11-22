@@ -272,6 +272,10 @@ async function listEvents(tenantId, filters = {}) {
  */
 async function enqueueRetry(entry) {
   try {
+    const idemKey = entry.idempotencyKey || buildIdempotencyKey(
+      entry.tenantId, entry.integrationId, entry.eventType, entry.payload
+    );
+    const storedPayload = { ...(entry.payload || {}), [IDEM_FIELD]: idemKey };
     await query(
       `INSERT INTO marketplace_outbound_queue
          (tenant_id, integration_id, provider, event_type, payload, status,
@@ -282,7 +286,7 @@ async function enqueueRetry(entry) {
         entry.integrationId,
         entry.provider,
         entry.eventType,
-        JSON.stringify(entry.payload || {}),
+        JSON.stringify(storedPayload),
         RETRY.MAX_ATTEMPTS,
         new Date(Date.now() + RETRY.BACKOFF_MS[0]),
         entry.errorMessage ? String(entry.errorMessage).slice(0, 500) : null,
@@ -296,34 +300,97 @@ async function enqueueRetry(entry) {
 /* decideRetry is pure — in marketplace/pure.js */
 
 /**
+ * Internal field used to persist the idempotency key on a queue row (the queue
+ * table has no dedicated column, so it lives inside the JSON payload).
+ */
+const IDEM_FIELD = "__marketplace_idempotency_key";
+
+/**
+ * Deterministic provider idempotency key for one logical outbound call.
+ * The same key is produced by the immediate call and by every retry of the
+ * same queue row, so a timed-out call that is retried cannot cause a second
+ * provider-side write when the provider honours the header.
+ * @param {number} tenantId
+ * @param {number} integrationId
+ * @param {string} eventType
+ * @param {object} payload
+ * @returns {string} 64-hex SHA-256 digest
+ */
+function buildIdempotencyKey(tenantId, integrationId, eventType, payload) {
+  let stable;
+  try {
+    stable = JSON.stringify(payload || {});
+  } catch (error) {
+    stable = "";
+  }
+  return crypto
+    .createHash("sha256")
+    .update(`${Number(tenantId)}|${Number(integrationId)}|${String(eventType)}|${stable}`)
+    .digest("hex");
+}
+
+/**
  * The retry job: run every due queue entry once.
  * @returns {Promise<{processed:number, done:number, dead:number, failed:number}>}
  */
 async function runOutboundRetryJob() {
+  // Fetch the full rows once — no per-row re-fetch of the queue (P044-05).
   const due = await query(
-    `SELECT id FROM marketplace_outbound_queue
+    `SELECT * FROM marketplace_outbound_queue
       WHERE status = 'pending' AND next_attempt_at <= NOW()
       ORDER BY id ASC
       LIMIT 25`
   );
 
   const summary = { processed: 0, done: 0, dead: 0, failed: 0 };
-  for (const row of due) {
-    summary.processed += 1;
-    const job = await queryOne(
-      "SELECT * FROM marketplace_outbound_queue WHERE id = ? AND status = 'pending' LIMIT 1",
-      [Number(row.id)]
-    );
-    if (!job) continue;
+  if (!due.length) return summary;
 
-    const integration = await queryOne(
-      "SELECT * FROM aggregator_integrations WHERE id = ? AND tenant_id = ? LIMIT 1",
-      [Number(job.integration_id), Number(job.tenant_id)]
+  // Atomic claim (P033-08): the conditional UPDATE succeeds for exactly one
+  // worker. Pushing next_attempt_at into the future makes every other worker's
+  // due-check skip the row until the claim window expires, so a crashed worker
+  // self-heals without needing a locked_at column / processing status.
+  const claimSeconds = Math.max(60, Math.ceil(RETRY_JOB_INTERVAL_MS / 1000));
+  const claimed = [];
+  for (const row of due) {
+    // eslint-disable-next-line no-await-in-loop
+    const result = await query(
+      `UPDATE marketplace_outbound_queue
+          SET next_attempt_at = DATE_ADD(NOW(), INTERVAL ? SECOND)
+        WHERE id = ? AND status = 'pending' AND next_attempt_at <= NOW()`,
+      [claimSeconds, Number(row.id)]
     );
+    if (result && Number(result.affectedRows) > 0) claimed.push(row);
+  }
+
+  // Batch-load the integrations of every claimed row (P044-05): one query per
+  // tenant with `id IN (...)` instead of one query per queue row.
+  const idsByTenant = new Map();
+  for (const job of claimed) {
+    const tenantId = Number(job.tenant_id);
+    if (!idsByTenant.has(tenantId)) idsByTenant.set(tenantId, []);
+    idsByTenant.get(tenantId).push(Number(job.integration_id));
+  }
+  const integrations = new Map();
+  for (const [tenantId, rawIds] of idsByTenant) {
+    const ids = [...new Set(rawIds)].filter((n) => Number.isInteger(n) && n > 0);
+    if (!ids.length) continue;
+    // eslint-disable-next-line no-await-in-loop
+    const rows = await query(
+      `SELECT * FROM aggregator_integrations
+        WHERE tenant_id = ? AND id IN (${ids.map(() => "?").join(",")})`,
+      [tenantId, ...ids]
+    );
+    for (const integration of rows) integrations.set(`${tenantId}:${integration.id}`, integration);
+  }
+
+  for (const job of claimed) {
+    summary.processed += 1;
+    const tenantId = Number(job.tenant_id);
+    const integration = integrations.get(`${tenantId}:${Number(job.integration_id)}`);
     if (!integration) {
       await query(
         "UPDATE marketplace_outbound_queue SET status = 'dead', last_error = 'integration deleted' WHERE id = ? AND tenant_id = ?",
-        [Number(job.id), Number(job.tenant_id)]
+        [Number(job.id), tenantId]
       );
       summary.dead += 1;
       continue;
@@ -335,13 +402,18 @@ async function runOutboundRetryJob() {
     } catch (error) {
       payload = {};
     }
+    const idemKey = payload[IDEM_FIELD]
+      ? String(payload[IDEM_FIELD])
+      : buildIdempotencyKey(tenantId, Number(job.integration_id), job.event_type, payload);
+    delete payload[IDEM_FIELD];
 
     const outcome = await executeOutbound({
-      tenantId: Number(job.tenant_id),
+      tenantId,
       integration,
       provider: job.provider,
       eventType: job.event_type,
       payload,
+      idempotencyKey: idemKey,
       fromQueueId: Number(job.id),
       skipQueue: true,
     });
@@ -442,6 +514,9 @@ async function getIntegration(tenantId, integrationId) {
  * @param {object} input.integration the `aggregator_integrations` row
  * @param {string} input.eventType one of EVENT_TYPES
  * @param {object} input.payload the call payload
+ * @param {string} [input.idempotencyKey] deterministic key forwarded as an
+ *   Idempotency-Key header so a timed-out call retried by the provider is not
+ *   delivered twice
  * @param {boolean} [input.skipQueue] do not re-enqueue (the retry job calls this)
  * @param {number|null} [input.fromQueueId]
  * @returns {Promise<{ok:boolean, status:string, code?:string, message?:string, http_status?:number, response?:*}>}
@@ -474,13 +549,27 @@ async function executeOutbound(input = {}) {
     return answer;
   }
 
+  // A deterministic key is shared by the immediate call and every retry of the
+  // same queue row. The provider decides whether to honour it; forwarding it as
+  // a standard header keeps the mechanism provider-agnostic (P040-07).
+  const idemKey = input.idempotencyKey || buildIdempotencyKey(
+    input.tenantId, input.integration?.id, eventType, input.payload
+  );
+  const httpWithIdempotency = ({ url, options = {} }) => httpRequest({
+    url,
+    options: {
+      ...options,
+      headers: { ...(options.headers || {}), "Idempotency-Key": idemKey },
+    },
+  });
+
   let call;
   try {
     call = await adapter.execute({
       eventType,
       payload: input.payload || {},
       credentials,
-      http: httpRequest,
+      http: httpWithIdempotency,
     });
   } catch (error) {
     call = { ok: false, status: "failed", error: String(error.message || "adapter error") };
@@ -518,6 +607,7 @@ async function executeOutbound(input = {}) {
       provider,
       eventType,
       payload: input.payload,
+      idempotencyKey: idemKey,
       errorMessage: outcome.message,
     });
   }
@@ -862,13 +952,13 @@ async function setItemAvailabilityDB(tenantId, menuItemId, isAvailable, opts = {
   if (!item) {
     throw AppError.notFound("MENU_ITEM_NOT_FOUND", "Menu item not found");
   }
-  // Reuse the menu-item visibility path: flip `is_enabled` (same column as
-  // changeMenuItemVisibilityDB in menu_item.service.js).
-  await query("UPDATE menu_items SET is_enabled = ?, is_available = ? WHERE id = ? AND tenant_id = ?", [
+  // Availability is independent of visibility: marking a dish out of stock must
+  // not hide/disable it, nor resurrect a dish that was manually disabled.
+  // Only `is_available` is written here (never `is_enabled`).
+  await query("UPDATE menu_items SET is_available = ? WHERE tenant_id = ? AND id = ?", [
     isAvailable ? 1 : 0,
-    isAvailable ? 1 : 0,
-    id,
     Number(tenantId),
+    id,
   ]);
   events.emit("menu.updated", { tenant_id: Number(tenantId), menu_item_id: id, is_available: Boolean(isAvailable) });
   const pushes = await fanOutAvailability(tenantId, id, { is_available: Boolean(isAvailable), sender: opts.sender });
@@ -881,7 +971,7 @@ async function setItemAvailabilityDB(tenantId, menuItemId, isAvailable, opts = {
   return {
     menu_item_id: id,
     is_available: Boolean(isAvailable),
-    is_enabled: Boolean(isAvailable),
+    is_enabled: Boolean(item.is_enabled),
     pushes,
     fanned_out: pushes.length,
     queued_at: new Date().toISOString(),
@@ -912,6 +1002,7 @@ module.exports = {
   recordEvent,
   listEvents,
   enqueueRetry,
+  buildIdempotencyKey,
   decideRetry,
   runOutboundRetryJob,
   registerRetryJob,

@@ -29,6 +29,17 @@ const printJobs = require("./print_job.service");
 const RECEIPT_LINK_TTL_HOURS = 72;
 
 /**
+ * Domain-separation label (SEC-07).
+ *
+ * CREDENTIAL_ENCRYPTION_KEY also protects social tokens, wallet tokens, SMTP
+ * passwords and other secrets. Binding this capability token to a distinct
+ * AAD makes its GCM tag verifiable only in the receipt domain, so a ciphertext
+ * lifted from another subsystem cannot be replayed as a receipt token (and a
+ * receipt token cannot be used as a credential elsewhere).
+ */
+const RECEIPT_TOKEN_AAD = JSON.stringify(["credential:v1", "public-receipt", "capability-token"]);
+
+/**
  * The payload of a receipt token.
  *
  * @param {number} tenantId
@@ -58,7 +69,7 @@ function signReceiptToken(payload) {
       "The receipt signing key (CREDENTIAL_ENCRYPTION_KEY) is not configured"
     );
   }
-  const sealed = credentialCrypto.encrypt(JSON.stringify(payload));
+  const sealed = credentialCrypto.encrypt(JSON.stringify(payload), RECEIPT_TOKEN_AAD);
   return Buffer.from(`${sealed.iv}.${sealed.content}.${sealed.tag}`, "utf8").toString("base64url");
 }
 
@@ -90,11 +101,24 @@ function verifyReceiptToken(token, options = {}) {
 
   let payload;
   try {
-    payload = JSON.parse(
-      credentialCrypto.decrypt({ iv: parts[0], content: parts[1], tag: parts[2] })
-    );
+    try {
+      payload = JSON.parse(
+        credentialCrypto.decrypt(
+          { iv: parts[0], content: parts[1], tag: parts[2] },
+          RECEIPT_TOKEN_AAD
+        )
+      );
+    } catch (aadError) {
+      // Tokens issued before domain AAD was introduced were sealed with no
+      // AAD. Honour them for the remainder of their (short) lifetime; they
+      // are re-sealed with the domain AAD when a new link is created.
+      payload = JSON.parse(
+        credentialCrypto.decrypt({ iv: parts[0], content: parts[1], tag: parts[2] })
+      );
+    }
   } catch (error) {
-    // The GCM tag did not match: the token was tampered with.
+    // The GCM tag did not match: the token was tampered with or is from a
+    // different credential domain.
     return { valid: false, reason: "TAMPERED_TOKEN" };
   }
 

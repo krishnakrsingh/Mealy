@@ -88,15 +88,16 @@ Active engineering tasks and agent ownership live in
 Every feature area beyond the always-mounted core spine **sell →
 kitchen → bill → report** is an add-on gated by the `LAUNCH_FEATURES`
 environment variable (`backend/src/config/features.js`). All 53 add-ons ship
-**enabled by default** (`LAUNCH_FEATURES=all`); the full catalogue — key,
+**enabled by default**: when `LAUNCH_FEATURES` is unset or empty every add-on
+mounts, exactly as with `LAUNCH_FEATURES=all`. The full catalogue — key,
 registry path, frontend area, DB/migration, opt-out and attack-surface notes —
 is in [FEATURES.md](FEATURES.md).
 
 | `LAUNCH_FEATURES` value | Effect |
 | --- | --- |
-| `all` (default) | All 53 add-ons mounted |
+| unset / empty / `all` (default) | All 53 add-ons mounted |
 | `guest,kiosk,…` | Only the named add-ons |
-| `none` / `spine` / empty / unset | Core spine only |
+| `none` / `spine` | Core spine only (opt-out) |
 
 Set it in `.env` (Docker Compose) or `backend/.env` (non-Docker). See
 `.env.example` / `backend/.env.example` for the template entry.

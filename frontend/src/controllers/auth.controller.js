@@ -154,6 +154,20 @@ export function refreshAccessToken() {
             }
             return response;
         })
+        .catch((error) => {
+            // Benign cross-tab rotation race: another tab rotated the shared
+            // refresh cookie inside the server's 30s grace window. The server
+            // returned 401 {code:"TOKEN_ALREADY_ROTATED"} and deliberately did
+            // NOT revoke the session — the cookie jar already holds the fresh
+            // token. Treat it as a soft success so neither the 401 interceptor
+            // nor useAuth force a logout. Genuine dead-refresh failures (no
+            // cookie / invalid or revoked token) are rethrown and keep the real
+            // forced-logout path.
+            if (error?.response?.data?.code === "TOKEN_ALREADY_ROTATED") {
+                return { data: { success: true } };
+            }
+            throw error;
+        })
         .finally(() => { refreshInFlight = null; });
 
     return refreshInFlight;

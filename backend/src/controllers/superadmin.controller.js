@@ -19,14 +19,100 @@ const { signInDB, getAdminUserDB, getActiveTenantsDB, getInActiveTenantsDB, getA
 const { generateAccessToken, generateRefreshToken, verifyToken } = require("../utils/jwt");
 const { checkEmailExistsSuperadminDB } = require('../services/auth.service');
 const { encryptCredentials, sanitizeCredentialsForUI } = require("../utils/encryptCredentials");
+const audit = require("../services/audit.service");
+const twoFactor = require("../services/two_factor.service");
+const { AppError } = require("../utils/errors");
+
+/*
+ * Platform superadmin 2FA.
+ *
+ * Superadmin emails are reserved at every tenant-user creation path
+ * (signUpDB / addUserDB / addTenant / updateTenant), so ("user", email, null)
+ * is a collision-free principal key in two_factor_auth: no tenant user can
+ * ever own that username, and a platform row carries tenant_id NULL. That
+ * lets us reuse the existing two_factor.service unchanged — no new
+ * ENUM value and therefore no migration.
+ *
+ * 2FA is MANDATORY for superadmins. The password step only issues a short-lived
+ * 2FA challenge; no session cookie (access/refresh) is set until the second
+ * factor is verified. Enrolment/confirmation is also driven by that challenge,
+ * so an unenrolled superadmin can bootstrap 2FA without already having a
+ * session, while an enrolled one can never have their 2FA re-enrolled with the
+ * password alone.
+ */
+const SUPERADMIN_2FA_PRINCIPAL = "user"; // see note above (NOT a new ENUM value)
+
+function superadminTwoFactorStatus(principalId) {
+    return twoFactor.getStatus({
+        principalType: SUPERADMIN_2FA_PRINCIPAL,
+        principalId,
+        tenantId: null,
+        role: "superadmin",
+    });
+}
+
+/** Verify a challenge token and assert it belongs to a superadmin sign-in. */
+function requireSuperadminChallenge(token) {
+    if (!token) {
+        throw AppError.badRequest("MISSING_CHALLENGE", "A sign-in challenge is required");
+    }
+    const challenge = twoFactor.verifyChallengeToken(token); // throws on invalid/expired/replayed
+    // Tenant/admin and account challenges carry a tenant id or an account id;
+    // only a platform challenge (role superadmin, no tenant) may be used here.
+    if (
+        challenge.role !== "superadmin" ||
+        challenge.tenant_id != null ||
+        challenge.account_id
+    ) {
+        throw AppError.unauthorized("INVALID_CHALLENGE", "This challenge is not for a superadmin sign-in");
+    }
+    return challenge;
+}
+
+/** Mint the superadmin session (cookies + stored refresh token). */
+async function issueSuperadminSession(req, res, { username, name }) {
+    const cookieOptions = {
+        ...baseCookieOptions(),
+        expires: new Date(Date.now() + parseInt(CONFIG.COOKIE_EXPIRY)),
+    };
+    const refreshTokenExpiry = new Date(Date.now() + parseInt(CONFIG.COOKIE_EXPIRY_REFRESH));
+    const cookieRefreshTokenOptions = {
+        ...baseCookieOptions(),
+        expires: refreshTokenExpiry,
+    };
+
+    const payload = { username, name, role: "superadmin" };
+    const accessToken = generateAccessToken(payload);
+    const refreshToken = generateRefreshToken(payload);
+
+    res.cookie("accessToken", accessToken, cookieOptions);
+    res.cookie("refreshToken", refreshToken, cookieRefreshTokenOptions);
+    res.cookie("restroprosaas__authenticated", true, {
+        ...clearCookieOptions(),
+        httpOnly: false,
+        expires: refreshTokenExpiry,
+    });
+
+    const userAgent = req.useragent || {};
+    const deviceIP = req.ip || req.connection?.remoteAddress || null;
+    const deviceName = userAgent.platform
+        ? `${userAgent.platform}\nBrowser: ${userAgent.browser}`
+        : null;
+    await addRefreshTokenDB(username, refreshToken, refreshTokenExpiry, deviceIP, deviceName, null, null);
+
+    return payload;
+}
 
 exports.signIn = async (req, res) => {
-    try {
+    // Multi-step sign-in over the single public /superadmin/signin route. Every
+    // step past the password is gated by the short-lived, single-use challenge
+    // token, so none of them grants a session on its own.
+    const step = req.body?.step;
+    if (step === "enroll") return exports.enrollTwoFactor(req, res);
+    if (step === "confirm") return exports.confirmTwoFactor(req, res);
+    if (step === "verify") return exports.verifyTwoFactorLogin(req, res);
 
-        // NOTE(auth): superadmin tokens carry role "superadmin" and no
-        // tenant_id, so the tenant-scoped 2FA policy in two_factor.service
-        // (getStatus with tenantId null) does not apply here. Do not add a
-        // tenant 2FA gate without a platform-level policy for superadmins.
+    try {
         const username = req.body.username;
         const password = req.body.password;
 
@@ -39,60 +125,40 @@ exports.signIn = async (req, res) => {
 
         const result = await signInDB(username, password);
 
-        if (result) {
-            // set cookie
-            const cookieOptions = {
-                ...baseCookieOptions(),
-                expires: new Date(Date.now() + parseInt(CONFIG.COOKIE_EXPIRY)),
-            };
-
-            const refreshTokenExpiry = new Date(Date.now() + parseInt(CONFIG.COOKIE_EXPIRY_REFRESH));
-            const cookieRefreshTokenOptions = {
-                ...baseCookieOptions(),
-                expires: refreshTokenExpiry,
-            };
-
-            result.password = undefined;
-
-            const payload = {
-                username: result.email,
-                name: result.name,
-                role: "superadmin",
-            }
-            const accessToken = generateAccessToken(payload);
-            const refreshToken = generateRefreshToken(payload);
-
-            res.cookie('accessToken', accessToken, cookieOptions);
-            res.cookie('refreshToken', refreshToken, cookieRefreshTokenOptions);
-            res.cookie('restroprosaas__authenticated', true, {
-                ...clearCookieOptions(),
-                httpOnly: false,
-                expires: new Date(Date.now() + parseInt(CONFIG.COOKIE_EXPIRY_REFRESH)),
-            })
-
-            // set refresh token in DB.
-            const deviceDetails = req.useragent;
-
-            const deviceIP = req.connection.remoteAddress;
-            const deviceName = `${deviceDetails.platform}\nBrowser: ${deviceDetails.browser}`;
-            const deviceLocation = null;
-            await addRefreshTokenDB(username, refreshToken, refreshTokenExpiry, deviceIP, deviceName, deviceLocation, null);
-
-            return res.status(200).json({
-                success: true,
-                message: req.__("login_successful"), // Translate message
-                accessToken,
-                user: payload
-            })
-
-        } else {
+        if (!result) {
             return res.status(401).json({
                 success: false,
                 message: req.__("email_or_password_invalid") // Translate message
             });
         }
 
+        // The password is only the first factor. Fail closed: if we cannot read
+        // the 2FA status, never mint a session.
+        const twoFactorStatus = await superadminTwoFactorStatus(result.email).catch((error) => {
+            console.error("[superadmin] could not read the 2FA status:", error.message);
+            const statusError = new Error("Two factor status check failed");
+            statusError.code = "TWO_FACTOR_STATUS_UNAVAILABLE";
+            statusError.status = 500;
+            statusError.cause = error;
+            throw statusError;
+        });
 
+        // No session here. The client completes the challenge at
+        // /superadmin/two-factor/verify-login (enrolling first when needed).
+        const challengeToken = twoFactor.generateChallengeToken({
+            username: result.email,
+            name: result.name,
+            role: "superadmin",
+            tenant_id: null,
+        });
+
+        return res.status(200).json({
+            success: true,
+            requiresTwoFactor: true,
+            enrollmentRequired: !twoFactorStatus.enabled,
+            challengeToken,
+            user: { username: result.email, name: result.name, role: "superadmin" },
+        });
     } catch (error) {
       if (error && error.status) throw error;
         console.error(error);
@@ -102,6 +168,149 @@ exports.signIn = async (req, res) => {
         });
     }
 }
+
+/**
+ * POST /api/v1/superadmin/two-factor/enroll
+ * Start 2FA enrolment using the password-step challenge as the credential.
+ * Rejects re-enrolment for an already-enabled superadmin so a stolen password
+ * cannot silently replace an existing second factor.
+ */
+exports.enrollTwoFactor = async (req, res) => {
+    try {
+        const challenge = requireSuperadminChallenge(req.body?.challengeToken);
+        const jti = challenge.jti || challenge.jwtId || null;
+        if (jti && (await twoFactor.isChallengeRevokedDB(jti))) {
+            throw AppError.unauthorized("INVALID_CHALLENGE", "The sign-in challenge is invalid or has expired");
+        }
+
+        const status = await superadminTwoFactorStatus(challenge.username);
+        if (status.enabled) {
+            throw AppError.conflict(
+                "TWO_FACTOR_ALREADY_ENABLED",
+                "Two factor authentication is already enabled for this superadmin"
+            );
+        }
+
+        const data = await twoFactor.enroll({
+            principalType: SUPERADMIN_2FA_PRINCIPAL,
+            principalId: challenge.username,
+            tenantId: null,
+            accountLabel: challenge.username,
+        });
+        return res.status(200).json({ success: true, data });
+    } catch (error) {
+        if (error && error.status) throw error;
+        console.error("[superadmin] 2FA enrolment failed:", error);
+        return res.status(500).json({
+            success: false,
+            message: req.__("facing_issues_try_later")
+        });
+    }
+};
+
+/**
+ * POST /api/v1/superadmin/two-factor/confirm
+ * Confirm enrolment with the first TOTP code; returns the recovery codes.
+ */
+exports.confirmTwoFactor = async (req, res) => {
+    try {
+        const challenge = requireSuperadminChallenge(req.body?.challengeToken);
+        const code = req.body?.code;
+        if (!code) throw AppError.badRequest("MISSING_CODE", "A 2FA code is required");
+
+        const jti = challenge.jti || challenge.jwtId || null;
+        if (jti && (await twoFactor.isChallengeRevokedDB(jti))) {
+            throw AppError.unauthorized("INVALID_CHALLENGE", "The sign-in challenge is invalid or has expired");
+        }
+
+        const data = await twoFactor.confirm({
+            principalType: SUPERADMIN_2FA_PRINCIPAL,
+            principalId: challenge.username,
+            tenantId: null,
+            code,
+        });
+
+        await audit.record(
+            {
+                action: audit.ACTIONS.SECURITY,
+                entity: "two_factor",
+                entity_id: challenge.username,
+                summary: "Superadmin two factor authentication enabled",
+            },
+            audit.contextFromRequest(req)
+        );
+
+        return res.status(200).json({ success: true, data });
+    } catch (error) {
+        if (error && error.status) throw error;
+        console.error("[superadmin] 2FA confirmation failed:", error);
+        return res.status(500).json({
+            success: false,
+            message: req.__("facing_issues_try_later")
+        });
+    }
+};
+
+/**
+ * POST /api/v1/superadmin/two-factor/verify-login
+ * Final sign-in step: verify the second factor against the challenge, burn the
+ * (single-use) challenge, and only then mint the superadmin session.
+ */
+exports.verifyTwoFactorLogin = async (req, res) => {
+    try {
+        const challengeToken = req.body?.challengeToken;
+        const code = req.body?.code;
+        if (!challengeToken || !code) {
+            throw AppError.badRequest("MISSING_DETAILS", "A challenge token and a code are required");
+        }
+
+        const challenge = requireSuperadminChallenge(challengeToken);
+        const jti = challenge.jti || challenge.jwtId || null;
+        if (jti && (await twoFactor.isChallengeRevokedDB(jti))) {
+            throw AppError.unauthorized("INVALID_CHALLENGE", "The sign-in challenge is invalid or has expired");
+        }
+
+        await twoFactor.verifySecondFactor({
+            principalType: SUPERADMIN_2FA_PRINCIPAL,
+            principalId: challenge.username,
+            code,
+            tenantId: null,
+            role: "superadmin",
+        });
+
+        // Second factor proved: burn the challenge before minting anything so
+        // the same token can never issue a second session.
+        if (jti) twoFactor.revokeChallenge(jti);
+
+        const admin = await getAdminUserDB(challenge.username);
+        if (!admin) throw AppError.unauthorized("UNAUTHENTICATED", "The superadmin no longer exists");
+
+        const user = await issueSuperadminSession(req, res, { username: admin.email, name: admin.name });
+
+        await audit.record(
+            {
+                action: audit.ACTIONS.LOGIN,
+                entity: "superadmin",
+                entity_id: admin.email,
+                summary: "Signed in with two factor authentication",
+            },
+            audit.contextFromRequest(req)
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: req.__("login_successful"), // Translate message
+            user,
+        });
+    } catch (error) {
+        if (error && error.status) throw error;
+        console.error("[superadmin] 2FA verification failed:", error);
+        return res.status(500).json({
+            success: false,
+            message: req.__("facing_issues_try_later")
+        });
+    }
+};
 exports.signOut = async (req, res) => {
     try {
         const user = req.user;
@@ -145,11 +354,14 @@ function clearSessionCookies(res) {
 
 exports.getNewAccessToken = async (req, res) => {
     try {
+        // AUTH-11: refresh tokens are HttpOnly-cookie-only. `req.refreshToken`
+        // is set by hasRefreshToken from that same cookie, so both sources are
+        // cookie-derived. Do not fall back to the x-refresh-token header or the
+        // request body — those would let a JavaScript-readable token be
+        // replayed against the platform refresh endpoint.
         const refreshToken =
             req.refreshToken ||
-            req.cookies.refreshToken ||
-            req.headers["x-refresh-token"] ||
-            req.body?.refreshToken;
+            req.cookies.refreshToken;
 
         if (!refreshToken) {
             clearSessionCookies(res);
@@ -308,9 +520,6 @@ exports.getNewAccessToken = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: req.__("new_token_created_successfully"), // Translate message
-            accessToken,
-            refreshToken: newRefreshToken,
-            newRefreshToken,
         });
 
     } catch (error) {
@@ -429,6 +638,18 @@ exports.addTenant = async (req, res) => {
 
         const tenantData = await addTenantDB({ name, email, password, isAdmin, isActive });
 
+        // Never include the password in the audit trail.
+        await audit.record(
+            {
+                action: audit.ACTIONS.CREATE,
+                entity: "tenant",
+                entity_id: tenantData?.tenantId,
+                summary: `Tenant "${name}" created`,
+                after: { name, email, isActive },
+            },
+            audit.contextFromRequest(req)
+        );
+
         return res.status(200).json({ message: req.__("tenant_added_successfully"), tenant: tenantData }); // Translate message
     } catch (error) {
       if (error && error.status) throw error;
@@ -498,6 +719,18 @@ exports.updateTenant = async (req, res) => {
             await logoutAllUsersOfTenantDB(tenantId);
         }
 
+        await audit.record(
+            {
+                action: audit.ACTIONS.UPDATE,
+                entity: "tenant",
+                entity_id: tenantId,
+                summary: `Tenant "${name}" updated`,
+                before: { username: currentTenant.username, is_active: currentTenant.is_active },
+                after: { name, email, isActive },
+            },
+            audit.contextFromRequest(req)
+        );
+
         return res.status(200).json({ message: req.__("tenant_updated_successfully") }); // Translate message
     } catch (error) {
       if (error && error.status) throw error;
@@ -520,7 +753,20 @@ exports.deleteTenant = async (req, res) => {
             return res.status(404).json({ message: req.__("tenant_not_found") }); // Translate message
         }
 
+        const currentTenant = await getTenantDetailsByIdDB(tenantId);
+
         await deleteTenantDB(tenantId);
+
+        await audit.record(
+            {
+                action: audit.ACTIONS.DELETE,
+                entity: "tenant",
+                entity_id: tenantId,
+                summary: `Tenant ${tenantId} deleted`,
+                before: currentTenant,
+            },
+            audit.contextFromRequest(req)
+        );
 
         return res.status(200).json({
             success: true,

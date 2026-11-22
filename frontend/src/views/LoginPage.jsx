@@ -15,7 +15,15 @@ import { getDefaultDashboardRoute } from "../helpers/routeHelper";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../contexts/ThemeContext";
 
-const DEMO_ROLES = [
+// One-click demo logins are a testing convenience only. Fail closed in
+// production: they exist in dev builds, or when explicitly enabled via
+// VITE_ENABLE_DEMO_LOGIN=true (e.g. an isolated staging environment).
+// Keeping this static lets the bundler tree-shake DEMO_ROLES (and its
+// demo credentials) out of production bundles.
+const DEMO_LOGIN_ENABLED =
+  import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_LOGIN === "true";
+
+const DEMO_ROLES = DEMO_LOGIN_ENABLED ? [
   {
     role: "Owner / Admin",
     username: "owner@demo.test",
@@ -65,7 +73,7 @@ const DEMO_ROLES = [
     icon: "🏬",
     desc: "Single Outlet Ops, Inventory Rota & Staff",
   },
-];
+] : [];
 
 export default function LoginPage() {
   const { t } = useTranslation();
@@ -158,6 +166,7 @@ export default function LoginPage() {
   };
 
   const handleTileClick = (demoUser, demoPass) => {
+    if (!DEMO_LOGIN_ENABLED) return;
     clearUserDetailsInLocalStorage();
     setUsername(demoUser);
     setPassword(demoPass);
@@ -185,6 +194,8 @@ export default function LoginPage() {
 
           {/* Quick Demo Tiles Card */}
           <div className="bg-white/90 dark:bg-black/80 backdrop-blur-md border border-restro-green-light dark:border-gray-800 rounded-2xl p-5 shadow-2xl">
+            {DEMO_LOGIN_ENABLED && (
+              <>
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-extrabold flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
                 <span>⚡</span> 1-Click Demo Role Login
@@ -231,6 +242,8 @@ export default function LoginPage() {
                 </button>
               ))}
             </div>
+              </>
+            )}
 
             <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between flex-wrap gap-2 text-xs">
               <Link

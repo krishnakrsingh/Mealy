@@ -213,7 +213,14 @@ async function readExportRows(tenantId, entityKey, filters = {}) {
  */
 function csvCell(value) {
   if (value === null || value === undefined) return "";
-  const text = String(value);
+  let text = String(value);
+  // Neutralize spreadsheet formula injection: values beginning with these
+  // characters are evaluated as formulas by Excel/Sheets when a CSV is opened.
+  // A leading apostrophe forces the cell to be treated as literal text. Done
+  // before CSV quoting so the guard stays inside the quoted cell.
+  if (/^[=+\-@\t\r]/.test(text)) {
+    text = "'" + text;
+  }
   if (/[",\n\r]/.test(text)) {
     return '"' + text.replace(/"/g, '""') + '"';
   }

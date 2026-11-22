@@ -458,11 +458,11 @@ exports.buildGstr1ExportDB = async (tenantId, options = {}) => {
   const filters = ["i.tenant_id = ?", "i.is_credit_note = 0"];
   const params = [tenantId];
   if (from) {
-    filters.push("i.business_date >= ? OR (i.business_date IS NULL AND DATE(i.created_at) >= ?)");
+    filters.push("(i.business_date >= ? OR (i.business_date IS NULL AND DATE(i.created_at) >= ?))");
     params.push(from, from);
   }
   if (to) {
-    filters.push("i.business_date <= ? OR (i.business_date IS NULL AND DATE(i.created_at) <= ?)");
+    filters.push("(i.business_date <= ? OR (i.business_date IS NULL AND DATE(i.created_at) <= ?))");
     params.push(to, to);
   }
   if (outlet_id !== null && outlet_id !== undefined) {
@@ -476,7 +476,7 @@ exports.buildGstr1ExportDB = async (tenantId, options = {}) => {
             i.place_of_supply_state, i.gstin, i.status,
             COALESCE(SUM(oi.tax_amount), 0) AS cgst_total
        FROM invoices i
-       LEFT JOIN order_items oi ON oi.tenant_id = i.tenant_id
+       LEFT JOIN order_items oi ON oi.invoice_id = i.id AND oi.tenant_id = i.tenant_id
       WHERE ${filters.join(" AND ")}
       GROUP BY i.id
       ORDER BY i.id ASC`,
@@ -510,8 +510,8 @@ exports.buildGstr1ExportDB = async (tenantId, options = {}) => {
 
   const normalisedInvoices = invoices.map((inv) => {
     const lines = byInvoice.get(inv.id) || [];
-    const taxTotal = Math.round(Number(inv.tax_total) || 0);
-    const taxable = Math.round(Number(inv.sub_total) || 0) - Math.round(Number(inv.discount_total) || 0);
+    const taxTotal = Math.round((Number(inv.tax_total) || 0) * 100);
+    const taxable = Math.round((Number(inv.sub_total) || 0) * 100) - Math.round((Number(inv.discount_total) || 0) * 100);
     const interState = Boolean(inv.place_of_supply_state && store?.state_code &&
       String(inv.place_of_supply_state) !== String(store.state_code));
     const b2b = isB2bInvoice(inv);
@@ -530,7 +530,7 @@ exports.buildGstr1ExportDB = async (tenantId, options = {}) => {
       is_nil: lines.length > 0 && lines.every((l) => Number(l.tax_rate) === 0),
       is_non_gst: false,
       taxable_value: taxable,
-      total: Math.round(Number(inv.total) || 0),
+      total: Math.round((Number(inv.total) || 0) * 100),
       cgst: interState ? 0 : taxTotal / 2,
       sgst: interState ? 0 : taxTotal - taxTotal / 2,
       igst: interState ? taxTotal : 0,

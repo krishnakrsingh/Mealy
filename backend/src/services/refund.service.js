@@ -145,20 +145,38 @@ exports.requestRefundDB = async (tenantId, paymentId, payload = {}) => {
       );
     }
 
-    /* idempotency on the client request id */
+    /* Idempotency on the client request id, scoped to THIS payment. The same
+       client_request_id reused on a different payment must not collide: without
+       the payment_id predicate that request would silently return another
+       payment's refund and perform no refund at all. */
     if (client_request_id) {
       const [existing] = await conn.query(
-        `SELECT * FROM payment_refunds WHERE tenant_id = ? AND gateway_refund_id = ?`,
-        [tenantId, client_request_id]
+        `SELECT * FROM payment_refunds WHERE tenant_id = ? AND gateway_refund_id = ? AND payment_id = ?`,
+        [tenantId, client_request_id, paymentId]
       );
       if (existing.length) return { refund: existing[0], idempotent: true };
     }
 
-    const [ins] = await conn.query(
-      `INSERT INTO payment_refunds (payment_id, tenant_id, amount, reason, status, requested_by, gateway_refund_id)
-       VALUES (?, ?, ?, ?, 'requested', ?, ?)`,
-      [paymentId, tenantId, amount / 100, reason, username, client_request_id]
-    );
+    let ins;
+    try {
+      [ins] = await conn.query(
+        `INSERT INTO payment_refunds (payment_id, tenant_id, amount, reason, status, requested_by, gateway_refund_id)
+         VALUES (?, ?, ?, ?, 'requested', ?, ?)`,
+        [paymentId, tenantId, amount / 100, reason, username, client_request_id]
+      );
+    } catch (error) {
+      /* A concurrent request with the same (tenant, payment, client_request_id)
+         may have inserted first. The UNIQUE key keeps that safe; return the
+         winner's row as an idempotent hit rather than surfacing an error. */
+      if (error && error.code === "ER_DUP_ENTRY" && client_request_id) {
+        const [dup] = await conn.query(
+          `SELECT * FROM payment_refunds WHERE tenant_id = ? AND gateway_refund_id = ? AND payment_id = ?`,
+          [tenantId, client_request_id, paymentId]
+        );
+        if (dup.length) return { refund: dup[0], idempotent: true };
+      }
+      throw error;
+    }
     const [refundRows] = await conn.query(
       `SELECT * FROM payment_refunds WHERE id = ? AND tenant_id = ?`,
       [ins.insertId, tenantId]
@@ -310,6 +328,116 @@ exports.completeRefundDB = async (tenantId, refundId, payload = {}) => {
   const { withTransaction } = pool();
   const { username = null } = payload;
 
+  /* ---------------------------------------------------------------------- */
+  /* Phase 1 — validate and claim the refund as `processing`, then COMMIT.   */
+  /* No external gateway call is made inside this transaction.               */
+  /* ---------------------------------------------------------------------- */
+  const claimed = await withTransaction(async (conn) => {
+    const locked = await lockRows(
+      conn,
+      `SELECT * FROM payment_refunds WHERE id = ? AND tenant_id = ?`,
+      [refundId, tenantId]
+    );
+    const refund = locked[0];
+    if (!refund) throw AppError.notFound("REFUND_NOT_FOUND", "Refund not found");
+    if (refund.status === "completed") {
+      return { refund, idempotent: true };
+    }
+    if (refund.status !== "approved" && refund.status !== "processing") {
+      throw AppError.conflict(
+        "REFUND_NOT_APPROVED",
+        `The refund must be approved before it can be completed (current status: ${refund.status})`
+      );
+    }
+
+    const lockedPayments = await lockRows(
+      conn,
+      `SELECT * FROM payments WHERE id = ? AND tenant_id = ?`,
+      [refund.payment_id, tenantId]
+    );
+    const payment = lockedPayments[0];
+    if (!payment) throw AppError.notFound("PAYMENT_NOT_FOUND", "Payment not found");
+
+    const amount = Math.round(Number(refund.amount || 0) * 100);
+    const paid = Math.round(Number(payment.amount || 0) * 100);
+    const alreadyRefunded = Math.round(Number(payment.refunded_amount || 0) * 100);
+    if (alreadyRefunded + amount > paid) {
+      throw AppError.badRequest(
+        "REFUND_EXCEEDS_PAYMENT",
+        "The refund would exceed the amount that was paid"
+      );
+    }
+
+    /* Claim the refund before any money moves so a crash can be resumed. */
+    await conn.query(
+      `UPDATE payment_refunds SET status = 'processing' WHERE id = ? AND tenant_id = ?`,
+      [refundId, tenantId]
+    );
+
+    return {
+      gatewayPaymentId: payment.gateway_payment_id,
+      gateway: payment.gateway,
+      methodType: payment.method_type,
+      existingGatewayRefundId: refund.gateway_refund_id,
+      needsGateway: !!(payment.gateway && payment.gateway !== "none" && payment.method_type !== "cash"),
+      amount,
+      idempotent: false,
+    };
+  });
+
+  if (claimed.idempotent) {
+    return { refund: claimed.refund, idempotent: true };
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* Phase 2 — call the gateway OUTSIDE any transaction with a deterministic */
+  /* idempotency key, then persist the gateway id immediately so a crash can */
+  /* be resumed without charging the customer again.                         */
+  /* ---------------------------------------------------------------------- */
+  let gatewayRefundId = claimed.existingGatewayRefundId || null;
+  if (claimed.needsGateway && !gatewayRefundId) {
+    const provider = await paymentService().resolveProvider(tenantId, {
+      gateway: claimed.gateway,
+      gateway_mode: "live",
+    });
+    try {
+      const gatewayResult = await provider.refund(
+        claimed.gatewayPaymentId,
+        claimed.amount,
+        { idempotencyKey: `refund:${refundId}` }
+      );
+      gatewayRefundId =
+        gatewayResult?.refundId ??
+        gatewayResult?.gatewayRefundId ??
+        gatewayResult?.raw?.id ??
+        null;
+    } catch (error) {
+      await withTransaction(async (conn) => {
+        await conn.query(
+          `UPDATE payment_refunds SET status = 'failed' WHERE id = ? AND tenant_id = ?`,
+          [refundId, tenantId]
+        );
+      });
+      throw AppError.badRequest(
+        "GATEWAY_REFUND_FAILED",
+        `The gateway refused the refund: ${error.message}`
+      );
+    }
+
+    if (gatewayRefundId) {
+      await withTransaction(async (conn) => {
+        await conn.query(
+          `UPDATE payment_refunds SET gateway_refund_id = ? WHERE id = ? AND tenant_id = ?`,
+          [gatewayRefundId, refundId, tenantId]
+        );
+      });
+    }
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* Phase 3 — finalise the ledger in a NEW short transaction, re-reading    */
+  /* rows with FOR UPDATE. No external calls happen in this transaction.     */
+  /* ---------------------------------------------------------------------- */
   const result = await withTransaction(async (conn) => {
     const locked = await lockRows(
       conn,
@@ -346,31 +474,9 @@ exports.completeRefundDB = async (tenantId, refundId, payload = {}) => {
       );
     }
 
-    /* gateway refunds are executed outside the DB; cash is refunded directly */
-    let gatewayRefundId = refund.gateway_refund_id;
-    if (payment.gateway && payment.gateway !== "none" && payment.method_type !== "cash") {
-      const provider = await paymentService().resolveProvider(tenantId, {
-        gateway: payment.gateway,
-        gateway_mode: "live",
-      });
-      try {
-        const gatewayResult = await provider.refund({
-          gatewayPaymentId: payment.gateway_payment_id,
-          amountMinor: amount,
-          notes: `refund:${refundId}`,
-        });
-        gatewayRefundId = gatewayResult?.gatewayRefundId || gatewayRefundId;
-      } catch (error) {
-        await conn.query(
-          `UPDATE payment_refunds SET status = 'failed' WHERE id = ? AND tenant_id = ?`,
-          [refundId, tenantId]
-        );
-        throw AppError.badRequest(
-          "GATEWAY_REFUND_FAILED",
-          `The gateway refused the refund: ${error.message}`
-        );
-      }
-    }
+    /* The gateway refund (if any) was executed in phase 2, outside any
+       transaction. `gatewayRefundId` reaches here from that phase via the
+       closure above; no external call happens inside this transaction. */
 
     const newRefunded = alreadyRefunded + amount;
     const fullyRefunded = newRefunded >= paid;

@@ -1,6 +1,5 @@
 import axios from "axios";
 import { API } from "../config/config";
-import Cookie from "js-cookie";
 import {
   getUserDetailsInLocalStorage,
   saveUserDetailsInLocalStorage,
@@ -44,12 +43,14 @@ if (typeof window !== "undefined") {
 
 apiClient.interceptors.request.use(
   async (config) => {
-    // Add 'lang' as a query parameter from localStorage
-    const lang = getLanguage();  // Get 'lang' from localStorage
+    // Add 'lang' as a query parameter from localStorage. getLanguage() only
+    // returns a supported code, and encodeURIComponent keeps even that value
+    // from altering the query string (e.g. injecting &, # or ?).
+    const lang = getLanguage();
 
     if (lang) {
-      const separator = config.url.includes('?') ? '&' : '?'; // Check if the URL already has query params
-      config.url = `${config.url}${separator}lang=${lang}`;  // Append the 'lang' query param
+      const separator = config.url.includes("?") ? "&" : "?";
+      config.url = `${config.url}${separator}lang=${encodeURIComponent(lang)}`;
     }
 
     if (config.withCredentials === undefined) {
@@ -68,8 +69,6 @@ apiClient.interceptors.request.use(
   },
   (error) => Promise.reject(error)
 );
-
-let retryCounter = 0;
 
 /* Single-flight token refresh. Prod rotates the refresh token on every
  * refresh (strict, single-use, tombstone replay revokes all sessions), so
@@ -97,13 +96,14 @@ function doRefresh() {
   return refreshInFlightPromise;
 }
 
-/* Response interceptor (M1, restored): 401/403 triggers a single-flight
- * token refresh and retries the original request once (_retry); after 3
- * consecutive failures the user is signed out. A 402 means the tenant
- * subscription is not active and redirects to the re-subscribe page.
- * Refresh calls themselves are never retried, so a dead refresh token
- * cannot loop. `useAuth` polling is kept as a second line of defence,
- * now sharing the same single-flight promise above. */
+/* Response interceptor: a 401 triggers a single-flight token refresh and
+ * retries the original request once (_retry). Refresh calls themselves are
+ * never retried, and `useAuth` polling shares the same single-flight promise,
+ * so concurrent 401s cannot issue duplicate refresh POSTs or force a logout.
+ * A dead refresh token revokes the server session and evicts local data before
+ * redirecting. A 402 redirects to the re-subscribe page. Every other status —
+ * including 403, which this API uses for permission/subscription/CSRF denials
+ * that a token refresh cannot fix — is surfaced to the caller unchanged. */
 apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -113,6 +113,11 @@ apiClient.interceptors.response.use(
       return Promise.reject(error);
     }
     if (String(originalRequest.url || "").includes("refresh-token")) {
+      return Promise.reject(error);
+    }
+    // The sign-out POST issued by performForcedLogout must never re-enter the
+    // refresh / forced-logout flow (it may 401 when the session is already dead).
+    if (originalRequest.skipAuthRefresh) {
       return Promise.reject(error);
     }
 
@@ -130,22 +135,23 @@ apiClient.interceptors.response.use(
     if (status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
-      retryCounter += 1;
-
-      if (retryCounter > 3) {
-        Cookie.remove("restroprosaas__authenticated");
-        if (typeof window !== "undefined") {
-          window.location.href = role === "superadmin" ? "/superadmin" : "/login";
-        }
-        return Promise.reject(error);
-      }
-
       try {
         await doRefresh();
-        retryCounter = 0;
         return apiClient(originalRequest);
       } catch (refreshError) {
-        // Handle refresh token error (e.g., redirect to login)
+        // Benign cross-tab rotation race: the superseded cookie was rejected
+        // with 401 {code:"TOKEN_ALREADY_ROTATED"} inside the server's grace
+        // window and the session was NOT revoked. The shared cookie jar already
+        // holds the freshly rotated token, so retry the original request once
+        // with it instead of forcing a logout. `_retry` is already true, so this
+        // is a single retry that cannot re-enter the refresh flow.
+        if (refreshError?.response?.data?.code === "TOKEN_ALREADY_ROTATED") {
+          return apiClient(originalRequest);
+        }
+        // Refresh token is dead: revoke server session and evict local data
+        // before redirecting so no tenant data survives on a shared till.
+        const { performForcedLogout } = await import("../utils/logoutEviction");
+        await performForcedLogout();
         if (typeof window !== "undefined") {
           window.location.href = role === "superadmin" ? "/superadmin" : "/login";
         }

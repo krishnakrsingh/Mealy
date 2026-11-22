@@ -111,6 +111,12 @@ const JOB_INVENTORY = Object.freeze([
     note: "Reservation reminder sweep (24h/2h windows).",
   }),
   Object.freeze({
+    name: "reservation.holds.expire",
+    service: "services/reservation_v2.service.js",
+    everyMs: 5 * 60 * 1000,
+    note: "Expire abandoned pending reservation holds and release their seats.",
+  }),
+  Object.freeze({
     name: "social.publish",
     service: "services/social_publish.service.js",
     everyMs: 60 * 1000,
@@ -146,7 +152,7 @@ const EXPECTED_REGISTER_COUNTS = Object.freeze({
   "services/import_engine.service.js": 1,
   "services/marketplace.service.js": 1,
   "services/report_subscription.service.js": 1,
-  "services/reservation_v2.service.js": 1,
+  "services/reservation_v2.service.js": 2,
   "services/social_publish.service.js": 1,
   "services/trial_enforcement.service.js": 1,
 });

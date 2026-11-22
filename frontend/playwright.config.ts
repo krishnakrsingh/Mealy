@@ -41,6 +41,13 @@ export default defineConfig({
     {
       command: "npm run dev -- --port 5173 --strictPort",
       cwd: here,
+      // E2E must target the stub started on :3000 above. Do not depend on a
+      // developer's gitignored frontend/.env or the :8080 Vite proxy.
+      env: {
+        ...process.env,
+        VITE_BACKEND: "http://localhost:3000/api/v1",
+        VITE_BACKEND_SOCKET_IO: "http://localhost:3000",
+      },
       url: "http://localhost:5173",
       reuseExistingServer: !isCI,
       timeout: 120_000,

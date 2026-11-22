@@ -8,6 +8,7 @@
  */
 
 const { AppError } = require("../utils/errors");
+const logger = require("../utils/logger");
 const accounts = require("../services/customer_account.service");
 const portal = require("../services/customer_portal.service");
 const receipts = require("../services/public_receipt.service");
@@ -70,7 +71,7 @@ exports.register = async (req, res) => {
     });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] registration failed:", error.message);
+    logger.error("[customer-accounts] registration failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -102,7 +103,7 @@ exports.login = async (req, res) => {
     });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] sign in failed:", error.message);
+    logger.error("[customer-accounts] sign in failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -121,7 +122,7 @@ exports.logout = async (req, res) => {
     return res.status(200).json({ success: true, data: result });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] sign out failed:", error.message);
+    logger.error("[customer-accounts] sign out failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -140,7 +141,7 @@ exports.refresh = async (req, res) => {
     return res.status(200).json({ success: true, data: result });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] refresh failed:", error.message);
+    logger.error("[customer-accounts] refresh failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -161,7 +162,7 @@ exports.verifyEmail = async (req, res) => {
     return res.status(200).json({ success: true, data: { account } });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] verification failed:", error.message);
+    logger.error("[customer-accounts] verification failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -200,7 +201,7 @@ exports.resendVerification = async (req, res) => {
     });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] verification resend failed:", error.message);
+    logger.error("[customer-accounts] verification resend failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -228,7 +229,7 @@ exports.requestPasswordReset = async (req, res) => {
     });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] password reset request failed:", error.message);
+    logger.error("[customer-accounts] password reset request failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -250,7 +251,7 @@ exports.resetPassword = async (req, res) => {
     return res.status(200).json({ success: true, data: result });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] password reset failed:", error.message);
+    logger.error("[customer-accounts] password reset failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -269,7 +270,7 @@ exports.me = async (req, res) => {
     return res.status(200).json({ success: true, data: { account: accounts.sanitizeAccount(account) } });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] profile failed:", error.message);
+    logger.error("[customer-accounts] profile failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -288,7 +289,7 @@ exports.updateMe = async (req, res) => {
     return res.status(200).json({ success: true, data: { account } });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] profile update failed:", error.message);
+    logger.error("[customer-accounts] profile update failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -303,7 +304,7 @@ exports.deleteMe = async (req, res) => {
     return res.status(200).json({ success: true, data: result });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] account deletion failed:", error.message);
+    logger.error("[customer-accounts] account deletion failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -321,7 +322,7 @@ exports.changePassword = async (req, res) => {
     return res.status(200).json({ success: true, data: result });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] password change failed:", error.message);
+    logger.error("[customer-accounts] password change failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -336,7 +337,7 @@ exports.sessions = async (req, res) => {
     return res.status(200).json({ success: true, data: { sessions } });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] session list failed:", error.message);
+    logger.error("[customer-accounts] session list failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -358,7 +359,7 @@ exports.revokeSession = async (req, res) => {
     return res.status(200).json({ success: true, data: { revoked: true } });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] session revocation failed:", error.message);
+    logger.error("[customer-accounts] session revocation failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -378,7 +379,7 @@ exports.profile = async (req, res) => {
     return res.status(200).json({ success: true, data });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] portal profile failed:", error.message);
+    logger.error("[customer-accounts] portal profile failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -394,7 +395,7 @@ exports.loyalty = async (req, res) => {
     return res.status(200).json({ success: true, data: { loyalty: data.loyalty } });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] portal loyalty failed:", error.message);
+    logger.error("[customer-accounts] portal loyalty failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -410,7 +411,7 @@ exports.giftCards = async (req, res) => {
     return res.status(200).json({ success: true, data: { gift_cards: cards } });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] portal gift cards failed:", error.message);
+    logger.error("[customer-accounts] portal gift cards failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -433,7 +434,7 @@ exports.orders = async (req, res) => {
     });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] portal orders failed:", error.message);
+    logger.error("[customer-accounts] portal orders failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -449,7 +450,7 @@ exports.order = async (req, res) => {
     return res.status(200).json({ success: true, data: { order } });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] portal order failed:", error.message);
+    logger.error("[customer-accounts] portal order failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -472,7 +473,7 @@ exports.orderReceiptLink = async (req, res) => {
     return res.status(200).json({ success: true, data: { receipt: link } });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] receipt link failed:", error.message);
+    logger.error("[customer-accounts] receipt link failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -488,7 +489,7 @@ exports.favourites = async (req, res) => {
     return res.status(200).json({ success: true, data: { favourites } });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] portal favourites failed:", error.message);
+    logger.error("[customer-accounts] portal favourites failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -504,7 +505,7 @@ exports.addFavourite = async (req, res) => {
     return res.status(201).json({ success: true, data: result });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] favourite could not be added:", error.message);
+    logger.error("[customer-accounts] favourite could not be added:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -520,7 +521,7 @@ exports.removeFavourite = async (req, res) => {
     return res.status(200).json({ success: true, data: result });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] favourite could not be removed:", error.message);
+    logger.error("[customer-accounts] favourite could not be removed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };
@@ -536,7 +537,7 @@ exports.reservations = async (req, res) => {
     return res.status(200).json({ success: true, data: { reservations } });
   } catch (error) {
     if (error.status) throw error;
-    console.error("[customer-accounts] portal reservations failed:", error.message);
+    logger.error("[customer-accounts] portal reservations failed:", { rid: req?.requestId || null, message: error.message });
     throw AppError.internal("INTERNAL_ERROR", "Something went wrong");
   }
 };

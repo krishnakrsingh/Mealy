@@ -8,13 +8,14 @@
 
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
+const { CONFIG } = require("../config");
 const { query, queryOne } = require("../db/pool");
 const { AppError } = require("../utils/errors");
 const audit = require("./audit.service");
 const events = require("./events.service");
 
 const PIN_LENGTH = 4;
-const PIN_BCRYPT_ROUNDS = 10;
+const PIN_BCRYPT_ROUNDS = CONFIG.BCRYPT_ROUNDS;
 const PIN_MAX_ATTEMPTS = 5;
 const PIN_WINDOW_MS = 15 * 60 * 1000;
 const DEFAULT_PIN_TTL_MINUTES = 240;

@@ -42,6 +42,33 @@ const LOCK_PREFIX = "restropro_job_";
 /** How many intervals a job may miss before the watchdog complains. */
 const WATCHDOG_MISS_MULTIPLIER = 3;
 const WATCHDOG_MIN_STALE_MS = 60_000;
+/** Cooldown between repeated watchdog alerts for the same job (anti-flood). */
+const WATCHDOG_ALERT_COOLDOWN_MS = 10 * 60 * 1000;
+/** Floor for the per-job handler timeout. */
+const HANDLER_TIMEOUT_MIN_MS = 60_000;
+
+/**
+ * Reject if `promise` does not settle within `ms` — a hung handler must not
+ * wedge its scheduler slot forever.
+ */
+function withTimeout(promise, ms, label) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error(`${label || "operation"} timed out after ${ms}ms`)),
+      ms
+    );
+    Promise.resolve(promise).then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      }
+    );
+  });
+}
 
 /**
  * Build a scheduler.
@@ -60,7 +87,7 @@ function createScheduler({ pool, logger = console } = {}) {
   let started = false;
   let startedAt = 0;
 
-  /** @type {Array<{job:string, lastRunAt:number|null, detectedAt:number}>} */
+  /** @type {Array<{job:string, lastRunAt:number|null, detectedAt:number}>} one active episode per job; cleared on success */
   const watchdogAlerts = [];
 
   /**
@@ -73,7 +100,7 @@ function createScheduler({ pool, logger = console } = {}) {
       throw new Error("register(name, { everyMs, handler }) requires a name and handler");
     }
     if (jobs.has(name)) {
-      logger.warn?.(`[jobs] "${name}" re-registered`);
+      logger.warn?.({ msg: "[jobs] job re-registered", event: "job.reregistered", job: name });
     }
     jobs.set(name, {
       name,
@@ -132,31 +159,67 @@ function createScheduler({ pool, logger = console } = {}) {
       }
 
       try {
-        const result = await job.handler({ name, runId });
-        const durationMs = Date.now() - startedAt;
-        await logRun(name, runId, "success", durationMs, result);
+        /* Every attempt counts as activity: a failing job is not "silent". */
         job.lastRunAt = Date.now();
+        const result = await withTimeout(
+          job.handler({ name, runId }),
+          Math.max(job.everyMs, HANDLER_TIMEOUT_MIN_MS),
+          `job "${name}"`
+        );
+        const durationMs = Date.now() - startedAt;
+        /* Record the DB-clock interval bucket claimed by this run so another
+           instance can tell this interval is already covered. */
+        await logRun(name, runId, "success", durationMs, {
+          result,
+          bucket: Math.floor(nowMs / job.everyMs),
+        });
+        clearWatchdogAlert(name);
         return { ok: true, durationMs, result };
       } catch (error) {
         const durationMs = Date.now() - startedAt;
         await logRun(name, runId, "failed", durationMs, { error: error.message });
-        logger.error?.(`[jobs] "${name}" failed after ${durationMs}ms:`, error.message);
+        logger.error?.({
+          msg: "[jobs] job failed",
+          event: "job.failed",
+          job: name,
+          runId,
+          durationMs,
+          err: error.message,
+        });
         return { ok: false, error: error.message };
       }
     } catch (error) {
-      logger.error?.(`[jobs] lock session for ${name} failed:`, error.message);
+      logger.error?.({
+        msg: "[jobs] lock session failed",
+        event: "job.lock_session_failed",
+        job: name,
+        runId,
+        err: error.message,
+      });
       return { ok: false, error: error.message };
     } finally {
       if (conn) {
         try {
           if (acquired) await conn.query("SELECT RELEASE_LOCK(?)", [(LOCK_PREFIX + name).slice(0, 64)]);
         } catch (error) {
-          logger.error?.(`[jobs] lock release failed for ${name}:`, error.message);
+          logger.error?.({
+            msg: "[jobs] lock release failed",
+            event: "job.lock_release_failed",
+            job: name,
+            runId,
+            err: error.message,
+          });
         } finally {
           try {
             conn.release();
           } catch (error) {
-            logger.error?.(`[jobs] connection release failed for ${name}:`, error.message);
+            logger.error?.({
+              msg: "[jobs] connection release failed",
+              event: "job.connection_release_failed",
+              job: name,
+              runId,
+              err: error.message,
+            });
           }
         }
       }
@@ -177,49 +240,97 @@ function createScheduler({ pool, logger = console } = {}) {
         [name, runId, status, durationMs, detail ? JSON.stringify(detail).slice(0, 4000) : null]
       );
     } catch (error) {
-      logger.error?.(`[jobs] could not log run for ${name}:`, error.message);
+      logger.error?.({
+        msg: "[jobs] could not log run",
+        event: "job.log_run_failed",
+        job: name,
+        runId,
+        err: error.message,
+      });
     }
   }
 
   /**
-   * Has a successful run of this job been recorded by the database less than
-   * `everyMs` ago (DB clock)? Then this tick must not run it again — another
-   * instance already covered this interval. Runs are never suppressed after
-   * a failure: the claim check ignores failed rows.
-   * If the check itself fails, the run proceeds — at-least-once beats
-   * nothing when the job matters.
+   * Latest successful run of this job, from the shared DB (clock/source of
+   * truth), with the interval bucket recorded at run time. Returns null when
+   * there is no success row or the lookup fails.
    */
-  async function hadRecentSuccess(name, nowMs, everyMs) {
+  async function getLastSuccessRow(name) {
     try {
       const rows = await resolvePool().query(
-        `SELECT UNIX_TIMESTAMP(created_at) * 1000 AS ts
+        `SELECT UNIX_TIMESTAMP(created_at) * 1000 AS ts, detail
            FROM job_runs
           WHERE job_name = ? AND status = 'success'
           ORDER BY id DESC
           LIMIT 1`,
         [name]
       );
-      const last = rows && Array.isArray(rows) ? rows[0] : null;
-      if (!last) return false;
-      const ts = Number(last.ts);
-      if (!Number.isFinite(ts)) return false;
-      return ts > nowMs - everyMs;
+      return rows && Array.isArray(rows) ? rows[0] || null : null;
     } catch (error) {
-      logger.warn?.(`[jobs] recent-success check for ${name} failed, running anyway:`, error.message);
-      return false;
+      logger.warn?.({
+        msg: "[jobs] recent-success check failed, running anyway",
+        event: "job.recent_success_check_failed",
+        job: name,
+        err: error.message,
+      });
+      return null;
     }
   }
 
+  /** DB-clock timestamp (ms) of the last success, or 0 if none/unknown. */
+  async function getLastSuccessAt(name) {
+    const last = await getLastSuccessRow(name);
+    const ts = Number(last?.ts);
+    return Number.isFinite(ts) ? ts : 0;
+  }
+
   /**
-   * Note a job that missed its expected interval. Recorded both in the
-   * in-memory alert list (surfaced by ops health) and in `job_runs` as a
-   * `watchdog` entry.
+   * Was this interval bucket already claimed by a successful run anywhere?
+   * Compare explicit interval buckets instead of a rolling timestamp window:
+   * a run logged at T+D used to suppress tick T+e (only T+2e ran), halving
+   * every job's effective cadence. Failed rows never claim an interval.
+   * If the check itself fails, the run proceeds — at-least-once beats nothing.
    */
-  async function recordWatchdogAlert(job, reason) {
-    const alert = { job: job.name, lastRunAt: job.lastRunAt || null, detectedAt: Date.now() };
+  async function hadRecentSuccess(name, nowMs, everyMs) {
+    const last = await getLastSuccessRow(name);
+    if (!last) return false;
+    const currentBucket = Math.floor(nowMs / everyMs);
+    let lastBucket = null;
+    if (last.detail) {
+      try {
+        const detail = typeof last.detail === "string" ? JSON.parse(last.detail) : last.detail;
+        if (detail && Number.isFinite(detail.bucket)) lastBucket = detail.bucket;
+      } catch {}
+    }
+    if (lastBucket === null) {
+      /* Older rows have no recorded bucket: fall back to their created_at. */
+      const ts = Number(last.ts);
+      if (!Number.isFinite(ts)) return false;
+      lastBucket = Math.floor(ts / everyMs);
+    }
+    return lastBucket === currentBucket;
+  }
+
+  /**
+   * Note a job that missed its expected interval. One active episode per job:
+   * a cooldown stops a 60s sweep from flooding `job_runs`, and a success
+   * clears the episode (see clearWatchdogAlert).
+   */
+  async function recordWatchdogAlert(job, reason, now = Date.now()) {
+    const existing = watchdogAlerts.find((a) => a.job === job.name);
+    if (existing && now - existing.detectedAt < WATCHDOG_ALERT_COOLDOWN_MS) return;
+    if (existing) watchdogAlerts.splice(watchdogAlerts.indexOf(existing), 1);
+
+    const alert = { job: job.name, lastRunAt: job.lastRunAt || null, detectedAt: now };
     watchdogAlerts.push(alert);
     if (watchdogAlerts.length > 100) watchdogAlerts.splice(0, watchdogAlerts.length - 100);
-    logger.error?.(`[jobs][watchdog] "${job.name}" ${reason}`);
+    logger.error?.({
+      msg: "[jobs][watchdog] job stale",
+      event: "job.watchdog",
+      job: job.name,
+      reason,
+      lastRunAt: alert.lastRunAt,
+    });
 
     try {
       await resolvePool().query(
@@ -230,16 +341,31 @@ function createScheduler({ pool, logger = console } = {}) {
           crypto.randomUUID(),
           "watchdog",
           0,
-          JSON.stringify({ reason, lastRunAt: job.lastRunAt || null }),
+          JSON.stringify({ reason, lastRunAt: alert.lastRunAt }),
         ]
       );
     } catch (error) {
-      logger.error?.(`[jobs][watchdog] could not record the alert for ${job.name}:`, error.message);
+      logger.error?.({
+        msg: "[jobs][watchdog] could not record alert",
+        event: "job.watchdog_record_failed",
+        job: job.name,
+        err: error.message,
+      });
     }
+  }
+
+  /** Clear a job's active watchdog episode after a success. */
+  function clearWatchdogAlert(name) {
+    const idx = watchdogAlerts.findIndex((a) => a.job === name);
+    if (idx !== -1) watchdogAlerts.splice(idx, 1);
   }
 
   /**
    * One watchdog sweep: jobs that have not fired within their interval.
+   * The shared DB's last success is the source of truth (a follower instance
+   * never takes the lock, so its local `lastRunAt` alone would false-alert).
+   * Local `lastRunAt` is also considered so a job that keeps failing is not
+   * mislabelled "silent".
    * @param {number} [now]
    */
   async function checkWatchdog(now = Date.now()) {
@@ -247,17 +373,21 @@ function createScheduler({ pool, logger = console } = {}) {
       if (!job.enabled) continue;
 
       const staleAfter = Math.max(job.everyMs * WATCHDOG_MISS_MULTIPLIER, WATCHDOG_MIN_STALE_MS);
+      const lastSuccess = await getLastSuccessAt(job.name);
 
-      if (job.lastRunAt === 0) {
-        /* A job that has never run and was expected to fire on start gets
-           flagged once the grace period elapses. */
-        if (job.runOnStart && startedAt && now - startedAt > staleAfter) {
-          await recordWatchdogAlert(job, "never run");
+      if (lastSuccess === 0) {
+        /* Never succeeded anywhere — flag after grace, regardless of
+           runOnStart. */
+        const since = startedAt || job.lastRunAt || now;
+        if (now - since > staleAfter) {
+          await recordWatchdogAlert(job, "never succeeded", now);
         }
         continue;
       }
-      if (now - job.lastRunAt > staleAfter) {
-        await recordWatchdogAlert(job, `silent for ${Math.round((now - job.lastRunAt) / 1000)}s`);
+
+      const activeAt = Math.max(lastSuccess, job.lastRunAt || 0);
+      if (now - activeAt > staleAfter) {
+        await recordWatchdogAlert(job, `silent for ${Math.round((now - activeAt) / 1000)}s`, now);
       }
     }
     return watchdogAlerts.slice();
@@ -274,21 +404,35 @@ function createScheduler({ pool, logger = console } = {}) {
         try {
           await runOnce(job.name);
         } catch (error) {
-          logger.error?.(`[jobs] tick failed for ${job.name}:`, error.message);
+          logger.error?.({
+            msg: "[jobs] tick failed",
+            event: "job.tick_failed",
+            job: job.name,
+            err: error.message,
+          });
         }
       };
       const timer = setInterval(tick, job.everyMs);
       if (typeof timer.unref === "function") timer.unref();
       timers.push(timer);
       if (job.runOnStart) setTimeout(tick, 1000).unref?.();
-      logger.log?.(`[jobs] scheduled "${job.name}" every ${job.everyMs}ms`);
+      logger.log?.({
+        msg: "[jobs] job scheduled",
+        event: "job.scheduled",
+        job: job.name,
+        everyMs: job.everyMs,
+      });
     }
 
     /* The watchdog is one interval behind delivery, which is enough: the
        check itself is cheap and failures reach ops health. */
     const watchdog = setInterval(() => {
       checkWatchdog().catch((error) =>
-        logger.error?.("[jobs][watchdog] sweep failed:", error.message)
+        logger.error?.({
+          msg: "[jobs][watchdog] sweep failed",
+          event: "job.watchdog_sweep_failed",
+          err: error.message,
+        })
       );
     }, WATCHDOG_MIN_STALE_MS);
     if (typeof watchdog.unref === "function") watchdog.unref();

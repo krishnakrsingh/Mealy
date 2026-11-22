@@ -29,6 +29,20 @@ function normaliseRows(result) {
   return result;
 }
 
+/**
+ * Sum the `amount_minor` of a list of rows, in integer minor units.
+ * Shared by the profit & loss and balance sheet builders.
+ *
+ * @param {Array<object>} rows
+ * @returns {number}
+ */
+function sumOf(rows) {
+  return (Array.isArray(rows) ? rows : []).reduce(
+    (sum, row) => sum + Math.round(Number(row.amount_minor) || 0),
+    0
+  );
+}
+
 /** The ageing buckets used by the receivable / payable reports. */
 const AGEING_BUCKETS = ["current", "30", "60", "90", "120+"];
 
@@ -133,12 +147,6 @@ function summariseTrialBalance(rows) {
  * @param {{income:Array<object>, expense:Array<object>, previousIncome?:Array<object>, previousExpense?:Array<object>}} input
  */
 function computeProfitAndLoss(input = {}) {
-  const sumOf = (rows) =>
-    (Array.isArray(rows) ? rows : []).reduce(
-      (sum, row) => sum + Math.round(Number(row.amount_minor) || 0),
-      0
-    );
-
   const incomeMinor = sumOf(input.income);
   const expenseMinor = sumOf(input.expense);
   const previousIncomeMinor = sumOf(input.previousIncome);
@@ -160,12 +168,6 @@ function computeProfitAndLoss(input = {}) {
  * @param {{assets:Array<object>, liabilities:Array<object>, equity:Array<object>, income?:Array<object>, expense?:Array<object>}} input
  */
 function computeBalanceSheet(input = {}) {
-  const sumOf = (rows) =>
-    (Array.isArray(rows) ? rows : []).reduce(
-      (sum, row) => sum + Math.round(Number(row.amount_minor) || 0),
-      0
-    );
-
   const assetsMinor = sumOf(input.assets);
   const liabilitiesMinor = sumOf(input.liabilities);
   const equityMinor = sumOf(input.equity);

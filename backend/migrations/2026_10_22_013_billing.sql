@@ -62,23 +62,36 @@ CREATE TABLE IF NOT EXISTS `invoice_tips` (
 
 -- ---------------------------------------------------------------------------
 -- Split bills.
+-- `split_groups` is created by migration 010 with the legacy `split_mode`
+-- column and status ENUM('open','settled','cancelled').  The old
+-- CREATE TABLE IF NOT EXISTS that lived here was a silent no-op, so the live
+-- table lacked the `mode` / `total_amount` columns and the 'created' status
+-- that split.service.js INSERTs.  Reconcile it in place (guarded for re-runs).
 -- ---------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS `split_groups` (
-  `id` INT NOT NULL AUTO_INCREMENT,
-  `tenant_id` INT NOT NULL,
-  `parent_invoice_id` INT DEFAULT NULL,
-  `parent_order_id` INT DEFAULT NULL,
-  `group_key` VARCHAR(64) NOT NULL,
-  `mode` ENUM('amount','equal','item','seat') NOT NULL DEFAULT 'equal',
-  `total_amount` DECIMAL(14,2) NOT NULL DEFAULT 0.00,
-  `status` ENUM('created','completed','cancelled') NOT NULL DEFAULT 'created',
-  `created_by` VARCHAR(255) DEFAULT NULL,
-  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_split_group_key` (`tenant_id`, `group_key`),
-  KEY `idx_split_group_parent` (`tenant_id`, `parent_invoice_id`),
-  CONSTRAINT `split_group_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `split_groups` ADD COLUMN `mode` ENUM(''amount'',''equal'',''item'',''seat'') NOT NULL DEFAULT ''equal''',
+  'SELECT 1') FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'split_groups' AND COLUMN_NAME = 'mode');
+PREPARE st FROM @sql; EXECUTE st; DEALLOCATE PREPARE st;
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `split_groups` ADD COLUMN `total_amount` DECIMAL(14,2) NOT NULL DEFAULT 0.00',
+  'SELECT 1') FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'split_groups' AND COLUMN_NAME = 'total_amount');
+PREPARE st FROM @sql; EXECUTE st; DEALLOCATE PREPARE st;
+
+UPDATE `split_groups`
+   SET `mode` = CASE `split_mode`
+     WHEN 'by_amount' THEN 'amount' WHEN 'by_item' THEN 'item'
+     WHEN 'by_seat' THEN 'seat' ELSE 'equal' END
+ WHERE `mode` = 'equal' AND `split_mode` IS NOT NULL;
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `split_groups` MODIFY COLUMN `status` ENUM(''created'',''open'',''settled'',''cancelled'',''completed'') NOT NULL DEFAULT ''created''',
+  'SELECT 1') FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'split_groups'
+    AND COLUMN_NAME = 'status' AND COLUMN_TYPE NOT LIKE '%created%');
+PREPARE st FROM @sql; EXECUTE st; DEALLOCATE PREPARE st;
 
 CREATE TABLE IF NOT EXISTS `split_group_allocations` (
   `id` INT NOT NULL AUTO_INCREMENT,

@@ -44,6 +44,7 @@ const { ref } = require("process");
 const Stripe = require("stripe");
 const { decryptCredentials } = require("../utils/encryptCredentials");
 const logger = require("../utils/logger");
+const audit = require("../services/audit.service");
 const { getEffectivePermissions } = require("../services/permission.service");
 
 const { forgotPassword, resetPassword } = require("./auth/password");
@@ -198,20 +199,32 @@ exports.signIn = async (req, res) => {
         outcome: "success",
       });
 
+      // Tokens are delivered ONLY via the HttpOnly/Secure/SameSite cookies set
+      // above. Never echo them in the JSON body: a body value is readable by
+      // any script on the SPA origin, which defeats the HttpOnly protection.
       return res.status(200).json({
         success: true,
         message: req.__("login_successful"), // Translate message
-        accessToken,
-        refreshToken,
         user: result,
       });
     } else {
+      const failureIp = req.connection?.remoteAddress || req.ip;
+      const failureUserAgent = req.get?.("user-agent") || null;
       await anomaly.recordLoginEvent({
         username: username,
-        ip: req.connection?.remoteAddress || req.ip,
-        userAgent: req.get?.("user-agent") || null,
+        ip: failureIp,
+        userAgent: failureUserAgent,
         outcome: "failure",
       });
+      await audit.record(
+        {
+          action: audit.ACTIONS.SECURITY,
+          entity: "user",
+          entity_id: username,
+          summary: "Failed user sign-in: invalid credentials",
+        },
+        { tenant_id: null, username: username, ip: failureIp, userAgent: failureUserAgent }
+      );
 
       return res.status(401).json({
         success: false,
@@ -280,10 +293,11 @@ exports.signUp = async (req, res) => {
 exports.signOut = async (req, res) => {
   try {
     const user = req.user;
-    const refreshToken =
-      req.cookies.refreshToken ||
-      req.headers["x-refresh-token"] ||
-      req.body?.refreshToken;
+    // AUTH-11: refresh tokens are HttpOnly-cookie-only. `req.refreshToken` is
+    // set by hasRefreshToken from that same cookie, so both sources are
+    // cookie-derived. Never fall back to the x-refresh-token header or the
+    // request body — those would let a JS-readable token be replayed.
+    const refreshToken = req.refreshToken || req.cookies.refreshToken;
 
     res.clearCookie("accessToken", clearCookieOptions());
     res.clearCookie("refreshToken", clearCookieOptions());
@@ -396,11 +410,11 @@ exports.signOut = async (req, res) => {
 
 exports.getNewAccessToken = async (req, res) => {
   try {
-    const refreshToken =
-      req.refreshToken ||
-      req.cookies.refreshToken ||
-      req.headers["x-refresh-token"] ||
-      req.body?.refreshToken;
+    // AUTH-11: refresh tokens are HttpOnly-cookie-only. `req.refreshToken` is
+    // set by hasRefreshToken from that same cookie, so both sources are
+    // cookie-derived. Never fall back to the x-refresh-token header or the
+    // request body — those would let a JS-readable token be replayed.
+    const refreshToken = req.refreshToken || req.cookies.refreshToken;
     if (!refreshToken) throw new Error("No refresh token");
 
     // 1️⃣ Verify refresh token JWT
@@ -550,12 +564,12 @@ exports.getNewAccessToken = async (req, res) => {
     res.cookie("accessToken", newAccessToken, cookieOptions);
     res.cookie("refreshToken", newRefreshToken, refreshCookieOptions);
 
+    // Tokens are delivered ONLY via the HttpOnly/Secure/SameSite cookies set
+    // above. Never echo them in the JSON body: a body value is readable by
+    // any script on the SPA origin, which defeats the HttpOnly protection.
     return res.status(200).json({
       success: true,
       message: req.__("new_token_created_successfully"),
-      newAccessToken,
-      refreshToken: newRefreshToken,
-      newRefreshToken,
       userDetails,
     });
   } catch (error) {

@@ -37,19 +37,20 @@ const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
  */
 const PUBLIC_MUTATING_ROUTES = {
   "src/routes/support.routes.js:14": "The public contact form of the marketing site Ã¢â‚¬â€ it opens a platform conversation.",
-  "src/routes/account-identity.routes.js:14": "Account registration Ã¢â‚¬â€ the credential IS the body.",
-  "src/routes/account-identity.routes.js:24": "Account sign in Ã¢â‚¬â€ the credential IS the body.",
-  "src/routes/account-identity.routes.js:33": "Account forgot password Ã¢â‚¬â€ sends a reset mail.",
-  "src/routes/account-identity.routes.js:39": "Account reset password Ã¢â‚¬â€ authenticated by the emailed token.",
-  "src/routes/account-identity.routes.js:48": "Account e-mail verification Ã¢â‚¬â€ authenticated by the emailed token.",
-  "src/routes/two-factor.routes.js:14": "The second step of the sign in Ã¢â‚¬â€ authenticated by the challenge token.",
+  "src/routes/account-identity.routes.js:17": "Account registration Ã¢â‚¬â€ the credential IS the body.",
+  "src/routes/account-identity.routes.js:27": "Account sign in Ã¢â‚¬â€ the credential IS the body.",
+  "src/routes/account-identity.routes.js:39": "Account 2FA verification Ã¢â‚¬â€ authenticated by the single-use challenge token from sign in.",
+  "src/routes/account-identity.routes.js:48": "Account forgot password Ã¢â‚¬â€ sends a reset mail.",
+  "src/routes/account-identity.routes.js:54": "Account reset password Ã¢â‚¬â€ authenticated by the emailed token.",
+  "src/routes/account-identity.routes.js:63": "Account e-mail verification Ã¢â‚¬â€ authenticated by the emailed token.",
+  "src/routes/two-factor.routes.js:61": "The second step of the sign in Ã¢â‚¬â€ authenticated by the challenge token.",
   "src/routes/auth.routes.js:11": "Sign in Ã¢â‚¬â€ the credential exchange itself.",
   "src/routes/auth.routes.js:16": "Sign up Ã¢â‚¬â€ creates the first admin of a tenant.",
   "src/routes/auth.routes.js:22": "Refresh token exchange Ã¢â‚¬â€ authenticated by the refresh token.",
   "src/routes/auth.routes.js:26": "Forgot password Ã¢â‚¬â€ sends a reset mail.",
   "src/routes/auth.routes.js:27": "Reset password Ã¢â‚¬â€ authenticated by the emailed token.",
-  "src/routes/auth.routes.js:35": "Stripe webhook Ã¢â‚¬â€ authenticated by the Stripe signature.",
-  "src/routes/auth.routes.js:36": "Paystack webhook Ã¢â‚¬â€ authenticated by the Paystack signature.",
+  "src/routes/auth.routes.js:33": "Stripe webhook Ã¢â‚¬â€ authenticated by the Stripe signature.",
+  "src/routes/auth.routes.js:34": "Paystack webhook Ã¢â‚¬â€ authenticated by the Paystack signature.",
   "src/routes/superadmin.routes.js:7": "Superadmin sign in.",
   "src/routes/superadmin.routes.js:8": "Superadmin sign out Ã¢â‚¬â€ refresh token only.",
   "src/routes/superadmin.routes.js:9": "Superadmin refresh Ã¢â‚¬â€ refresh token only.",
@@ -132,8 +133,8 @@ const NO_VALIDATION_ROUTES = {
   "src/routes/auth.routes.js:22": "Refresh token is verified by hasRefreshToken.",
   "src/routes/auth.routes.js:26": "Only an email address is required; checked in the controller.",
   "src/routes/auth.routes.js:27": "The token is the credential; checked in the controller.",
-  "src/routes/auth.routes.js:35": "Webhook payloads are provider signed, not user input.",
-  "src/routes/auth.routes.js:36": "Webhook payloads are provider signed, not user input.",
+  "src/routes/auth.routes.js:33": "Webhook payloads are provider signed, not user input.",
+  "src/routes/auth.routes.js:34": "Webhook payloads are provider signed, not user input.",
   "src/routes/superadmin.routes.js:7": "Credentials are checked in the controller.",
   "src/routes/superadmin.routes.js:8": "Refresh token only.",
   "src/routes/superadmin.routes.js:9": "Refresh token only.",
@@ -209,23 +210,24 @@ const SCOPE_EXEMPT_ROUTES = {
   "src/routes/auth.routes.js:23": "Remove a device Ã¢â‚¬â€ session scoped.",
   "src/routes/auth.routes.js:26": "Forgot password.",
   "src/routes/auth.routes.js:27": "Reset password.",
-  "src/routes/auth.routes.js:32": "Cancel the subscription Ã¢â‚¬â€ session scoped.",
-  "src/routes/auth.routes.js:34": "Stripe product lookup Ã¢â‚¬â€ session scoped.",
-  "src/routes/auth.routes.js:35": "Stripe webhook.",
-  "src/routes/auth.routes.js:36": "Paystack webhook.",
+  "src/routes/auth.routes.js:30": "Cancel the subscription Ã¢â‚¬â€ session scoped.",
+  "src/routes/auth.routes.js:32": "Stripe product lookup Ã¢â‚¬â€ session scoped.",
+  "src/routes/auth.routes.js:33": "Stripe webhook.",
+  "src/routes/auth.routes.js:34": "Paystack webhook.",
   "src/routes/superadmin.routes.js:7": "Superadmin sign in.",
   "src/routes/superadmin.routes.js:8": "Superadmin sign out.",
   "src/routes/superadmin.routes.js:9": "Superadmin refresh.",
-  "src/routes/account-identity.routes.js:14": "Account registration.",
-  "src/routes/account-identity.routes.js:24": "Account sign in.",
-  "src/routes/account-identity.routes.js:33": "Forgot password.",
-  "src/routes/account-identity.routes.js:39": "Reset password.",
-  "src/routes/account-identity.routes.js:48": "E-mail verification.",
-  "src/routes/account-identity.routes.js:58": "Account sign out - session scoped, no staff scope needed.",
-  "src/routes/account-identity.routes.js:64": "Switch the active company - session scoped.",
-  "src/routes/account-identity.routes.js:72": "Request the e-mail verification - session scoped.",
-  "src/routes/account-identity.routes.js:92": "Idle timeout of the signed-in user - session scoped.",
-  "src/routes/two-factor.routes.js:14": "The 2FA step of the sign in.",
+  "src/routes/account-identity.routes.js:17": "Account registration.",
+  "src/routes/account-identity.routes.js:27": "Account sign in.",
+  "src/routes/account-identity.routes.js:39": "Account 2FA verification - the challenge token is the credential.",
+  "src/routes/account-identity.routes.js:48": "Forgot password.",
+  "src/routes/account-identity.routes.js:54": "Reset password.",
+  "src/routes/account-identity.routes.js:63": "E-mail verification.",
+  "src/routes/account-identity.routes.js:73": "Account sign out - session scoped, no staff scope needed.",
+  "src/routes/account-identity.routes.js:79": "Switch the active company - session scoped.",
+  "src/routes/account-identity.routes.js:87": "Request the e-mail verification - session scoped.",
+  "src/routes/account-identity.routes.js:107": "Idle timeout of the signed-in user - session scoped.",
+  "src/routes/two-factor.routes.js:61": "The 2FA step of the sign in.",
   "src/routes/plans.routes.js:33": "Subscription management link Ã¢â‚¬â€ requires a session, not a staff scope.",
   "src/routes/plans.routes.js:69": "Paystack payment link Ã¢â‚¬â€ requires a session, not a staff scope.",
   "src/routes/delivery.routes.js:75": "Aggregator webhook Ã¢â‚¬â€ signature authenticated.",
@@ -295,7 +297,11 @@ function hasAuthorize(chain, source) {
   const lines = source.split(/\r?\n/);
   for (const item of chain) {
     if (/(^|[^.\w])authorize\s*\(/.test(item)) return true;
-    const ident = item.match(/^([A-Za-z_$][\w$]*)$/);
+    // A guard may appear as a bare middleware identifier (`manage`) or as a
+    // directly-invoked wrapper call (`opsAccess([PERMISSIONS.SETTINGS_VIEW])`).
+    // Both resolve against a local `const <name> = ...` definition that calls
+    // authorize(), so recognise the leading identifier in either form.
+    const ident = item.match(/^([A-Za-z_$][\w$]*)\s*(?:\(|$)/);
     if (!ident) continue;
     // `const manage = authorize([...])` or a wrapper such as
     // `const opsAccess = (scopes) => authorize(scopes)(req, res, next)`.

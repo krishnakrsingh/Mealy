@@ -284,6 +284,13 @@ async function processPayrollRun(tenantId, runId, ctx = {}) {
   const shiftsBy = new Map(shiftRows.map((r) => [Number(r.employee_id), r]));
   const tipsBy = new Map(tipRows.map((r) => [Number(r.employee_id), r]));
 
+  // One query for every employee's effective profile instead of one (or two)
+  // queries per employee inside the loop below.
+  const effectiveProfiles = await payProfiles().getEffectiveProfiles(
+    tenantId,
+    employees.map((e) => e.id)
+  );
+
   const slips = [];
   const skipped = [];
 
@@ -300,7 +307,7 @@ async function processPayrollRun(tenantId, runId, ctx = {}) {
       continue;
     }
 
-    let profile = await payProfiles().getEffectiveProfile(tenantId, employee.id);
+    let profile = effectiveProfiles.get(Number(employee.id));
     if (!profile) {
       const fallback = buildFallbackProfile(employee);
       if (!fallback) {
@@ -337,46 +344,59 @@ async function processPayrollRun(tenantId, runId, ctx = {}) {
       [runId, tenantId]
     );
 
-    for (const { employee, computed } of slips) {
-      await conn.query(
-        `INSERT INTO payroll_slips
-           (payroll_run_id, employee_id, tenant_id, worked_minutes, overtime_minutes, pay_days,
-            gross_amount, basic_amount, overtime_amount, bonus_amount, tip_amount, deduction_amount,
-            net_amount, breakdown, pay_type, pay_rate, status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft')
-         ON DUPLICATE KEY UPDATE
-            worked_minutes = VALUES(worked_minutes),
-            overtime_minutes = VALUES(overtime_minutes),
-            pay_days = VALUES(pay_days),
-            gross_amount = VALUES(gross_amount),
-            basic_amount = VALUES(basic_amount),
-            overtime_amount = VALUES(overtime_amount),
-            bonus_amount = VALUES(bonus_amount),
-            tip_amount = VALUES(tip_amount),
-            deduction_amount = VALUES(deduction_amount),
-            net_amount = VALUES(net_amount),
-            breakdown = VALUES(breakdown),
-            pay_type = VALUES(pay_type),
-            pay_rate = VALUES(pay_rate)`,
-        [
-          runId,
-          employee.id,
-          tenantId,
-          computed.worked_minutes,
-          computed.overtime_minutes,
-          computed.pay_days,
-          money.toMajor(computed.gross_minor, currency),
-          money.toMajor(computed.basic_minor, currency),
-          money.toMajor(computed.overtime_minor, currency),
-          money.toMajor(computed.bonus_minor, currency),
-          money.toMajor(computed.tip_minor, currency),
-          money.toMajor(computed.deduction_minor, currency),
-          money.toMajor(computed.net_minor, currency),
-          JSON.stringify(computed.breakdown),
-          computed.pay_type,
-          computed.pay_rate,
-        ]
-      );
+    // Batch all slips into multi-row INSERTs instead of one INSERT per slip
+    // (N+1). Chunk to stay within placeholder / packet-size limits.
+    if (slips.length) {
+      const columns =
+        `payroll_run_id, employee_id, tenant_id, worked_minutes, overtime_minutes, pay_days, ` +
+        `gross_amount, basic_amount, overtime_amount, bonus_amount, tip_amount, deduction_amount, ` +
+        `net_amount, breakdown, pay_type, pay_rate, status`;
+      const updateClause =
+        `worked_minutes = VALUES(worked_minutes), ` +
+        `overtime_minutes = VALUES(overtime_minutes), ` +
+        `pay_days = VALUES(pay_days), ` +
+        `gross_amount = VALUES(gross_amount), ` +
+        `basic_amount = VALUES(basic_amount), ` +
+        `overtime_amount = VALUES(overtime_amount), ` +
+        `bonus_amount = VALUES(bonus_amount), ` +
+        `tip_amount = VALUES(tip_amount), ` +
+        `deduction_amount = VALUES(deduction_amount), ` +
+        `net_amount = VALUES(net_amount), ` +
+        `breakdown = VALUES(breakdown), ` +
+        `pay_type = VALUES(pay_type), ` +
+        `pay_rate = VALUES(pay_rate)`;
+
+      const toValues = ({ employee, computed }) => [
+        runId,
+        employee.id,
+        tenantId,
+        computed.worked_minutes,
+        computed.overtime_minutes,
+        computed.pay_days,
+        money.toMajor(computed.gross_minor, currency),
+        money.toMajor(computed.basic_minor, currency),
+        money.toMajor(computed.overtime_minor, currency),
+        money.toMajor(computed.bonus_minor, currency),
+        money.toMajor(computed.tip_minor, currency),
+        money.toMajor(computed.deduction_minor, currency),
+        money.toMajor(computed.net_minor, currency),
+        JSON.stringify(computed.breakdown),
+        computed.pay_type,
+        computed.pay_rate,
+      ];
+
+      const CHUNK = 500;
+      for (let i = 0; i < slips.length; i += CHUNK) {
+        const batch = slips.slice(i, i + CHUNK);
+        const rowSql = batch.map(() => `(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft')`);
+        const params = [];
+        for (const slip of batch) params.push(...toValues(slip));
+        await conn.query(
+          `INSERT INTO payroll_slips (${columns}) VALUES ${rowSql.join(", ")}
+           ON DUPLICATE KEY UPDATE ${updateClause}`,
+          params
+        );
+      }
     }
 
     await conn.query(

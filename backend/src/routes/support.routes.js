@@ -43,10 +43,14 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  // Creating a grant confers real administrator access — require a genuine
+  // administrative grant (both permissions), not the read-level settings.view
+  // every manager holds. Mirrors the owner guard in tenant-data.routes.js.
+  authorize([PERMISSIONS.SETTINGS_ROLES, PERMISSIONS.STAFF_PERMISSIONS_MANAGE], { mode: "ALL" }),
   validate([
     body("supportUsername").isString().trim().isLength({ min: 3, max: 255 }),
     body("hours").optional({ values: "falsy" }).isInt({ min: 1, max: 720 }),
+    body("expiresAt").optional({ values: "falsy" }).isISO8601().withMessage("must be an ISO date"),
     body("scope").optional({ values: "falsy" }).isIn(["viewer", "admin"]),
     body("reason").optional({ values: "falsy" }).isString().trim().isLength({ max: 500 }),
   ]),
@@ -58,7 +62,8 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  // Revoking a grant is a privileged, privilege-changing write — same guard as creation.
+  authorize([PERMISSIONS.SETTINGS_ROLES, PERMISSIONS.STAFF_PERMISSIONS_MANAGE], { mode: "ALL" }),
   validate([param("id").isInt({ min: 1 }).withMessage("must be a grant id")]),
   controller.revokeGrant
 );

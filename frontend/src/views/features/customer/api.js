@@ -16,14 +16,34 @@ export const CUSTOMER_TOKEN_KEY = "restropro_customer_token";
 export const CUSTOMER_REFRESH_KEY = "restropro_customer_refresh";
 export const CUSTOMER_TENANT_KEY = "restropro_customer_tenant";
 
+/** Prefix shared by every customer-portal storage key (used for full cleanup). */
+const CUSTOMER_STORAGE_PREFIX = "restropro_";
+
+/**
+ * Remove any refresh token left behind by an older build. The refresh token is
+ * long-lived and must never live in script-readable storage.
+ */
+function purgePersistedRefreshToken() {
+  try {
+    window.localStorage.removeItem(CUSTOMER_REFRESH_KEY);
+  } catch (error) {
+    /* storage is not available */
+  }
+}
+
 /**
  * Read the stored customer session.
+ *
+ * The refresh token is intentionally never surfaced: it is not persisted, so
+ * only the short-lived access token (needed to survive a reload) and the
+ * tenant id are returned.
  */
 export function readSession() {
+  purgePersistedRefreshToken();
   try {
     return {
       token: window.localStorage.getItem(CUSTOMER_TOKEN_KEY),
-      refreshToken: window.localStorage.getItem(CUSTOMER_REFRESH_KEY),
+      refreshToken: null,
       tenantId: Number(window.localStorage.getItem(CUSTOMER_TENANT_KEY)) || null,
     };
   } catch (error) {
@@ -33,11 +53,15 @@ export function readSession() {
 
 /**
  * Store the customer session.
+ *
+ * Only the short-lived access token and tenant id are persisted so the portal
+ * survives a reload. The long-lived refresh token is deliberately discarded:
+ * keeping it in script-readable storage would let any XSS take over the account.
  */
-export function writeSession({ access_token, refresh_token, tenantId }) {
+export function writeSession({ access_token, tenantId }) {
+  purgePersistedRefreshToken();
   try {
     if (access_token) window.localStorage.setItem(CUSTOMER_TOKEN_KEY, access_token);
-    if (refresh_token) window.localStorage.setItem(CUSTOMER_REFRESH_KEY, refresh_token);
     if (tenantId) window.localStorage.setItem(CUSTOMER_TENANT_KEY, String(tenantId));
   } catch (error) {
     /* storage is not available — the session simply does not survive a reload */
@@ -46,12 +70,19 @@ export function writeSession({ access_token, refresh_token, tenantId }) {
 
 /**
  * Forget the customer session.
+ *
+ * Clears every `restropro_*` key, not just the three known ones, so stale or
+ * legacy customer credentials cannot survive a sign-out on a shared device.
  */
 export function clearSession() {
   try {
-    window.localStorage.removeItem(CUSTOMER_TOKEN_KEY);
-    window.localStorage.removeItem(CUSTOMER_REFRESH_KEY);
-    window.localStorage.removeItem(CUSTOMER_TENANT_KEY);
+    const storage = window.localStorage;
+    const stale = [];
+    for (let i = 0; i < storage.length; i += 1) {
+      const key = storage.key(i);
+      if (key && key.startsWith(CUSTOMER_STORAGE_PREFIX)) stale.push(key);
+    }
+    stale.forEach((key) => storage.removeItem(key));
   } catch (error) {
     /* nothing to do */
   }

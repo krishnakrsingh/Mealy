@@ -6,8 +6,10 @@ const RETRY_PERMISSION_CODES = ["orders.reprint", "kitchen.print.manage"];
 
 /**
  * Retrying a print job re-queues physical output, so it requires a named
- * permission (the same gate the reprint route applies). Administrators
- * bypass the check exactly like requirePermission() does.
+ * permission. Unlike requirePermission(), this helper has no role-based admin
+ * bypass: access is granted only when the principal's effective permissions
+ * contain one of the codes below (an admin qualifies through its granted
+ * permissions / wildcard, never by role alone).
  * @param {object} user
  */
 async function assertCanRetryPrintJob(user) {

@@ -23,6 +23,7 @@ const signFor = (payload, type) =>
         expiresIn: type === "refresh" ? CONFIG.JWT_EXPIRY_REFRESH : CONFIG.JWT_EXPIRY,
         issuer: CONFIG.FRONTEND_DOMAIN_COOKIE,
         audience: AUDIENCE[type],
+        algorithm: "HS256",
     });
 
 exports.AUDIENCE = AUDIENCE;
@@ -49,6 +50,7 @@ exports.verifyToken = (token, type = "access") => {
     const decodedToken = jsonwebtoken.verify(token, CONFIG.JWT_SECRET, {
         issuer: CONFIG.FRONTEND_DOMAIN_COOKIE,
         audience,
+        algorithms: ["HS256"],
     });
 
     if (decodedToken.typ !== type) {

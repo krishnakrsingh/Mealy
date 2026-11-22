@@ -30,8 +30,15 @@ function db() {
   return poolModule;
 }
 
-/** Cache lifetime for a resolved permission set. */
-const DEFAULT_PERMISSION_CACHE_TTL_MS = 30 * 1000;
+/**
+ * Default cache lifetime for a resolved permission set.
+ *
+ * Kept at 0 so authorization decisions never act on stale privileges: a
+ * demoted or role-revoked user loses access on the very next check instead of
+ * retaining it for a TTL window. Callers that deliberately want caching (e.g.
+ * unit tests) can pass an explicit `ttlMs` to `createPermissionResolver`.
+ */
+const DEFAULT_PERMISSION_CACHE_TTL_MS = 0;
 
 /* -------------------------------------------------------------------------- */
 /* Pure helpers                                                                */
@@ -59,16 +66,22 @@ function mergePermissionSets(rolePermissions, userPermissions) {
 }
 
 /**
- * Does the list contain the permission (or a wildcard grant)?
+ * Does the list contain the permission (or a module-wide grant)?
+ *
+ * Fails closed: a root/unknown wildcard ("*") never grants access. Module
+ * wildcards ("orders.*") are honoured only for modules defined in the
+ * catalogue, so an arbitrary or legacy prefix cannot widen access.
+ *
  * @param {string[]} permissions
  * @param {string} code
  */
 function hasPermission(permissions, code) {
   if (!Array.isArray(permissions) || !code) return false;
-  if (permissions.includes("*")) return true;
   if (permissions.includes(code)) return true;
-  // A module-wide grant ("orders.*") covers every permission of that module.
+  // A module-wide grant ("orders.*") covers every permission of that module,
+  // but only for known catalogue modules. Root/legacy wildcards never grant.
   const module = String(code).split(".")[0];
+  if (!PERMISSION_MODULES.includes(module)) return false;
   return permissions.includes(`${module}.*`);
 }
 
@@ -138,8 +151,9 @@ function mapRequirementToPlanFeature(reqItem) {
  * Determine whether a staff user's effective permissions satisfy the authorization requirements.
  *
  * Evaluates strictly against database-resolved permissions:
- * 1. Root wildcard ('*') -> full grant
- * 2. Exact permission code ('pos.order.create') or module wildcard ('pos.*')
+ * 1. Exact permission code ('pos.order.create'), or a module wildcard
+ *    ('pos.*') scoped to a known catalogue module.
+ * Root/unknown wildcards ('*', 'unknown.*') never grant access (fail closed).
  *
  * Explicit AND / OR semantics:
  * - By default (mode === "ANY" or omitted), at least one requirement must be satisfied.
@@ -154,7 +168,6 @@ function mapRequirementToPlanFeature(reqItem) {
  */
 function isAllowedByPermissions(userPermissions, requirements, options = {}) {
   if (!Array.isArray(userPermissions) || userPermissions.length === 0) return false;
-  if (userPermissions.includes("*")) return true;
 
   const reqs = Array.isArray(requirements) ? requirements : [requirements];
   if (reqs.length === 0) return false;
@@ -230,7 +243,11 @@ function createPermissionResolver(options = {}) {
     ]);
 
     const permissions = mergePermissionSets(rolePermissions, userPermissions);
-    cache.set(cacheKey, { permissions, expiresAt: timestamp + ttlMs });
+    // With a zero TTL there is nothing to reuse; avoid filling the cache with
+    // entries that would be expired on the next read anyway.
+    if (ttlMs > 0) {
+      cache.set(cacheKey, { permissions, expiresAt: timestamp + ttlMs });
+    }
     return permissions;
   }
 
@@ -281,7 +298,7 @@ async function loadRolePermissions(username, tenantId) {
        JOIN user_roles ur
          ON ur.username = u.username AND ur.tenant_id = u.tenant_id
        JOIN roles r
-         ON r.id = ur.role_id AND r.tenant_id = u.tenant_id
+         ON r.id = ur.role_id AND r.tenant_id = u.tenant_id AND r.is_active = 1
        JOIN role_permissions rp
          ON rp.role_id = r.id
        JOIN permissions p
@@ -328,22 +345,14 @@ const defaultResolver = createPermissionResolver({
 
 /**
  * Effective permission set of a user (roles + direct grants).
- * @param {string} username
- * @param {number|string} tenantId
- * @returns {Promise<string[]>}
+ * @type {(username: string, tenantId: number|string) => Promise<string[]>}
  */
-async function getEffectivePermissions(username, tenantId) {
-  return defaultResolver.getEffectivePermissions(username, tenantId);
-}
+const getEffectivePermissions = defaultResolver.getEffectivePermissions;
 
 /**
- * @param {string} username
- * @param {number|string} tenantId
- * @param {string} code
+ * @type {(username: string, tenantId: number|string, code: string) => Promise<boolean>}
  */
-async function userHasPermission(username, tenantId, code) {
-  return defaultResolver.userHasPermission(username, tenantId, code);
-}
+const userHasPermission = defaultResolver.userHasPermission;
 
 /** Invalidate the cached permission set of one user. */
 function invalidatePermissionCache(username, tenantId) {
@@ -381,6 +390,8 @@ async function seedDefaultPermissions() {
       );
     }
   });
+  // Catalogue activation state may have changed; never keep stale grants.
+  clearPermissionCache();
   seeded = true;
   return PERMISSION_CATALOGUE.length;
 }

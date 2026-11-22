@@ -7,6 +7,7 @@
 
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
+const { CONFIG } = require("../config");
 const { query, queryOne, withTransaction } = require("../db/pool");
 const { AppError } = require("../utils/errors");
 const money = require("../utils/money");
@@ -26,7 +27,7 @@ const GIFT_CARD_TRANSACTION_TYPES = [
   "breakage",
 ];
 
-const PIN_BCRYPT_ROUNDS = 10;
+const PIN_BCRYPT_ROUNDS = CONFIG.BCRYPT_ROUNDS;
 
 /** Failed PIN attempts that lock the card, mirroring customer_account. */
 const GIFT_CARD_MAX_PIN_ATTEMPTS = 5;
@@ -190,7 +191,7 @@ function readAmountMinor(payload = {}) {
   if (payload.amount_minor !== undefined && payload.amount_minor !== null) {
     return Math.max(0, Math.round(Number(payload.amount_minor) || 0));
   }
-  return money.toMinor(payload.amount || 0);
+  return Math.max(0, money.toMinor(payload.amount || 0));
 }
 
 /**
@@ -457,14 +458,15 @@ async function reloadGiftCard(tenantId, cardId, payload = {}) {
     throw AppError.conflict("GIFT_CARD_CLOSED", "This gift card cannot be reloaded");
   }
 
-  const balanceAfter = money.toMinor(card.balance || 0) + amountMinor;
-
   await withTransaction(async (conn) => {
     const [rows] = await conn.query(
       "SELECT balance FROM gift_cards WHERE id = ? AND tenant_id = ? FOR UPDATE",
       [cardId, tenantId]
     );
     if (!rows.length) throw AppError.notFound("GIFT_CARD_NOT_FOUND", "Gift card not found");
+
+    /* Recompute from the locked row so concurrent reloads do not clobber one another. */
+    const balanceAfter = money.toMinor(rows[0].balance || 0) + amountMinor;
 
     await conn.query(
       "UPDATE gift_cards SET balance = ? WHERE id = ? AND tenant_id = ?",
@@ -530,6 +532,15 @@ async function redeemGiftCard(tenantId, payload = {}) {
   }
 
   const requested = readAmountMinor(payload);
+  /* A caller that explicitly supplied an amount must not silently fall through
+     to full-balance redemption. Without this guard a negative `amount` (now
+     clamped to 0 by readAmountMinor) would drain the entire stored value. */
+  const amountSupplied =
+    (payload.amount !== undefined && payload.amount !== null) ||
+    (payload.amount_minor !== undefined && payload.amount_minor !== null);
+  if (amountSupplied && requested <= 0) {
+    throw AppError.badRequest("INVALID_AMOUNT", "The redemption amount must be greater than zero");
+  }
   const balanceMinor = money.toMinor(card.balance || 0);
   const amount = requested > 0 ? Math.min(requested, balanceMinor) : balanceMinor;
 
@@ -537,7 +548,7 @@ async function redeemGiftCard(tenantId, payload = {}) {
     throw AppError.badRequest("INVALID_AMOUNT", "The redemption amount must be greater than zero");
   }
 
-  const balanceAfter = balanceMinor - amount;
+  let balanceAfter = balanceMinor - amount;
 
   await withTransaction(async (conn) => {
     const [rows] = await conn.query(
@@ -550,6 +561,9 @@ async function redeemGiftCard(tenantId, payload = {}) {
     if (currentMinor < amount) {
       throw AppError.conflict("GIFT_CARD_BALANCE", "The gift card does not hold that much value");
     }
+
+    /* Use the locked balance so a concurrent debit cannot be overwritten. */
+    balanceAfter = currentMinor - amount;
 
     await conn.query(
       "UPDATE gift_cards SET balance = ? WHERE id = ? AND tenant_id = ?",

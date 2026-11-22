@@ -26,27 +26,17 @@ const DEFAULT_FLAG_CACHE_TTL_MS = 30 * 1000;
  * @type {{code: string, name: string, module: string, description: string, default_enabled: boolean, is_plan_feature: boolean}[]}
  */
 const FEATURE_CATALOGUE = [
-  { code: "multi_outlet", name: "Multi outlet / branch", module: "platform", description: "Operate more than one branch per tenant", default_enabled: false, is_plan_feature: true },
   { code: "advanced_rbac", name: "Advanced roles & permissions", module: "platform", description: "Granular per-tenant roles and permissions", default_enabled: true, is_plan_feature: false },
   { code: "feature_flags", name: "Feature flag console", module: "platform", description: "Toggle platform features per tenant", default_enabled: true, is_plan_feature: false },
   { code: "audit_log", name: "Audit trail", module: "platform", description: "Record privileged and financial actions", default_enabled: true, is_plan_feature: false },
-  { code: "staff_invites", name: "Staff invitations", module: "platform", description: "Invite staff members by email invitation", default_enabled: true, is_plan_feature: false },
   { code: "kitchen_display", name: "Kitchen display system", module: "kitchen", description: "KDS screens, stations and ticket routing", default_enabled: true, is_plan_feature: true },
   { code: "kot_printing", name: "KOT printing", module: "kitchen", description: "Print kitchen tickets per station", default_enabled: true, is_plan_feature: true },
   { code: "inventory_procurement", name: "Inventory & procurement", module: "inventory", description: "Suppliers, purchase orders and stock transfers", default_enabled: true, is_plan_feature: true },
-  { code: "inventory_batches", name: "Batch & expiry tracking", module: "inventory", description: "Track batches and expiry dates", default_enabled: false, is_plan_feature: true },
   { code: "qr_ordering", name: "QR self ordering", module: "orders", description: "Guests order from their own phone", default_enabled: true, is_plan_feature: true },
-  { code: "split_bill", name: "Split bill", module: "orders", description: "Split a bill by seat, item or amount", default_enabled: false, is_plan_feature: true },
-  { code: "tips", name: "Tips & gratuity", module: "orders", description: "Collect tips and pool them for the team", default_enabled: false, is_plan_feature: true },
   { code: "refunds", name: "Refunds", module: "orders", description: "Full and partial refunds with approval", default_enabled: true, is_plan_feature: true },
   { code: "table_management", name: "Table management", module: "dining", description: "Floor plan, table states and transfers", default_enabled: true, is_plan_feature: true },
   { code: "reservations", name: "Reservations", module: "dining", description: "Bookings, waitlist and no-show tracking", default_enabled: true, is_plan_feature: true },
   { code: "loyalty", name: "Loyalty programme", module: "customers", description: "Points, tiers and member benefits", default_enabled: false, is_plan_feature: true },
-  { code: "gift_cards", name: "Gift cards", module: "customers", description: "Issue and redeem gift cards", default_enabled: false, is_plan_feature: true },
-  { code: "customer_display", name: "Customer display", module: "pos", description: "Second screen for the guest", default_enabled: true, is_plan_feature: true },
-  { code: "whatsapp_receipts", name: "WhatsApp receipts", module: "pos", description: "Send receipts over WhatsApp", default_enabled: false, is_plan_feature: true },
-  { code: "gst_invoicing", name: "GST invoicing", module: "finance", description: "GST invoices, HSN codes and returns", default_enabled: false, is_plan_feature: true },
-  { code: "daily_accounting", name: "Daily accounting", module: "finance", description: "Cash sessions, shifts and day close", default_enabled: true, is_plan_feature: true },
   { code: "staff_attendance", name: "Staff attendance", module: "workforce", description: "Clock in/out, shifts and leave", default_enabled: false, is_plan_feature: true },
   { code: "payroll", name: "Payroll", module: "workforce", description: "Pay runs and payslips", default_enabled: false, is_plan_feature: true },
   { code: "delivery", name: "Delivery orders", module: "delivery", description: "Delivery zones, couriers and tracking", default_enabled: false, is_plan_feature: true },
@@ -183,27 +173,50 @@ function clearFlagCache() {
 }
 
 /**
+ * Tenant-scoped reads must be given a concrete tenant. An absent or invalid
+ * tenant used to silently widen the query to global defaults (the ON-clause
+ * `tenant_id = ?` matches nothing for NULL), dropping every override. Fail
+ * closed instead: accept a positive integer (or its numeric-string form from
+ * a JWT claim) and raise otherwise.
+ * @param {*} tenantId
+ * @returns {number} the validated tenant id
+ */
+function assertTenantId(tenantId) {
+  const id = Number(tenantId);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw AppError.badRequest("INVALID_TENANT", "A valid tenant id is required");
+  }
+  return id;
+}
+
+/**
  * The effective value of a flag for a tenant (override first, default second).
  * @param {number} tenantId
  * @param {string} code
  * @returns {Promise<boolean>}
  */
 async function isFeatureEnabled(tenantId, code) {
-  if (!tenantId || !code) return false;
+  const tenant = assertTenantId(tenantId);
+  if (!code) return false;
 
-  const cacheKey = cacheKeyOf(tenantId, code);
+  const cacheKey = cacheKeyOf(tenant, code);
   const cached = flagCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) return cached.enabled;
 
   const { queryOne } = db();
+  // Scope the tenant's overrides in a derived table with an explicit tenant
+  // predicate rather than leaving tenancy solely in the LEFT JOIN's ON clause.
   const row = await queryOne(
     `SELECT f.default_enabled, tff.enabled
        FROM feature_flags f
-       LEFT JOIN tenant_feature_flags tff
-         ON tff.feature_code = f.code AND tff.tenant_id = ?
+       LEFT JOIN (
+         SELECT feature_code, enabled
+           FROM tenant_feature_flags
+          WHERE tenant_id = ?
+       ) tff ON tff.feature_code = f.code
       WHERE f.code = ?
       LIMIT 1`,
-    [tenantId, code]
+    [tenant, code]
   );
 
   const enabled = resolveEffectiveFlag(row || null, null);
@@ -216,15 +229,22 @@ async function isFeatureEnabled(tenantId, code) {
  * @param {number} tenantId
  */
 async function listTenantFeatureFlags(tenantId) {
+  const tenant = assertTenantId(tenantId);
   const { query } = db();
+  // Keep the catalogue LEFT JOIN intact (flags without an override still
+  // show their defaults), but source the overrides from a tenant-scoped
+  // SELECT so a missing/invalid tenant can never silently return global data.
   const rows = await query(
     `SELECT f.code, f.name, f.module, f.description, f.default_enabled, f.is_plan_feature,
             tff.enabled AS override_enabled, tff.updated_by, tff.updated_at
        FROM feature_flags f
-       LEFT JOIN tenant_feature_flags tff
-         ON tff.feature_code = f.code AND tff.tenant_id = ?
+       LEFT JOIN (
+         SELECT feature_code, enabled, updated_by, updated_at
+           FROM tenant_feature_flags
+          WHERE tenant_id = ?
+       ) tff ON tff.feature_code = f.code
       ORDER BY f.module ASC, f.name ASC`,
-    [tenantId]
+    [tenant]
   );
 
   return rows.map((row) =>

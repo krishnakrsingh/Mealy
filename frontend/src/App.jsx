@@ -331,8 +331,8 @@ export default function App() {
           <Route path="/register" element={<RegistrationPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
-          <Route path="/print-receipt" element={<PrintReceiptPage />} />
-          <Route path="/print-token" element={<PrintTokenPage />} />
+          <Route path="/print-receipt" element={<PrivateRoute><PrintReceiptPage /></PrivateRoute>} />
+          <Route path="/print-token" element={<PrivateRoute><PrintTokenPage /></PrivateRoute>} />
           <Route path="/no-access" element={<NoAccessPage />} />
           <Route path="/success" element={<PaymentSuccessPage />} />
           <Route path="/cancelled-payment" element={<PaymentCancelledPage />} />
@@ -544,7 +544,7 @@ export default function App() {
              * -------------------------------------------------------------- */}
             <Route path="outlets" element={scoped([PERMISSIONS.SETTINGS_OUTLETS, PERMISSIONS.SETTINGS_VIEW], <OutletsPage />)} />
             <Route path="roles" element={scoped([PERMISSIONS.SETTINGS_ROLES, PERMISSIONS.STAFF_ROLES_MANAGE], <RolesPage />)} />
-            <Route path="feature-flags" element={scoped([PERMISSIONS.SETTINGS_VIEW], <FeatureFlagsPage />)} />
+            <Route path="feature-flags" element={scoped([PERMISSIONS.SETTINGS_FEATURE_FLAGS], <FeatureFlagsPage />)} />
             <Route path="staff-invites" element={scoped([PERMISSIONS.STAFF_INVITE, PERMISSIONS.STAFF_CREATE], <StaffInvitesPage />)} />
             <Route path="audit-log" element={scoped([PERMISSIONS.SETTINGS_AUDIT, PERMISSIONS.REPORTS_VIEW], <AuditLogPage />)} />
 
@@ -552,7 +552,7 @@ export default function App() {
              * Billing, discounts and payments
              * -------------------------------------------------------------- */}
             <Route path="billing/discounts" element={scoped([PERMISSIONS.BILLING_DISCOUNTS_MANAGE], <DiscountsPage />)} />
-            <Route path="billing/coupons" element={scoped([PERMISSIONS.SETTINGS_VIEW], <CouponsPage />)} />
+            <Route path="billing/coupons" element={scoped([PERMISSIONS.BILLING_DISCOUNTS_MANAGE], <CouponsPage />)} />
             <Route path="billing/payment-methods" element={scoped([PERMISSIONS.SETTINGS_VIEW], <PaymentMethodsPage />)} />
             <Route path="billing/cash-session" element={scoped([PERMISSIONS.FINANCE_CASH_SESSION_VIEW, PERMISSIONS.POS_CASH_SESSION_MANAGE], <CashSessionPage />)} />
             <Route path="billing/shifts" element={scoped([PERMISSIONS.STAFF_SHIFTS_MANAGE, PERMISSIONS.POS_SHIFT_CLOSE], <ShiftPage />)} />
@@ -605,8 +605,8 @@ export default function App() {
             {/* ----------------------------------------------------------------
              * Workforce
              * -------------------------------------------------------------- */}
-            <Route path="workforce/employees" element={scoped([PERMISSIONS.SETTINGS_VIEW], <EmployeesPage />)} />
-            <Route path="workforce/employees/:id" element={scoped([PERMISSIONS.SETTINGS_VIEW], <EmployeeDetailPage />)} />
+            <Route path="workforce/employees" element={scoped([PERMISSIONS.STAFF_VIEW], <EmployeesPage />)} />
+            <Route path="workforce/employees/:id" element={scoped([PERMISSIONS.STAFF_VIEW], <EmployeeDetailPage />)} />
             <Route path="workforce/departments" element={scoped([PERMISSIONS.SETTINGS_VIEW], <DepartmentsPage />)} />
             <Route path="workforce/attendance" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW], <AttendancePage />)} />
             <Route path="workforce/roster" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW], <RosterPage />)} />
@@ -754,7 +754,7 @@ export default function App() {
             <Route path="plans/:id" element={<SuperAdminProtectedRoute>{withSuspense(<SuperAdminPlanDetails />)}</SuperAdminProtectedRoute>} />
             <Route path="reports" element={<SuperAdminProtectedRoute>{withSuspense(<SuperAdminReportsPage />)}</SuperAdminProtectedRoute>} />
             <Route path="contact-support" element={<SuperAdminProtectedRoute>{withSuspense(<SuperAdminContactSupportPage />)}</SuperAdminProtectedRoute>} />
-            <Route path="language" element={<LanguagePage />} />
+            <Route path="language" element={<SuperAdminProtectedRoute>{withSuspense(<LanguagePage />)}</SuperAdminProtectedRoute>} />
           </Route>
           {/* superadmin routes */}
 

@@ -17,7 +17,15 @@ const ALL_SCOPES_STR = Object.values(SCOPES).join(",");
 
 const DEMO_PASSWORD = "Admin@123";
 
+const FORCE = process.argv.includes("--force");
+
 async function main() {
+  if (process.env.NODE_ENV === "production" && !FORCE) {
+    throw new Error(
+      "Refusing to seed demo credentials with NODE_ENV=production. " +
+      "Pass --force if this is really a disposable demo database."
+    );
+  }
   console.log("Connecting to database at:", DB_URL.replace(/:[^:@]+@/, ":****@"));
   const conn = await mysql.createConnection(DB_URL);
 
@@ -185,12 +193,12 @@ async function main() {
 
     for (const u of usersToSeed) {
       await conn.query(
-        `INSERT INTO users (username, password, name, role, photo, designation, phone, email, scope, tenant_id)
-         VALUES (?, ?, ?, ?, NULL, ?, '9999999999', ?, ?, ?)
+        `INSERT INTO users (username, password, name, role, photo, designation, phone, email, tenant_id)
+         VALUES (?, ?, ?, ?, NULL, ?, '9999999999', ?, ?)
          ON DUPLICATE KEY UPDATE password = VALUES(password), name = VALUES(name), role = VALUES(role),
-                                 designation = VALUES(designation), email = VALUES(email), scope = VALUES(scope),
+                                 designation = VALUES(designation), email = VALUES(email),
                                  tenant_id = VALUES(tenant_id)`,
-        [u.username, passwordHash, u.name, u.role, u.designation, u.email, u.scope, tenantId]
+        [u.username, passwordHash, u.name, u.role, u.designation, u.email, tenantId]
       );
 
       const roleId = roleIdMap[u.roleSlug];

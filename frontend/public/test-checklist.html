@@ -376,42 +376,18 @@
   <div class="container">
 
     <!-- Credentials Reference Box -->
+    <!-- Real/demo credentials are intentionally NOT published in this static
+         asset. They exist only in local development builds (or when
+         VITE_ENABLE_DEMO_LOGIN=true is set in an isolated environment). -->
     <div class="credentials-banner">
-      <h2>🔑 Standard Demo Role Credentials (Password: <span style="font-family: 'JetBrains Mono'; color: #fff; background: rgba(0,0,0,0.4); padding: 2px 6px; border-radius: 4px;">Admin@123</span>)</h2>
-      <div class="creds-grid">
-        <div class="cred-pill">
-          <div class="cred-role">🛡️ Super Admin</div>
-          <div><span class="cred-user">superadmin@restropro.example</span></div>
-        </div>
-        <div class="cred-pill">
-          <div class="cred-role">👑 Owner / Admin</div>
-          <div><span class="cred-user">owner@demo.test</span> (or <span class="cred-user">admin</span>)</div>
-        </div>
-        <div class="cred-pill">
-          <div class="cred-role">📋 Operations Manager</div>
-          <div><span class="cred-user">manager@demo.test</span></div>
-        </div>
-        <div class="cred-pill">
-          <div class="cred-role">💵 Cashier / Till</div>
-          <div><span class="cred-user">cashier@demo.test</span></div>
-        </div>
-        <div class="cred-pill">
-          <div class="cred-role">🍽️ Waiter / Floor</div>
-          <div><span class="cred-user">waiter@demo.test</span></div>
-        </div>
-        <div class="cred-pill">
-          <div class="cred-role">👨‍🍳 Kitchen / Chef</div>
-          <div><span class="cred-user">chef@demo.test</span></div>
-        </div>
-        <div class="cred-pill">
-          <div class="cred-role">📊 Finance Accountant</div>
-          <div><span class="cred-user">accountant@demo.test</span></div>
-        </div>
-        <div class="cred-pill">
-          <div class="cred-role">🏬 Store Manager</div>
-          <div><span class="cred-user">storemanager@demo.test</span></div>
-        </div>
-      </div>
+      <h2>🔑 Demo Role Credentials</h2>
+      <p style="font-size: 13px; line-height: 1.6;">
+        Demo accounts and their passwords are provisioned only in local
+        development / isolated test environments and are deliberately omitted
+        from production builds and from this public checklist. Sign in with the
+        credentials provisioned for your environment. In development you can use
+        the one-click demo tiles on the login page instead of typing credentials.
+      </p>
     </div>
 
     <!-- Filters and Search -->
@@ -1011,7 +987,7 @@
         title: "Platform Super Admin Login",
         url: "/superadmin/login",
         roles: ["Super Admin"],
-        steps: "Log in with `superadmin@restropro.example` / `Admin@123`.",
+        steps: "Log in with the super admin credentials provisioned for your environment (development-only demo credentials are intentionally not published here).",
         expected: "Authenticates without tenant scoping; redirects to `/superadmin/dashboard/home`."
       },
       {

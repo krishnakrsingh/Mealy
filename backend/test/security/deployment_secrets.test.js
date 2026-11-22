@@ -121,6 +121,10 @@ test("the API boot runs the preflight before loading the app", () => {
 test("the preflight CLI refuses placeholders and accepts generated secrets", () => {
   const script = path.join(BACKEND_ROOT, "scripts", "preflight.js");
 
+  // The CLI inherits the real process environment. Pin every secret the
+  // preflight validates so the result depends only on the values under test —
+  // an inherited CREDENTIAL_ENCRYPTION_KEY (or a database password placeholder)
+  // from the deploy shell must not decide the outcome of this test.
   assert.throws(
     () =>
       execFileSync(process.execPath, [script], {
@@ -128,6 +132,7 @@ test("the preflight CLI refuses placeholders and accepts generated secrets", () 
           ...process.env,
           JWT_SECRET: "change-me-in-production",
           ENCRYPTION_KEY: ZERO_KEY,
+          CREDENTIAL_ENCRYPTION_KEY: OTHER_STRONG_KEY,
         },
         stdio: "pipe",
       }),
@@ -136,7 +141,12 @@ test("the preflight CLI refuses placeholders and accepts generated secrets", () 
   );
 
   const output = execFileSync(process.execPath, [script], {
-    env: { ...process.env, JWT_SECRET: STRONG_JWT, ENCRYPTION_KEY: STRONG_KEY },
+    env: {
+      ...process.env,
+      JWT_SECRET: STRONG_JWT,
+      ENCRYPTION_KEY: STRONG_KEY,
+      CREDENTIAL_ENCRYPTION_KEY: OTHER_STRONG_KEY,
+    },
     encoding: "utf8",
   });
   assert.match(output, /Deployment secrets OK/);

@@ -351,7 +351,9 @@ async function runGoogleSheets(tenantId, providerId, action, payload) {
     }
 
     const range = encodeURIComponent(`${sheetName}!${config.range || "A1"}`);
-    const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${range}:append?valueInputOption=USER_ENTERED`;
+    // Use RAW so user-supplied cell values are stored literally instead of
+    // being parsed as formulas (e.g. a leading "=" could otherwise execute).
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${range}:append?valueInputOption=RAW`;
     const response = await fetch(url, {
       method: "POST",
       headers: {

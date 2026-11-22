@@ -158,3 +158,46 @@ test("the extended reports keep their original shape and gain the new data", asy
   assert.ok(columns.includes("average_dwell_minutes"), "the table turnover lost the dwell time");
   assert.ok(columns.includes("revenue_per_table"), "the table turnover lost the revenue per table");
 });
+
+test("GSTR-1 date filters cannot bypass tenant isolation via an unparenthesised OR", async () => {
+  const dbPool = require("../../src/db/pool");
+  const gstService = require("../../src/services/gst.service");
+
+  const statements = [];
+  const fakePool = {
+    query(sql, params = []) {
+      statements.push({ sql, params });
+      return Promise.resolve([]);
+    },
+    queryOne() {
+      return Promise.resolve(null);
+    },
+  };
+
+  const previousPool = dbPool.getPool();
+  dbPool.setPool(fakePool);
+  try {
+    await gstService.buildGstr1ExportDB(7, {
+      from: "2026-04-01",
+      to: "2026-04-30",
+      financial_year: "2026-27",
+    });
+  } finally {
+    dbPool.setPool(previousPool);
+  }
+
+  const invoiceSql = statements.find((s) => /FROM invoices i/i.test(s.sql));
+  assert.ok(invoiceSql, "GSTR-1 export did not query invoices");
+  // Each OR-bearing date fragment must be wrapped in its own parentheses so the
+  // tenant predicate and credit-note exclusion stay AND-ed with the whole group.
+  // Without them, a sentinel row from another tenant with business_date IS NULL
+  // (or a credit note) would leak into the GST return.
+  assert.match(
+    invoiceSql.sql,
+    /i\.tenant_id = \? AND i\.is_credit_note = 0 AND \(i\.business_date >= \? OR \(i\.business_date IS NULL AND DATE\(i\.created_at\) >= \?\)\)/
+  );
+  assert.match(
+    invoiceSql.sql,
+    /AND \(i\.business_date <= \? OR \(i\.business_date IS NULL AND DATE\(i\.created_at\) <= \?\)\)/
+  );
+});

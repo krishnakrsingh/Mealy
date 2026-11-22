@@ -1,7 +1,12 @@
-// REFACTOR NOTE: 67KB god file. Extraction plan: pull the pure
-// `(ctx, args)` tool functions into a sibling module and leave re-exports
-// here, so registry call sites never change (pure-function extraction
-// candidate — must have unit coverage before moving anything).
+// TRACKED WORK - DEBT-01 (facade reduction; NOT STARTED).
+// Goal: move the DB-free `(ctx, args)` tool handlers and shared helpers
+// (dateFragments, normaliseArgs, rangeProperties, num) into ./ai_tools/pure.js
+// and leave re-exports here so registry call sites never change. Target:
+// facade <= 400 lines plus a CI line-count budget.
+// Gate: extend test/ai/ai_tools.test.js to cover the extracted helpers and a
+// runTool() parity check before any code moves (coverage first).
+// Status: needs a dedicated refactor change - whole-file rewrite and CI config
+// are out of scope for this fix batch.
 /**
  * Read-only AI tool registry.
  *

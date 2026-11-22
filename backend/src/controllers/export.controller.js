@@ -49,6 +49,15 @@ function readFilters(req) {
 }
 
 /**
+ * A safe value for the Content-Disposition header.
+ * @param {string} name
+ * @returns {string}
+ */
+function dispositionName(name) {
+  return String(name || "file").replace(/["\\\r\n]/g, "_");
+}
+
+/**
  * Export an entity.
  */
 exports.exportEntity = async (req, res) => {
@@ -99,7 +108,7 @@ exports.streamEntity = async (req, res) => {
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
     res.setHeader(
       "Content-Disposition",
-      `attachment; filename="${req.params.entity}-${new Date().toISOString().slice(0, 10)}.csv"`
+      `attachment; filename="${dispositionName(req.params.entity)}-${new Date().toISOString().slice(0, 10)}.csv"`
     );
 
     const written = await exportEngine.streamEntityCsv({

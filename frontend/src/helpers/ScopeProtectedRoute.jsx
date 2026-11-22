@@ -3,8 +3,14 @@ import { getUserDetailsInLocalStorage } from "./UserDetails";
 import { hasPermission } from "./permissionHelper";
 
 /**
- * Single Authoritative Route Guard.
- * Evaluates access strictly against relational database-backed permissions in user.permissions.
+ * Client-side route guard (UX ONLY — not a security boundary).
+ *
+ * Reads `user.permissions` from the browser-editable localStorage blob and
+ * hides routes the user should not see. This is convenience gating: any client
+ * value can be forged in devtools. The BACKEND (auth.middleware authorize() /
+ * isSuperAdmin) is the authoritative enforcement point and re-checks every
+ * protected request. Missing/unknown data fails closed (/no-access).
+ *
  * Zero hardcoded role bypasses.
  */
 const ScopeProtectedRoute = ({ children, permissions, scopes, mode = "ANY" }) => {
@@ -23,7 +29,7 @@ const ScopeProtectedRoute = ({ children, permissions, scopes, mode = "ANY" }) =>
     return <Navigate to="/no-access" replace />;
   }
 
-  // Single authoritative check against database-backed permissions
+  // UX-only check against cached database-backed permissions; fails closed.
   const hasAccess = hasPermission(user, required, { mode });
 
   if (hasAccess) {

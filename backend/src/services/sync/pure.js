@@ -333,6 +333,49 @@ function evaluateFinancialImmutability(input = {}) {
 }
 
 /**
+ * Flags a terminal must never assert for itself. A manager override is a
+ * signed, server-issued capability — never a field in an offline outbox.
+ * Strip them from every level of an incoming payload and hard-set safe values.
+ */
+const PRIVILEGED_PAYLOAD_KEYS = Object.freeze(["is_manager", "bypass_close"]);
+
+/**
+ * Fail-closed payload sanitizer for synced operations.
+ *
+ * An offline terminal is untrusted: a forged `is_manager:true` / `bypass_close:true`
+ * must not survive into `createPosCheckoutDB` (discount caps, closing-cycle
+ * bypass) or the void service (manager-only reasons). Remove the keys wherever
+ * they appear (including a nested `checkout`) and pin them to false.
+ *
+ * @param {*} value
+ * @returns {*}
+ */
+function sanitizeSyncPayload(value) {
+  const strip = (node, seen) => {
+    if (node === null || typeof node !== "object") return node;
+    if (seen.has(node)) return node;
+    seen.add(node);
+    if (Array.isArray(node)) return node.map((item) => strip(item, seen));
+    const out = {};
+    for (const key of Object.keys(node)) {
+      if (PRIVILEGED_PAYLOAD_KEYS.includes(key)) continue;
+      out[key] = strip(node[key], seen);
+    }
+    return out;
+  };
+
+  if (value === null || typeof value !== "object") {
+    return { is_manager: false, bypass_close: false };
+  }
+  const clean = strip(value, new WeakSet());
+  if (!Array.isArray(clean)) {
+    clean.is_manager = false;
+    clean.bypass_close = false;
+  }
+  return clean;
+}
+
+/**
  * Normalise an operation coming from a terminal.
  * @param {object} raw
  * @returns {object}
@@ -354,7 +397,7 @@ function normalizeOperation(raw) {
         : Number(op.expected_version ?? op.expectedVersion),
     sequence:
       op.sequence === undefined || op.sequence === null ? null : Number(op.sequence),
-    payload: op.payload && typeof op.payload === "object" ? op.payload : {},
+    payload: sanitizeSyncPayload(op.payload),
     // SECURITY: offline truth is derived server-side. Sync push is an
     // offline outbox drain by definition, so the client's `offline`
     // flag is never trusted — a card/upi op sent with `offline:false`
@@ -454,6 +497,7 @@ module.exports = {
   evaluateVersion,
   evaluateFinancialImmutability,
   normalizeOperation,
+  sanitizeSyncPayload,
   buildConflict,
   ORDER_STATUSES,
   CAPTURED_PAYMENT_STATUSES,

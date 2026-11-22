@@ -3,11 +3,11 @@
  *
  * `authorize()` works on coarse scopes; a handful of actions need a named
  * permission from the catalogue (`orders.reprint`, `orders.hold`, ...).
- * Administrators bypass the check exactly like they bypass scope checks; every
- * other user must hold the code (or a `module.*` / `*` wildcard).
+ * Access is granted solely through the user's effective (database-backed)
+ * relational permissions — there is NO legacy role bypass. Every user,
+ * administrators included, must hold the code (or a `module.*` / `*` wildcard).
  */
 
-const { ROLES } = require("../config/user.config");
 const permissionService = require("../services/permission.service");
 
 /**
@@ -23,8 +23,19 @@ function requirePermission(code) {
           message: "Please sign in again",
         });
       }
-      if (req.user.role === ROLES.ADMIN) return next();
-
+      // A platform "account" principal is not a staff user. Resolving its
+      // e-mail against the staff `users` table would let it inherit a
+      // same-named staff member's permissions, including owner standing.
+      if (req.user.role === "account" || req.user.account_id) {
+        return res.status(403).json({
+          success: false,
+          code: "STAFF_PRINCIPAL_REQUIRED",
+          message: "This action requires a staff principal",
+        });
+      }
+      // RBAC-08: no legacy role bypass. Authorization is decided exclusively by
+      // the user's effective relational permissions, so a stale/forged
+      // `req.user.role` claim cannot sidestep a named-permission gate.
       const allowed = await permissionService.userHasPermission(
         req.user.username,
         req.user.tenant_id,

@@ -197,7 +197,7 @@ const STEPS = [
     fields: [],
     validate: (data = {}) => {
       const errors = [];
-      const required = ["business_profile", "currency_gstin", "outlets", "menu_categories", "menu_items", "tables", "payment_methods", "taxes"];
+      const required = ["business_profile", "currency_gstin", "outlets", "menu_categories", "menu_items", "tables", "payment_methods", "taxes", "staff"];
       for (const key of required) {
         const step = STEPS.find((candidate) => candidate.key === key);
         if (!step) continue;
@@ -512,7 +512,7 @@ async function complete(params = {}) {
       summary.paymentMethods += 1;
     }
 
-    /* --- staff --------------------------------------------------------- */
+    /* --- staff (role is server-set to "user" — never from client payload) --- */
     const staff = Array.isArray(data.staff?.staff) ? data.staff.staff : [];
     for (const member of staff) {
       const existing = await conn.query("SELECT username FROM users WHERE username = ? LIMIT 1", [
@@ -525,18 +525,18 @@ async function complete(params = {}) {
       const passwordHash = await bcrypt.hash(temporaryPassword, CONFIG.PASSWORD_SALT);
       await conn.query(
         `INSERT INTO users (username, password, name, role, tenant_id) VALUES (?, ?, ?, ?, ?)`,
-        [member.email, passwordHash, member.name || member.email, member.role || "user", tenantId]
+        [member.email, passwordHash, member.name || member.email, "user", tenantId]
       );
-      // The owner can send the new member a password reset link.
       const resetToken = crypto.randomBytes(20).toString("hex");
-      await conn.query(
-        `INSERT INTO reset_password_tokens (username, reset_token, expires_at) VALUES (?, ?, ?)`,
-        [
-          member.email,
-          crypto.createHash("sha256").update(resetToken).digest("hex"),
-          new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-        ]
-      );
+      try {
+        await conn.query(
+          `INSERT INTO reset_password_tokens (username, tenant_id, reset_token, expires_at) VALUES (?, ?, ?, ?)`,
+          [member.email, tenantId, crypto.createHash("sha256").update(resetToken).digest("hex"),
+            new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)]
+        );
+      } catch (error) {
+        if (error && error.code !== "ER_BAD_FIELD_ERROR" && !/tenant_id/i.test(String(error.message || ""))) throw error;
+      }
       summary.staff += 1;
       summary.staffInvites.push({ email: member.email, name: member.name || member.email });
     }

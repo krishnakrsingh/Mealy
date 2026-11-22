@@ -79,9 +79,11 @@ function isFreshTimestamp(timestamp, toleranceSeconds = DEFAULT_TOLERANCE_SECOND
 /**
  * Verify an HMAC-SHA256 signature over a request body.
  *
- * The signed payload is `${timestamp}.${rawBody}` when a timestamp is present
- * (the Stripe scheme) and `${rawBody}` otherwise. The comparison is constant
- * time and a timestamp outside the freshness window is always rejected.
+ * The signed payload is always `${timestamp}.${rawBody}` (the Stripe scheme).
+ * A timestamp is MANDATORY: a signature without one is rejected rather than
+ * falling back to a body-only HMAC, which could be replayed indefinitely. The
+ * comparison is constant time and a timestamp outside the freshness window is
+ * always rejected.
  *
  * @param {{rawBody:string|Buffer, signature:string, secret:string, timestamp?:number|null, toleranceSeconds?:number, now?:number}} params
  * @returns {boolean}
@@ -107,14 +109,13 @@ function verifyHmacSignature({
       ? Number(timestamp)
       : null;
 
-  if (effectiveTimestamp !== null && !isFreshTimestamp(effectiveTimestamp, toleranceSeconds, now)) {
+  // A missing timestamp is a hard failure, not an opt-out of replay protection.
+  // Without this, a captured body-only signature could be replayed forever.
+  if (effectiveTimestamp === null || !isFreshTimestamp(effectiveTimestamp, toleranceSeconds, now)) {
     return false;
   }
 
-  const signedPayload =
-    effectiveTimestamp !== null
-      ? Buffer.concat([Buffer.from(`${effectiveTimestamp}.`, "utf8"), body])
-      : body;
+  const signedPayload = Buffer.concat([Buffer.from(`${effectiveTimestamp}.`, "utf8"), body]);
 
   const expectedHex = crypto.createHmac("sha256", secret).update(signedPayload).digest("hex");
   const expectedBase64 = crypto.createHmac("sha256", secret).update(signedPayload).digest("base64");

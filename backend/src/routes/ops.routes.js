@@ -4,6 +4,7 @@ const {
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
+  isSuperAdmin,
   authorize,
 } = require("../middlewares/auth.middleware");
 const { PERMISSIONS } = require("../config/permissions.config");
@@ -17,7 +18,13 @@ const router = Router();
  * them. Tenant users must have an active subscription.
  */
 const subscriptionForTenant = async (req, res, next) => {
-  if (req.user && req.user.role === "superadmin") return next();
+  // A platform principal has no tenant, so subscription checks do not apply.
+  // Require the claim to be tenant-free; a forged role claim that still carries
+  // a tenant id falls through to the normal subscription check, and the
+  // hardened isSuperAdmin guard below rejects it before any controller runs.
+  if (req.user && req.user.role === "superadmin" && !req.user.tenant_id) {
+    return next();
+  }
   return isSubscriptionActive(req, res, next);
 };
 
@@ -26,7 +33,13 @@ const subscriptionForTenant = async (req, res, next) => {
  * administrator needs the SETTINGS scope.
  */
 const opsAccess = (scopes) => async (req, res, next) => {
-  if (req.user && req.user.role === "superadmin") return next();
+  // Never trust the role claim alone. Route principals that claim the
+  // superadmin role through the hardened platform guard (which asserts there
+  // is no tenant_id and that the account still exists). A forged claim is
+  // rejected there instead of granting platform-wide access.
+  if (req.user && req.user.role === "superadmin") {
+    return isSuperAdmin(req, res, next);
+  }
   return authorize(scopes)(req, res, next);
 };
 

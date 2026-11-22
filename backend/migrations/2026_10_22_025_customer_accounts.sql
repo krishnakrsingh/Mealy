@@ -10,6 +10,12 @@
 -- stay in a single place.
 -- ============================================================================
 
+-- Numbering note: there is no 026 in this migration series — the sequence
+-- goes 025 -> 027. No `2026_10_22_026_*.sql` exists in this repository or its
+-- git history, so this gap is expected and must not be read as a lost/skipped
+-- migration. See 2026_10_22_027_platform.sql for the full note on the
+-- migration system and which runner is authoritative.
+
 -- ---------------------------------------------------------------------------
 -- Customer accounts
 -- ---------------------------------------------------------------------------

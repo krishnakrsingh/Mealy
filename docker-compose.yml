@@ -88,10 +88,11 @@ services:
       FRONTEND_DOMAIN: ${FRONTEND_DOMAIN:-http://localhost:8080}
       FRONTEND_DOMAIN_COOKIE: ${FRONTEND_DOMAIN_COOKIE:-localhost}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?ENCRYPTION_KEY is required - generate one with openssl rand -hex 32}
-      # Required at app boot (preflight fails loudly if empty/placeholder when
-      # gateway credentials are used). Keep empty only for payment-less dev;
-      # the app refuses to encrypt new credentials without a real key.
-      CREDENTIAL_ENCRYPTION_KEY: ${CREDENTIAL_ENCRYPTION_KEY:-}
+      # REQUIRED at boot: preflight fails loudly in production (NODE_ENV=
+      # production) when this is missing, so compose fails fast here too.
+      # Gateway, receipt and wallet secrets encrypt with this key (distinct
+      # from ENCRYPTION_KEY). Generate with: openssl rand -hex 32.
+      CREDENTIAL_ENCRYPTION_KEY: ${CREDENTIAL_ENCRYPTION_KEY:?CREDENTIAL_ENCRYPTION_KEY must be set}
       STRIPE_SECRET: ${STRIPE_SECRET:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
       SMTP_HOST: ${SMTP_HOST:-}

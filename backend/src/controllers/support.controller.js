@@ -6,6 +6,7 @@ const { AppError, asyncHandler } = require("../utils/errors");
 const supportService = require("../services/support.service");
 const supportAccess = require("../services/support_access.service");
 const audit = require("../services/audit.service");
+const { getAdminUserDB } = require("../services/superadmin.service");
 
 /**
  * @param {Function} fn
@@ -192,11 +193,35 @@ exports.listGrants = handle(async (req, res) => {
  * Grant temporary administrator access to a named support user.
  */
 exports.createGrant = handle(async (req, res) => {
+  const supportUsername = String(req.body?.supportUsername || "").trim();
+
+  // A grant confers real administrator access, so the named principal must
+  // resolve to a real platform support account rather than an arbitrary string.
+  const principal = await getAdminUserDB(supportUsername);
+  if (!principal) {
+    throw AppError.badRequest("UNKNOWN_SUPPORT_USER", "The support user is not a registered support principal");
+  }
+
+  // The service trusts a caller-supplied expiresAt verbatim (it only clamps the
+  // `hours` fallback), so an unbounded value such as year-2099 would mint
+  // an effectively permanent grant. Clamp it to the same maximum lifetime here,
+  // fail-closed, before handing it to the service.
+  const maxLifetimeMs = (supportAccess.MAX_GRANT_HOURS || 720) * 60 * 60 * 1000;
+  let expiresAt = req.body?.expiresAt || null;
+  if (expiresAt) {
+    const requested = new Date(expiresAt);
+    if (Number.isNaN(requested.getTime())) {
+      throw AppError.badRequest("INVALID_EXPIRY", "The expiry is not a valid date");
+    }
+    const latest = new Date(Date.now() + maxLifetimeMs);
+    if (requested.getTime() > latest.getTime()) expiresAt = latest.toISOString();
+  }
+
   const grant = await supportAccess.grantAccess({
     tenantId: req.user.tenant_id,
-    supportUsername: req.body?.supportUsername,
+    supportUsername,
     grantedBy: req.user.username,
-    expiresAt: req.body?.expiresAt || null,
+    expiresAt,
     hours: req.body?.hours || 24,
     reason: req.body?.reason || null,
     scope: req.body?.scope || "admin",

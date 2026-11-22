@@ -215,6 +215,7 @@ CREATE TABLE IF NOT EXISTS `payment_refunds` (
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_refund_payment` (`payment_id`),
+  UNIQUE KEY `uq_refund_gateway_id` (`tenant_id`, `payment_id`, `gateway_refund_id`),
   KEY `idx_refund_tenant_status` (`tenant_id`, `status`),
   CONSTRAINT `refund_payment_fk` FOREIGN KEY (`payment_id`) REFERENCES `payments` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

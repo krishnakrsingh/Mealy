@@ -41,6 +41,7 @@ const PERMISSIONS = Object.freeze({
   KITCHEN_KOT_CREATE: "kitchen.kot.create",
   KITCHEN_KOT_UPDATE: "kitchen.kot.update",
   KITCHEN_KOT_RECALL: "kitchen.kot.recall",
+  KITCHEN_STAGE_SKIP: "kitchen.stage.skip",
   KITCHEN_STATIONS_MANAGE: "kitchen.stations.manage",
   KITCHEN_DISPLAY_MANAGE: "kitchen.display.manage",
   KITCHEN_PRINT_MANAGE: "kitchen.print.manage",
@@ -159,6 +160,22 @@ const PERMISSIONS = Object.freeze({
 });
 
 /**
+ * Permission codes that authorize skipping a prep stage.
+ *
+ * The dedicated KITCHEN_STAGE_SKIP code is the canonical gate. The two kitchen
+ * management codes are retained because they are the permissions the KDS UI
+ * already treats as skip-capable and the ones the seeded Owner/Chef roles hold;
+ * they keep legitimate kitchen staff able to skip while the new code is rolled
+ * out. Enforcement always goes through the database-backed RBAC resolver
+ * (permissionService), never through JWT claims.
+ */
+const KITCHEN_STAGE_SKIP_PERMISSIONS = Object.freeze([
+  PERMISSIONS.KITCHEN_STAGE_SKIP,
+  PERMISSIONS.KITCHEN_KOT_UPDATE,
+  PERMISSIONS.KITCHEN_STATIONS_MANAGE,
+]);
+
+/**
  * Full catalogue metadata for seeding and discovery.
  */
 const PERMISSION_CATALOGUE = [
@@ -194,6 +211,7 @@ const PERMISSION_CATALOGUE = [
   { code: PERMISSIONS.KITCHEN_KOT_CREATE, module: "kitchen", description: "Send a ticket to the kitchen" },
   { code: PERMISSIONS.KITCHEN_KOT_UPDATE, module: "kitchen", description: "Update the status of a kitchen ticket" },
   { code: PERMISSIONS.KITCHEN_KOT_RECALL, module: "kitchen", description: "Recall a completed kitchen ticket" },
+  { code: PERMISSIONS.KITCHEN_STAGE_SKIP, module: "kitchen", description: "Skip a stage in the prep-station flow" },
   { code: PERMISSIONS.KITCHEN_STATIONS_MANAGE, module: "kitchen", description: "Manage kitchen stations and routing" },
   { code: PERMISSIONS.KITCHEN_DISPLAY_MANAGE, module: "kitchen", description: "Manage the kitchen display settings" },
   { code: PERMISSIONS.KITCHEN_PRINT_MANAGE, module: "kitchen", description: "Manage kitchen printers" },
@@ -337,4 +355,5 @@ module.exports = {
   PERMISSION_CATALOGUE,
   PERMISSION_CODE_SET,
   PERMISSION_MODULES,
+  KITCHEN_STAGE_SKIP_PERMISSIONS,
 };

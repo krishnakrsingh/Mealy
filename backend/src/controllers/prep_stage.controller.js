@@ -2,6 +2,30 @@ const { AppError, asyncHandler } = require("../utils/errors");
 const prepStageService = require("../services/prep_stage.service");
 const kotService = require("../services/kot.service");
 const audit = require("../services/audit.service");
+const { PERMISSIONS, KITCHEN_STAGE_SKIP_PERMISSIONS } = require("../config/permissions.config");
+const permissionService = require("../services/permission.service");
+
+/**
+ * RBAC-11: authorize stage skipping through the database-backed RBAC resolver.
+ * The tenant JWT deliberately omits permissions/scopes, so checking req.user
+ * (or a hardcoded role) could never enforce the documented permission gate.
+ * All permission codes come from the canonical catalogue.
+ * @param {object} user req.user
+ */
+async function assertCanSkipStage(user) {
+  if (!user || !user.username || !user.tenant_id) {
+    throw AppError.unauthorized("UNAUTHENTICATED", "Please sign in again");
+  }
+  for (const code of KITCHEN_STAGE_SKIP_PERMISSIONS) {
+    // eslint-disable-next-line no-await-in-loop
+    const allowed = await permissionService.userHasPermission(user.username, user.tenant_id, code);
+    if (allowed) return;
+  }
+  throw AppError.forbidden(
+    "STAGE_SKIP_FORBIDDEN",
+    `Skipping a prep stage requires the ${PERMISSIONS.KITCHEN_STAGE_SKIP} permission`
+  );
+}
 
 /**
  * GET /api/v1/prep-stages
@@ -224,16 +248,11 @@ const advanceItem = async (req, res) => {
 
 /**
  * POST /api/v1/prep-stages/batches/:batchId/items/:itemId/skip
- * Requires the KITCHEN_STAGE_SKIP permission (or admin).
+ * Requires a database-backed kitchen permission (see assertCanSkipStage).
  */
 const skipItem = async (req, res) => {
   try {
-    if (!prepStageService.canSkipStage(req.user)) {
-      throw AppError.forbidden(
-        "STAGE_SKIP_FORBIDDEN",
-        `Skipping a prep stage requires the ${prepStageService.SKIP_STAGE_PERMISSION} permission`
-      );
-    }
+    await assertCanSkipStage(req.user);
     const tenantId = req.user.tenant_id;
     const data = await prepStageService.advanceBatchItemStage(tenantId, req.params.itemId, {
       actor: req.user.username,

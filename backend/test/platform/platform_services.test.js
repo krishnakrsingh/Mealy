@@ -200,6 +200,68 @@ test("the deletion of a locked tenant is scheduled after the grace period", () =
   assert.equal(deletion.getTime() - NOW, trialEnforcement.GRACE_PERIOD_DAYS * 24 * 60 * 60 * 1000);
 });
 
+test("scheduled deletion is bound to the cutoff, targets exact tenants and never hard-deletes", async () => {
+  const pool = require("../../src/db/pool");
+  const original = pool.getPool();
+  const calls = [];
+
+  pool.setPool({
+    query: async (sql, params = []) => {
+      calls.push({ sql, params });
+      if (sql.includes("FROM tenant_locks")) {
+        return [
+          { id: 11, tenant_id: 7 },
+          { id: 12, tenant_id: 9 },
+        ];
+      }
+      return [];
+    },
+    withTransaction: async (fn) => fn({ query: async () => [[]] }),
+  });
+
+  try {
+    const dry = await trialEnforcement.processScheduledDeletions({ now: NOW, dryRun: true });
+    assert.deepEqual(dry.tenants, [
+      { tenantId: 7, dryRun: true },
+      { tenantId: 9, dryRun: true },
+    ]);
+
+    const select = calls.find((c) => c.sql.includes("FROM tenant_locks"));
+    assert.equal(select.params.length, 1, "the cutoff must be a bound parameter");
+    assert.equal(new Date(select.params[0]).getTime(), NOW);
+    assert.match(select.sql, /t\.is_active\s*=\s*0/, "re-subscribed tenants must be excluded");
+
+    const dryWrites = calls.filter((c) => /^\s*(DELETE|UPDATE|INSERT)\b/i.test(c.sql));
+    assert.equal(dryWrites.length, 0, "dryRun must emit no writes");
+
+    calls.length = 0;
+    const result = await trialEnforcement.processScheduledDeletions({ now: NOW });
+    assert.deepEqual(result.tenants, [{ tenantId: 7 }, { tenantId: 9 }]);
+
+    assert.equal(
+      calls.filter((c) => /^\s*DELETE\b/i.test(c.sql)).length,
+      0,
+      "scheduled deletion must never hard-delete rows"
+    );
+
+    const tombstoned = calls.filter((c) => c.sql.includes("UPDATE tenant_locks"));
+    assert.deepEqual(tombstoned.map((c) => c.params[0]), [11, 12]);
+    for (const call of tombstoned) {
+      assert.match(call.sql, /status\s*=\s*'deleted'/);
+      assert.match(call.sql, /deleted_at\s*=\s*NOW\(\)/);
+    }
+
+    const archived = calls.filter((c) => c.sql.includes("UPDATE tenants"));
+    assert.deepEqual(archived.map((c) => c.params[0]), [7, 9]);
+    for (const call of archived) {
+      assert.match(call.sql, /is_archived\s*=\s*1/);
+      assert.match(call.sql, /archived_at\s*=\s*NOW\(\)/);
+    }
+  } finally {
+    pool.setPool(original);
+  }
+});
+
 /* -------------------------------------------------------------------------- */
 /* Account identity                                                              */
 /* -------------------------------------------------------------------------- */

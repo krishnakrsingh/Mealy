@@ -28,7 +28,10 @@ function handle(fn) {
  * @param {object} req
  */
 function scopeOf(req) {
-  if (req.user && req.user.role === "superadmin") return null;
+  // Platform-wide scope is granted only to a verified superadmin principal:
+  // it must carry the role claim AND have no tenant. A tenant-scoped token
+  // that forges the role must never escape into an all-tenant view.
+  if (req.user && req.user.role === "superadmin" && !req.user.tenant_id) return null;
   return req.user ? req.user.tenant_id : null;
 }
 

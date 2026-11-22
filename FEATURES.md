@@ -5,17 +5,18 @@ backend reads `LAUNCH_FEATURES` (`backend/src/config/features.js`). Route
 activation happens in `backend/src/routes/registry.js`, which only mounts an
 add-on router when its key is enabled.
 
-> **Current default: `LAUNCH_FEATURES=all`.** All 53 add-ons below are mounted at
-> boot unless an operator narrows them (see [Opt-out](#how-to-opt-out-spine-only)).
+> **Current default: all 53 add-ons are ON.** An unset or empty `LAUNCH_FEATURES`
+> mounts every add-on at boot, exactly like `LAUNCH_FEATURES=all`; an operator
+> can narrow the set or opt out to the spine (see [Opt-out](#how-to-opt-out-spine-only)).
 > The always-mounted core spine is listed first.
 
 Values accepted:
 
 | Value | Effect |
 |---|---|
-| `all` | Mount every add-on (53 keys, verified via `require('./backend/src/config/features').addonKeys().length`). **Default.** |
+| unset / empty / `all` (default) | Mount every add-on (53 keys, verified via `require('./backend/src/config/features').addonKeys().length`). Unset/empty is the default and behaves exactly like `all`. |
 | `key1,key2,…` | Mount only the named add-ons (unknown keys are ignored). |
-| `none` / `spine` / empty / unset | Mount the core spine only. |
+| `none` / `spine` | Mount the core spine only (opt-out). |
 
 ## Core spine (always mounted)
 
@@ -102,9 +103,10 @@ Order matches `ADDON_KEYS` in `backend/src/config/features.js`. Each row:
 LAUNCH_FEATURES=none
 ```
 
-Both `none` and `spine` (and an empty/unset value) mount only the core spine:
-unknown keys are ignored, so `LAUNCH_FEATURES=none` grants nothing — same as
-an empty value. To enable a subset instead, list keys explicitly, e.g.
+Both `none` and `spine` mount only the core spine. Leave `LAUNCH_FEATURES`
+unset/empty (or set `all`) to mount every add-on — that is the default. Unknown
+keys are ignored, so `LAUNCH_FEATURES=none` grants nothing but the spine. To
+mount a subset instead, list keys explicitly, e.g.
 `LAUNCH_FEATURES=guest,kiosk,agency`.
 
 Composer note: `docker-compose.yml` must pass `LAUNCH_FEATURES` through to the
@@ -117,11 +119,12 @@ Enabling everything widens the API surface: all 53 add-on routers mount, so
 every gated route becomes reachable (subject to auth + per-tenant plans/scopes,
 which still apply — `LAUNCH_FEATURES` is an environment gate, not an
 authorization decision). Per-tenant capability and role/scope checks continue
-to enforce per-tenant plans/scopes on each route. Enabling everything is a
-deliberate deployment decision: every newly mounted router is new code that can
-leak tenant data or skip a price check if it is under-hardened — review the
-add-ons you expose, apply rate limits, and run the launch-scope tests
-(`backend/test/platform/launch_scope.test.js`) after changing the value.
+to enforce per-tenant plans/scopes on each route. Since all add-ons mount by
+default, this is the default posture and warrants review: every mounted router
+is new code that can leak tenant data or skip a price check if it is
+under-hardened — review the add-ons you expose, apply rate limits, and run the
+launch-scope tests (`backend/test/platform/launch_scope.test.js`) after changing
+the value.
 
 Count note: `ADDON_KEYS` in `backend/src/config/features.js` holds 53 keys
 (the registry has 53 `addon:` entries and 43 always-mounted core routes —

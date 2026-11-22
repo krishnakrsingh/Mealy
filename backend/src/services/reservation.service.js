@@ -96,7 +96,7 @@ exports.searchReservationsDB = async (search, tenant_id) => {
         FROM reservations r
         INNER JOIN customers c ON r.customer_id = c.phone AND r.tenant_id = c.tenant_id
         LEFT JOIN store_tables st
-        ON r.table_id = st.id
+        ON r.table_id = st.id AND st.tenant_id = r.tenant_id
         WHERE r.tenant_id = ? AND (r.id = ? OR customer_id = ? OR unique_code = ?)
         ORDER BY r.created_at DESC
         LIMIT 20;
@@ -126,7 +126,7 @@ exports.getReservationsDB = async (type, from, to, tenantId) => {
         FROM reservations r
         INNER JOIN customers c ON r.customer_id = c.phone AND r.tenant_id = c.tenant_id
         LEFT JOIN store_tables st
-        ON r.table_id = st.id
+        ON r.table_id = st.id AND st.tenant_id = r.tenant_id
         WHERE ${filter}
         `;
 

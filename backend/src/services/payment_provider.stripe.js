@@ -217,8 +217,9 @@ class StripeProvider {
    * Refund a captured payment.
    * @param {string} intentId
    * @param {number} amountMinor
+   * @param {{idempotencyKey?:string|null}} options
    */
-  async refund(intentId, amountMinor) {
+  async refund(intentId, amountMinor, options = {}) {
     const amount = Number(amountMinor);
     if (!Number.isInteger(amount) || amount <= 0) {
       throw AppError.badRequest("INVALID_AMOUNT", "Refund amount must be a positive integer in minor units");
@@ -227,10 +228,12 @@ class StripeProvider {
       throw AppError.badRequest("INVALID_INTENT", "A Stripe intent id is required");
     }
 
+    const idempotencyKey = options?.idempotencyKey || null;
+    const requestOptions = idempotencyKey ? { idempotencyKey } : undefined;
     const refund = await this.client().refunds.create({
       payment_intent: intentId,
       amount,
-    });
+    }, requestOptions);
 
     return {
       intentId,

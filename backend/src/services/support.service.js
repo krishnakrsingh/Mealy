@@ -99,9 +99,9 @@ async function getConversation(conversationId, tenantId = null) {
             m.read_at, m.created_at,
             (SELECT COUNT(*) FROM support_attachments a WHERE a.message_id = m.id) AS attachment_count
        FROM support_messages m
-      WHERE m.conversation_id = ?
+      WHERE m.conversation_id = ? AND m.tenant_id <=> ?
       ORDER BY m.id ASC`,
-    [conversationId]
+    [conversationId, conversation.tenant_id ?? null]
   );
 
   const attachments = await query(

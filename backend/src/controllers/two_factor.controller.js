@@ -34,10 +34,11 @@ function handle(fn) {
  * @param {object} req
  */
 function principalOf(req) {
+  const tenantId = req.user?.tenant_id ?? null;
   if (req.user?.account_id) {
-    return { principalType: "account", principalId: String(req.user.account_id) };
+    return { principalType: "account", principalId: String(req.user.account_id), tenantId };
   }
-  return { principalType: "user", principalId: req.user?.username };
+  return { principalType: "user", principalId: req.user?.username, tenantId };
 }
 
 /**
@@ -49,7 +50,7 @@ exports.getStatus = handle(async (req, res) => {
   const status = await twoFactor.getStatus({
     principalType: principal.principalType,
     principalId: principal.principalId,
-    tenantId: req.user.tenant_id || null,
+    tenantId: principal.tenantId,
     role: req.user.role || null,
   });
   return res.status(200).json({ success: true, data: status });
@@ -64,7 +65,7 @@ exports.enroll = handle(async (req, res) => {
   const result = await twoFactor.enroll({
     principalType: principal.principalType,
     principalId: principal.principalId,
-    tenantId: req.user.tenant_id || null,
+    tenantId: principal.tenantId,
     accountLabel: req.user.username || principal.principalId,
   });
   return res.status(200).json({ success: true, data: result });
@@ -79,6 +80,7 @@ exports.confirm = handle(async (req, res) => {
   const result = await twoFactor.confirm({
     principalType: principal.principalType,
     principalId: principal.principalId,
+    tenantId: principal.tenantId,
     code: req.body?.code,
   });
 
@@ -110,6 +112,7 @@ exports.disable = handle(async (req, res) => {
   const result = await twoFactor.disable({
     principalType: principal.principalType,
     principalId: principal.principalId,
+    tenantId: principal.tenantId,
   });
   return res.status(200).json({ success: true, data: result });
 });
@@ -123,6 +126,7 @@ exports.regenerateRecoveryCodes = handle(async (req, res) => {
   const result = await twoFactor.regenerateRecoveryCodes({
     principalType: principal.principalType,
     principalId: principal.principalId,
+    tenantId: principal.tenantId,
   });
   return res.status(200).json({ success: true, data: result });
 });
@@ -248,5 +252,8 @@ exports.verifyLogin = handle(async (req, res) => {
     { tenant_id: user.tenant_id, username: user.username, ip: req.ip }
   );
 
-  return res.status(200).json({ success: true, accessToken, refreshToken, user });
+  // Tokens are delivered ONLY via the HttpOnly/Secure/SameSite cookies set
+  // above. Never echo them in the JSON body: a body value is readable by any
+  // script on the SPA origin, which defeats the HttpOnly protection.
+  return res.status(200).json({ success: true, user });
 });

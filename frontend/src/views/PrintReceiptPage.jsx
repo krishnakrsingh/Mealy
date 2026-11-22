@@ -1,11 +1,18 @@
 import React from 'react'
 import { getDetailsForReceiptPrint } from '../helpers/ReceiptHelper'
+import { getUserDetailsInLocalStorage } from '../helpers/UserDetails';
 import { getImageURL } from "../helpers/ImageHelper";
 import { useTranslation } from "react-i18next";
 
 export default function PrintReceiptPage() {
   const { t } = useTranslation();
+
+  // Fail closed: this route is unguarded, so never render receipt PII unless
+  // there is an authenticated session and a fresh (non-expired) payload.
+  if (!getUserDetailsInLocalStorage()) return null;
+
   const receiptDetails = getDetailsForReceiptPrint();
+  if (!receiptDetails) return null;
 
   const { cartItems, deliveryType, customerType, customer, tableId, currency, storeSettings, printSettings,
     itemsTotal,

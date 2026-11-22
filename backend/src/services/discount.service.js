@@ -12,6 +12,7 @@
 const { AppError } = require("../utils/errors");
 const money = require("../utils/money");
 const { evaluateDiscounts } = require("./discount_engine.service");
+const { assertDiscountApproval } = require("./pos/pricing");
 
 let _pool = null;
 function pool() {
@@ -530,6 +531,15 @@ exports.applyDiscountsToOrderDB = async (tenantId, orderId, payload = {}) => {
         customerSegment: customer_segment,
         itemQuantity: item_quantity,
       },
+    });
+
+    /* Manager-approval gate (MON-06): a manager-only discount must never be
+       quietly persisted/billed by a cashier without approval and a reason. */
+    assertDiscountApproval(evaluation, {
+      isManager: Boolean(is_manager),
+      discountIds: candidates.map((d) => d.id),
+      reasonId: reason_id,
+      cashierCapPercent: Number(process.env.CASHIER_MAX_DISCOUNT_PERCENT ?? 10),
     });
 
     /* persist */

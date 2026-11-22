@@ -6,6 +6,7 @@
  */
 
 const { AppError, asyncHandler } = require("../utils/errors");
+const { query } = require("../db/pool");
 const outletService = require("../services/outlet.service");
 const { withIdempotency } = require("../services/idempotency.service");
 const audit = require("../services/audit.service");
@@ -40,6 +41,103 @@ function handle(fn) {
     }
   });
 }
+
+/** Minimum relational role level treated as a tenant owner (matches the seeded owner role). */
+const OWNER_ROLE_LEVEL = 100;
+
+/**
+ * P069-06: resolve owner standing from relational RBAC (user_roles/roles),
+ * never from a client-supplied claim. Kept local so the outlet-scoped write
+ * guard has a single, reviewable definition.
+ * @param {number} tenantId
+ * @param {string} username
+ * @returns {Promise<boolean>}
+ */
+async function isTenantOwner(tenantId, username) {
+  const rows = await query(
+    `SELECT 1
+       FROM user_roles ur
+       JOIN roles r ON r.id = ur.role_id AND r.tenant_id = ur.tenant_id
+      WHERE ur.username = ? AND ur.tenant_id = ? AND r.is_active = 1
+        AND (r.slug = 'owner' OR r.level >= ?)
+      LIMIT 1`,
+    [username, tenantId, OWNER_ROLE_LEVEL]
+  );
+  return Array.isArray(rows) && rows.length > 0;
+}
+
+/**
+ * P069-06: assert the authenticated user may write to the given outlet(s).
+ *
+ * Owners always pass. Everyone else needs a row in `user_outlets` for every
+ * target outlet. The membership read is best-effort, but the check overall
+ * fails closed: a missing/invalid id, a query error (e.g. the migration has
+ * not run yet), or a missing assignment denies the write.
+ *
+ * @param {import('express').Request} req
+ * @param {number|string|Array<number|string>} outletIds
+ * @returns {Promise<void>}
+ * @throws {AppError} 403 OUTLET_ACCESS_DENIED
+ */
+async function assertOutletAssignment(req, outletIds) {
+  const tenantId = req.user?.tenant_id;
+  const username = req.user?.username;
+  const denied = AppError.forbidden(
+    "OUTLET_ACCESS_DENIED",
+    "You are not assigned to this outlet."
+  );
+
+  if (!tenantId || !username) throw denied;
+
+  const ids = (Array.isArray(outletIds) ? outletIds : [outletIds]).map((v) =>
+    v === undefined || v === null || v === "" ? NaN : Number(v)
+  );
+  if (ids.length === 0 || ids.some((id) => !Number.isInteger(id) || id < 1)) {
+    throw denied;
+  }
+
+  let owner = false;
+  try {
+    owner = await isTenantOwner(tenantId, username);
+  } catch (error) {
+    // Cannot verify owner standing -> do not assume it; membership still has
+    // to pass below, otherwise the denial stands (fail closed).
+    console.error("[outlets] owner lookup for outlet scoping failed:", error.message);
+  }
+  if (owner) return;
+
+  try {
+    const placeholders = ids.map(() => "?").join(",");
+    const rows = await query(
+      `SELECT DISTINCT outlet_id FROM user_outlets
+        WHERE tenant_id = ? AND username = ? AND outlet_id IN (${placeholders})`,
+      [tenantId, username, ...ids]
+    );
+    const allowed = new Set((rows || []).map((r) => Number(r.outlet_id)));
+    if (ids.every((id) => allowed.has(id))) return;
+  } catch (error) {
+    // e.g. `user_outlets` does not exist yet -> deny rather than grant access.
+    console.error("[outlets] user_outlets membership check failed:", error.message);
+  }
+
+  throw denied;
+}
+
+/**
+ * P069-06: route-level guard for franchise/HQ writes that target outlet(s).
+ * Reuses the controller membership check so all outlet-scoped writes share one
+ * definition. Wired into the franchise write endpoints in outlets.routes.js.
+ */
+exports.scopeOutletWrite = handle(async (req, res, next) => {
+  const raw =
+    req.params?.id ??
+    req.body?.outletId ??
+    req.body?.outlet_id ??
+    req.body?.outletIds ??
+    req.body?.outlet_ids;
+  await assertOutletAssignment(req, raw);
+  return next();
+});
 
 /**
  * GET /api/v1/outlets
@@ -103,6 +201,7 @@ exports.createOutlet = handle(async (req, res) => {
 exports.updateOutlet = handle(async (req, res) => {
   const tenantId = req.user.tenant_id;
   const outletId = req.params.id;
+  await assertOutletAssignment(req, outletId);
   const payload = { ...req.body };
   delete payload.tenant_id;
 
@@ -138,6 +237,7 @@ exports.updateOutlet = handle(async (req, res) => {
  */
 exports.setDefaultOutlet = handle(async (req, res) => {
   const tenantId = req.user.tenant_id;
+  await assertOutletAssignment(req, req.params.id);
   const outlet = await outletService.setDefaultOutlet(tenantId, req.params.id);
 
   await audit.record(
@@ -159,6 +259,7 @@ exports.setDefaultOutlet = handle(async (req, res) => {
  */
 exports.setOutletStatus = handle(async (req, res) => {
   const tenantId = req.user.tenant_id;
+  await assertOutletAssignment(req, req.params.id);
   const isActive = req.body.isActive === true || req.body.isActive === "true" || req.body.isActive === 1;
 
   const outlet = await outletService.setOutletActive(tenantId, req.params.id, isActive);
@@ -182,6 +283,7 @@ exports.setOutletStatus = handle(async (req, res) => {
  */
 exports.deleteOutlet = handle(async (req, res) => {
   const tenantId = req.user.tenant_id;
+  await assertOutletAssignment(req, req.params.id);
   const outcome = await outletService.deleteOutlet(tenantId, req.params.id);
 
   await audit.record(

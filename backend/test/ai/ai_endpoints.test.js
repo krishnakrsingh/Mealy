@@ -20,9 +20,25 @@ process.env.LAUNCH_FEATURES = process.env.LAUNCH_FEATURES
   : "ai";
 
 const { createDbStub, installStub, uninstallStub, BACKEND_ROOT } = require("../integration/_db-stub");
+const { PERMISSIONS } = require(path.join(BACKEND_ROOT, "src", "config", "permissions.config"));
 
 const TENANT_ID = 77;
 const USERNAME = "chef";
+
+/**
+ * Canonical permissions granted to the fixture user's role.
+ *
+ * `authorize()` resolves effective permissions from the database (no admin
+ * bypass), so the role-permission loader must return real permission codes.
+ * The stub's fallback is the root wildcard `"*"`, which `permission.service`
+ * deliberately treats as granting nothing — that would make every AI route
+ * answer 403 INSUFFICIENT_SCOPE instead of reaching the controller.
+ */
+const ROLE_PERMISSIONS = [
+  PERMISSIONS.REPORTS_VIEW,
+  PERMISSIONS.SETTINGS_VIEW,
+  PERMISSIONS.INVENTORY_VIEW,
+];
 
 /** The stub rules of a healthy, AI-enabled tenant. */
 function tenantRules(overrides = {}) {
@@ -52,6 +68,19 @@ function tenantRules(overrides = {}) {
           name: "Test User",
         },
       ],
+    },
+    {
+      // Mirrors permission.service.loadRolePermissions:
+      //   users u JOIN user_roles ur JOIN roles r JOIN role_permissions rp
+      //   JOIN permissions p  -> SELECT DISTINCT p.code
+      match: /JOIN\s+role_permissions/i,
+      rows: ROLE_PERMISSIONS.map((code) => ({ code })),
+    },
+    {
+      // Mirrors permission.service.loadUserPermissions: no direct grants
+      // for this fixture, so the effective set comes from the role above.
+      match: /JOIN\s+user_permissions/i,
+      rows: [],
     },
   ];
 }

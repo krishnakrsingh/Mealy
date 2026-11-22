@@ -19,9 +19,9 @@ permissions:
 env:
   BACKEND_DIR: backend
   FRONTEND_DIR: frontend
-  JWT_SECRET: e9cc8219b6e540639ea919e6276731a8e9cc8219b6e540639ea919e6276731a8
-  ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
-  CREDENTIAL_ENCRYPTION_KEY: fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210
+  # SEC-01: never commit real-looking signing/encryption keys here.
+  # Each backend job generates its own ephemeral keys at runtime via the
+  # "Generate ephemeral test secrets" step (openssl rand -hex 32).
   JWT_EXPIRY: 15m
   JWT_EXPIRY_REFRESH: 30d
   COOKIE_EXPIRY: "300000"
@@ -57,6 +57,13 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
 
+      # SEC-01: ephemeral per-run secrets; never reuse a committed value.
+      - name: Generate ephemeral test secrets
+        run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "CREDENTIAL_ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
       - name: Install dependencies
         run: npm ci
 
@@ -87,7 +94,10 @@ jobs:
       mysql:
         image: mysql:8.4
         env:
-          MYSQL_ROOT_PASSWORD: parity
+          # SEC-18: no trivial committed password. Service env is evaluated
+          # before steps run, so use a per-run value that cannot be copied
+          # into a real config. Interpolated identically in the test URL below.
+          MYSQL_ROOT_PASSWORD: parity-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
         ports:
           - 3306:3306
         options: >-
@@ -107,12 +117,19 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
 
+      # SEC-01: ephemeral per-run secrets; never reuse a committed value.
+      - name: Generate ephemeral test secrets
+        run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "CREDENTIAL_ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
       - name: Install dependencies
         run: npm ci
 
       - name: Financial parity suite (100 carts, paisa-exact)
         env:
-          PARITY_TEST_DATABASE_URL: mysql://root:parity@127.0.0.1:3306/mysql
+          PARITY_TEST_DATABASE_URL: mysql://root:parity-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}@127.0.0.1:3306/mysql
         run: node --test test/parity/receipt-invoice-gst-dashboard.test.js
 
   # ---------------------------------------------------------------------------
@@ -172,6 +189,13 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      # SEC-01: ephemeral per-run secrets; never reuse a committed value.
+      - name: Generate ephemeral test secrets
+        run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "CREDENTIAL_ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
 
       - name: Security regression suite
         run: npm run test:security
@@ -251,6 +275,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # SEC-01: ephemeral per-run secrets; never reuse a committed value.
+      - name: Generate ephemeral test secrets
+        run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "CREDENTIAL_ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
       - name: Validate migration order
         env:
           RESTROPRO_APPLIED_MIGRATIONS: ${{ vars.RESTROPRO_APPLIED_MIGRATIONS }}
@@ -302,6 +333,13 @@ jobs:
         working-directory: backend
         run: node scripts/check-job-registry.js
 
+      # SEC-01: ephemeral per-run secrets; never reuse a committed value.
+      - name: Generate ephemeral test secrets
+        run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "CREDENTIAL_ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
       - name: POS load smoke
         working-directory: backend
         shell: bash
@@ -351,6 +389,13 @@ jobs:
       - name: Install Playwright browser
         working-directory: frontend
         run: npx playwright install --with-deps chromium
+
+      # SEC-01: ephemeral per-run secrets; never reuse a committed value.
+      - name: Generate ephemeral test secrets
+        run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "CREDENTIAL_ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
 
       - name: Run the smoke suite
         working-directory: frontend

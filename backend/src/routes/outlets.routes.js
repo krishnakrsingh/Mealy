@@ -173,6 +173,7 @@ router.post(
   isAuthenticated,
   isSubscriptionActive,
   authorize([PERMISSIONS.SETTINGS_VIEW]),
+  controller.scopeOutletWrite,
   validate([
     body("payloadType").optional({ values: "falsy" }).isIn(["recipe", "price"]),
     body("outletIds").isArray({ min: 1, max: 500 }),
@@ -248,6 +249,7 @@ router.post(
   isAuthenticated,
   isSubscriptionActive,
   authorize([PERMISSIONS.SETTINGS_VIEW]),
+  controller.scopeOutletWrite,
   validate([
     body("outletId").isInt({ min: 1 }),
     body("royaltyRate").optional({ values: "falsy" }).isFloat({ min: 0, max: 100 }),
@@ -271,6 +273,7 @@ router.post(
   isAuthenticated,
   isSubscriptionActive,
   authorize([PERMISSIONS.SETTINGS_VIEW]),
+  controller.scopeOutletWrite,
   validate([
     body("outletId").isInt({ min: 1 }),
     body("periodStart").isISO8601(),

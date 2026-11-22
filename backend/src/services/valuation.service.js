@@ -38,6 +38,7 @@ function computeWeightedAverageValuation(rows = []) {
     return {
       inventory_item_id: row.inventory_item_id ?? null,
       location_id: row.location_id ?? null,
+      location_name: row.location_name ?? null,
       title: row.title ?? null,
       unit: row.unit ?? null,
       quantity,
@@ -186,6 +187,42 @@ exports.getInventoryValuationDB = async (tenantId, options = {}) => {
     params
   );
 
+  /* P061-01: stock that lives only in `inventory_items.quantity` (legacy
+     items, opening stock, bulk adjustments) has no `location_stock` row and is
+     otherwise invisible to valuation. Fold the unassigned remainder
+     (quantity - SUM of all the item's location_stock rows) back in as an
+     "Unassigned" line, valued at the item's own cost_price. This is done only
+     for the tenant-wide report — a location-filtered report must not claim
+     stock that belongs to no location. */
+  if (!options.locationId) {
+    const residualRows = await query(
+      `SELECT i.id AS inventory_item_id, i.title, i.unit,
+              i.cost_price AS average_cost,
+              i.quantity - COALESCE(stocked.total, 0) AS residual_quantity
+         FROM inventory_items i
+         LEFT JOIN (
+           SELECT inventory_item_id, SUM(quantity) AS total
+             FROM location_stock
+            WHERE tenant_id = ?
+            GROUP BY inventory_item_id
+         ) stocked ON stocked.inventory_item_id = i.id
+        WHERE i.tenant_id = ? AND (i.quantity - COALESCE(stocked.total, 0)) > 0
+        ORDER BY i.title ASC`,
+      [tenantId, tenantId]
+    );
+    residualRows.forEach((row) => {
+      rows.push({
+        inventory_item_id: row.inventory_item_id,
+        location_id: null,
+        location_name: "Unassigned",
+        title: row.title,
+        unit: row.unit,
+        quantity: row.residual_quantity,
+        average_cost: row.average_cost,
+      });
+    });
+  }
+
   const valuation = computeWeightedAverageValuation(rows);
 
   /* group per item so the report is readable */
@@ -207,6 +244,7 @@ exports.getInventoryValuationDB = async (tenantId, options = {}) => {
     item.total_value = Math.round((item.total_value + line.value) * 100) / 100;
     item.locations.push({
       location_id: line.location_id,
+      location_name: line.location_name ?? null,
       quantity: line.quantity,
       average_cost: line.average_cost,
       value: line.value,

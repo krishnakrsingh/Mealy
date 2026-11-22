@@ -20,6 +20,19 @@
  * missing/unreachable, the bus is purely in-memory (single-process): a warning is
  * logged once and no Redis code throws. See `backend/.env.example` for the
  * compose snippet.
+ *
+ * SINGLE CROSS-INSTANCE DELIVERY LAYER (P033-01):
+ * The same `REDIS_URL` also wires the Socket.IO Redis adapter. A domain event
+ * whose handler calls `io.to(tenant).emit(...)` is therefore already broadcast
+ * to every instance by the adapter. If the domain bridge also re-dispatched it
+ * on every instance, each handler would call `io.to` again and every socket
+ * would receive the event N times. To prevent that, an event that has local
+ * consumers on the publishing instance is flagged `suppress_remote`: remote
+ * instances skip their local re-dispatch, so the origin's adapter broadcast is
+ * the one and only cross-instance delivery. Events with *no* local consumers
+ * are still bridged normally, so cross-instance delivery is preserved where no
+ * local handler already provides it. The tenant_id stays in the payload, so
+ * tenant isolation is unchanged.
  */
 
 const { EventEmitter } = require("events");
@@ -43,8 +56,14 @@ let transportMode = "memory"; // "memory" | "redis" | "memory-fallback" | "fake-
 let initAttempted = false;
 let initPromise = null;
 let warnedNoRedis = false;
+let redisUnavailable = false; // set after a failed init; skip queueing while true
+let retryTimer = null;
+let retryDelayMs = 1000; // reconnect backoff; doubles on each failure, capped below
+let warnedQueueCap = false;
 const subscribedChannels = new Set();
 const pendingPublishes = []; // [{ channel, message }] emitted before transport ready
+const MAX_PENDING_PUBLISHES = 1000; // bound the pre-connect buffer so a slow/failed connect cannot OOM
+const MAX_RECONNECT_DELAY_MS = 60000;
 
 function redisUrl() {
   return (process.env.REDIS_URL || "").trim();
@@ -74,7 +93,7 @@ function withTimeout(promise, ms, label) {
  * Dispatch a payload that arrived over Redis into the local emitter.
  * Messages published by this instance are ignored (already dispatched in `emit`).
  * @param {string} channel
- * @param {string} messageString JSON envelope { v, origin, event, payload }
+ * @param {string} messageString JSON envelope { v, origin, event, payload, suppress_remote }
  */
 function handleIncomingMessage(channel, messageString) {
   let envelope;
@@ -85,6 +104,12 @@ function handleIncomingMessage(channel, messageString) {
     return;
   }
   if (!envelope || typeof envelope !== "object" || !envelope.event) return;
+  // The publishing instance already ran its local handlers for this event;
+  // those handlers broadcast to every instance via the Socket.IO Redis adapter.
+  // Re-dispatching here would run them again and multiply each socket delivery
+  // by the number of instances. This is the single-delivery-layer choice for
+  // locally-consumed events (see the P033-01 note at the top of this file).
+  if (envelope.suppress_remote) return;
   if (envelope.origin === instanceId) return; // self: already dispatched locally
   try {
     emitter.emit(envelope.event, envelope.payload ?? {});
@@ -100,7 +125,7 @@ function handleIncomingMessage(channel, messageString) {
  */
 function ensureTransport() {
   if (transport) return Promise.resolve(transport);
-  if (initAttempted) return Promise.resolve(null);
+  if (initAttempted || redisUnavailable) return Promise.resolve(null);
   const url = redisUrl();
   if (!url) {
     if (!warnedNoRedis) {
@@ -165,23 +190,61 @@ function ensureTransport() {
     } catch (error) {
       logger.warn?.(`[events] Redis bridge unavailable (${error.message}); falling back to in-memory bus.`);
       transportMode = "memory-fallback";
+      transport = null;
+      redisUnavailable = true;
       try {
         await pub?.quit?.();
       } catch {}
       try {
         await sub?.quit?.();
       } catch {}
-      const queued = pendingPublishes.splice(0, pendingPublishes.length);
-      void queued;
+      // Events queued for delivery cannot be sent while Redis is down; drop
+      // them instead of holding them forever (unbounded growth / OOM).
+      pendingPublishes.length = 0;
+      scheduleReconnect();
       return null;
     }
   })();
   return initPromise;
 }
 
-function publishEvent(event, payload) {
+/**
+ * Re-arm the Redis bridge after a bounded cooldown (exponential backoff) so a
+ * single failed init does not leave the bus degraded to in-memory forever. On
+ * success `ensureTransport()` re-subscribes channels and flushes nothing (the
+ * failed init already cleared the queue). The timer is unref'd so it never
+ * keeps the process alive.
+ */
+function scheduleReconnect() {
+  if (retryTimer || !redisUrl()) return;
+  const delay = retryDelayMs;
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    // Clear the failure latches so ensureTransport() makes a fresh attempt.
+    initAttempted = false;
+    initPromise = null;
+    redisUnavailable = false;
+    retryDelayMs = Math.min(retryDelayMs * 2, MAX_RECONNECT_DELAY_MS);
+    void ensureTransport().then((t) => {
+      if (t) retryDelayMs = 1000; // connected: reset backoff for future outages
+    });
+  }, delay);
+  if (typeof retryTimer.unref === "function") retryTimer.unref();
+}
+
+function publishEvent(event, payload, opts = {}) {
   const channel = channelFor(event);
-  const envelope = JSON.stringify({ v: 1, origin: instanceId, event, payload });
+  // `suppress_remote` tells other instances NOT to re-dispatch this event to
+  // their local handlers: the publishing instance's handlers already deliver
+  // it cross-instance through the Socket.IO Redis adapter. Events with no local
+  // consumer leave the flag false and are bridged as before.
+  const envelope = JSON.stringify({
+    v: 1,
+    origin: instanceId,
+    event,
+    payload,
+    suppress_remote: opts.suppressRemote === true,
+  });
   if (transport) {
     try {
       const result = transport.publish(channel, envelope);
@@ -196,6 +259,15 @@ function publishEvent(event, payload) {
     return;
   }
   if (!redisUrl()) return; // memory-only: nothing to publish
+  if (redisUnavailable) return; // Redis known down: do not buffer (would grow unbounded)
+  if (pendingPublishes.length >= MAX_PENDING_PUBLISHES) {
+    // Bounded buffer: drop the oldest so a slow (not failed) connect cannot OOM.
+    pendingPublishes.shift();
+    if (!warnedQueueCap) {
+      warnedQueueCap = true;
+      logger.warn?.(`[events] pending publish buffer full (${MAX_PENDING_PUBLISHES}); dropping oldest cross-instance event.`);
+    }
+  }
   pendingPublishes.push({ channel, message: envelope });
   void ensureTransport();
 }
@@ -289,20 +361,24 @@ async function runHandlers(event, payload) {
 
 /**
  * Publish an event. Handlers run asynchronously; failures never reject the publisher.
- * Redis seam: in the multi-instance future this also PUBLISHes to Redis (same
- * event name, same JSON payload) and each instance SUBSCRIBEs and re-emits
- * locally; the payload contract does not change. No Redis code lives here today.
+ * When the Redis bridge is active this also PUBLISHes to Redis. Locally-consumed
+ * events (those with at least one registered handler here) are flagged so other
+ * instances do not re-dispatch them: their handler already reached every socket
+ * via the Socket.IO adapter, so a second dispatch would broadcast N times.
  * @param {string} event
  * @param {object} payload
  */
 function emit(event, payload = {}) {
+  // Capture local consumption BEFORE dispatching so the flag reflects whether
+  // this instance's handlers already provide cross-instance delivery.
+  const locallyConsumed = (registry.get(event) || []).length > 0;
   try {
     emitter.emit(event, payload);
   } catch (error) {
     logger.error?.(`[events] emit failed for "${event}":`, error.message);
   }
   try {
-    publishEvent(event, payload);
+    publishEvent(event, payload, { suppressRemote: locallyConsumed });
   } catch (error) {
     logger.warn?.(`[events] publish failed for "${event}": ${error.message}`);
   }
@@ -326,6 +402,12 @@ function reset() {
   listeningEvents.clear();
   subscribedChannels.clear();
   pendingPublishes.length = 0;
+  redisUnavailable = false;
+  warnedQueueCap = false;
+  if (retryTimer) {
+    clearTimeout(retryTimer);
+    retryTimer = null;
+  }
 }
 
 /* --- Test hooks (not part of the public contract; used by test/ops) ------- */
@@ -354,6 +436,12 @@ function _clearTransportForTests() {
   transportMode = "memory";
   initAttempted = false;
   initPromise = null;
+  redisUnavailable = false;
+  warnedQueueCap = false;
+  if (retryTimer) {
+    clearTimeout(retryTimer);
+    retryTimer = null;
+  }
   subscribedChannels.clear();
   pendingPublishes.length = 0;
 }

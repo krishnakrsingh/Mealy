@@ -21,6 +21,11 @@ const { createDbStub, installStub, uninstallStub } = require("./_stub");
 const TENANT_ID = 3;
 const SMTP_PASSWORD = "super-secret-smtp-password";
 
+// Domain-separation label for tenant SMTP-password ciphertexts. Mirrors
+// src/services/tenant_email_settings.service.js (SEC-07); the ciphertext is
+// bound to this subsystem so it cannot be replayed in another credentials domain.
+const SMTP_PASSWORD_AAD = JSON.stringify(["credential:v1", "tenant-email-settings", "smtp-password"]);
+
 test("the placeholders of a template are substituted", () => {
   const rendered = templateService.renderTemplate("Hi {{name}}, order {{order_no}} is ready.", {
     name: "Asha",
@@ -68,8 +73,22 @@ test("the tenant SMTP settings are stored encrypted and returned without the pas
     const insert = stub.callsMatching("INSERT INTO tenant_email_settings")[0];
     const stored = insert.params[6];
     assert.ok(!String(stored).includes(SMTP_PASSWORD), "the password must not be stored in clear text");
-    const decrypted = credentialCrypto.decrypt(JSON.parse(stored));
+    const decrypted = credentialCrypto.decrypt(JSON.parse(stored), SMTP_PASSWORD_AAD);
     assert.equal(decrypted, SMTP_PASSWORD);
+
+    /* the envelope is AAD-bound: a wrong domain cannot authenticate it */
+    assert.throws(
+      () =>
+        credentialCrypto.decrypt(
+          JSON.parse(stored),
+          JSON.stringify(["credential:v1", "wrong-subsystem", "smtp-password"])
+        ),
+      /Unsupported state|authenticate/i
+    );
+    assert.throws(
+      () => credentialCrypto.decrypt(JSON.parse(stored)),
+      /Unsupported state|authenticate/i
+    );
 
     /* the read endpoint never returns the password */
     const withSecret = await settingsService.getTenantEmailSettingsWithSecretDB(TENANT_ID);
@@ -128,7 +147,9 @@ test("the from name is the tenant name, then the business name, then the platfor
             use_tls: 1,
             use_ssl: 0,
             username: "billing@example.com",
-            password_encrypted: JSON.stringify(credentialCrypto.encrypt(SMTP_PASSWORD)),
+            password_encrypted: JSON.stringify(
+              credentialCrypto.encrypt(SMTP_PASSWORD, SMTP_PASSWORD_AAD)
+            ),
             from_name: "Spice Route",
             from_email: "billing@example.com",
             is_active: 1,

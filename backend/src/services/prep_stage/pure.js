@@ -5,7 +5,11 @@
  * keeps every DB query; the export surface stays identical.
  */
 
-const SKIP_STAGE_PERMISSION = "KITCHEN_STAGE_SKIP";
+const { PERMISSIONS } = require("../../config/permissions.config");
+
+// Canonical catalogue code (RBAC-11). The old "KITCHEN_STAGE_SKIP" literal was
+// not in the catalogue and could never be granted through the RBAC resolver.
+const SKIP_STAGE_PERMISSION = PERMISSIONS.KITCHEN_STAGE_SKIP;
 
 const STAGE_ITEM_STATUSES = ["pending", "active", "done", "skipped"];
 
@@ -130,7 +134,13 @@ function skipStageRows(rows, actor, now) {
 
 /**
  * Pure: can this user skip a stage? Kitchen staff may only skip when they hold
- * the dedicated KITCHEN_STAGE_SKIP permission (or are admin).
+ * the dedicated kitchen.stage.skip permission (or are admin).
+ *
+ * NOTE: this is a pure helper and must NOT be the authorization boundary —
+ * tenant JWTs never carry a permissions/scopes claim. The real, database-backed
+ * check lives in the skip controller/route (permissionService / authorize).
+ * The legacy "KITCHEN_STAGE_SKIP" string is still accepted here only so old
+ * callers/tests that pass a permissions list keep working.
  * @param {object|undefined} user req.user
  * @param {object} [stage] optional stage row
  */
@@ -140,7 +150,13 @@ function canSkipStage(user, stage) {
   if (user.role === "admin") return true;
   const perms = user.permissions || user.scopes || [];
   if (Array.isArray(perms)) {
-    if (perms.includes(SKIP_STAGE_PERMISSION) || perms.includes("*") || perms.includes("kitchen.*") || perms.includes("kitchen.kot.update")) {
+    if (
+      perms.includes(SKIP_STAGE_PERMISSION) ||
+      perms.includes("KITCHEN_STAGE_SKIP") ||
+      perms.includes("*") ||
+      perms.includes("kitchen.*") ||
+      perms.includes("kitchen.kot.update")
+    ) {
       return true;
     }
   }

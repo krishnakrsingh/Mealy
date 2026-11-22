@@ -42,6 +42,13 @@ const PUBLISH_JOB_INTERVAL_MS = 60000;
 /** The Graph API version used for the Facebook / Instagram calls. */
 const GRAPH_API_VERSION = "v19.0";
 
+/**
+ * Domain-separation label (SEC-07). Binds social access-token ciphertexts to
+ * this subsystem so they cannot be replayed as credentials in another domain
+ * that shares CREDENTIAL_ENCRYPTION_KEY.
+ */
+const SOCIAL_TOKEN_AAD = JSON.stringify(["credential:v1", "social-publish", "access-token"]);
+
 /* -------------------------------------------------------------------------- */
 /* Integrations                                                                 */
 /* -------------------------------------------------------------------------- */
@@ -63,7 +70,13 @@ function decryptToken(raw) {
   }
   if (!parsed || !parsed.iv || !parsed.content || !parsed.tag) return null;
   try {
-    return credentialCrypto.decrypt(parsed);
+    try {
+      return credentialCrypto.decrypt(parsed, SOCIAL_TOKEN_AAD);
+    } catch (aadError) {
+      // Legacy envelopes were written without a domain AAD; keep them
+      // readable until they are re-encrypted on the next token update.
+      return credentialCrypto.decrypt(parsed);
+    }
   } catch (error) {
     return null;
   }
@@ -144,7 +157,9 @@ async function createSocialIntegrationDB(tenantId, data = {}) {
         "CREDENTIAL_ENCRYPTION_KEY is not configured on the server"
       );
     }
-    encryptedToken = JSON.stringify(credentialCrypto.encrypt(String(data.access_token)));
+    encryptedToken = JSON.stringify(
+      credentialCrypto.encrypt(String(data.access_token), SOCIAL_TOKEN_AAD)
+    );
   }
 
   const rows = await query(
@@ -184,7 +199,9 @@ async function updateSocialIntegrationDB(tenantId, id, data = {}) {
         "CREDENTIAL_ENCRYPTION_KEY is not configured on the server"
       );
     }
-    encryptedToken = JSON.stringify(credentialCrypto.encrypt(String(data.access_token)));
+    encryptedToken = JSON.stringify(
+      credentialCrypto.encrypt(String(data.access_token), SOCIAL_TOKEN_AAD)
+    );
   }
 
   await query(

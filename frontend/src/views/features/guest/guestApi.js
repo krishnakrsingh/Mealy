@@ -4,14 +4,78 @@
  * Every call goes through the shared `helpers/ApiClient` so the language
  * parameter and the credentials handling stay in one place.
  *
- * The guest session token is stored per QR code: the cart and the order
- * history of a table survive a reload and are shared by all devices that scan
- * the same QR code.
+ * The guest session token is stored per QR code AND per device: the cart and
+ * the order history of a table survive a reload on this device, but two
+ * devices scanning the same QR code do not share a session. The storage key is
+ * derived from a random, per-browser device id so it cannot be guessed from
+ * the QR value alone.
  */
 
 import apiClient from "../../../helpers/ApiClient";
 
 const SESSION_PREFIX = "RESTROPROSAAS__GUEST_SESSION__";
+const DEVICE_ID_KEY = "RESTROPROSAAS__GUEST_DEVICE_ID";
+
+let cachedDeviceId = null;
+
+/**
+ * A stable identifier for this browser/device. Kept in localStorage so it
+ * survives reloads, but it is random and unrelated to any QR code.
+ * @returns {string}
+ */
+export function getDeviceId() {
+  if (cachedDeviceId) return cachedDeviceId;
+  if (typeof window === "undefined") return "server";
+
+  const generate = () =>
+    typeof window.crypto?.randomUUID === "function"
+      ? window.crypto.randomUUID()
+      : `dev-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+  try {
+    let id = window.localStorage.getItem(DEVICE_ID_KEY);
+    if (!id) {
+      id = generate();
+      window.localStorage.setItem(DEVICE_ID_KEY, id);
+    }
+    cachedDeviceId = id;
+  } catch (error) {
+    /* storage disabled — fall back to a page-lifetime id */
+    cachedDeviceId = generate();
+  }
+  return cachedDeviceId;
+}
+
+/**
+ * Storage key for a guest session: scoped to this device, never just the QR.
+ * @param {string} qrcode
+ */
+function sessionKey(qrcode) {
+  return `${SESSION_PREFIX}${getDeviceId()}__${qrcode}`;
+}
+
+/**
+ * Drop guest-session entries that are not scoped to this device (e.g. the old
+ * QR-only keys). This prevents stale sessions from accumulating on a shared
+ * device and removes the guessable legacy keys.
+ */
+function pruneForeignSessions() {
+  if (typeof window === "undefined") return;
+  const currentPrefix = `${SESSION_PREFIX}${getDeviceId()}__`;
+  try {
+    const storage = window.localStorage;
+    const stale = [];
+    for (let i = 0; i < storage.length; i += 1) {
+      const key = storage.key(i);
+      if (key && key.startsWith(SESSION_PREFIX) && !key.startsWith(currentPrefix)) {
+        stale.push(key);
+      }
+    }
+    stale.forEach((key) => storage.removeItem(key));
+  } catch (error) {
+    /* storage disabled — nothing to prune */
+  }
+}
 
 /**
  * @param {string} qrcode
@@ -20,7 +84,7 @@ const SESSION_PREFIX = "RESTROPROSAAS__GUEST_SESSION__";
 export function getStoredSessionToken(qrcode) {
   if (!qrcode) return null;
   try {
-    return window.localStorage.getItem(`${SESSION_PREFIX}${qrcode}`);
+    return window.localStorage.getItem(sessionKey(qrcode));
   } catch (error) {
     return null;
   }
@@ -33,7 +97,8 @@ export function getStoredSessionToken(qrcode) {
 export function storeSessionToken(qrcode, token) {
   if (!qrcode || !token) return;
   try {
-    window.localStorage.setItem(`${SESSION_PREFIX}${qrcode}`, token);
+    pruneForeignSessions();
+    window.localStorage.setItem(sessionKey(qrcode), token);
   } catch (error) {
     /* storage disabled — the session simply won't survive a reload */
   }
@@ -45,7 +110,7 @@ export function storeSessionToken(qrcode, token) {
 export function clearStoredSessionToken(qrcode) {
   if (!qrcode) return;
   try {
-    window.localStorage.removeItem(`${SESSION_PREFIX}${qrcode}`);
+    window.localStorage.removeItem(sessionKey(qrcode));
   } catch (error) {
     /* ignore */
   }
@@ -58,6 +123,9 @@ export function clearStoredSessionToken(qrcode) {
 function authHeaders(token, extra = {}) {
   const headers = { ...extra };
   if (token) headers["x-guest-session"] = token;
+  // Propagate the device binding on every guest call so the server can
+  // associate (and later enforce) the session against a single device.
+  headers["x-guest-device-id"] = getDeviceId();
   return headers;
 }
 
@@ -127,9 +195,11 @@ export async function fetchGuestConfig(qrcode) {
  * @param {{guest_name?:string, guest_phone?:string, device_id?:string}} [payload]
  */
 export async function createGuestSession(qrcode, payload = {}) {
+  // Bind the server-side session to this device (caller can still override).
+  const body = { device_id: getDeviceId(), ...payload };
   const response = await apiClient.post(
     `/qrmenu/${encodeURIComponent(qrcode)}/session`,
-    payload,
+    body,
     { headers: authHeaders(getStoredSessionToken(qrcode)) }
   );
   if (response?.data?.session?.session_token) {

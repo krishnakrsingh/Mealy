@@ -130,10 +130,17 @@ async function grantAccess(params = {}) {
 async function revokeAccess(params = {}) {
   const { grantId, revokedBy = null, tenantId = null } = params;
   if (!grantId) throw AppError.badRequest("MISSING_GRANT", "A grant id is required");
+  // Fail closed: the caller must be scoped to a tenant. Otherwise an unscoped
+  // service call could revoke any tenant's grant by id alone.
+  if (!tenantId) throw AppError.badRequest("MISSING_TENANT", "A tenant is required");
 
+  // Scope the lookup to the caller's tenant so a grant belonging to another
+  // tenant is indistinguishable from a missing grant.
   const grant = await queryOne(
-    `SELECT id, tenant_id, support_username, status, expires_at FROM support_access_grants WHERE id = ? LIMIT 1`,
-    [grantId]
+    `SELECT id, tenant_id, support_username, status, expires_at
+       FROM support_access_grants
+      WHERE id = ? AND tenant_id = ? LIMIT 1`,
+    [grantId, tenantId]
   );
   if (!grant) throw AppError.notFound("GRANT_NOT_FOUND", "The support access grant was not found");
   if (tenantId && Number(grant.tenant_id) !== Number(tenantId)) {
@@ -260,13 +267,23 @@ async function recordAction(params = {}) {
  */
 async function listActions(grantId, filters = {}) {
   const limit = Math.min(Number(filters.limit) || 100, 500);
+  const where = ["grant_id = ?"];
+  const params = [grantId];
+  // Allow callers to scope the log to their tenant. The controller already
+  // authorises the grant via listGrants(); passing tenantId here adds
+  // defence-in-depth for direct service callers without breaking existing
+  // calls that omit it.
+  if (filters.tenantId) {
+    where.push("tenant_id = ?");
+    params.push(filters.tenantId);
+  }
   return query(
     `SELECT id, grant_id, tenant_id, username, action, entity, entity_id, summary, created_at
        FROM support_access_log
-      WHERE grant_id = ?
-      ORDER BY id DESC
-      LIMIT ${limit}`,
-    [grantId]
+       WHERE ${where.join(" AND ")}
+       ORDER BY id DESC
+       LIMIT ${limit}`,
+    params
   );
 }
 

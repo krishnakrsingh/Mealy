@@ -3,6 +3,8 @@ const { verifyToken, generateAccessToken, generateRefreshToken } = require("../u
 const { ROLES } = require("../config/user.config");
 const { getAdminUserDB } = require("../services/superadmin.service");
 const { getTenantById, addRefreshTokenDB } = require("../services/auth.service");
+const { getSession } = require("../services/account_identity.service");
+const { queryOne } = require("../db/pool");
 const { CONFIG } = require("../config");
 const { clearCookieOptions } = require("../utils/cookie");
 const { runWithTenantContext } = require("../config/mysql.db");
@@ -46,10 +48,67 @@ exports.isAuthenticated = async (req, res, next) => {
         message: req.__("operation_not_allowed"),
       });
     }
-    // Enforce tenant existence and token version. Without this, a deleted or
-    // deactivated tenant — or a token minted before a password change / forced
-    // logout — keeps working until the token expires on its own.
-    if (decoded.tenant_id) {
+    // Account-level tokens (role "account") are minted from `accounts`, not
+    // from a tenant. Their revocation state lives in `accounts.token_version`
+    // (bumped on password reset) and in `account_sessions`. Comparing an
+    // account token to the TENANT token_version is wrong, and an account with
+    // no active tenant skipped this block entirely — so a password reset left
+    // a stolen account access token valid until its own expiry. Verify account
+    // tokens against the live account instead.
+    const isAccountToken = decoded.role === "account" || Boolean(decoded.account_id);
+    if (isAccountToken) {
+      if (!decoded.account_id) {
+        return res.status(401).json({
+          success: false,
+          code: "UNAUTHENTICATED",
+          message: req.__("operation_not_allowed"),
+        });
+      }
+
+      const account = await queryOne(
+        `SELECT token_version, status FROM accounts WHERE id = ? LIMIT 1`,
+        [decoded.account_id]
+      );
+      if (!account || account.status !== "active") {
+        return res.status(401).json({
+          success: false,
+          code: "ACCOUNT_UNAVAILABLE",
+          message: req.__("operation_not_allowed"),
+        });
+      }
+
+      const tokenVersion = Number(decoded.tokenVersion ?? 0);
+      const accountTokenVersion = Number(account.token_version ?? 0);
+      if (tokenVersion !== accountTokenVersion) {
+        return res.status(401).json({
+          success: false,
+          code: "TOKEN_VERSION_MISMATCH",
+          message: req.__("operation_not_allowed"),
+        });
+      }
+
+      // Defence in depth: when a refresh token accompanies the request, ensure
+      // its session is still live for this account. Sign-out and password reset
+      // revoke the session row, so a revoked/expired session must not keep an
+      // access token alive. Skipped when no session token is presented (e.g.
+      // bearer-only clients), preserving those legitimate flows.
+      const presentedRefreshToken =
+        req.cookies?.refreshToken || req.headers["x-refresh-token"] || null;
+      if (presentedRefreshToken) {
+        const session = await getSession(presentedRefreshToken);
+        if (!session || String(session.account_id) !== String(decoded.account_id)) {
+          return res.status(401).json({
+            success: false,
+            code: "SESSION_REVOKED",
+            message: req.__("operation_not_allowed"),
+          });
+        }
+      }
+    } else if (decoded.tenant_id) {
+      // Enforce tenant existence and token version for staff tokens. Without
+      // this, a deleted or deactivated tenant — or a token minted before a
+      // password change / forced logout — keeps working until the token
+      // expires on its own.
       const tenant = await getTenantById(decoded.tenant_id);
       if (!tenant) {
         return res.status(401).json({
@@ -148,10 +207,12 @@ exports.isSubscriptionActive = async (req, res, next) => {
 };
 
 exports.hasRefreshToken = (req, res, next) => {
-    const token =
-        req.cookies.refreshToken ||
-        req.headers["x-refresh-token"] ||
-        req.body?.refreshToken;
+    // AUTH-11: refresh tokens are HttpOnly-cookie-only. Accepting them from the
+    // x-refresh-token header or the request body lets a token that is meant to
+    // be JavaScript-unreadable be replayed from anywhere it can be placed. The
+    // browser clients send no body/header on the refresh route, so keep the
+    // refresh endpoint strictly cookie-bound (fail closed).
+    const token = req.cookies?.refreshToken;
 
     if(!token) {
         return res.status(401).json({
@@ -171,7 +232,7 @@ exports.hasRefreshToken = (req, res, next) => {
 
         res.clearCookie('accessToken', clearCookieOptions());
         res.clearCookie('refreshToken', clearCookieOptions());
-        res.clearCookie('restro__authenticated', {
+        res.clearCookie('restroprosaas__authenticated', {
             ...clearCookieOptions(),
             httpOnly: false,
         });
@@ -235,10 +296,23 @@ exports.parseScopeList = parseScopeList;
  */
 const authorize = (requiredPermissions, options = {}) => {
     const required = Array.isArray(requiredPermissions) ? requiredPermissions : [requiredPermissions];
-    const mode = String(options?.mode || "ANY").toUpperCase();
+    // A list of codes means ALL of them unless OR is explicitly requested.
+    // Silent ANY let read-level codes unlock write endpoints (loyalty,
+    // accounting, expenses). Callers that want OR pass { mode: "ANY" }.
+    const mode = String(options?.mode || (required.length > 1 ? "ALL" : "ANY")).toUpperCase();
 
     return async (req, res, next) => {
         try {
+            // A platform "account" principal is not a staff user. Resolving
+            // its e-mail against `users` lets it inherit a same-named staff
+            // member's permissions — including owner standing.
+            if (req.user.role === "account" || req.user.account_id) {
+                return res.status(403).json({
+                    success: false,
+                    code: "STAFF_PRINCIPAL_REQUIRED",
+                    message: req.__("operation_not_allowed"),
+                });
+            }
             const { username, tenant_id } = req.user;
 
             if (!username || !tenant_id) {
@@ -305,6 +379,7 @@ const authorize = (requiredPermissions, options = {}) => {
     };
 };
 
+// Read-only surfaces that intentionally mean OR must opt in explicitly.
 authorize.any = (permissions) => authorize(permissions, { mode: "ANY" });
 authorize.all = (permissions) => authorize(permissions, { mode: "ALL" });
 

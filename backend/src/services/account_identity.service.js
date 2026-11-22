@@ -29,6 +29,16 @@ const RESET_TOKEN_TTL_MINUTES = 30;
 const VERIFICATION_TOKEN_TTL_MINUTES = 60 * 24;
 
 /**
+ * Per-account cooldown on account password-reset token issuance. Complements
+ * the IP limiter: one account cannot be spammed with reset mails from many
+ * source IPs. Bounded in memory (mirrors auth/password.js) so no schema change
+ * is required. A restart clears the map, which only means one extra mail at
+ * most — the reset tokens themselves remain DB-backed and time-limited.
+ */
+const ACCOUNT_RESET_COOLDOWN_MS = 60 * 1000;
+const lastAccountResetIssuedAt = new Map();
+
+/**
  * Hash a password with the platform salt.
  * @param {string} password
  */
@@ -47,11 +57,17 @@ function hashToken(token) {
 /**
  * Create an account.
  *
- * @param {object} params { name, email, password, phone, tenantId, tenantName, role }
+ * Registration is unauthenticated and creates ONLY the account. It never
+ * links the new account to a tenant: attaching to an existing tenant (and
+ * granting a role / owner flag, or overwriting tenants.account_id) is a
+ * privileged operation that belongs in the authenticated `attachTenant()`
+ * flow. Any tenant-related arguments passed here are ignored by design.
+ *
+ * @param {object} params { name, email, password, phone }
  * @returns {Promise<object>} the created account
  */
 async function registerAccount(params = {}) {
-  const { name, email, password, phone = null, tenantId = null, tenantName = null, role = "owner" } = params;
+  const { name, email, password, phone = null } = params;
 
   if (!name || !email || !password) {
     throw AppError.badRequest("MISSING_DETAILS", "A name, an e-mail and a password are required");
@@ -74,15 +90,6 @@ async function registerAccount(params = {}) {
     );
     const accountId = result.insertId;
 
-    if (tenantId) {
-      await conn.query(
-        `INSERT INTO account_tenants (account_id, tenant_id, role, is_owner)
-         VALUES (?, ?, ?, ?)`,
-        [accountId, tenantId, ACCOUNT_ROLES.includes(role) ? role : "owner", role === "owner" ? 1 : 0]
-      );
-      await conn.query("UPDATE tenants SET account_id = ? WHERE id = ?", [accountId, tenantId]);
-    }
-
     const [rows] = await conn.query(
       `SELECT id, name, email, phone, status, email_verified_at, created_at FROM accounts WHERE id = ?`,
       [accountId]
@@ -97,7 +104,7 @@ async function registerAccount(params = {}) {
       entity_id: account.id,
       summary: `Account created for ${email}`,
     },
-    { tenant_id: tenantId, username: email }
+    { tenant_id: null, username: email }
   );
 
   events.emit("account.created", { accountId: account.id, email });
@@ -396,6 +403,15 @@ async function requestPasswordReset(email) {
   const account = await getAccountByEmail(email);
   if (!account) return null;
 
+  // P012-04: enforce a per-account cooldown BEFORE issuing a fresh token/mail.
+  // Return null (the same shape as an unknown account) so the controller keeps
+  // its generic, non-enumerable response and no mail is sent during the window.
+  const cooldownKey = String(account.id);
+  const lastIssued = lastAccountResetIssuedAt.get(cooldownKey);
+  if (lastIssued && Date.now() - lastIssued < ACCOUNT_RESET_COOLDOWN_MS) {
+    return null;
+  }
+
   const token = crypto.randomBytes(24).toString("hex");
   const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MINUTES * 60 * 1000);
 
@@ -403,6 +419,15 @@ async function requestPasswordReset(email) {
     `INSERT INTO account_password_resets (account_id, token_hash, expires_at) VALUES (?, ?, ?)`,
     [account.id, hashToken(token), expiresAt]
   );
+
+  // Record issuance only after the token is persisted, and bound the map.
+  if (lastAccountResetIssuedAt.size > 1000) {
+    const cutoff = Date.now() - ACCOUNT_RESET_COOLDOWN_MS;
+    for (const [key, issuedAt] of lastAccountResetIssuedAt) {
+      if (issuedAt < cutoff) lastAccountResetIssuedAt.delete(key);
+    }
+  }
+  lastAccountResetIssuedAt.set(cooldownKey, Date.now());
 
   return { token, accountId: account.id, expiresAt };
 }
@@ -430,13 +455,26 @@ async function resetPassword(params = {}) {
     throw AppError.badRequest("INVALID_TOKEN", "The reset link is invalid or has expired");
   }
 
+  // P015-05: consume the token atomically BEFORE hashing. The SELECT above is a
+  // plain read, so two concurrent requests carrying the same link could both
+  // pass it and each set a new password. This conditional UPDATE is the
+  // single-use guard: only one request can flip a still-live token to used;
+  // the loser gets affectedRows 0 and fails closed instead of continuing.
+  const consumed = await query(
+    `UPDATE account_password_resets SET used_at = NOW()
+      WHERE id = ? AND used_at IS NULL AND expires_at > NOW()`,
+    [row.id]
+  );
+  if (Number(consumed?.affectedRows || 0) !== 1) {
+    throw AppError.badRequest("INVALID_TOKEN", "The reset link is invalid or has expired");
+  }
+
   const passwordHash = await hashPassword(password);
   await withTransaction(async (conn) => {
     await conn.query("UPDATE accounts SET password_hash = ?, token_version = token_version + 1 WHERE id = ?", [
       passwordHash,
       row.account_id,
     ]);
-    await conn.query("UPDATE account_password_resets SET used_at = NOW() WHERE id = ?", [row.id]);
     await conn.query("UPDATE account_sessions SET revoked_at = NOW() WHERE account_id = ? AND revoked_at IS NULL", [
       row.account_id,
     ]);

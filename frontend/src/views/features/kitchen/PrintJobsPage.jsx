@@ -3,6 +3,9 @@ import { useTranslation } from "react-i18next";
 import Page from "../../../components/Page";
 import { IconRefresh, IconTrash, IconPrinter, IconRotateClockwise, IconPlus } from "@tabler/icons-react";
 import { iconStroke } from "../../../config/config";
+import { getUserDetailsInLocalStorage } from "../../../helpers/UserDetails";
+import { hasPermission } from "../../../helpers/permissionHelper";
+import { PERMISSIONS } from "../../../config/permissions";
 import toast from "react-hot-toast";
 import {
   cancelPrintJob,
@@ -25,6 +28,22 @@ export default function PrintJobsPage() {
   const { data: agents, mutate: mutateAgents } = usePrintAgents();
   const [agentName, setAgentName] = useState("");
   const [issuedToken, setIssuedToken] = useState("");
+
+  const user = getUserDetailsInLocalStorage();
+  // Mirrors the backend `manageAuth` gate on the print-job/agent endpoints:
+  // a read-only KITCHEN_VIEW / ORDERS_VIEW scope must not see the actions
+  // that would return 403. The page itself stays visible for everyone who
+  // can view the queue.
+  const canManagePrint = hasPermission(user, [
+    PERMISSIONS.KITCHEN_PRINT_MANAGE,
+    PERMISSIONS.SETTINGS_PRINTING,
+  ]);
+  // Retry re-queues physical output and is separately gated server-side by
+  // `orders.reprint` OR `kitchen.print.manage`.
+  const canRetryPrint = hasPermission(user, [
+    PERMISSIONS.ORDERS_REPRINT,
+    PERMISSIONS.KITCHEN_PRINT_MANAGE,
+  ]);
 
   if (isLoading) {
     return <Page className="px-8 py-6">{t("kitchen.loading_message")}</Page>;
@@ -111,20 +130,21 @@ export default function PrintJobsPage() {
       }
       for (const job of queued) {
         const lines = job.document?.lines || [];
-        const escapeHtml = (s) =>
-          String(s)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#39;");
-        const safe = lines.map(escapeHtml).join("\n");
         const win = window.open("", "_blank", "width=420,height=640");
         if (win) {
-          win.document.write(
-            `<pre style="font-family:monospace;font-size:12px;padding:8px">${safe}</pre>`
-          );
-          win.document.close();
+          // Sever the opener link so this privileged POS window cannot be
+          // reached from the print window. Render the lines as a text node,
+          // never as interpolated HTML, so server-controlled content can
+          // never be interpreted as markup — removing the injection sink.
+          win.opener = null;
+          const doc = win.document;
+          const pre = doc.createElement("pre");
+          pre.style.fontFamily = "monospace";
+          pre.style.fontSize = "12px";
+          pre.style.padding = "8px";
+          pre.appendChild(doc.createTextNode(lines.join("\n")));
+          (doc.body || doc.documentElement).appendChild(pre);
+          doc.close();
           win.focus();
           win.print();
         }
@@ -152,15 +172,17 @@ export default function PrintJobsPage() {
         </button>
       </div>
 
-      <div className="mt-4">
-        <button
-          onClick={onPrintBrowserQueue}
-          className="btn btn-sm border border-restro-border-green bg-transparent"
-        >
-          <IconPrinter size={16} stroke={iconStroke} /> {t("kitchen.print_jobs_page.print_browser_queue")}
-        </button>
-        <p className="text-xs text-gray-500 mt-1">{t("kitchen.print_jobs_page.browser_hint")}</p>
-      </div>
+      {canManagePrint && (
+        <div className="mt-4">
+          <button
+            onClick={onPrintBrowserQueue}
+            className="btn btn-sm border border-restro-border-green bg-transparent"
+          >
+            <IconPrinter size={16} stroke={iconStroke} /> {t("kitchen.print_jobs_page.print_browser_queue")}
+          </button>
+          <p className="text-xs text-gray-500 mt-1">{t("kitchen.print_jobs_page.browser_hint")}</p>
+        </div>
+      )}
 
       <div className="mt-6 flex flex-wrap gap-2">
         {STATUS_FILTERS.map((value) => (
@@ -213,26 +235,34 @@ export default function PrintJobsPage() {
                 </p>
               )}
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => onPrint(job.id)}
-                className="btn btn-sm border border-restro-border-green bg-transparent"
-              >
-                <IconPrinter size={16} stroke={iconStroke} />
-              </button>
-              <button
-                onClick={() => onRetry(job.id)}
-                className="btn btn-sm border border-restro-border-green bg-transparent"
-              >
-                <IconRotateClockwise size={16} stroke={iconStroke} />
-              </button>
-              <button
-                onClick={() => onCancel(job.id)}
-                className="btn btn-sm border border-red-400 text-red-500 bg-transparent"
-              >
-                <IconTrash size={16} stroke={iconStroke} />
-              </button>
-            </div>
+            {(canManagePrint || canRetryPrint) && (
+              <div className="flex items-center gap-2">
+                {canManagePrint && (
+                  <button
+                    onClick={() => onPrint(job.id)}
+                    className="btn btn-sm border border-restro-border-green bg-transparent"
+                  >
+                    <IconPrinter size={16} stroke={iconStroke} />
+                  </button>
+                )}
+                {canRetryPrint && (
+                  <button
+                    onClick={() => onRetry(job.id)}
+                    className="btn btn-sm border border-restro-border-green bg-transparent"
+                  >
+                    <IconRotateClockwise size={16} stroke={iconStroke} />
+                  </button>
+                )}
+                {canManagePrint && (
+                  <button
+                    onClick={() => onCancel(job.id)}
+                    className="btn btn-sm border border-red-400 text-red-500 bg-transparent"
+                  >
+                    <IconTrash size={16} stroke={iconStroke} />
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         ))}
       </div>
@@ -242,25 +272,27 @@ export default function PrintJobsPage() {
         <h4 className="text-xl font-light">{t("kitchen.print_jobs_page.agents_title")}</h4>
         <p className="text-sm text-gray-500 mt-1">{t("kitchen.print_jobs_page.agents_subtitle")}</p>
 
-        <div className="mt-4 flex flex-wrap items-end gap-3">
-          <div>
-            <label htmlFor="agentName" className="block mb-1 text-sm">
-              {t("kitchen.print_jobs_page.agent_name")}
-            </label>
-            <input
-              id="agentName"
-              className="rounded-lg px-4 py-2 text-restro-text bg-restro-gray border border-restro-border-green"
-              value={agentName}
-              onChange={(e) => setAgentName(e.target.value)}
-            />
+        {canManagePrint && (
+          <div className="mt-4 flex flex-wrap items-end gap-3">
+            <div>
+              <label htmlFor="agentName" className="block mb-1 text-sm">
+                {t("kitchen.print_jobs_page.agent_name")}
+              </label>
+              <input
+                id="agentName"
+                className="rounded-lg px-4 py-2 text-restro-text bg-restro-gray border border-restro-border-green"
+                value={agentName}
+                onChange={(e) => setAgentName(e.target.value)}
+              />
+            </div>
+            <button
+              onClick={onCreateAgent}
+              className="text-white transition active:scale-95 rounded-xl px-4 py-2 bg-restro-green hover:bg-restro-green-button-hover"
+            >
+              <IconPlus size={18} stroke={iconStroke} /> {t("kitchen.print_jobs_page.create_agent")}
+            </button>
           </div>
-          <button
-            onClick={onCreateAgent}
-            className="text-white transition active:scale-95 rounded-xl px-4 py-2 bg-restro-green hover:bg-restro-green-button-hover"
-          >
-            <IconPlus size={18} stroke={iconStroke} /> {t("kitchen.print_jobs_page.create_agent")}
-          </button>
-        </div>
+        )}
 
         {issuedToken && (
           <div className="mt-4 p-3 rounded-xl border border-amber-400 text-sm">
@@ -283,7 +315,7 @@ export default function PrintJobsPage() {
                   {agent.last_heartbeat_at || "-"} · {agent.status}
                 </p>
               </div>
-              {agent.status === "active" && (
+              {agent.status === "active" && canManagePrint && (
                 <button
                   onClick={() => onDisableAgent(agent.id)}
                   className="btn btn-xs border border-red-400 text-red-500 bg-transparent"

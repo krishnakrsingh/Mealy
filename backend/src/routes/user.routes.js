@@ -15,7 +15,7 @@ const router = Router();
 const auth = [isLoggedIn, isAuthenticated, isSubscriptionActive];
 
 router.get("/", ...auth, authorize([PERMISSIONS.STAFF_VIEW]), getAllUsers);
-router.get("/scopes", ...auth, getAllScopes);
+router.get("/scopes", ...auth, authorize([PERMISSIONS.SETTINGS_VIEW]), getAllScopes);
 
 router.post(
   "/add",
@@ -28,6 +28,7 @@ router.post(
     body("designation").optional({ values: "falsy" }).isString().isLength({ max: 50 }),
     body("phone").optional({ values: "falsy" }).isString().isLength({ max: 20 }),
     body("email").optional({ values: "falsy" }).isEmail(),
+    body("role_id").optional({ values: "falsy" }).isInt({ min: 1 }).withMessage("must be a positive integer"),
     body("userScopes").optional().isArray({ max: 50 }),
   ]),
   addUser
@@ -51,6 +52,7 @@ router.post(
     body("designation").optional({ values: "falsy" }).isString().isLength({ max: 50 }),
     body("phone").optional({ values: "falsy" }).isString().isLength({ max: 20 }),
     body("email").optional({ values: "falsy" }).isEmail(),
+    body("role_id").optional({ values: "falsy" }).isInt({ min: 1 }).withMessage("must be a positive integer"),
     body("userScopes").optional().isArray({ max: 50 }),
   ]),
   updateUser

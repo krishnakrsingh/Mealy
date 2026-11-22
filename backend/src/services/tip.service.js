@@ -125,9 +125,31 @@ exports.addTipDB = async (tenantId, invoiceId, payload = {}) => {
       );
       const payment = paymentRows[0];
       if (!payment) throw AppError.notFound("PAYMENT_NOT_FOUND", "Payment not found");
+
+      /* The tip must be booked against the payment that actually funds THIS
+         invoice. Without this check a payment_id belonging to another invoice
+         of the same tenant could be inflated while the tip is recorded here. */
+      if (Number(payment.invoice_id) !== Number(invoiceId)) {
+        throw AppError.badRequest(
+          "PAYMENT_INVOICE_MISMATCH",
+          "The payment does not belong to this invoice"
+        );
+      }
+
+      /* Only a payment that has actually captured funds may absorb a tip. */
+      if (!["captured", "settled", "authorized"].includes(payment.status)) {
+        throw AppError.conflict(
+          "PAYMENT_NOT_CAPTURED",
+          `A payment with status "${payment.status}" cannot carry a tip`
+        );
+      }
+
+      /* Belt-and-suspenders: even if the checks above are ever bypassed, the
+         UPDATE can only touch a payment that funds this invoice. */
       await conn.query(
-        `UPDATE payments SET tip_amount = tip_amount + ?, amount = amount + ? WHERE id = ? AND tenant_id = ?`,
-        [tipMinor / 100, tipMinor / 100, payment_id, tenantId]
+        `UPDATE payments SET tip_amount = tip_amount + ?, amount = amount + ?
+          WHERE id = ? AND tenant_id = ? AND invoice_id = ?`,
+        [tipMinor / 100, tipMinor / 100, payment_id, tenantId, invoiceId]
       );
     }
 

@@ -1,6 +1,6 @@
 const express = require("express");
 const { signIn, signOut, getNewAccessToken, removeDeviceAccessToken, getDevices, signUp, stripeProductSubscriptionLookup, stripeWebhook, getSubscriptionDetails, cancelSubscription, forgotPassword, resetPassword, paystackWebhook } = require("../controllers/auth.controller");
-const { isLoggedIn, isAuthenticated, hasRefreshToken, authorize } = require("../middlewares/auth.middleware");
+const { isLoggedIn, isAuthenticated, hasRefreshToken } = require("../middlewares/auth.middleware");
 const { validate, body } = require("../utils/validation");
 
 const router = express.Router();
@@ -26,8 +26,6 @@ router.get("/devices", isLoggedIn, isAuthenticated, getDevices);
 router.post("/forgot-password", forgotPassword);
 router.post("/reset-password/:token", resetPassword);
 
-// router.get("/subscription-details", isLoggedIn, isAuthenticated, authorize([]), getSubscriptionDetails);
-// router.post("/cancel-subscription", isLoggedIn, isAuthenticated, authorize([]), cancelSubscription);
 router.get("/subscription-details", isLoggedIn, isAuthenticated, getSubscriptionDetails);
 router.post("/cancel-subscription", isLoggedIn, isAuthenticated, cancelSubscription);
 

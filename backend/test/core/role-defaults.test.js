@@ -44,11 +44,38 @@ test("every system role carries a sensible permission set", () => {
   }
 });
 
-test("the owner role receives the whole catalogue", () => {
-  const codes = expandPermissionSelectors(
-    DEFAULT_ROLES.find((r) => r.slug === "owner").permissionSelectors
+test("the owner role receives an explicit, reviewed catalogue snapshot", () => {
+  const owner = DEFAULT_ROLES.find((r) => r.slug === "owner");
+  const selectors = owner.permissionSelectors;
+  const codes = expandPermissionSelectors(selectors);
+  const catalogueCodes = PERMISSION_CATALOGUE.map((p) => p.code);
+
+  // Seeding re-expands selectors on every boot. A wildcard would silently grant
+  // every future catalogue code to every tenant's Owner, so the Owner must
+  // enumerate its permissions explicitly (fail-closed).
+  assert.ok(selectors.length > 0);
+  assert.ok(
+    selectors.every((s) => typeof s === "string" && s.length > 0 && !s.includes("*")),
+    "the owner role must enumerate every permission code explicitly, never a wildcard"
   );
-  assert.equal(codes.length, PERMISSION_CATALOGUE.length);
+
+  // Every selector is one distinct, known catalogue code; expanding them
+  // produces exactly that sorted snapshot.
+  assert.equal(new Set(selectors).size, selectors.length);
+  for (const code of selectors) {
+    assert.ok(catalogueCodes.includes(code), `${code} must be a known catalogue code`);
+  }
+  assert.deepEqual(codes, selectors.slice().sort());
+
+  // `kitchen.stage.skip` was added to the catalogue but has not been reviewed
+  // for the Owner snapshot, so it is deliberately withheld.
+  assert.ok(catalogueCodes.includes("kitchen.stage.skip"));
+  assert.ok(!codes.includes("kitchen.stage.skip"));
+
+  // The snapshot is the whole catalogue minus the withheld code(s).
+  const withheld = catalogueCodes.filter((code) => !codes.includes(code));
+  assert.deepEqual(withheld, ["kitchen.stage.skip"]);
+  assert.equal(codes.length, PERMISSION_CATALOGUE.length - withheld.length);
 });
 
 test("a module wildcard expands to every permission of that module", () => {

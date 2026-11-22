@@ -138,7 +138,6 @@ export async function exportReportToExcel(report, currency) {
 }
 
 export async function exportReportToPdf(report, currency, filterLabel) {
-  const pdfModuleName = "@react-pdf/renderer";
   const {
     Document,
     Page,
@@ -147,9 +146,8 @@ export async function exportReportToPdf(report, currency, filterLabel) {
     Image,
     StyleSheet,
     pdf,
-  } = await import(/* @vite-ignore */ pdfModuleName);
-  const fsModuleName = "file-saver";
-  const { saveAs } = await import(/* @vite-ignore */ fsModuleName);
+  } = await import("@react-pdf/renderer");
+  const { saveAs } = await import("file-saver");
   const store = report?.store || {};
 
   const styles = StyleSheet.create({

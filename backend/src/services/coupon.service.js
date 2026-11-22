@@ -426,8 +426,26 @@ exports.redeemCouponDB = async (tenantId, code, payload = {}) => {
     );
     const appliedCouponIds = already.map((r) => String(r.coupon_id));
 
+    /* Eligibility checks (in particular the minimum-spend check) must be based
+       on a server-computed order total, never the client-supplied
+       `order_total_minor`, which an attacker can inflate to bypass the minimum.
+       When an order id is present, derive the gross total from the persisted
+       order lines (same basis the discount engine uses). */
+    let lines = null;
+    let validationTotalMinor = orderTotalMinor;
+    if (orderId) {
+      lines = await loadOrderLines(conn, tenantId, orderId);
+      validationTotalMinor = lines.reduce(
+        (sum, line) =>
+          sum +
+          Math.round(Number(line.unit_price_minor) || 0) *
+            Math.max(0, Number(line.quantity) || 0),
+        0
+      );
+    }
+
     const validation = await exports.validateCouponDB(tenantId, normalisedCode, {
-      orderTotalMinor,
+      orderTotalMinor: validationTotalMinor,
       customerPhone,
       now,
       appliedCouponIds,
@@ -440,7 +458,6 @@ exports.redeemCouponDB = async (tenantId, code, payload = {}) => {
     let allocations = [];
     let amountMinor = 0;
     if (orderId) {
-      const lines = await loadOrderLines(conn, tenantId, orderId);
       const evaluation = evaluateDiscounts({
         lines,
         discounts: [couponToDiscount(coupon)],

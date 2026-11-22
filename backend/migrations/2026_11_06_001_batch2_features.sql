@@ -153,8 +153,54 @@ CREATE TABLE IF NOT EXISTS `franchise_publish` (
   `published_by` VARCHAR(120) DEFAULT NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `idx_franchise_publish_tenant` (`tenant_id`, `payload_type`, `version`),
+  UNIQUE KEY `uq_franchise_publish_version` (`tenant_id`, `payload_type`, `version`),
   CONSTRAINT `franchise_publish_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- P054-05: two concurrent publishes must never receive the same version.
+-- Existing databases need the UNIQUE KEY added idempotently (a duplicate row
+-- makes the ALTER fail loudly rather than silently keeping two live versions).
+SET @sql := (
+  SELECT IF(COUNT(*) = 0,
+    'ALTER TABLE `franchise_publish` ADD UNIQUE KEY `uq_franchise_publish_version` (`tenant_id`, `payload_type`, `version`)',
+    'SELECT 1')
+  FROM information_schema.STATISTICS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'franchise_publish'
+    AND INDEX_NAME = 'uq_franchise_publish_version'
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+-- Atomic version allocation: one counter row per tenant + payload type.
+CREATE TABLE IF NOT EXISTS `franchise_version_counters` (
+  `tenant_id` INT NOT NULL,
+  `payload_type` ENUM('recipe','price') NOT NULL,
+  `current_value` INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (`tenant_id`, `payload_type`),
+  CONSTRAINT `franchise_version_counter_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Seed counters from existing publishes so the next bump is MAX(version)+1.
+INSERT INTO `franchise_version_counters` (`tenant_id`, `payload_type`, `current_value`)
+SELECT `tenant_id`, `payload_type`, MAX(`version`)
+FROM `franchise_publish`
+GROUP BY `tenant_id`, `payload_type`
+ON DUPLICATE KEY UPDATE `current_value` = GREATEST(`current_value`, VALUES(`current_value`));
+
+-- P069-05: a real acknowledgement is a persisted per-outlet receipt, not mere
+-- membership in a publish's JSON target list.
+CREATE TABLE IF NOT EXISTS `franchise_publish_receipts` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `tenant_id` INT NOT NULL,
+  `publish_id` INT NOT NULL,
+  `outlet_id` INT NOT NULL,
+  `acknowledged_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_franchise_publish_receipt` (`tenant_id`, `publish_id`, `outlet_id`),
+  KEY `idx_franchise_publish_receipt_outlet` (`tenant_id`, `outlet_id`),
+  CONSTRAINT `franchise_publish_receipt_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `franchise_agreements` (

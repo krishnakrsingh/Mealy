@@ -97,6 +97,16 @@ function readMapping(req) {
 }
 
 /**
+ * The entity key from the request body, falling back to the route parameter.
+ * @param {import('express').Request} req
+ * @returns {string|undefined}
+ */
+function readEntityKey(req) {
+  const body = req.body || {};
+  return body.entity || req.params.entity;
+}
+
+/**
  * The registry of the importable entities.
  */
 exports.listEntities = async (req, res) => {
@@ -211,7 +221,7 @@ exports.autoMap = async (req, res) => {
 exports.preview = async (req, res) => {
   try {
     const tenantId = req.user.tenant_id;
-    const entityKey = (req.body && req.body.entity) || req.params.entity;
+    const entityKey = readEntityKey(req);
     const source = await readSource(req);
     const mapping = readMapping(req);
 
@@ -253,7 +263,7 @@ exports.preview = async (req, res) => {
 exports.run = async (req, res) => {
   try {
     const tenantId = req.user.tenant_id;
-    const entityKey = (req.body && req.body.entity) || req.params.entity;
+    const entityKey = readEntityKey(req);
     const mode = (req.body && req.body.mode) || "upsert";
     const source = await readSource(req);
     const mapping = readMapping(req);

@@ -1,6 +1,13 @@
-// REFACTOR: Pure protocol constants/helpers live in ./sync/pure.js
+// TRACKED WORK - DEBT-01 (facade reduction; NOT STARTED).
+// Pure protocol constants/helpers already live in ./sync/pure.js
 // (import-safe: no DB/pos/payment requires, so no sync->pos cycle).
-// This file keeps the DB-touching service + adapter and re-exports pure.
+// Goal: finish moving the remaining DB-free protocol helpers there and leave
+// the DB service + MySQL adapter + re-exports here. Target: facade <= 400 lines
+// plus a CI line-count budget.
+// Gate: extend test/sync/sync-protocol.test.js to cover the extracted helpers
+// and keep an export/parity check before any code moves (coverage first).
+// Status: needs a dedicated refactor change - whole-file rewrite and CI config
+// are out of scope for this fix batch.
 /**
  * Terminal sync protocol (RestroPro).
  *
@@ -1497,7 +1504,13 @@ function createMysqlAdapter(options = {}) {
     /* ---------------- the domain operations ---------------- */
 
     async createOrder(tenantId, checkout) {
-      return pos().createPosCheckoutDB(tenantId, checkout);
+      // A terminal may never assert manager privileges or skip the closing
+      // cycle. These are server-issued capabilities, never payload fields.
+      return pos().createPosCheckoutDB(tenantId, {
+        ...checkout,
+        is_manager: false,
+        bypass_close: false,
+      });
     },
 
     async capturePayment(tenantId, payload) {
@@ -1527,7 +1540,7 @@ function createMysqlAdapter(options = {}) {
       return voids().voidOrderDB(tenantId, payload.order_id, {
         reason_id: payload.reason_id,
         username: payload.username,
-        is_manager: payload.is_manager === true,
+        is_manager: false,
         note: payload.note ?? null,
       });
     },
@@ -1536,7 +1549,7 @@ function createMysqlAdapter(options = {}) {
       return voids().voidOrderItemDB(tenantId, payload.order_item_id, {
         reason_id: payload.reason_id,
         username: payload.username,
-        is_manager: payload.is_manager === true,
+        is_manager: false,
       });
     },
 

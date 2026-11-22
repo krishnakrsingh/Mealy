@@ -11,6 +11,7 @@
 
 const { AppError } = require("../utils/errors");
 const {
+  PERMISSIONS,
   PERMISSION_CATALOGUE,
   ensurePermissionsSeeded,
   resolvePermissionRows,
@@ -30,8 +31,152 @@ function db() {
 /* -------------------------------------------------------------------------- */
 
 /**
+ * Explicit permission codes granted to the Owner system role.
+ *
+ * This is a deliberate snapshot of the catalogue, NOT a wildcard. Seeding
+ * re-expands selectors on every boot, so a `"*"` selector would silently grant
+ * every future catalogue code to every tenant's Owner. New catalogue codes must
+ * be reviewed and added here explicitly before Owners receive them (fail-closed).
+ */
+const OWNER_PERMISSION_CODES = Object.freeze([
+  // POS
+  PERMISSIONS.POS_ACCESS,
+  PERMISSIONS.POS_ORDER_CREATE,
+  PERMISSIONS.POS_ORDER_CANCEL,
+  PERMISSIONS.POS_DISCOUNT_APPLY,
+  PERMISSIONS.POS_DISCOUNT_OVERRIDE,
+  PERMISSIONS.POS_COMPLIMENTARY,
+  PERMISSIONS.POS_TABLE_MANAGE,
+  PERMISSIONS.POS_HELD_ORDERS_MANAGE,
+  PERMISSIONS.POS_SHIFT_CLOSE,
+  PERMISSIONS.POS_CASH_SESSION_MANAGE,
+  // Orders
+  PERMISSIONS.ORDERS_VIEW,
+  PERMISSIONS.ORDERS_VIEW_ALL,
+  PERMISSIONS.ORDERS_CREATE,
+  PERMISSIONS.ORDERS_UPDATE,
+  PERMISSIONS.ORDERS_CANCEL,
+  PERMISSIONS.ORDERS_VOID,
+  PERMISSIONS.ORDERS_REFUND,
+  PERMISSIONS.ORDERS_REPRINT,
+  PERMISSIONS.ORDERS_HOLD,
+  PERMISSIONS.ORDERS_TRANSFER,
+  PERMISSIONS.ORDERS_SPLIT_BILL,
+  PERMISSIONS.ORDERS_TIPS_MANAGE,
+  // Kitchen
+  PERMISSIONS.KITCHEN_VIEW,
+  PERMISSIONS.KITCHEN_KOT_VIEW,
+  PERMISSIONS.KITCHEN_KOT_CREATE,
+  PERMISSIONS.KITCHEN_KOT_UPDATE,
+  PERMISSIONS.KITCHEN_KOT_RECALL,
+  PERMISSIONS.KITCHEN_STATIONS_MANAGE,
+  PERMISSIONS.KITCHEN_DISPLAY_MANAGE,
+  PERMISSIONS.KITCHEN_PRINT_MANAGE,
+  // Inventory
+  PERMISSIONS.INVENTORY_VIEW,
+  PERMISSIONS.INVENTORY_ITEMS_MANAGE,
+  PERMISSIONS.INVENTORY_STOCK_ADJUST,
+  PERMISSIONS.INVENTORY_PURCHASE_MANAGE,
+  PERMISSIONS.INVENTORY_RECEIPTS_MANAGE,
+  PERMISSIONS.INVENTORY_TRANSFERS_MANAGE,
+  PERMISSIONS.INVENTORY_SUPPLIERS_MANAGE,
+  PERMISSIONS.INVENTORY_WASTAGE_RECORD,
+  PERMISSIONS.INVENTORY_RECIPES_MANAGE,
+  // Reports
+  PERMISSIONS.REPORTS_VIEW,
+  PERMISSIONS.REPORTS_SALES,
+  PERMISSIONS.REPORTS_KITCHEN,
+  PERMISSIONS.REPORTS_INVENTORY,
+  PERMISSIONS.REPORTS_STAFF,
+  PERMISSIONS.REPORTS_FINANCE,
+  PERMISSIONS.REPORTS_EXPORT,
+  PERMISSIONS.REPORTS_SCHEDULE,
+  // Settings
+  PERMISSIONS.SETTINGS_VIEW,
+  PERMISSIONS.SETTINGS_GENERAL,
+  PERMISSIONS.SETTINGS_STORE,
+  PERMISSIONS.SETTINGS_OUTLETS,
+  PERMISSIONS.SETTINGS_TAXES,
+  PERMISSIONS.SETTINGS_PAYMENT_TYPES,
+  PERMISSIONS.SETTINGS_PRINTING,
+  PERMISSIONS.SETTINGS_FEATURE_FLAGS,
+  PERMISSIONS.SETTINGS_ROLES,
+  PERMISSIONS.SETTINGS_AUDIT,
+  // Staff & Workforce
+  PERMISSIONS.STAFF_VIEW,
+  PERMISSIONS.STAFF_CREATE,
+  PERMISSIONS.STAFF_UPDATE,
+  PERMISSIONS.STAFF_DELETE,
+  PERMISSIONS.STAFF_INVITE,
+  PERMISSIONS.STAFF_ROLES_MANAGE,
+  PERMISSIONS.STAFF_PERMISSIONS_MANAGE,
+  PERMISSIONS.STAFF_ATTENDANCE_VIEW,
+  PERMISSIONS.STAFF_ATTENDANCE_MANAGE,
+  PERMISSIONS.STAFF_SHIFTS_MANAGE,
+  PERMISSIONS.STAFF_PAYROLL_VIEW,
+  PERMISSIONS.STAFF_PAYROLL_MANAGE,
+  // Finance
+  PERMISSIONS.FINANCE_VIEW,
+  PERMISSIONS.FINANCE_PAYMENTS_VIEW,
+  PERMISSIONS.FINANCE_REFUNDS_APPROVE,
+  PERMISSIONS.FINANCE_CASH_SESSION_VIEW,
+  PERMISSIONS.FINANCE_CASH_SESSION_CLOSE,
+  PERMISSIONS.FINANCE_EXPENSES_MANAGE,
+  PERMISSIONS.FINANCE_REPORTS_VIEW,
+  // Customers
+  PERMISSIONS.CUSTOMERS_VIEW,
+  PERMISSIONS.CUSTOMERS_CREATE,
+  PERMISSIONS.CUSTOMERS_UPDATE,
+  PERMISSIONS.CUSTOMERS_DELETE,
+  PERMISSIONS.CUSTOMERS_LOYALTY_MANAGE,
+  // Accounting
+  PERMISSIONS.ACCOUNTING_VIEW,
+  PERMISSIONS.ACCOUNTING_MANAGE,
+  PERMISSIONS.ACCOUNTING_JOURNALS_MANAGE,
+  PERMISSIONS.ACCOUNTING_REPORTS_VIEW,
+  PERMISSIONS.ACCOUNTING_AUDIT_VIEW,
+  // Billing
+  PERMISSIONS.BILLING_VIEW,
+  PERMISSIONS.BILLING_DISCOUNTS_MANAGE,
+  PERMISSIONS.BILLING_REFUNDS_MANAGE,
+  PERMISSIONS.BILLING_DAY_CLOSE_EXECUTE,
+  PERMISSIONS.BILLING_INVOICES_MANAGE,
+  // Gateways
+  PERMISSIONS.GATEWAYS_VIEW,
+  PERMISSIONS.GATEWAYS_MANAGE,
+  PERMISSIONS.GATEWAYS_CREDENTIALS_ROTATE,
+  PERMISSIONS.GATEWAYS_TEST,
+  PERMISSIONS.GATEWAYS_LOGS_VIEW,
+  // Reservations
+  PERMISSIONS.RESERVATIONS_VIEW,
+  PERMISSIONS.RESERVATIONS_MANAGE,
+  PERMISSIONS.RESERVATIONS_CREATE,
+  PERMISSIONS.RESERVATIONS_UPDATE,
+  PERMISSIONS.RESERVATIONS_CANCEL,
+  // Dashboard
+  PERMISSIONS.DASHBOARD_VIEW,
+  PERMISSIONS.DASHBOARD_METRICS_VIEW,
+  PERMISSIONS.DASHBOARD_KPI_VIEW,
+  PERMISSIONS.DASHBOARD_EXPORT,
+  PERMISSIONS.DASHBOARD_ANALYTICS_VIEW,
+  // Feedback
+  PERMISSIONS.FEEDBACK_VIEW,
+  PERMISSIONS.FEEDBACK_MANAGE,
+  PERMISSIONS.FEEDBACK_RESPOND,
+  PERMISSIONS.FEEDBACK_QUESTIONS_MANAGE,
+  PERMISSIONS.FEEDBACK_EXPORT,
+  // Notifications
+  PERMISSIONS.NOTIFICATIONS_VIEW,
+  PERMISSIONS.NOTIFICATIONS_MANAGE,
+  PERMISSIONS.NOTIFICATIONS_BROADCAST,
+  PERMISSIONS.NOTIFICATIONS_SETTINGS_MANAGE,
+  PERMISSIONS.NOTIFICATIONS_DISMISS,
+]);
+
+/**
  * The seven system roles every tenant receives.
- * `permissionSelectors` may use `*` (everything) or `module.*`.
+ * `permissionSelectors` may use `module.*` (other roles) or be an explicit
+ * list of codes (Owner). No role persists a literal `"*"`.
  */
 const DEFAULT_ROLES = [
   {
@@ -40,7 +185,7 @@ const DEFAULT_ROLES = [
     level: 100,
     description: "Full access to every module and every outlet",
     legacyScopes: ["DASHBOARD", "POS", "ORDERS", "KITCHEN", "RESERVATIONS", "CUSTOMERS", "INVOICES", "INVENTORY", "SETTINGS", "REPORTS"],
-    permissionSelectors: ["*"],
+    permissionSelectors: [...OWNER_PERMISSION_CODES],
   },
   {
     slug: "manager",
@@ -543,13 +688,137 @@ async function setRolePermissions(tenantId, roleId, permissionCodes) {
   return getRole(tenantId, roleId);
 }
 
+/* -------------------------------------------------------------------------- */
+/* Role-assignment authorization                                               */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Slugs that denote platform / tenant-owner level authority. Kept alongside
+ * `is_system` so a mis-flagged row cannot be used to escalate privileges.
+ */
+const PRIVILEGED_ROLE_SLUGS = Object.freeze(
+  new Set(["owner", "admin", "platform", "superadmin", "super_admin"])
+);
+
+/** Level of the Owner role — the highest level a tenant role can carry. */
+const OWNER_LEVEL = 100;
+
+/**
+ * Highest role level that may be granted when no caller context is supplied.
+ * Uncontexted/internal callers may only grant low-level, non-system roles
+ * (default custom roles are level 10, cashier is level 40). This is the
+ * fail-closed ceiling for callers that cannot be verified.
+ */
+const MAX_UNCONTEXTED_ROLE_LEVEL = 40;
+
+/**
+ * Fail-closed authorization for relational role assignment. This lives in the
+ * service so every caller is protected, not just the HTTP controllers.
+ *
+ * Callers MUST derive `isOwner` / `callerLevel` from verified authentication
+ * context — never from request/user input. When `callerUsername` is supplied
+ * without an explicit level/owner flag, the caller's effective roles are read
+ * from this tenant and used instead.
+ *
+ * Rules:
+ *   - Owner-level principals are trusted to grant any role (they already hold
+ *     every privilege, and level 100 cannot be strictly exceeded).
+ *   - Privileged / system roles (is_system = 1, owner/admin/platform slug or
+ *     level 100) are rejected unless the caller is explicitly Owner-level.
+ *   - Other roles require the caller's level to strictly exceed the target's.
+ *   - With no caller context, privileged/above-ceiling roles are rejected.
+ *
+ * @param {number} tenantId
+ * @param {{id: number, slug: string, level: number, is_system: number}} role
+ * @param {{callerUsername?: string, callerLevel?: number, isOwner?: boolean}} [options]
+ */
+async function assertRoleAssignmentAllowed(tenantId, role, options = {}) {
+  const opts = options || {};
+  const targetLevel = Number(role.level) || 0;
+  const targetSlug = String(role.slug || "").toLowerCase();
+  const targetIsPrivileged =
+    Boolean(role.is_system) ||
+    PRIVILEGED_ROLE_SLUGS.has(targetSlug) ||
+    targetLevel >= OWNER_LEVEL;
+
+  let callerIsOwner = opts.isOwner === true;
+
+  let callerLevel = null;
+  if (
+    opts.callerLevel !== undefined &&
+    opts.callerLevel !== null &&
+    Number.isFinite(Number(opts.callerLevel))
+  ) {
+    callerLevel = Number(opts.callerLevel);
+  }
+
+  // Resolve the caller's real standing from the tenant when only a username is
+  // provided (or when the explicit flag/level is missing). This avoids having
+  // to trust a self-reported `isOwner` flag on its own.
+  if (opts.callerUsername && (!callerIsOwner || callerLevel === null)) {
+    const callerRoles = await listUserRoles(tenantId, opts.callerUsername);
+    if (!callerIsOwner) {
+      callerIsOwner = callerRoles.some(
+        (r) =>
+          String(r.slug || "").toLowerCase() === "owner" ||
+          (Number(r.is_system) && Number(r.level) >= OWNER_LEVEL)
+      );
+    }
+    if (callerLevel === null) {
+      callerLevel = callerRoles.reduce(
+        (max, r) => Math.max(max, Number(r.level) || 0),
+        0
+      );
+    }
+  }
+
+  // Owners are the top-level principal and may grant any role. This mirrors
+  // the controller-layer guard added by the parallel fix.
+  if (callerIsOwner) return;
+
+  // System / privileged roles can never be granted by a non-owner, regardless
+  // of the caller's numeric level.
+  if (targetIsPrivileged) {
+    throw AppError.forbidden(
+      "SYSTEM_ROLE_REQUIRES_OWNER",
+      "This role may only be assigned by an Owner-level principal"
+    );
+  }
+
+  // No verifiable caller context: allow only low-level, non-system roles and
+  // reject everything else (fail closed).
+  if (callerLevel === null) {
+    if (targetLevel > MAX_UNCONTEXTED_ROLE_LEVEL) {
+      throw AppError.forbidden(
+        "ROLE_ASSIGNMENT_REQUIRES_CALLER_CONTEXT",
+        "Caller context is required to assign this role"
+      );
+    }
+    return;
+  }
+
+  // A caller may never grant a role at or above their own level.
+  if (callerLevel <= targetLevel) {
+    throw AppError.forbidden(
+      "ROLE_LEVEL_VIOLATION",
+      "Caller level must exceed the target role level"
+    );
+  }
+}
+
 /**
  * Assign a role to a staff member.
+ *
+ * Fail-closed RBAC: pass verified caller context via `options` (see
+ * `assertRoleAssignmentAllowed`). Without it only low-level, non-system roles
+ * can be assigned.
+ *
  * @param {number} tenantId
  * @param {string} username
  * @param {number} roleId
+ * @param {{callerUsername?: string, callerLevel?: number, isOwner?: boolean}} [options]
  */
-async function assignRoleToUser(tenantId, username, roleId) {
+async function assignRoleToUser(tenantId, username, roleId, options) {
   const { withTransaction, queryOne } = db();
 
   const user = await queryOne(
@@ -559,10 +828,13 @@ async function assignRoleToUser(tenantId, username, roleId) {
   if (!user) throw AppError.notFound("USER_NOT_FOUND", "User not found");
 
   const role = await queryOne(
-    `SELECT id, slug, name FROM roles WHERE id = ? AND tenant_id = ? LIMIT 1`,
+    `SELECT id, slug, name, level, is_system FROM roles WHERE id = ? AND tenant_id = ? LIMIT 1`,
     [roleId, tenantId]
   );
   if (!role) throw AppError.notFound("ROLE_NOT_FOUND", "Role not found");
+
+  // Authorize before mutating so a rejected grant leaves no state behind.
+  await assertRoleAssignmentAllowed(tenantId, role, options);
 
   await withTransaction(async (conn) => {
     await conn.query(

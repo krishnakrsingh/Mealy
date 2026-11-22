@@ -15,6 +15,26 @@ const router = Router();
 /** Everyone may read the role catalogue of their own tenant. */
 const READ_PERMISSIONS = [PERMISSIONS.SETTINGS_ROLES, PERMISSIONS.STAFF_ROLES_MANAGE, PERMISSIONS.STAFF_VIEW, PERMISSIONS.SETTINGS_VIEW];
 
+/**
+ * User-permission introspection reveals a staff member's full effective
+ * permission set, direct grants and role assignments — sensitive reconnaissance
+ * data. Only the account owner (self) or a role manager (settings.roles) may
+ * read it; plain settings.view / staff.view are not enough (RBAC-17). The
+ * role/permission catalogue itself stays readable via READ_PERMISSIONS.
+ */
+const authorizeSelfOrRoleManager = (req, res, next) => {
+  const viewer = req.user?.username;
+  const target = req.params?.username;
+  if (
+    viewer &&
+    target &&
+    String(viewer).trim().toLowerCase() === String(target).trim().toLowerCase()
+  ) {
+    return next();
+  }
+  return authorize([PERMISSIONS.SETTINGS_ROLES])(req, res, next);
+};
+
 /* -------------------------------------------------------------------------- */
 /* Permission catalogue                                                        */
 /* -------------------------------------------------------------------------- */
@@ -66,7 +86,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_ROLES, PERMISSIONS.STAFF_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_ROLES]),
   controller.listUsers
 );
 
@@ -75,7 +95,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_ROLES, PERMISSIONS.STAFF_VIEW]),
+  authorizeSelfOrRoleManager,
   validate([param("username").isString().trim().isLength({ min: 1, max: 255 })]),
   controller.getUserRoles
 );

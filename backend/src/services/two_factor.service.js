@@ -51,8 +51,12 @@ const revokedChallengeJtis = new Set();
 /** Per-principal failure counters: key -> { count, lockedUntil }. */
 const verifyAttempts = new Map();
 
-function attemptKey(principalType, principalId) {
-  return `${principalType}:${String(principalId)}`;
+function attemptKey(principalType, principalId, tenantId) {
+  // Include the tenant so identical usernames in different tenants cannot
+  // share (and lock out) each other's failed-verification counter.
+  const tenant =
+    tenantId === null || tenantId === undefined || tenantId === "" ? "none" : String(tenantId);
+  return `${principalType}:${String(principalId)}:${tenant}`;
 }
 
 function isVerifyLocked(key, now = Date.now()) {
@@ -233,17 +237,45 @@ function isTwoFactorRequired(params = {}) {
 /* -------------------------------------------------------------------------- */
 
 /**
+ * Compare two tenant ids, treating null/undefined/empty values as "none".
+ * Tenant ids are normally integers, so compare them as strings after normalising.
+ * @param {*} a
+ * @param {*} b
+ * @returns {boolean} true when both refer to the same tenant (or both to none)
+ */
+function sameTenant(a, b) {
+  const normalise = (value) => {
+    if (value === null || value === undefined || value === "") return null;
+    return String(value);
+  };
+  return normalise(a) === normalise(b);
+}
+
+/**
  * The 2FA record of a principal, or null.
+ *
+ * When `tenantId` carries a real value the lookup is scoped to that tenant so
+ * that identically-named users in different tenants cannot read each other's
+ * 2FA state. When it is null/undefined the lookup stays unscoped for legacy
+ * callers (e.g. account principals and tests that do not know a tenant).
+ *
  * @param {string} principalType "user" | "account"
  * @param {string} principalId
+ * @param {number|string|null} [tenantId]
  */
-async function getRecord(principalType, principalId) {
+async function getRecord(principalType, principalId, tenantId) {
+  const params = [principalType, principalId];
+  let tenantClause = "";
+  if (tenantId !== null && tenantId !== undefined) {
+    tenantClause = " AND tenant_id = ?";
+    params.push(tenantId);
+  }
   return queryOne(
     `SELECT id, principal_type, principal_id, tenant_id, secret, status, confirmed_at, enabled_at, last_used_at
        FROM two_factor_auth
-      WHERE principal_type = ? AND principal_id = ?
+      WHERE principal_type = ? AND principal_id = ?${tenantClause}
       LIMIT 1`,
-    [principalType, principalId]
+    params
   );
 }
 
@@ -303,14 +335,32 @@ async function enroll(params = {}) {
     );
   }
 
+  // A principal id may be a username, and usernames are legal in more than one
+  // tenant. Fail closed: never let one tenant replace another tenant's 2FA
+  // secret by re-enrolling the same principal id.
+  const existing = await getRecord(principalType, principalId);
+  if (existing && !sameTenant(existing.tenant_id, tenantId)) {
+    throw AppError.conflict(
+      "TWO_FACTOR_TENANT_MISMATCH",
+      "Two-factor authentication is already enrolled for this identity in another workspace"
+    );
+  }
+
   const secret = authenticator.generateSecret(20);
   const stored = encrypt(secret);
 
   await withTransaction(async (conn) => {
+    // Defence in depth for the check above: the schema's unique key is
+    // (principal_type, principal_id) with no tenant, so a concurrent enrolment
+    // from another tenant can still collide. Only rotate the secret when the
+    // tenant matches (the null-safe `<=>` handles null tenant ids).
     await conn.query(
       `INSERT INTO two_factor_auth (principal_type, principal_id, tenant_id, secret, status)
        VALUES (?, ?, ?, ?, 'pending')
-       ON DUPLICATE KEY UPDATE secret = VALUES(secret), status = 'pending', confirmed_at = NULL`,
+       ON DUPLICATE KEY UPDATE
+         secret = IF(tenant_id <=> VALUES(tenant_id), VALUES(secret), secret),
+         status = IF(tenant_id <=> VALUES(tenant_id), 'pending', status),
+         confirmed_at = IF(tenant_id <=> VALUES(tenant_id), NULL, confirmed_at)`,
       [principalType, principalId, tenantId, stored]
     );
     await conn.query(
@@ -335,8 +385,8 @@ async function enroll(params = {}) {
  * @returns {Promise<{recoveryCodes:string[]}>}
  */
 async function confirm(params = {}) {
-  const { principalType = "user", principalId, code, timestamp } = params;
-  const record = await getRecord(principalType, principalId);
+  const { principalType = "user", principalId, code, timestamp, tenantId = null } = params;
+  const record = await getRecord(principalType, principalId, tenantId);
   if (!record) throw AppError.notFound("TWO_FACTOR_NOT_FOUND", "No pending 2FA enrolment");
   if (record.status !== "pending") {
     throw AppError.conflict("TWO_FACTOR_ALREADY_ACTIVE", "2FA is already active");
@@ -374,32 +424,59 @@ async function confirm(params = {}) {
 
 /**
  * Disable 2FA for a principal.
- * @param {object} params { principalType, principalId }
+ * @param {object} params { principalType, principalId, tenantId }
  */
 async function disable(params = {}) {
-  const { principalType = "user", principalId } = params;
+  const { principalType = "user", principalId, tenantId = null } = params;
+
+  // A principal id may be a username reused across tenants. Fail closed: only
+  // proceed when the 2FA record belongs to this tenant (a null tenantId
+  // targets a platform principal, whose record also has a null tenant_id).
+  const record = await getRecord(principalType, principalId, tenantId);
+  if (!record || !sameTenant(record.tenant_id, tenantId)) {
+    // No record for this tenant. If an enrolment exists under a different
+    // tenant, reject it rather than silently touching that tenant's 2FA.
+    const other = await getRecord(principalType, principalId);
+    if (other) {
+      throw AppError.conflict(
+        "TWO_FACTOR_TENANT_MISMATCH",
+        "Two-factor authentication is enrolled for this identity in another workspace"
+      );
+    }
+    return { success: true };
+  }
+
   await withTransaction(async (conn) => {
+    // Null-safe `<=>` matches platform principals whose tenant_id is NULL.
     await conn.query(
-      `UPDATE two_factor_auth SET status = 'disabled' WHERE principal_type = ? AND principal_id = ?`,
-      [principalType, principalId]
+      `UPDATE two_factor_auth SET status = 'disabled'
+        WHERE principal_type = ? AND principal_id = ? AND tenant_id <=> ?`,
+      [principalType, principalId, tenantId]
     );
+    // The recovery-code table has no tenant_id column, so scope the delete by
+    // requiring a matching-tenant 2FA record via an EXISTS predicate.
     await conn.query(
-      `DELETE FROM two_factor_recovery_codes WHERE principal_type = ? AND principal_id = ?`,
-      [principalType, principalId]
+      `DELETE FROM two_factor_recovery_codes
+        WHERE principal_type = ? AND principal_id = ?
+          AND EXISTS (
+            SELECT 1 FROM two_factor_auth a
+             WHERE a.principal_type = ? AND a.principal_id = ? AND a.tenant_id <=> ?
+          )`,
+      [principalType, principalId, principalType, principalId, tenantId]
     );
   });
-  events.emit("security.two_factor_disabled", { principalType, principalId });
+  events.emit("security.two_factor_disabled", { principalType, principalId, tenantId });
   return { success: true };
 }
 
 /**
  * Regenerate the recovery codes of an enabled principal.
- * @param {object} params { principalType, principalId }
+ * @param {object} params { principalType, principalId, tenantId }
  * @returns {Promise<{recoveryCodes:string[]}>}
  */
 async function regenerateRecoveryCodes(params = {}) {
-  const { principalType = "user", principalId } = params;
-  const record = await getRecord(principalType, principalId);
+  const { principalType = "user", principalId, tenantId = null } = params;
+  const record = await getRecord(principalType, principalId, tenantId);
   if (!record || record.status !== "enabled") {
     throw AppError.conflict("TWO_FACTOR_NOT_ENABLED", "2FA is not enabled");
   }
@@ -471,12 +548,12 @@ async function verifySecondFactor(params = {}) {
   const { principalType = "user", principalId, code, timestamp, tenantId = null, role = null } = params;
   if (!code) throw AppError.badRequest("MISSING_CODE", "A 2FA code is required");
 
-  const key = attemptKey(principalType, principalId);
+  const key = attemptKey(principalType, principalId, tenantId);
   if (isVerifyLocked(key)) {
     throw AppError.tooManyRequests("TWO_FACTOR_LOCKED", "Too many failed two factor attempts, please try again later");
   }
 
-  const record = await getRecord(principalType, principalId);
+  const record = await getRecord(principalType, principalId, tenantId);
   if (!record || record.status !== "enabled") {
     throw AppError.badRequest("TWO_FACTOR_NOT_ENABLED", "2FA is not enabled for this account");
   }
@@ -525,7 +602,7 @@ async function verifySecondFactor(params = {}) {
  */
 async function getStatus(params = {}) {
   const { principalType = "user", principalId, tenantId = null, role = null } = params;
-  const record = await getRecord(principalType, principalId);
+  const record = await getRecord(principalType, principalId, tenantId);
   const settings = await getTenantSettings(tenantId);
   const userEnabled = Boolean(record && record.status === "enabled");
 

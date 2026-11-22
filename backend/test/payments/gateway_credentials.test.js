@@ -25,9 +25,16 @@ const TENANT_ID = 42;
 const SECRET_KEY = "sk_live_this-is-the-secret-value";
 const WEBHOOK_SECRET = "whsec_this-is-the-webhook-secret";
 
+/** The AAD binding a stripe credential blob to this tenant and gateway. */
+function stripeCredentialAad() {
+  return credentialCrypto.buildCredentialAad(TENANT_ID, "stripe");
+}
+
 /** The encrypted payload of a stored credential row. */
 function encryptedCredentials(credentials) {
-  return JSON.stringify(credentialCrypto.encrypt(JSON.stringify(credentials)));
+  return JSON.stringify(
+    credentialCrypto.encryptCredential(JSON.stringify(credentials), stripeCredentialAad())
+  );
 }
 
 test("the credentials are encrypted before they touch the database", async () => {
@@ -52,10 +59,34 @@ test("the credentials are encrypted before they touch the database", async () =>
     assert.ok(!stored.includes(SECRET_KEY), "the secret must not be stored in clear text");
     assert.ok(!stored.includes(WEBHOOK_SECRET), "the webhook secret must not be stored in clear text");
 
-    /* the envelope decrypts back to the credentials */
-    const decrypted = JSON.parse(credentialCrypto.decrypt(JSON.parse(stored)));
+    /* the AAD-bound envelope decrypts back to the credentials */
+    const decrypted = JSON.parse(
+      credentialCrypto.decrypt(JSON.parse(stored), stripeCredentialAad())
+    );
     assert.equal(decrypted.secret_key, SECRET_KEY);
     assert.equal(decrypted.publishable_key, "pk_test_x");
+
+    /* a wrong domain (different tenant or gateway) cannot authenticate it */
+    assert.throws(
+      () =>
+        credentialCrypto.decrypt(
+          JSON.parse(stored),
+          credentialCrypto.buildCredentialAad(TENANT_ID + 1, "stripe")
+        ),
+      /Unsupported state|authenticate/i
+    );
+    assert.throws(
+      () =>
+        credentialCrypto.decrypt(
+          JSON.parse(stored),
+          credentialCrypto.buildCredentialAad(TENANT_ID, "razorpay")
+        ),
+      /Unsupported state|authenticate/i
+    );
+    assert.throws(
+      () => credentialCrypto.decrypt(JSON.parse(stored)),
+      /Unsupported state|authenticate/i
+    );
   } finally {
     uninstallStub();
   }

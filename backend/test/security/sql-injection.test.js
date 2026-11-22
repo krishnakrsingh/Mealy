@@ -135,3 +135,80 @@ test("no service concatenates a request-supplied id list into SQL", () => {
   }
   assert.deepEqual(offenders, [], `Raw id list joined into SQL:\n${offenders.join("\n")}`);
 });
+
+test("every generic builder allow-list entry is cross-checked by the proof", () => {
+  // P097-08: the old guard hard-coded four (file, expr) pairs, so ~150 other
+  // generic builder entries were blessed without any tenant-predicate proof.
+  const proof = ALLOWED_SQL_INTERPOLATIONS.__proof;
+  assert.ok(proof && typeof proof.genericBuilderBase === "function");
+
+  const generic = [];
+  for (const exprs of Object.values(ALLOWED_SQL_INTERPOLATIONS)) {
+    if (!Array.isArray(exprs)) continue;
+    for (const expr of exprs) {
+      if (proof.genericBuilderBase(expr) !== null) generic.push(expr);
+    }
+  }
+  assert.ok(
+    generic.length > 100,
+    `expected every generic builder entry to be reviewed, saw ${generic.length}`
+  );
+  assert.equal(
+    proof.stats().genericEntryCount,
+    generic.length,
+    "the allow-list proof must iterate every generic builder entry"
+  );
+});
+
+test("the builder proof parses the full definition, not a fixed line window", () => {
+  // P097-07: a 12-line block / 140-line window misses distant definitions and
+  // can be fooled by an unrelated `tenant_id`. The proof below must read the
+  // whole definition and ignore commented-out predicates.
+  const proof = ALLOWED_SQL_INTERPOLATIONS.__proof;
+  const lines = [
+    "async function listRows() {",
+    '  const where = ["status = ?"];',
+    ...Array.from({ length: 20 }, (_, i) => `  const pad${i} = ${i};`),
+    '  where.push("tenant_id = ?");',
+    "  return query(",
+    '    `SELECT * FROM orders WHERE ${where.join(" AND ")}`',
+    "  );",
+    "}",
+  ];
+  const source = lines.join("\n");
+  const offset = source.indexOf("SELECT * FROM orders");
+  const where = () => proof.builderIsTenantScoped(source, source.indexOf("SELECT * FROM orders"), "where");
+  assert.equal(where(), true, "a tenant predicate far from the statement must still be proven");
+
+  const unscoped = source.replace('where.push("tenant_id = ?");', 'where.push("status = ?");');
+  assert.equal(
+    proof.builderIsTenantScoped(unscoped, unscoped.indexOf("SELECT * FROM orders"), "where"),
+    false,
+    "a builder without a tenant predicate must fail closed"
+  );
+
+  const commented = source.replace('where.push("tenant_id = ?");', '// where.push("tenant_id = ?");');
+  assert.equal(
+    proof.builderIsTenantScoped(commented, commented.indexOf("SELECT * FROM orders"), "where"),
+    false,
+    "a tenant predicate in a JS comment is not proof"
+  );
+
+  // SQL comments embedded in the fragment are not proof either.
+  for (const hidden of [
+    'where.push("-- tenant_id = ?");',
+    'where.push("/* tenant_id = ? */");',
+  ]) {
+    const sqlCommented = source.replace('where.push("tenant_id = ?");', hidden);
+    assert.equal(
+      proof.builderIsTenantScoped(
+        sqlCommented,
+        sqlCommented.indexOf("SELECT * FROM orders"),
+        "where"
+      ),
+      false,
+      `a tenant predicate inside SQL comments is not proof: ${hidden}`
+    );
+  }
+  assert.ok(offset > 0);
+});

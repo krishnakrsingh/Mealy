@@ -92,11 +92,21 @@ function templateExpressions(body) {
 }
 
 /**
- * SQL detection. The codebase writes SQL keywords in upper case, so we only
- * match upper-case keywords. This deliberately avoids false positives from
- * English prose such as `a purchase order cannot move from "${from}" to "${to}"`.
+ * SQL detection.
+ *
+ * Upper-case SQL keywords are matched anywhere in a statement (`SQL_START`).
+ * Lower-case SQL is recognised only when the statement *starts* with a SQL verb
+ * (`SQL_START_AT_START`), mirroring the case-insensitive `SQL_STRING_START`
+ * used for quoted strings. Matching lower-case verbs *anywhere* would flag
+ * prose and helper calls inside template literals — e.g. the word "replace" in
+ * `${value.replace(...)}` or "create" in `${create.status}` — which would make
+ * the injection gate report false positives. Anchoring the case-insensitive
+ * match keeps a lower-cased `select …` / `delete from …` query visible to both
+ * gates without those false positives.
  */
 const SQL_START = /\b(SELECT|INSERT\s+INTO|UPDATE|DELETE\s+FROM|REPLACE\s+INTO|CREATE\s+TABLE|ALTER\s+TABLE)\b/;
+const SQL_START_AT_START =
+  /^\s*(?:SELECT|INSERT\s+INTO|UPDATE|DELETE\s+FROM|REPLACE\s+INTO|CREATE\s+TABLE|ALTER\s+TABLE)\s/i;
 const SQL_CLAUSE = /\b(WHERE|ORDER\s+BY|GROUP\s+BY|LIMIT)\b/;
 
 /**
@@ -109,7 +119,11 @@ const SQL_STRING_START =
   /^\s*(?:SELECT|INSERT\s+INTO|UPDATE|DELETE\s+FROM|REPLACE\s+INTO|CREATE\s+TABLE|ALTER\s+TABLE)\s+[`"A-Za-z_(*.\d]/i;
 
 function looksLikeSql(body) {
-  return SQL_START.test(body) || (SQL_CLAUSE.test(body) && /`|\$\{/.test(body));
+  return (
+    SQL_START.test(body) ||
+    SQL_START_AT_START.test(body) ||
+    (SQL_CLAUSE.test(body) && /`|\$\{/.test(body))
+  );
 }
 
 /**

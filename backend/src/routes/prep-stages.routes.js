@@ -6,7 +6,7 @@ const {
   isSubscriptionActive,
   authorize,
 } = require("../middlewares/auth.middleware");
-const { PERMISSIONS } = require("../config/permissions.config");
+const { PERMISSIONS, KITCHEN_STAGE_SKIP_PERMISSIONS } = require("../config/permissions.config");
 const { validate, body, idParam, optionalString, requiredString, bool } = require("../utils/validation");
 const {
   listStages,
@@ -94,6 +94,9 @@ router.post(
 router.post(
   "/batches/:batchId/items/:itemId/skip",
   ...auth,
+  // RBAC-11: the skip endpoint must be gated by a real catalogue permission,
+  // resolved from the database, not by JWT claims that are never present.
+  authorize(KITCHEN_STAGE_SKIP_PERMISSIONS),
   validate([idParam("batchId"), idParam("itemId")]),
   skipItem
 );

@@ -45,6 +45,16 @@ router.get("/agent/next", agentAuth, agentNext);
 router.post("/agent/heartbeat", agentAuth, agentHeartbeat);
 router.post("/agent/:id/complete", agentAuth, validate([idParam("id")]), agentComplete);
 
+/* Agent administration and job mutation re-queue or cancel physical output
+ * and mint/disable agent credentials. A read-only scope must never unlock
+ * these, so they require a dedicated management permission. */
+const manageAuth = [
+  isLoggedIn,
+  isAuthenticated,
+  isSubscriptionActive,
+  authorize([PERMISSIONS.KITCHEN_PRINT_MANAGE, PERMISSIONS.SETTINGS_PRINTING]),
+];
+
 /* ------------------------------------------------------------------ *
  * Browser pickup queue.
  * ------------------------------------------------------------------ */
@@ -60,8 +70,8 @@ router.post(
  * Agent administration.
  * ------------------------------------------------------------------ */
 router.get("/agents", ...auth, listAgents);
-router.post("/agents", ...auth, validate([requiredString("name", { max: 120 })]), createAgent);
-router.delete("/agents/:id", ...auth, validate([idParam("id")]), disableAgent);
+router.post("/agents", ...manageAuth, validate([requiredString("name", { max: 120 })]), createAgent);
+router.delete("/agents/:id", ...manageAuth, validate([idParam("id")]), disableAgent);
 
 /* ------------------------------------------------------------------ *
  * Print jobs.
@@ -69,7 +79,7 @@ router.delete("/agents/:id", ...auth, validate([idParam("id")]), disableAgent);
 router.get("/", ...auth, listJobs);
 router.post(
   "/",
-  ...auth,
+  ...manageAuth,
   validate([
     body("order_id").isInt({ min: 1 }).withMessage("must be a positive integer"),
     body("job_type")
@@ -80,9 +90,9 @@ router.post(
   createJob
 );
 router.get("/:id", ...auth, validate([idParam("id")]), getJob);
-router.post("/:id/print", ...auth, validate([idParam("id")]), printJob);
+router.post("/:id/print", ...manageAuth, validate([idParam("id")]), printJob);
 router.post("/:id/retry", ...auth, validate([idParam("id")]), retryJob);
-router.delete("/:id", ...auth, validate([idParam("id")]), cancelJob);
+router.delete("/:id", ...manageAuth, validate([idParam("id")]), cancelJob);
 
 /* ------------------------------------------------------------------ *
  * Reprint governance (feature 1.19). The permission is separate from the

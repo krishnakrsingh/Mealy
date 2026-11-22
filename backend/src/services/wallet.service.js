@@ -30,6 +30,28 @@ const PASSKIT_WEB_SERVICE = "https://api.passkit.apple.com/v1/passes";
 const PLATFORMS = ["apple", "google"];
 
 /**
+ * Domain-separation label (SEC-07). Binds wallet pass authentication-token
+ * ciphertexts to this subsystem so they cannot be replayed as credentials in
+ * another domain sharing CREDENTIAL_ENCRYPTION_KEY.
+ */
+const WALLET_TOKEN_AAD = JSON.stringify(["credential:v1", "wallet", "authentication-token"]);
+
+/**
+ * Decrypt a wallet pass authentication token, migrating legacy no-AAD
+ * envelopes transparently (SEC-07).
+ * @param {object} envelope
+ * @returns {string}
+ */
+function decryptWalletToken(envelope) {
+  try {
+    return credentialCrypto.decrypt(envelope, WALLET_TOKEN_AAD);
+  } catch (aadError) {
+    // Written before domain AAD was introduced — re-sealed on next pass refresh.
+    return credentialCrypto.decrypt(envelope);
+  }
+}
+
+/**
  * The serial number of the Apple pass of a member.
  * @param {number} tenantId
  * @param {number} membershipId
@@ -133,7 +155,7 @@ async function createApplePass(tenantId, account, membership) {
 
   const serialNumber = existing ? existing.serial_number : buildAppleSerialNumber(tenantId, membership.id);
   const authenticationToken = existing && existing.authentication_token
-    ? credentialCrypto.decrypt(existing.authentication_token)
+    ? decryptWalletToken(existing.authentication_token)
     : crypto.randomBytes(24).toString("base64url");
 
   const points = Number(membership.points_balance || 0);
@@ -150,7 +172,7 @@ async function createApplePass(tenantId, account, membership) {
     lastUpdated: new Date().toISOString(),
   });
 
-  const encryptedToken = credentialCrypto.encrypt(authenticationToken);
+  const encryptedToken = credentialCrypto.encrypt(authenticationToken, WALLET_TOKEN_AAD);
   const webServiceUrl = bundle.pass.webServiceURL || null;
 
   if (existing) {
@@ -430,7 +452,7 @@ async function pushBalanceChange(tenantId, membershipId, options = {}) {
       const configured = passkit.isConfigured();
       const hasWebService = Boolean(pass.web_service_url) || Boolean(process.env.APPLE_PASS_WEBSERVICE_URL);
       const authenticationToken = pass.authentication_token
-        ? credentialCrypto.decrypt(pass.authentication_token)
+        ? decryptWalletToken(pass.authentication_token)
         : null;
 
       if (!configured.configured) {

@@ -5,7 +5,8 @@
  * `JWT_SECRET=change-me-in-production` and a zero `ENCRYPTION_KEY`. That is a
  * forgeable API: anybody who has read this repository can mint an access token
  * for any tenant, and every encrypted table / invoice identifier is
- * decryptable.
+ * decryptable. It also rejects committed DB password placeholders and requires
+ * CREDENTIAL_ENCRYPTION_KEY in production (SEC-03 / SEC-09).
  *
  * This module is a pure check so it can be unit tested and reused by the boot
  * path and by `scripts/preflight.js`. It never prints a secret value.
@@ -86,18 +87,32 @@ function checkSecrets(env = process.env) {
     errors.push("ENCRYPTION_KEY is a placeholder. Generate a real key with: openssl rand -hex 32");
   }
 
-  /* --- Gateway credential encryption (optional until a gateway is used) -- */
+  /* --- Gateway credential encryption -------------------------------------- */
+  /* CREDENTIAL_ENCRYPTION_KEY protects gateway credentials, receipts, wallet
+     entries and other integration secrets. In production (i.e. any non-stub
+     deployment) it is REQUIRED at boot: crypto.js throws on the first
+     encrypt/decrypt otherwise, turning a configuration mistake into runtime
+     500s. Local / stub deployments (NODE_ENV !== "production") may leave it
+     empty. */
   const credentialKey = env.CREDENTIAL_ENCRYPTION_KEY;
-  if (credentialKey !== undefined && String(credentialKey).trim() !== "") {
-    if (!HEX_32_BYTES.test(String(credentialKey).trim())) {
+  const hasCredentialKey =
+    credentialKey !== undefined && String(credentialKey).trim() !== "";
+  const isProduction = String(env.NODE_ENV || "").toLowerCase() === "production";
+
+  if (!hasCredentialKey) {
+    if (isProduction) {
       errors.push(
-        "CREDENTIAL_ENCRYPTION_KEY must be exactly 64 hex characters (32 bytes). Generate one with: openssl rand -hex 32"
-      );
-    } else if (isPlaceholder(credentialKey)) {
-      errors.push(
-        "CREDENTIAL_ENCRYPTION_KEY is a placeholder. Generate a real key with: openssl rand -hex 32"
+        "CREDENTIAL_ENCRYPTION_KEY is required in production (gateway, receipt and wallet features encrypt with it). Generate one with: openssl rand -hex 32"
       );
     }
+  } else if (!HEX_32_BYTES.test(String(credentialKey).trim())) {
+    errors.push(
+      "CREDENTIAL_ENCRYPTION_KEY must be exactly 64 hex characters (32 bytes). Generate one with: openssl rand -hex 32"
+    );
+  } else if (isPlaceholder(credentialKey)) {
+    errors.push(
+      "CREDENTIAL_ENCRYPTION_KEY is a placeholder. Generate a real key with: openssl rand -hex 32"
+    );
   }
 
   /* --- Domain separation -------------------------------------------------- */
@@ -107,12 +122,33 @@ function checkSecrets(env = process.env) {
      of one domain decrypt the other and defeats key rotation, so the
      two keys MUST differ. Comparison is case-insensitive: hex keys
      differ only by letter case are the same key. */
-  if (encryptionKey && credentialKey !== undefined && String(credentialKey).trim() !== "") {
+  if (encryptionKey && hasCredentialKey) {
     const enc = String(encryptionKey).trim().toLowerCase();
     const cred = String(credentialKey).trim().toLowerCase();
     if (enc === cred) {
       errors.push(
         "ENCRYPTION_KEY and CREDENTIAL_ENCRYPTION_KEY must be different keys (domain separation). Generate each with: openssl rand -hex 32"
+      );
+    }
+  }
+
+  /* --- Database passwords (compose / deploy-time vars) --------------------- */
+  /* docker-compose.yml refuses to render without MYSQL_PASSWORD and
+     MYSQL_ROOT_PASSWORD, but a copied .env.example used to ship the publicly
+     known values "change-me" / "change-me-root". These variables are only set
+     in the deploy environment (the API container receives DATABASE_URL), so
+     validate them when present: a deploy pipeline that loads the root .env
+     must not bring up a database with known credentials. */
+  for (const name of ["MYSQL_PASSWORD", "MYSQL_ROOT_PASSWORD"]) {
+    const value = env[name];
+    if (value === undefined) continue;
+    if (isPlaceholder(value)) {
+      errors.push(
+        `${name} is missing or a placeholder. Generate one with: openssl rand -hex 32`
+      );
+    } else if (String(value).trim().length < 16) {
+      errors.push(
+        `${name} must be at least 16 characters. Generate one with: openssl rand -hex 32`
       );
     }
   }

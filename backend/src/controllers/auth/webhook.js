@@ -22,6 +22,7 @@ const { getGatewayDB } = require("../../services/superadmin.service");
 const Stripe = require("stripe");
 const { decryptCredentials } = require("../../utils/encryptCredentials");
 const logger = require("../../utils/logger");
+const { getMySqlPromiseConnection } = require("../../config/mysql.db");
 
 function hasPriceChanged(event) {
   const prev = event.data.previous_attributes;
@@ -34,6 +35,65 @@ function hasPriceChanged(event) {
   const newPriceId = event.data.object.items.data[0]?.price?.id;
 
   return prevPriceId && newPriceId && prevPriceId !== newPriceId;
+}
+
+/**
+ * P053-06: confirm a gateway product still maps to a live (non-deleted) plan
+ * before a webhook links a tenant to it.
+ */
+async function isLivePlanProduct(productId) {
+  if (!productId) return false;
+  const conn = await getMySqlPromiseConnection();
+  try {
+    const [rows] = await conn.query(
+      `SELECT id FROM plans
+       WHERE payment_gateway_product_id = ? AND is_deleted = 0 LIMIT 1`,
+      [productId]
+    );
+    return rows.length > 0;
+  } finally {
+    conn.release();
+  }
+}
+
+/**
+ * P017-05: Paystack webhook idempotency via the payment_webhook_events ledger.
+ */
+async function isPaystackEventProcessed(tenantId, eventId) {
+  if (!tenantId || !eventId) return false;
+  const conn = await getMySqlPromiseConnection();
+  try {
+    const [rows] = await conn.query(
+      `SELECT id FROM payment_webhook_events
+       WHERE tenant_id = ? AND gateway = 'paystack' AND event_id = ?
+         AND status = 'processed' LIMIT 1`,
+      [tenantId, String(eventId)]
+    );
+    return rows.length > 0;
+  } finally {
+    conn.release();
+  }
+}
+
+async function markPaystackEventProcessed(tenantId, eventId, eventType, payload) {
+  if (!tenantId || !eventId) return;
+  const conn = await getMySqlPromiseConnection();
+  try {
+    await conn.query(
+      `INSERT INTO payment_webhook_events
+        (tenant_id, gateway, event_id, event_type, payload, status, processed_at)
+       VALUES (?, 'paystack', ?, ?, ?, 'processed', NOW())
+       ON DUPLICATE KEY UPDATE status = 'processed', processed_at = NOW()`,
+      [
+        tenantId,
+        String(eventId),
+        eventType || null,
+        JSON.stringify(payload || {}).slice(0, 60000),
+      ]
+    );
+  } finally {
+    conn.release();
+  }
 }
 
 exports.stripeWebhook = async (request, response) => {
@@ -150,11 +210,32 @@ exports.stripeWebhook = async (request, response) => {
         // handleSubscriptionCreated(subscription);
         let hasTrial = status === "trialing" ? 1 : 0;
         let isTrailPlanRuning = status === "trialing" ? 1 : 0;
-        //   const enable = status === "trialing" || status === "active" ? 1 : 0;
 
+        // P053-06: never link a tenant to a soft-deleted / unknown plan.
+        const planIsLive = await isLivePlanProduct(productId);
+        if (!planIsLive) {
+          // Flag for support and fail closed: do not persist the broken
+          // entitlement or the plan link.
+          logger.error(
+            "SUPPORT FLAG: subscription references a non-live plan; entitlement withheld",
+            { customerEmail, productId, priceId, subscriptionId, status }
+          );
+          await updateTenantSubscriptionAccess(
+            customerEmail,
+            0,
+            subscriptionId,
+            stripeCustomerId,
+            startDateStr,
+            endDateStr
+          );
+          break;
+        }
+
+        // P066-02: only trialing/active subscriptions grant access.
+        const accessGranted = ["trialing", "active"].includes(status) ? 1 : 0;
         await updateTenantSubscriptionAccess(
           customerEmail,
-          1,
+          accessGranted,
           subscriptionId,
           stripeCustomerId,
           startDateStr,
@@ -172,6 +253,10 @@ exports.stripeWebhook = async (request, response) => {
             customerEmail,
             isTrailPlanRuning
           );
+        } else {
+          // P066-02: a non-trial subscription must not leave stale trial flags.
+          await updateTenantTrialStatus(customerEmail, 0);
+          await updateTenantIsTrailRunningStatus(customerEmail, 0);
         }
         await updateSubscriptionHistory(
           tenantId,
@@ -206,20 +291,6 @@ exports.stripeWebhook = async (request, response) => {
         break;
       case "customer.subscription.updated":
         logger.info("Subscription status", { status });
-
-        // NOTE: Stripe can deliver `subscription.updated` immediately after
-        // `subscription.created`; the idempotency guard
-        // (previous_attributes.status === undefined) is kept commented out
-        // pending verification of webhook event ordering with Stripe test
-        // mode, since re-enabling the early return could skip legitimate
-        // first updates. Owner: billing/payments; verify before changing.
-        // const isInitialCreationUpdate =
-        //   event.data.previous_attributes?.status === undefined;
-
-        // if (isInitialCreationUpdate) {
-        //   console.log("Skipping initial update after creation");
-        //   return;
-        // }
 
         // Then define and call a method to handle the subscription update.
         // handleSubscriptionUpdated(subscription);
@@ -422,6 +493,9 @@ exports.stripeWebhook = async (request, response) => {
   } catch (error) {
     if (error && error.status) throw error;
     console.error(error);
+    // P066-03: do not acknowledge a failed processing with 200 — return 500
+    // so Stripe retries instead of silently letting subscription state drift.
+    return response.sendStatus(500);
   }
 
   // Return a 200 response to acknowledge receipt of the event
@@ -505,6 +579,14 @@ exports.paystackWebhook = async (req, res) => {
     }
 
     const tenantId = await getTenantIdFromCustomerEmail(customerEmail);
+
+    // P017-05: idempotency — a replayed event must be a no-op.
+    const eventId =
+      event?.id || data?.id || `${eventType}:${subscriptionCode || ""}:${data?.id || ""}`;
+    if (await isPaystackEventProcessed(tenantId, eventId)) {
+      logger.info("Duplicate Paystack event, ignoring", { eventId, eventType });
+      return res.sendStatus(200);
+    }
 
     switch (eventType) {
       case "subscription.create": {
@@ -626,10 +708,23 @@ exports.paystackWebhook = async (req, res) => {
         logger.warn("Unhandled Paystack event type", { eventType });
     }
 
+    // P017-05: record the event only after successful processing so a retry
+    // after a failure can still be handled; never let a ledger failure turn a
+    // successful delivery into a retry.
+    try {
+      await markPaystackEventProcessed(tenantId, eventId, eventType, event);
+    } catch (ledgerError) {
+      logger.error("Failed to record Paystack webhook event", {
+        eventId,
+        message: ledgerError.message,
+      });
+    }
+
     return res.sendStatus(200);
   } catch (error) {
     if (error && error.status) throw error;
     console.error("Paystack webhook error:", error);
-    return res.sendStatus(200);
+    // P017-05: 5xx so Paystack retries transient processing failures.
+    return res.sendStatus(500);
   }
 };

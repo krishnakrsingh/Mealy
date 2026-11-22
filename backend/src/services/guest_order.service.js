@@ -328,11 +328,19 @@ async function getOrderTimeline(tenantId, orderId) {
  */
 async function verifyGuestOrderAccess(orderId, sessionToken) {
   if (!orderId || !sessionToken) return null;
+  const token = String(sessionToken);
+
+  // TENANT-09 (reviewed "capability-keyed" lookup): this row is resolved by a
+  // global surrogate id, NOT by a tenant-scoped WHERE clause. The session
+  // token is the real authorization capability. Push it into the SQL predicate
+  // so there is a DB-level stop: changing id=1 to id=2 can no longer resolve a
+  // row whose session_token differs. The application-level comparison below is
+  // retained as defence in depth (and keeps behaviour explicit).
   const order = await queryOne(
-    "SELECT id, tenant_id, session_token FROM qr_orders WHERE id = ? LIMIT 1",
-    [Number(orderId)]
+    "SELECT id, tenant_id, session_token FROM qr_orders WHERE id = ? AND session_token = ? LIMIT 1",
+    [Number(orderId), token]
   );
-  if (!order || order.session_token !== String(sessionToken)) return null;
+  if (!order || order.session_token !== token) return null;
   return { tenantId: Number(order.tenant_id) };
 }
 

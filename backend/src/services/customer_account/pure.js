@@ -14,8 +14,8 @@ const ACCOUNT_STATUSES = ["pending_verification", "active", "suspended", "delete
 /** The purposes a one-time code may have. */
 const TOKEN_PURPOSES = ["email_verification", "password_reset"];
 
-/** bcrypt rounds used for the customer password. */
-const PASSWORD_BCRYPT_ROUNDS = 10;
+/** bcrypt rounds used for the customer password (validated, min 12). */
+const PASSWORD_BCRYPT_ROUNDS = CONFIG.BCRYPT_ROUNDS;
 
 /** The shortest password a customer may choose. */
 const PASSWORD_MIN_LENGTH = 8;

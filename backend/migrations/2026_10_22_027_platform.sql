@@ -5,6 +5,22 @@
 --       support-access grants.
 -- ============================================================================
 
+-- Numbering note: there is intentionally no 026 in this series. No
+-- `2026_10_22_026_*.sql` exists in the tree or in git history, so the 025 ->
+-- 027 jump is expected, not a missing file. Migrations are never renumbered:
+-- the numeric prefix is a stable identifier recorded in `schema_migrations`,
+-- so gaps are harmless and must not be "fixed" by inserting a file out of
+-- order.
+--
+-- Migration-system note: the authoritative schema migrations are these *.sql
+-- files, applied in filename order by `npm run migrate` (src/db/migrate.js),
+-- which records each applied file in `schema_migrations`. Canonical RBAC
+-- seeding/reconciliation is runtime DATA maintenance, not schema DDL:
+-- `src/db/migrations/sync_canonical_rbac.js` is an explicit, separately
+-- invoked post-deploy step (it delegates to roleService.seedDefaultRoles())
+-- and is intentionally NOT part of the numbered SQL migration runner. For a
+-- fresh install, run the SQL migrations first, then the RBAC sync step.
+
 -- ---------------------------------------------------------------------------
 -- Account level identity (one login, many companies)
 -- ---------------------------------------------------------------------------

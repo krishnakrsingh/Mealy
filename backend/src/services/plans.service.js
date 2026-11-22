@@ -7,6 +7,7 @@ const {
   activatePaymentGatewayDB,
 } = require("./superadmin.service");
 const { decryptCredentials } = require("../utils/encryptCredentials");
+const { AppError } = require("../utils/errors");
 
 /**
  * Pure catalog / Paystack-client helpers live in ./plans/pure
@@ -182,7 +183,7 @@ exports.updatePlanDB = async (
 
   try {
     const [plan] = await conn.query(
-      "SELECT payment_gateway_product_id FROM plans WHERE id = ?",
+      "SELECT payment_gateway_product_id FROM plans WHERE id = ? AND is_deleted = 0",
       [planId]
     );
 
@@ -198,7 +199,7 @@ exports.updatePlanDB = async (
       // Your system is not ready
       // Retrying wonâ€™t fix it
       // So tell Stripe: â€œGot it, stop retryingâ€
-      return res.status(200).send();
+      throw AppError.internal("STRIPE_NOT_CONFIGURED", "Stripe payment gateway is not configured");
     }
 
     // ðŸ”“ decrypt here
@@ -687,15 +688,19 @@ exports.deletePaystackPlanByIdDB = async (id) => {
  * of this package, so this path would have thrown at runtime.
  */
 exports.fetchDetailsOfUserByIp = async (ip) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
   try {
-    const target = ip || (await globalThis.fetch("https://ipapi.co/json/").then((r) => r.json())).ip;
+    const target = ip || (await globalThis.fetch("https://ipapi.co/json/", { signal: controller.signal }).then((r) => r.json())).ip;
     const userData = await globalThis
-      .fetch(`https://ipapi.co/${encodeURIComponent(target)}/json/`)
+      .fetch(`https://ipapi.co/${encodeURIComponent(target)}/json/`, { signal: controller.signal })
       .then((r) => r.json());
     return userData;
   } catch (error) {
     console.error("fetchDetailsOfUserByIp Error:", error.message);
-    throw error;
+    return {};
+  } finally {
+    clearTimeout(timer);
   }
 };
 
@@ -717,7 +722,7 @@ exports.createManageSubscriptionLink = async (
       // Your system is not ready
       // Retrying wonâ€™t fix it
       // So tell Stripe: â€œGot it, stop retryingâ€
-      return res.status(200).send();
+      throw AppError.internal("STRIPE_NOT_CONFIGURED", "Stripe payment gateway is not configured");
     }
 
     // ðŸ”“ decrypt here
@@ -733,28 +738,34 @@ exports.createManageSubscriptionLink = async (
   } catch (error) {
     console.error(error);
     throw error;
+  } finally {
+    conn.release();
   }
 };
 
 exports.getAllPlans = async () => {
   const conn = await getMySqlPromiseConnection();
 
-  const [rows] = await conn.query(`
-    SELECT 
-      p.id AS plan_id,
-      p.title,
-      p.is_trial,
-      p.trial_days,
-      p.payment_gateway_product_id,
+  try {
+    const [rows] = await conn.query(`
+      SELECT 
+        p.id AS plan_id,
+        p.title,
+        p.is_trial,
+        p.trial_days,
+        p.payment_gateway_product_id,
 
-      pr.payment_gateway_price_id,
-      pr.is_active
-    FROM plans p
-    LEFT JOIN plan_prices pr ON pr.plan_id = p.id
-    ORDER BY p.id;
-  `);
+        pr.payment_gateway_price_id,
+        pr.is_active
+      FROM plans p
+      LEFT JOIN plan_prices pr ON pr.plan_id = p.id
+      ORDER BY p.id;
+    `);
 
-  return groupSlimPlanRows(rows);
+    return groupSlimPlanRows(rows);
+  } finally {
+    conn.release();
+  }
 };
 
 exports.createPortalConfig = async () => {
@@ -779,7 +790,7 @@ exports.createPortalConfig = async () => {
       // Your system is not ready
       // Retrying wonâ€™t fix it
       // So tell Stripe: â€œGot it, stop retryingâ€
-      return res.status(200).send();
+      throw AppError.internal("STRIPE_NOT_CONFIGURED", "Stripe payment gateway is not configured");
     }
 
     // ðŸ”“ decrypt here
@@ -802,6 +813,8 @@ exports.createPortalConfig = async () => {
   } catch (error) {
     console.error(error);
     throw error;
+  } finally {
+    conn.release();
   }
 };
 

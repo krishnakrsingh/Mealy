@@ -52,100 +52,40 @@ function requireAccount(req) {
 
 /**
  * POST /api/v1/account-identity/register
- * Create an account (the business owner). Optionally attach a tenant.
+ * Create an account (the business owner).
+ *
+ * This endpoint is PUBLIC. It deliberately does not accept a tenantId,
+ * tenantName or role: attaching an account to an existing tenant (and
+ * granting owner rights / overwriting tenants.account_id) is a privileged
+ * operation that must go through an authenticated, authorized attach flow.
+ * Passing those fields here is ignored — never trusted.
  */
 exports.register = handle(async (req, res) => {
-  const { name, email, password, phone, tenantId, tenantName, role } = req.body || {};
+  const { name, email, password, phone } = req.body || {};
 
   const account = await accountService.registerAccount({
     name,
     email,
     password,
     phone,
-    tenantId: tenantId || null,
-    tenantName: tenantName || null,
-    role: role || "owner",
   });
 
   return res.status(201).json({ success: true, data: account });
 });
 
 /**
- * POST /api/v1/account-identity/signin
- * Sign in as the account. The JWT carries the ACTIVE tenant.
+ * Mint an account session and build the standard sign-in response.
+ *
+ * Shared by the password-only sign-in and the 2FA completion step so both
+ * paths issue exactly the same tokens, cookies, session row, audit entry and
+ * response shape. It must only be called AFTER the caller has fully
+ * authenticated the account (password, or password + second factor).
+ *
+ * @param {object} req
+ * @param {object} res
+ * @param {{account: object, activeTenant: object|null, companies: Array}} ctx
  */
-exports.signIn = handle(async (req, res) => {
-  const { email, password } = req.body || {};
-  if (!email || !password) {
-    throw AppError.badRequest("MISSING_DETAILS", "An e-mail and a password are required");
-  }
-
-  const account = await accountService.authenticateAccount(email, password);
-  if (!account) {
-    throw AppError.unauthorized("INVALID_CREDENTIALS", "The e-mail or the password is wrong");
-  }
-
-  const companies = await accountService.listAccountTenants(account.id);
-  const activeTenant = companies.find((company) => company.isActive) || companies[0] || null;
-
-  const activeTenantId = activeTenant ? activeTenant.tenantId : null;
-
-  // Two factor authentication (mirrors the tenant flow in auth.controller):
-  // the password alone is not enough when 2FA is enabled for the account
-  // principal. Issue a challenge instead of minting a session directly.
-  const twoFactorStatus = await twoFactor
-    .getStatus({
-      principalType: "account",
-      principalId: String(account.id),
-      tenantId: activeTenantId,
-      role: "account",
-    })
-    .catch((error) => {
-      // Fail closed: without a 2FA verdict the password alone must never
-      // mint a session.
-      console.error("[account-identity] could not read the 2FA status:", error.message);
-      const statusError = new Error("Two factor status check failed");
-      statusError.code = "TWO_FACTOR_STATUS_UNAVAILABLE";
-      statusError.status = 500;
-      statusError.cause = error;
-      throw statusError;
-    });
-
-  if (twoFactorStatus.enabled || twoFactorStatus.required) {
-    if (!twoFactorStatus.enabled) {
-      throw AppError.forbidden(
-        "TWO_FACTOR_ENROLLMENT_REQUIRED",
-        "Two factor authentication is required for your account. Please enroll first."
-      );
-    }
-
-    // NOTE: challenge.username is the account id (not the email) so
-    // two_factor.controller verifyLogin resolves principalId to the
-    // enrolment written by principalOf() — `String(account_id)`. The
-    // account e-mail rides along as `email` for display/logging only.
-    const challengeToken = twoFactor.generateChallengeToken({
-      account_id: account.id,
-      username: String(account.id),
-      email: account.email,
-      tenant_id: activeTenantId,
-      role: "account",
-      name: account.name,
-    });
-
-    // TODO(2FA completion): verifyLogin for the account principal returns
-    // `{verified:true}` but does not yet mint an account session/cookies
-    // (that file is outside this change's ownership). Until it does, a
-    // 2FA-enabled account gets a challenge and no session — failing closed
-    // rather than bypassing the second factor.
-    return res.status(200).json({
-      success: true,
-      requiresTwoFactor: true,
-      challengeToken,
-      user: { id: account.id, name: account.name, email: account.email },
-      activeTenant: activeTenantId,
-    });
-  }
-
+async function issueAccountSession(req, res, { account, activeTenant, companies }) {
   const payload = {
     account_id: account.id,
     tenant_id: activeTenant ? activeTenant.tenantId : null,
@@ -198,14 +138,213 @@ exports.signIn = handle(async (req, res) => {
     { tenant_id: activeTenant ? activeTenant.tenantId : null, username: account.email }
   );
 
-  return res.status(200).json({
+  // Tokens are delivered ONLY via the HttpOnly/Secure/SameSite cookies set
+  // above. Never echo them in the JSON body: a body value is readable by any
+  // script on the SPA origin, which defeats the HttpOnly protection.
+  return {
     success: true,
-    accessToken,
-    refreshToken,
     user: { id: account.id, name: account.name, email: account.email },
     activeTenant: activeTenant ? activeTenant.tenantId : null,
     companies,
-  });
+  };
+}
+
+/**
+ * POST /api/v1/account-identity/signin
+ * Sign in as the account. The JWT carries the ACTIVE tenant.
+ */
+exports.signIn = handle(async (req, res) => {
+  const { email, password } = req.body || {};
+  if (!email || !password) {
+    throw AppError.badRequest("MISSING_DETAILS", "An e-mail and a password are required");
+  }
+
+  const account = await accountService.authenticateAccount(email, password);
+  if (!account) {
+    await audit.record(
+      {
+        action: audit.ACTIONS.SECURITY,
+        entity: "account",
+        entity_id: email,
+        summary: "Failed account sign-in: invalid credentials",
+      },
+      { ...audit.contextFromRequest(req), username: email, role: "account" }
+    );
+    throw AppError.unauthorized("INVALID_CREDENTIALS", "The e-mail or the password is wrong");
+  }
+
+  const companies = await accountService.listAccountTenants(account.id);
+  const activeTenant = companies.find((company) => company.isActive) || companies[0] || null;
+
+  const activeTenantId = activeTenant ? activeTenant.tenantId : null;
+
+  // Two factor authentication (mirrors the tenant flow in auth.controller):
+  // the password alone is not enough when 2FA is enabled for the account
+  // principal. Issue a challenge instead of minting a session directly.
+  const twoFactorStatus = await twoFactor
+    .getStatus({
+      principalType: "account",
+      principalId: String(account.id),
+      tenantId: activeTenantId,
+      role: "account",
+    })
+    .catch((error) => {
+      // Fail closed: without a 2FA verdict the password alone must never
+      // mint a session.
+      console.error("[account-identity] could not read the 2FA status:", error.message);
+      const statusError = new Error("Two factor status check failed");
+      statusError.code = "TWO_FACTOR_STATUS_UNAVAILABLE";
+      statusError.status = 500;
+      statusError.cause = error;
+      throw statusError;
+    });
+
+  if (twoFactorStatus.enabled || twoFactorStatus.required) {
+    if (!twoFactorStatus.enabled) {
+      throw AppError.forbidden(
+        "TWO_FACTOR_ENROLLMENT_REQUIRED",
+        "Two factor authentication is required for your account. Please enroll first."
+      );
+    }
+
+    // NOTE: challenge.username is the account id (not the email) so
+    // two_factor.controller verifyLogin resolves principalId to the
+    // enrolment written by principalOf() — `String(account_id)`. The
+    // account e-mail rides along as `email` for display/logging only.
+    const challengeToken = twoFactor.generateChallengeToken({
+      account_id: account.id,
+      username: String(account.id),
+      email: account.email,
+      tenant_id: activeTenantId,
+      role: "account",
+      name: account.name,
+    });
+
+    // The caller completes this challenge at POST /account-identity/verify-2fa
+    // with the 2FA code; that step verifies the second factor and mints the
+    // account session. No session is issued here, so the password alone can
+    // never bypass the second factor.
+    return res.status(200).json({
+      success: true,
+      requiresTwoFactor: true,
+      challengeToken,
+      user: { id: account.id, name: account.name, email: account.email },
+      activeTenant: activeTenantId,
+    });
+  }
+
+  return res.status(200).json(
+    await issueAccountSession(req, res, { account, activeTenant, companies })
+  );
+});
+
+/**
+ * POST /api/v1/account-identity/verify-2fa
+ * Complete a 2FA account sign-in.
+ *
+ * The password step (`signIn`) returns a short-lived, signed challenge when 2FA
+ * is on. This step is PUBLIC on purpose: the one-purpose challenge token is the
+ * credential and grants nothing on its own. It verifies the second factor with
+ * the very same service checks used by the tenant 2FA verify-login flow, burns
+ * the single-use challenge, then mints the account session through the same
+ * helper a normal sign-in uses.
+ */
+exports.verifyTwoFactor = handle(async (req, res) => {
+  const challengeToken = req.body?.challengeToken;
+  const code = req.body?.code;
+  if (!challengeToken || !code) {
+    throw AppError.badRequest("MISSING_DETAILS", "A challenge token and a code are required");
+  }
+
+  const challenge = twoFactor.verifyChallengeToken(challengeToken);
+  const principalId = challenge.username;
+  const principalType = challenge.account_id ? "account" : "user";
+  const challengeJti = challenge.jti || challenge.jwtId || null;
+
+  // Only account challenges may be completed here (tenant challenges are
+  // handled by /two-factor/verify-login, which mints the staff session itself).
+  if (principalType !== "account" || !challenge.email) {
+    await audit.record(
+      {
+        action: audit.ACTIONS.SECURITY,
+        entity: "account",
+        entity_id: principalId ?? null,
+        summary: "Rejected non-account 2FA challenge",
+      },
+      { ...audit.contextFromRequest(req), tenant_id: challenge.tenant_id || null, role: "account" }
+    );
+    throw AppError.unauthorized("INVALID_CHALLENGE", "This challenge is not for an account sign-in");
+  }
+
+  // Single-use: reject a challenge already consumed (e.g. replayed). The
+  // in-memory check is in verifyChallengeToken; this durable one covers
+  // multi-instance and restart windows (mirrors two_factor.verifyLogin).
+  if (challengeJti && (await twoFactor.isChallengeRevokedDB(challengeJti))) {
+    await audit.record(
+      {
+        action: audit.ACTIONS.SECURITY,
+        entity: "account",
+        entity_id: principalId,
+        summary: "Rejected replayed 2FA sign-in challenge",
+      },
+      {
+        ...audit.contextFromRequest(req),
+        tenant_id: challenge.tenant_id || null,
+        username: challenge.email || null,
+        role: "account",
+      }
+    );
+    throw AppError.unauthorized("INVALID_CHALLENGE", "The sign-in challenge is invalid or has expired");
+  }
+
+  try {
+    await twoFactor.verifySecondFactor({
+      principalType,
+      principalId,
+      code,
+      tenantId: challenge.tenant_id || null,
+      role: challenge.role || null,
+    });
+  } catch (error) {
+    await audit.record(
+      {
+        action: audit.ACTIONS.SECURITY,
+        entity: "account",
+        entity_id: principalId,
+        summary: "Failed account two-factor verification",
+      },
+      {
+        ...audit.contextFromRequest(req),
+        tenant_id: challenge.tenant_id || null,
+        username: challenge.email || null,
+        role: "account",
+      }
+    );
+    throw error;
+  }
+
+  // The second factor proved the caller: burn the challenge before minting so
+  // the same token can never issue a second session.
+  if (challengeJti) twoFactor.revokeChallenge(challengeJti);
+
+  const account = await accountService.getAccountByEmail(challenge.email);
+  if (!account) throw AppError.unauthorized("UNAUTHENTICATED", "The account no longer exists");
+  if (account.status !== "active") {
+    throw AppError.forbidden("ACCOUNT_SUSPENDED", "This account is not active");
+  }
+
+  const companies = await accountService.listAccountTenants(account.id);
+  // Keep the tenant that was active at the password step when it is still
+  // available; otherwise fall back exactly as signIn does.
+  const activeTenant =
+    companies.find((company) => company.tenantId === Number(challenge.tenant_id)) ||
+    companies.find((company) => company.isActive) ||
+    companies[0] ||
+    null;
+
+  return res.status(200).json(
+    await issueAccountSession(req, res, { account, activeTenant, companies })
+  );
 });
 
 /**
@@ -282,7 +421,7 @@ exports.switchTenant = handle(async (req, res) => {
   };
   res.cookie("accessToken", accessToken, cookieOptions);
 
-  return res.status(200).json({ success: true, data: result, accessToken });
+  return res.status(200).json({ success: true, data: result });
 });
 
 /**

@@ -1,4 +1,6 @@
-require("dotenv").config({});
+/* P030-01: anchor .env to backend/ via __dirname, never to process.cwd(), so
+   the API reads the same file regardless of where node was launched. */
+require("dotenv").config({ path: require("path").join(__dirname, "..", ".env") });
 
 const express = require("express");
 const i18n = require("i18n");
@@ -44,6 +46,14 @@ const featureRoutes = require("./routes/registry");
 
 const app = express();
 
+/* P086-04: in-memory draining state. index.js flips this on SIGTERM/SIGINT so
+   /ready returns 503 and the load balancer stops routing before connections
+   are closed. Defaults to false so normal startup behaviour is unchanged. */
+let draining = false;
+app.setDraining = (value) => {
+  draining = Boolean(value);
+};
+
 /**
  * Middlewares
  * */
@@ -71,6 +81,22 @@ const authLimiter = rateLimit({
     success: false,
     code: "AUTH_RATE_LIMITED",
     message: "Too many attempts, please try again later",
+  },
+});
+
+// Credential/password endpoints (forgot/reset) always answer 200, even on
+// success. authLimiter uses skipSuccessfulRequests for sign-in brute-force
+// protection, which would make those endpoints effectively unthrottled. This
+// limiter counts *every* request so mailbox flooding / token spam is bounded.
+const passwordLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    code: "PASSWORD_RATE_LIMITED",
+    message: "Too many requests, please try again later",
   },
 });
 
@@ -124,13 +150,14 @@ i18n.configure({
 
 /**
  * Resolve Express `trust proxy` from TRUST_PROXY.
- * X-Forwarded-For is only trustworthy when the API sits behind a reverse
- * proxy, so the default trusts exactly one hop. Set TRUST_PROXY=false (or
- * 0) to disable, a number for N hops, or an IP/CIDR allowlist when the
- * proxy topology requires it.
+ * X-Forwarded-For is fully client-controlled unless a trusted reverse proxy
+ * strips/overwrites it. Fail closed: when TRUST_PROXY is unset, trust NO hop so
+ * an attacker cannot rotate XFF to obtain a fresh rate-limit bucket. Any
+ * deployment behind a proxy MUST set TRUST_PROXY explicitly — a number for N
+ * trusted hops, or an IP/CIDR allowlist matching the proxy topology.
  */
 function parseTrustProxy(value) {
-  if (value === undefined || value === null || value === "") return 1;
+  if (value === undefined || value === null || value === "") return false;
   const v = String(value).trim().toLowerCase();
   if (v === "false" || v === "0" || v === "no" || v === "off") return false;
   if (v === "true") return 1;
@@ -138,7 +165,13 @@ function parseTrustProxy(value) {
   return value;
 }
 
-app.set("trust proxy", parseTrustProxy(process.env.TRUST_PROXY));
+const trustProxy = process.env.TRUST_PROXY;
+app.set("trust proxy", parseTrustProxy(trustProxy));
+if (trustProxy === undefined || trustProxy === null || trustProxy === "") {
+  console.warn(
+    "[security] TRUST_PROXY is unset: X-Forwarded-For is NOT trusted and rate limits key on the direct peer IP. Set TRUST_PROXY explicitly (hop count or CIDR allowlist) when running behind a reverse proxy."
+  );
+}
 app.disable("x-powered-by");
 
 app.use(cors(corsOptions));
@@ -242,6 +275,15 @@ app.get("/health", (req, res) => {
  * green. Fails with 503 when the DB is unreachable or a migration is pending.
  */
 app.get("/ready", async (req, res) => {
+  if (draining) {
+    return res.status(503).json({
+      success: false,
+      code: "DRAINING",
+      checks: {},
+      timestamp: new Date().toISOString(),
+    });
+  }
+
   const checks = {};
 
   /* --- database ----------------------------------------------------------- */
@@ -293,6 +335,15 @@ app.get("/ready", async (req, res) => {
 });
 
 // routes
+// Dedicated, non-skipping limiter for reset/credential endpoints. These run
+// before the auth/account-identity mounts below; a request passes through both
+// this and the authLimiter, so password endpoints are throttled even though
+// they always return 200.
+app.use("/api/v1/auth/forgot-password", passwordLimiter);
+app.use("/api/v1/auth/reset-password", passwordLimiter);
+app.use("/api/v1/account-identity/forgot-password", passwordLimiter);
+app.use("/api/v1/account-identity/reset-password", passwordLimiter);
+
 app.use("/api/v1/auth", authLimiter, authRoutes);
 app.use("/api/v1/settings", settingsRoutes);
 app.use("/api/v1/customers", customerRoutes);
@@ -307,7 +358,7 @@ app.use("/api/v1/dashboard", dashboardRoutes);
 app.use("/api/v1/reports", reportsRoutes);
 app.use("/api/v1/qrmenu", publicLimiter, qrMenuRoutes);
 app.use("/api/v1/feedback", feedbackRoutes);
-app.use("/api/v1/superadmin", superAdminRoutes);
+app.use("/api/v1/superadmin", authLimiter, superAdminRoutes);
 app.use("/api/v1/inventory", inventoryRoutes);
 app.use("/api/v1/plans", planRoutes);
 
@@ -343,7 +394,11 @@ app.use(errorHandler());
 // single `throw new AppError(...)` inside an async handler would crash the
 // process instead of producing a 4xx response. Wrap every handler so every
 // rejection is forwarded to the error handler above.
-// MUST run after all routes are mounted.
+// MUST run after all routes are mounted. makeAsyncSafe now throws (outside
+// production) if the router stack is missing/empty or no handler was wrapped,
+// so a refactor that moves this call earlier — or an Express 5 upgrade that
+// changes `_router` — fails loudly at boot instead of silently losing all
+// async error forwarding.
 const { makeAsyncSafe } = require("./utils/asyncSafe");
 makeAsyncSafe(app);
 

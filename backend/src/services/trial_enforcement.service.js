@@ -273,11 +273,15 @@ async function enforceTrials(options = {}) {
  */
 async function processScheduledDeletions(options = {}) {
   const now = options.now === undefined ? new Date() : new Date(options.now);
+  // P066-01: a tenant that re-subscribed (is_active = 1) must never be
+  // archived/cleaned up, even if a stale lock row is still due.
   const due = await query(
-    `SELECT id, tenant_id FROM tenant_locks
-      WHERE status IN ('locked','scheduled_for_deletion')
-        AND delete_scheduled_at IS NOT NULL
-        AND delete_scheduled_at <= ?`,
+    `SELECT l.id, l.tenant_id FROM tenant_locks l
+       JOIN tenants t ON t.id = l.tenant_id
+      WHERE l.status IN ('locked','scheduled_for_deletion')
+        AND l.delete_scheduled_at IS NOT NULL
+        AND l.delete_scheduled_at <= ?
+        AND t.is_active = 0`,
     [now]
   );
 
@@ -287,13 +291,23 @@ async function processScheduledDeletions(options = {}) {
       deleted.push({ tenantId: lock.tenant_id, dryRun: true });
       continue;
     }
-    await query("DELETE FROM tenants WHERE id = ?", [lock.tenant_id]);
+    // P053-04: keep the lifecycle tombstone and archive the tenant instead of
+    // hard-deleting it. A hard delete cascades away the tenant_locks row and
+    // orphans storage; physical cleanup belongs to the owner-driven purge flow.
+    await query(
+      `UPDATE tenant_locks SET status = 'deleted', deleted_at = NOW() WHERE id = ?`,
+      [lock.id]
+    );
+    await query(
+      `UPDATE tenants SET is_archived = 1, archived_at = NOW() WHERE id = ?`,
+      [lock.tenant_id]
+    );
     await audit.record(
       {
         action: audit.ACTIONS.DELETE,
         entity: "tenant",
         entity_id: lock.tenant_id,
-        summary: "Tenant deleted after the trial grace period",
+        summary: "Tenant archived after the trial grace period",
       },
       { tenant_id: lock.tenant_id }
     );

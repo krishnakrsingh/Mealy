@@ -3,6 +3,14 @@ export function saveUserDetailsInLocalStorage(user) {
     localStorage.setItem(KEY, JSON.stringify(user));
 }
 
+/**
+ * Reads the cached user blob from localStorage.
+ *
+ * SECURITY: this value is fully browser-editable and is used ONLY for UX
+ * gating (hiding nav items/routes). Never treat it as an authorization source:
+ * the backend re-derives identity/permissions from the signed session on every
+ * protected request and remains authoritative.
+ */
 export function getUserDetailsInLocalStorage() {
     const userStr = localStorage.getItem(KEY);
     if (!userStr || userStr === "undefined") return null;

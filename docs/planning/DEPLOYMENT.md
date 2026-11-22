@@ -55,7 +55,7 @@ is only for a MySQL confined to this host and its network.
 If the API runs outside Docker, the same values go in
 `backend/.env` (see `backend/.env.example`).
 
-**Feature scope:** `LAUNCH_FEATURES=all` is now default; spine-only via `LAUNCH_FEATURES=none` (see `FEATURES.md` at the repo root).
+**Feature scope:** all 53 add-ons are ON by default — an unset or empty `LAUNCH_FEATURES` mounts every add-on, the same as `LAUNCH_FEATURES=all`. Opt out to the core spine with `LAUNCH_FEATURES=none`/`spine` (see `FEATURES.md` at the repo root).
 
 ## 3. Check before starting
 

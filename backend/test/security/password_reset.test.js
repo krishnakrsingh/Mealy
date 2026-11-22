@@ -29,6 +29,14 @@ function installStub() {
       if (/SELECT rt\.username/.test(sql)) {
         return [[{ username: "alice", tenant_id: 7 }], []];
       }
+      // AUTH-16: the reset token is now consumed by a single conditional
+      // DELETE that reports how many live rows it removed. The controller
+      // fails closed unless exactly one row was deleted, so a successful
+      // reset needs an affectedRows=1 result here. pool.query unwraps the
+      // first element of the conn.query tuple, hence [result, fields].
+      if (/DELETE FROM reset_password_tokens/.test(sql)) {
+        return [{ affectedRows: 1 }, []];
+      }
       return [[], []];
     },
     release() {},
@@ -67,14 +75,39 @@ test("a successful reset deletes the token, not the password hash", async (t) =>
 
   assert.equal(res.statusCode, 200);
 
+  // AUTH-16: the token is consumed by ONE conditional DELETE that also
+  // checks the token is still live (expires_at > now). That atomic guard is
+  // what makes the link single-use; a plain DELETE is no longer enough.
   const deletion = stub.calls.find((c) => /DELETE FROM reset_password_tokens/.test(c.sql));
-  assert.ok(deletion, "the reset token row must be deleted");
+  assert.ok(deletion, "the reset token row must be consumed");
+  assert.match(
+    deletion.sql,
+    /expires_at\s*>\s*\?/,
+    "the consume must be guarded by the token expiry check"
+  );
 
   const expected = crypto.createHash("sha256").update(token).digest("hex");
-  assert.equal(deletion.params[0], expected, "the delete must use the reset token hash");
+  assert.equal(deletion.params[0], expected, "the consume must use the reset token hash");
+  assert.ok(
+    deletion.params[1] instanceof Date,
+    "the consume must bound the token expiry with a date"
+  );
 
   // Guard against the original bug: a bcrypt hash is 60 chars and starts with $2.
   assert.equal(String(deletion.params[0]).startsWith("$2"), false);
+
+  // A consumed token must actually result in the password hash being written
+  // for the identified user/tenant — consuming alone is not a successful reset.
+  const passwordUpdate = stub.calls.find((c) =>
+    /UPDATE users[\s\S]*password\s*=/.test(c.sql)
+  );
+  assert.ok(passwordUpdate, "the password hash must be updated");
+  assert.ok(
+    /^\$2[aby]\$/.test(String(passwordUpdate.params[0])),
+    "the password column must be set to a bcrypt hash"
+  );
+  assert.equal(passwordUpdate.params[1], "alice");
+  assert.equal(passwordUpdate.params[2], 7);
 });
 
 test("an expired or unknown token changes no password", async (t) => {

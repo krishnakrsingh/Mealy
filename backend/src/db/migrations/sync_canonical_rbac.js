@@ -12,164 +12,32 @@
 
 require("dotenv").config({ path: require("path").join(__dirname, "../../../.env") });
 const { getMySqlPromiseConnection } = require("../../config/mysql.db");
-const { PERMISSION_CATALOGUE } = require("../../config/permissions.config");
+const roleService = require("../../services/role.service");
+const logger = require("../../utils/logger");
 
 async function migrate() {
   const conn = await getMySqlPromiseConnection();
   try {
-    console.log(`[RBAC Sync] Seeding ${PERMISSION_CATALOGUE.length} canonical permissions...`);
+    /*
+     * Single source of truth: the canonical system-role definitions and their
+     * exact permission sets live in role.service.js (DEFAULT_ROLES). Delegate
+     * to its seeding routine instead of maintaining a second, hand-written RBAC
+     * definition here. seedDefaultRoles() reconciles each system role to the
+     * exact canonical set (DELETE + INSERT), so previously added divergent /
+     * over-privileged permissions are revoked instead of being left in place.
+     */
+    const [tenantRows] = await conn.query(
+      "SELECT id AS tenant_id FROM tenants UNION SELECT DISTINCT tenant_id FROM roles WHERE tenant_id IS NOT NULL"
+    );
+    const tenantIds = tenantRows
+      .map((row) => row.tenant_id)
+      .filter((id) => id !== null && id !== undefined)
+      .map(Number)
+      .filter(Number.isFinite);
 
-    for (const p of PERMISSION_CATALOGUE) {
-      await conn.query(
-        `INSERT INTO permissions (code, module, description, is_active)
-         VALUES (?, ?, ?, 1)
-         ON DUPLICATE KEY UPDATE module = VALUES(module), description = VALUES(description), is_active = 1`,
-        [p.code, p.module, p.description]
-      );
-    }
-
-    const [allPerms] = await conn.query("SELECT id, code FROM permissions");
-    const permMap = new Map(allPerms.map((p) => [p.code, p.id]));
-    console.log(`[RBAC Sync] Total canonical permissions in DB: ${allPerms.length}`);
-
-    // Map system roles and their canonical permission selectors
-    const [roles] = await conn.query("SELECT id, slug, tenant_id FROM roles");
-    console.log(`[RBAC Sync] Found ${roles.length} total roles across all tenants.`);
-
-    for (const role of roles) {
-      let roleCodes = [];
-      switch (role.slug) {
-        case "owner":
-          // Owner holds all canonical permissions
-          roleCodes = allPerms.map((p) => p.code);
-          break;
-        case "manager":
-          roleCodes = allPerms
-            .map((p) => p.code)
-            .filter((c) =>
-              c.startsWith("pos.") ||
-              c.startsWith("orders.") ||
-              c.startsWith("kitchen.") ||
-              c.startsWith("inventory.") ||
-              c.startsWith("reports.") ||
-              c.startsWith("customers.") ||
-              c.startsWith("reservations.") ||
-              c.startsWith("feedback.") ||
-              c.startsWith("notifications.") ||
-              c === "dashboard.view" ||
-              c === "billing.view" ||
-              c === "billing.discounts.manage" ||
-              c === "billing.day_close.execute" ||
-              c.startsWith("staff.") ||
-              c === "finance.view" ||
-              c === "finance.payments.view" ||
-              c === "finance.cash_session.view" ||
-              c.startsWith("settings.")
-            );
-          break;
-        case "cashier":
-          roleCodes = [
-            "pos.access",
-            "pos.order.create",
-            "pos.discount.apply",
-            "pos.table.manage",
-            "pos.held_orders.manage",
-            "pos.cash_session.manage",
-            "orders.view",
-            "orders.create",
-            "orders.update",
-            "orders.reprint",
-            "orders.hold",
-            "orders.split_bill",
-            "customers.view",
-            "customers.create",
-            "finance.payments.view",
-            "dashboard.view",
-            "notifications.view",
-          ];
-          break;
-        case "waiter":
-          roleCodes = [
-            "pos.access",
-            "pos.order.create",
-            "pos.table.manage",
-            "orders.view",
-            "orders.create",
-            "orders.update",
-            "orders.hold",
-            "orders.transfer",
-            "customers.view",
-            "customers.create",
-            "kitchen.kot.view",
-            "reservations.view",
-            "reservations.manage",
-            "notifications.view",
-          ];
-          break;
-        case "chef":
-          roleCodes = allPerms
-            .map((p) => p.code)
-            .filter((c) => c.startsWith("kitchen.") || c === "orders.view" || c === "inventory.view" || c === "notifications.view");
-          break;
-        case "accountant":
-          roleCodes = allPerms
-            .map((p) => p.code)
-            .filter(
-              (c) =>
-                c.startsWith("finance.") ||
-                c.startsWith("accounting.") ||
-                c.startsWith("reports.") ||
-                c === "orders.view" ||
-                c === "orders.view_all" ||
-                c === "inventory.view" ||
-                c === "customers.view" ||
-                c === "dashboard.view" ||
-                c === "staff.payroll.view" ||
-                c === "staff.payroll.manage" ||
-                c === "notifications.view"
-            );
-          break;
-        case "store_manager":
-          roleCodes = allPerms
-            .map((p) => p.code)
-            .filter(
-              (c) =>
-                c.startsWith("inventory.") ||
-                c === "pos.access" ||
-                c === "pos.order.create" ||
-                c === "pos.table.manage" ||
-                c === "orders.view" ||
-                c === "orders.create" ||
-                c === "kitchen.kot.view" ||
-                c === "customers.view" ||
-                c === "customers.create" ||
-                c === "reports.inventory" ||
-                c === "reports.sales" ||
-                c === "staff.view" ||
-                c === "staff.attendance.view" ||
-                c === "staff.attendance.manage" ||
-                c === "staff.shifts.manage" ||
-                c === "reservations.view" ||
-                c === "reservations.manage" ||
-                c === "dashboard.view" ||
-                c === "notifications.view"
-            );
-          break;
-        default:
-          break;
-      }
-
-      if (roleCodes.length > 0) {
-        for (const code of roleCodes) {
-          const permId = permMap.get(code);
-          if (permId) {
-            await conn.query(
-              "INSERT IGNORE INTO role_permissions (role_id, permission_id) VALUES (?, ?)",
-              [role.id, permId]
-            );
-          }
-        }
-      }
+    logger.info(`[RBAC Sync] Reconciling canonical roles for ${tenantIds.length} tenant(s)...`);
+    for (const tenantId of tenantIds) {
+      await roleService.seedDefaultRoles(tenantId);
     }
 
     // Ensure all users with role 'admin' in `users` are assigned to the tenant's 'owner' role
@@ -187,7 +55,7 @@ async function migrate() {
       }
     }
 
-    console.log("[RBAC Sync] Successfully synchronized all canonical roles and permissions.");
+    logger.info("[RBAC Sync] Successfully reconciled all canonical roles and permissions.");
   } finally {
     conn.release();
   }
@@ -197,7 +65,7 @@ if (require.main === module) {
   migrate()
     .then(() => process.exit(0))
     .catch((err) => {
-      console.error("[RBAC Sync Error]", err);
+      logger.error("[RBAC Sync Error]", { message: err.message, stack: err.stack });
       process.exit(1);
     });
 }

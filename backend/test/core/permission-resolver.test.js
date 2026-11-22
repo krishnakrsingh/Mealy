@@ -121,7 +121,8 @@ test("hasPermission understands exact codes and module wildcards", () => {
   assert.equal(hasPermission(permissions, "staff.invite"), true);
   assert.equal(hasPermission(permissions, "staff.delete"), false);
 
-  assert.equal(hasPermission(["*"], "anything.at.all"), true);
+  // Root wildcard is deliberately NOT honored (fail-closed); legacy `*` rows grant nothing.
+  assert.equal(hasPermission(["*"], "anything.at.all"), false);
   assert.equal(hasPermission([], "orders.view"), false);
   assert.equal(hasPermission(null, "orders.view"), false);
 });

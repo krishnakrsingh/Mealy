@@ -6,8 +6,9 @@
  *
  *     GET /api/v1/public-menu/:tenantRef[?lang=fr]
  *
- * - `tenantRef` is the tenant id, the store `unique_id`, or the store QR code —
- *   whatever the marketing site already has.
+ * - `tenantRef` is the store `unique_id` or the store QR code — the high-entropy
+ *   capability token the marketing site already has. Raw numeric tenant ids are
+ *   deliberately NOT accepted (they are enumerable).
  * - The payload is the grouped menu: categories with their items, prices
  *   (major + minor), images, currency and the opening hours.
  * - `?lang=` selects the content language of translatable fields; the value is
@@ -167,7 +168,13 @@ function publicMenuCacheHeaders(cacheSeconds = DEFAULT_CACHE_SECONDS) {
 /* -------------------------------------------------------------------------- */
 
 /**
- * Resolve a tenant reference (id | store unique_id | store QR code).
+ * Resolve a tenant reference (store unique_id | store QR code only).
+ *
+ * Raw numeric tenant ids are deliberately rejected: ids are sequential and
+ * enumerable, so resolving them would let anyone walk 1,2,3… and harvest the
+ * menus, addresses and phone numbers of every opted-in tenant. Only the
+ * high-entropy store unique_id / QR code (a capability token) is accepted.
+ *
  * @param {string} tenantRef
  * @returns {Promise<object|null>} { id, name, unique_id }
  */
@@ -175,13 +182,9 @@ async function resolveTenantRef(tenantRef) {
   const ref = String(tenantRef || "").trim();
   if (!ref) return null;
 
-  if (/^\d+$/.test(ref)) {
-    const byId = await queryOne(
-      "SELECT id, name FROM tenants WHERE id = ? LIMIT 1",
-      [Number(ref)]
-    );
-    if (byId) return byId;
-  }
+  // Fail closed: a numeric-only value is a legacy tenant id, never a valid
+  // capability token (unique_id / unique_qr_code are nanoid-generated).
+  if (/^\d+$/.test(ref)) return null;
 
   const byUniqueId = await queryOne(
     `SELECT t.id, t.name, s.unique_id

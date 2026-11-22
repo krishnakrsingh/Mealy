@@ -917,19 +917,34 @@ async function handleReservationReminder(payload = {}) {
   const tenantId = payload.tenant_id || payload.tenantId;
   if (!tenantId) return;
 
+  // Canonical fields come from reservation_v2.service.js; the older aliases
+  // are kept so events from other producers still render correctly.
+  const guestName =
+    payload.guest_name || payload.customer_name || payload.customer || payload.name || "";
+  const bookingDate = payload.booking_date || payload.date || payload.reservation_date || "";
+  const bookingTime = payload.booking_time || payload.time || payload.reservation_time || "";
+  const guestEmail = payload.guest_email || payload.email || null;
+
+  // The guest is the real recipient of a reminder; with no guest email the
+  // engine falls back to the tenant admins.
+  const recipients = guestEmail
+    ? [{ email: guestEmail, username: guestName || null }]
+    : [];
+
   await notifyWithDelivery(tenantId, {
     type: "reservation.reminder",
     eventKey: "reservation.reminder",
     severity: "info",
-    recipients: payload.created_by ? [payload.created_by] : [],
+    recipients,
     entityType: "reservation",
     entityId: payload.reservation_id || payload.id,
     actionUrl: "/dashboard/reservation",
     channels: EVENT_CHANNELS["reservation.reminder_due"],
+    dedupeKey: `reservation.reminder:${payload.window || "24h"}:${payload.reservation_id || payload.id}`,
     variables: {
-      customer: payload.customer_name || payload.customer || payload.name || "",
-      date: payload.date || payload.reservation_date || "",
-      time: payload.time || payload.reservation_time || "",
+      customer: guestName,
+      date: bookingDate,
+      time: bookingTime,
       people: payload.people_count ?? payload.guests ?? "",
     },
   });

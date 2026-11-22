@@ -79,6 +79,77 @@ async function createPrintJob(tenantId, data) {
 }
 
 /**
+ * Build the token context for rendering a tenant receipt template.
+ *
+ * Templates authored in the admin UI use flat tokens such as {{store_name}}
+ * and {{store_gstin}}, while buildOrderPayload() returns a nested document.
+ * Expose both shapes so either style resolves. Values stay raw here —
+ * resolveTemplate() sanitises the final text before it reaches the printer.
+ *
+ * @param {object} payload buildOrderPayload() output
+ */
+function buildReceiptTemplateContext(payload = {}) {
+  const store = payload.store || {};
+  const order = payload.order || {};
+  return {
+    ...payload,
+    store_name: store.name ?? null,
+    store_address: store.address ?? null,
+    store_phone: store.phone ?? null,
+    store_gstin: store.gstin ?? null,
+    order_id: order.id ?? payload.order_id ?? null,
+    token_no: order.token_no ?? order.token ?? null,
+    order_date: order.date ?? null,
+    customer_name: order.customer_name ?? order.customer ?? null,
+    table_title: order.table_title ?? order.table ?? null,
+    server_name: order.created_by ?? order.cashier ?? payload.cashier ?? null,
+    outlet: order.outlet ?? payload.outlet ?? {},
+    subtotal_minor: payload.subtotal_minor ?? null,
+    total_minor: payload.total_minor ?? null,
+    total: payload.total_minor ?? null,
+    currency: payload.currency ?? null,
+  };
+}
+
+/**
+ * Load the tenant's default receipt template (or null).
+ */
+async function loadDefaultReceiptTemplate(tenantId) {
+  const { queryOne } = db();
+  return queryOne(
+    `SELECT id, document_type, template_data, template_format, is_default, is_active,
+            paper_size, copies, printer_id, print_mode
+       FROM print_templates
+      WHERE tenant_id = ? AND document_type = 'receipt' AND is_default = 1
+      LIMIT 1`,
+    [tenantId]
+  );
+}
+
+/**
+ * Render a default template's body against a receipt payload.
+ * Returns "" when there is no template or no body.
+ */
+function renderReceiptTemplateBody(template, payload) {
+  if (!template || !template.template_data) return "";
+  // Lazy require keeps the pure queue helpers loadable on their own.
+  return require("./print_template.service").renderTemplateBody(
+    template.template_data,
+    buildReceiptTemplateContext(payload)
+  );
+}
+
+/**
+ * Prepend a rendered template body to any caller supplied header.
+ */
+function mergePrintHeader(renderedBody, header) {
+  const parts = [];
+  if (renderedBody) parts.push(renderedBody);
+  if (header) parts.push(header);
+  return parts.length ? parts.join("\n") : undefined;
+}
+
+/**
  * Queue a KOT print for a fired batch.
  *
  * @param {number} tenantId
@@ -165,7 +236,7 @@ async function queueReceiptPrint(tenantId, payload, options = {}) {
   const { queryOne } = db();
   const jobType = options.job_type || "receipt";
 
-  const printer = await queryOne(
+  let printer = await queryOne(
     `SELECT * FROM printer_configs
       WHERE tenant_id = ? AND is_active = 1 AND (is_default = 1 OR printer_type = ?)
       ORDER BY is_default DESC
@@ -173,9 +244,23 @@ async function queueReceiptPrint(tenantId, payload, options = {}) {
     [tenantId, jobType === "kot" ? "kot" : "receipt"]
   );
 
+  // The default receipt template is authoritative: its printer/paper/copies
+  // and rendered body override the printer configuration when present.
+  const template = jobType === "receipt" ? await loadDefaultReceiptTemplate(tenantId) : null;
+  if (template && template.printer_id) {
+    const templatePrinter = await queryOne(
+      `SELECT * FROM printer_configs WHERE id = ? AND tenant_id = ?`,
+      [template.printer_id, tenantId]
+    );
+    if (templatePrinter) printer = templatePrinter;
+  }
+  const paperSize = (template && Number(template.paper_size)) || (printer ? Number(printer.paper_size) || 80 : 80);
+  const copies = Math.max(1, Number(template && template.copies) || Number(options.copies) || 1);
+  const body = renderReceiptTemplateBody(template, payload);
+
   const document = formatter.formatReceipt(payload, {
     width: printer ? Number(printer.char_width) || 42 : 42,
-    header: options.header,
+    header: mergePrintHeader(body, options.header),
     footer: options.footer,
     showNotes: options.showNotes,
     showCustomerDetails: options.showCustomerDetails,
@@ -183,11 +268,11 @@ async function queueReceiptPrint(tenantId, payload, options = {}) {
   });
 
   const bytes = escpos.renderDocument(document, {
-    paperSize: printer ? Number(printer.paper_size) || 80 : 80,
+    paperSize,
     charWidth: printer ? Number(printer.char_width) || undefined : undefined,
     encoding: printer ? printer.encoding || "cp437" : "cp437",
     cut: printer ? printer.cut_type || "full" : "full",
-    copies: options.copies || 1,
+    copies,
   });
 
   return createPrintJob(tenantId, {
@@ -195,8 +280,8 @@ async function queueReceiptPrint(tenantId, payload, options = {}) {
     job_type: jobType,
     payload: bytes,
     payload_encoding: "base64",
-    paper_size: printer ? Number(printer.paper_size) || 80 : 80,
-    copies: options.copies || 1,
+    paper_size: paperSize,
+    copies,
     order_id: options.order_id || null,
     invoice_id: options.invoice_id || null,
     document: document,
@@ -226,7 +311,7 @@ async function queueOrderPrint(tenantId, orderId, options = {}) {
 
   const payload = await buildOrderPayload(tenantId, orderId);
 
-  const printer = await queryOne(
+  let printer = await queryOne(
     `SELECT * FROM printer_configs
       WHERE tenant_id = ? AND is_active = 1 AND printer_type = 'receipt'
       ORDER BY is_default DESC, id ASC
@@ -234,15 +319,20 @@ async function queueOrderPrint(tenantId, orderId, options = {}) {
     [tenantId]
   );
 
-  const templateMode = await (async () => {
-    const template = await queryOne(
-      `SELECT print_mode FROM print_templates
-        WHERE tenant_id = ? AND document_type = 'receipt' AND is_default = 1
-        LIMIT 1`,
-      [tenantId]
+  // The default receipt template is authoritative: its printer, paper size,
+  // copies and (critically) its rendered body drive the printed output.
+  const template = await loadDefaultReceiptTemplate(tenantId);
+  if (template && template.printer_id) {
+    const templatePrinter = await queryOne(
+      `SELECT * FROM printer_configs WHERE id = ? AND tenant_id = ?`,
+      [template.printer_id, tenantId]
     );
-    return template ? template.print_mode : null;
-  })();
+    if (templatePrinter) printer = templatePrinter;
+  }
+  const templateMode = template ? template.print_mode : null;
+  const paperSize = (template && Number(template.paper_size)) || (printer ? Number(printer.paper_size) || 80 : 80);
+  const copies = Math.max(1, Number(template && template.copies) || 1);
+  const body = renderReceiptTemplateBody(template, payload);
 
   const printMode = resolvePrintMode({
     override: options.printMode,
@@ -291,7 +381,7 @@ async function queueOrderPrint(tenantId, orderId, options = {}) {
   const width = printer ? Number(printer.char_width) || 42 : 42;
   const receiptDoc = formatter.formatReceipt(payload, {
     width,
-    header: options.header,
+    header: mergePrintHeader(body, options.header),
     footer: options.footer,
     showNotes: options.showNotes,
     showCustomerDetails: options.showCustomerDetails,
@@ -300,9 +390,10 @@ async function queueOrderPrint(tenantId, orderId, options = {}) {
 
   const chosen = chooseDocumentSet(printMode, receiptDoc, kotDocs);
   const renderOptions = {
-    paperSize: printer ? Number(printer.paper_size) || 80 : 80,
+    paperSize,
     charWidth: printer ? Number(printer.char_width) || undefined : undefined,
     encoding: printer ? printer.encoding || "cp437" : "cp437",
+    copies,
   };
 
   const jobs = [];
@@ -316,6 +407,7 @@ async function queueOrderPrint(tenantId, orderId, options = {}) {
         payload: bytes,
         payload_encoding: "base64",
         paper_size: renderOptions.paperSize,
+        copies,
         document: receiptDoc,
         created_by: options.createdBy || null,
         source: options.source || "app",
@@ -331,6 +423,7 @@ async function queueOrderPrint(tenantId, orderId, options = {}) {
         payload: bytes,
         payload_encoding: "base64",
         paper_size: renderOptions.paperSize,
+        copies,
         document: receiptDoc,
         created_by: options.createdBy || null,
         source: options.source || "app",
@@ -348,6 +441,7 @@ async function queueOrderPrint(tenantId, orderId, options = {}) {
           payload: buffers[i],
           payload_encoding: "base64",
           paper_size: renderOptions.paperSize,
+          copies,
           document: doc,
           created_by: options.createdBy || null,
           source: options.source || "app",

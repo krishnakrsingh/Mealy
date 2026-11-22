@@ -2,7 +2,7 @@
  * Frontend Canonical RBAC Permission Catalogue and Constant Definitions.
  *
  * AUTO-GENERATED from backend/src/config/permissions.config.js.
- * Single source of truth: 116 canonical permissions.
+ * Single source of truth: 117 canonical permissions.
  * Do not edit manually; re-run `node backend/scripts/generate-permissions.js`.
  */
 
@@ -34,6 +34,7 @@ export const PERMISSIONS = Object.freeze({
   KITCHEN_KOT_CREATE: "kitchen.kot.create",
   KITCHEN_KOT_UPDATE: "kitchen.kot.update",
   KITCHEN_KOT_RECALL: "kitchen.kot.recall",
+  KITCHEN_STAGE_SKIP: "kitchen.stage.skip",
   KITCHEN_STATIONS_MANAGE: "kitchen.stations.manage",
   KITCHEN_DISPLAY_MANAGE: "kitchen.display.manage",
   KITCHEN_PRINT_MANAGE: "kitchen.print.manage",

@@ -7,9 +7,9 @@ import { IconChevronLeft, IconHome, IconLogout } from '@tabler/icons-react';
 import { iconStroke } from '../config/config';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
-import { getUserDetailsInLocalStorage, clearUserDetailsInLocalStorage } from '../helpers/UserDetails';
+import { getUserDetailsInLocalStorage } from '../helpers/UserDetails';
 import { getDefaultDashboardRoute } from '../helpers/routeHelper';
-import Cookie from 'js-cookie';
+import { performForcedLogout } from '../utils/logoutEviction';
 
 export default function NoAccessPage() {
   const { t } = useTranslation();
@@ -19,9 +19,8 @@ export default function NoAccessPage() {
   const user = getUserDetailsInLocalStorage();
   const myWorkspace = getDefaultDashboardRoute(user);
 
-  const handleLogout = () => {
-    clearUserDetailsInLocalStorage();
-    Cookie.remove("restroprosaas__authenticated");
+  const handleLogout = async () => {
+    await performForcedLogout();
     navigate('/login', { replace: true });
   };
 

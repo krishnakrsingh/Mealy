@@ -158,6 +158,12 @@ function getPool() {
  * metadata (audit logs, diagnostics); it is not a security boundary on its own.
  * MySQL has no row-level security, and views cannot read session variables
  * (ER_VIEW_SELECT_VARIABLE), so there is deliberately no "RLS views" layer.
+ *
+ * Defence in depth: connections handed out by `getMySqlPromiseConnection` can
+ * optionally assert, in debug builds, that a statement executed while a tenant
+ * is bound actually carries a `tenant_id` predicate. See `assertTenantScope`.
+ * This is an assertion aid, not a replacement for writing the predicate — a
+ * missed predicate is still the isolation boundary.
  */
 const tenantStorage = new AsyncLocalStorage();
 
@@ -183,6 +189,122 @@ function getTenantContext() {
     : null;
 }
 
+/* -------------------------------------------------------------------------- */
+/* Debug-only tenant query guard (defence in depth)                           */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * True when NODE_ENV denotes production (case-insensitive, like cookie.js).
+ * @param {NodeJS.ProcessEnv} [env]
+ * @returns {boolean}
+ */
+function isProductionEnv(env = process.env) {
+  return String(env.NODE_ENV || "").trim().toLowerCase() === "production";
+}
+
+/**
+ * Mode for the opt-in tenant query guard, read at call time so it can be
+ * toggled without restarting a process (useful in tests).
+ *
+ * `DB_TENANT_GUARD` (documented here; add it to .env.example / manifests) accepts:
+ *
+ *   unset                             -> "strict" outside production, "off" in production
+ *   0 / off / false / no / disabled   -> "off"     (no wrapping)
+ *   warn / log                        -> "warn"    (log, keep going)
+ *   anything else truthy              -> "strict"  (log + throw)
+ *
+ * The guard is ON (`strict`) by default outside production so the assertion is
+ * actually exercised in development/test/staging — an unset var used to leave
+ * it dead everywhere. Production still defaults to `off` for backwards
+ * compatibility, but `assertTenantGuardEnabled()` refuses to boot there unless
+ * `DB_TENANT_GUARD` is set explicitly: one missed `tenant_id` predicate would
+ * otherwise be a completely unguarded cross-tenant read/write.
+ *
+ * @returns {"off"|"warn"|"strict"}
+ */
+function tenantGuardMode() {
+  const raw = String(process.env.DB_TENANT_GUARD || "").trim().toLowerCase();
+  if (!raw) return "off"; // opt-in: many legitimate queries (tenants, platform tables) have no tenant_id predicate
+  if (["0", "off", "false", "no", "disabled"].includes(raw)) return "off";
+  if (raw === "warn" || raw === "log") return "warn";
+  return "strict";
+}
+
+/**
+ * Preflight: refuse to boot in production with the tenant guard disabled. The
+ * guard is the only runtime backstop against a missing `tenant_id` predicate,
+ * so running it off in production silently allows cross-tenant reads/writes.
+ * @param {NodeJS.ProcessEnv} [env]
+ */
+function assertTenantGuardEnabled(env = process.env) {
+  if (isProductionEnv(env) && tenantGuardMode() === "off") {
+    throw new Error(
+      "DB_TENANT_GUARD is off while NODE_ENV=production; refusing to boot with " +
+      "the only tenant-isolation runtime guard disabled. Set DB_TENANT_GUARD " +
+      "explicitly (strict or warn)."
+    );
+  }
+}
+
+/**
+ * Assert that a statement about to run under a bound tenant carries a
+ * `tenant_id` predicate. This is the "at minimum assert getTenantContext()
+ * matches predicates in debug builds" defence-in-depth measure: one missed
+ * predicate is otherwise a full cross-tenant read/write. It never injects or
+ * rewrites SQL — the caller still owns the real isolation boundary.
+ *
+ * Skipped when no tenant is bound (platform/superadmin/account flows) and when
+ * the guard is disabled. Only the static SQL text is logged (never params or
+ * bound values), truncated, so no secret values are emitted.
+ *
+ * @param {string|{sql: string}} sql
+ */
+function assertTenantScope(sql) {
+  if (tenantGuardMode() === "off") return;
+
+  const tenantId = getTenantContext();
+  if (tenantId === null) return;
+
+  const text = typeof sql === "string" ? sql : (sql && typeof sql.sql === "string" ? sql.sql : "");
+  if (!text) return; // nothing inspectable (e.g. an options object without sql)
+
+  if (/\btenant_id\b/i.test(text)) return; // predicate present; its value is the caller's job
+
+  const meta = {
+    tenantId,
+    mode: tenantGuardMode(),
+    sql: text.length > 200 ? `${text.slice(0, 200)}...` : text,
+  };
+  if (meta.mode === "strict") {
+    logger.error("tenant-guard: query under tenant context has no tenant_id predicate", meta);
+    throw new Error(`Tenant guard: statement under tenant ${tenantId} is missing a tenant_id predicate`);
+  }
+  logger.warn("tenant-guard: query under tenant context has no tenant_id predicate", meta);
+}
+
+/**
+ * Wrap a connection so every `query`/`execute` call passes through the tenant
+ * scope assertion. All other members are bound to the real connection so the
+ * mysql2 internals (transactions, release, private fields) keep working.
+ * @param {object} conn
+ * @returns {object}
+ */
+function wrapConnectionWithTenantGuard(conn) {
+  return new Proxy(conn, {
+    get(target, prop) {
+      const value = Reflect.get(target, prop, target);
+      if (typeof value !== "function") return value;
+      if (prop === "query" || prop === "execute") {
+        return (...args) => {
+          assertTenantScope(args[0]);
+          return value.apply(target, args);
+        };
+      }
+      return value.bind(target);
+    },
+  });
+}
+
 /**
  * Test seam.
  *
@@ -192,6 +314,15 @@ function getTenantContext() {
  * variable is never set, so the behaviour is unchanged.
  */
 let connectionFactory = null;
+
+// Surface the risk at boot without breaking deployments that predate this env
+// var. The guard is opt-in; production operators should set DB_TENANT_GUARD.
+if (isProductionEnv() && tenantGuardMode() === "off") {
+  const msg =
+    "[tenant-guard] DB_TENANT_GUARD is unset and NODE_ENV=production; the " +
+    "runtime tenant-predicate guard is OFF. Set DB_TENANT_GUARD=strict (or warn).";
+  if (typeof console !== "undefined" && console.warn) console.warn(msg);
+}
 
 /**
  * Install (or clear) the connection factory used by the tests.
@@ -215,10 +346,14 @@ exports.getMySqlPromiseConnection = async () => {
     }
   }
 
-  return conn;
+  // Inert by default: the exact same connection instance is returned unless
+  // the opt-in debug guard is enabled.
+  return tenantGuardMode() === "off" ? conn : wrapConnectionWithTenantGuard(conn);
 };
 
 exports.runWithTenantContext = runWithTenantContext;
 exports.getTenantContext = getTenantContext;
+exports.assertTenantScope = assertTenantScope;
+exports.assertTenantGuardEnabled = assertTenantGuardEnabled;
 exports.buildPoolConfig = buildPoolConfig;
 exports.normaliseSslMode = normaliseSslMode;

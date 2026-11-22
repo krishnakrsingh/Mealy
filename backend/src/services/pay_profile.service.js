@@ -223,6 +223,55 @@ async function getEffectiveProfile(tenantId, employeeId) {
   return fallback ? shapePayProfile(fallback) : null;
 }
 
+/**
+ * Effective profiles for many employees in a single query (avoids the N+1
+ * lookups that getEffectiveProfile causes when called in a loop).
+ *
+ * Returns a Map keyed by employee id. An employee with no active profile of
+ * its own falls back to the active tenant default, mirroring
+ * getEffectiveProfile exactly.
+ *
+ * @param {number} tenantId
+ * @param {number[]} employeeIds
+ * @returns {Promise<Map<number, object>>}
+ */
+async function getEffectiveProfiles(tenantId, employeeIds = []) {
+  const { query } = db();
+  const result = new Map();
+  const ids = [
+    ...new Set(employeeIds.map(Number).filter((id) => Number.isInteger(id) && id > 0)),
+  ];
+  if (!ids.length) return result;
+
+  const placeholders = ids.map(() => "?").join(", ");
+  const rows = await query(
+    `SELECT * FROM pay_profiles
+      WHERE tenant_id = ? AND is_active = 1
+        AND (employee_id IN (${placeholders}) OR employee_id IS NULL)
+      ORDER BY id ASC`,
+    [tenantId, ...ids]
+  );
+
+  let defaultProfile = null;
+  const ownByEmployee = new Map();
+  for (const row of rows) {
+    if (row.employee_id === null || row.employee_id === undefined) {
+      if (!defaultProfile) defaultProfile = row;
+      continue;
+    }
+    // rows are ordered by id ASC, so the first row seen is the lowest id,
+    // matching getEffectiveProfile's ORDER BY id ASC LIMIT 1.
+    const eid = Number(row.employee_id);
+    if (!ownByEmployee.has(eid)) ownByEmployee.set(eid, row);
+  }
+
+  for (const eid of ids) {
+    const row = ownByEmployee.get(eid) || defaultProfile;
+    if (row) result.set(eid, shapePayProfile(row));
+  }
+  return result;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Writes                                                                      */
 /* -------------------------------------------------------------------------- */
@@ -344,6 +393,7 @@ module.exports = {
   listPayProfiles,
   getPayProfile,
   getEffectiveProfile,
+  getEffectiveProfiles,
   createPayProfile,
   updatePayProfile,
   deletePayProfile,

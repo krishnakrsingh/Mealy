@@ -150,12 +150,18 @@ function buildProvider(gateway, { mode = "sandbox", credentials = {} } = {}) {
 /* Credential storage                                                           */
 /* -------------------------------------------------------------------------- */
 
+/** AAD binding a credential blob to its tenant + gateway (SEC-06). */
+function credentialAad(tenantId, gateway) {
+  return credentialCrypto.buildCredentialAad(tenantId, gateway);
+}
+
 /**
  * Decrypt a `gateway_credentials.credentials` payload into an object.
  * @param {string|object} raw
+ * @param {string|object} [aad] context the blob was encrypted with
  * @returns {object|null}
  */
-function decryptCredentials(raw) {
+function decryptCredentials(raw, aad) {
   if (!raw) return null;
   let parsed = raw;
   if (typeof raw === "string") {
@@ -167,9 +173,20 @@ function decryptCredentials(raw) {
   }
   if (!parsed || typeof parsed !== "object" || !parsed.iv || !parsed.content || !parsed.tag) return null;
   try {
-    const plaintext = credentialCrypto.decrypt(parsed);
+    const plaintext = credentialCrypto.decrypt(parsed, aad);
     return JSON.parse(plaintext);
   } catch (error) {
+    // Legacy rows were encrypted without AAD; keep them readable until they
+    // are re-encrypted. AAD-bound ciphertexts still fail closed (no fallback
+    // can make a swapped secret decrypt successfully).
+    if (aad) {
+      try {
+        const plaintext = credentialCrypto.decrypt(parsed);
+        return JSON.parse(plaintext);
+      } catch (legacyError) {
+        return null;
+      }
+    }
     return null;
   }
 }
@@ -191,7 +208,7 @@ async function readGatewayCredentials(tenantId, gateway) {
     [tenantId, String(gateway || "").toLowerCase()]
   );
   if (!row) return null;
-  const credentials = decryptCredentials(row.credentials);
+  const credentials = decryptCredentials(row.credentials, credentialAad(tenantId, gateway));
   if (!credentials) return null;
   return {
     id: row.id,
@@ -221,7 +238,7 @@ async function listGatewayCredentialsDB(tenantId) {
   const out = [];
   for (const row of rows) {
     const definition = getGatewayDefinition(row.gateway);
-    const credentials = decryptCredentials(row.credentials) || {};
+    const credentials = decryptCredentials(row.credentials, credentialAad(tenantId, row.gateway)) || {};
     const fields = {};
 
     for (const field of (definition?.credentials || [])) {
@@ -307,7 +324,10 @@ async function saveGatewayCredentialsDB(tenantId, gateway, credentials, mode = "
     );
   }
 
-  const encrypted = credentialCrypto.encrypt(JSON.stringify(normalised));
+  const encrypted = credentialCrypto.encryptCredential(
+    JSON.stringify(normalised),
+    credentialAad(tenantId, id)
+  );
   const payload = JSON.stringify(encrypted);
 
   return withTransaction(async (conn) => {

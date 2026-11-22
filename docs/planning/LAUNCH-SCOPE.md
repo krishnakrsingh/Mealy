@@ -1,10 +1,10 @@
 # RestroPro — Launch Scope (FEA-10)
 
-**One line:** the launch product is one loop — **sell → kitchen → bill → report** — for a counter/dining restaurant. Everything else is a half-finished surface and is *off by default in every environment*.
+**One line:** the launch product is one loop — **sell → kitchen → bill → report** — for a counter/dining restaurant. Everything else is a half-finished surface, but **all 53 add-ons are ON by default** in every environment (`LAUNCH_FEATURES` unset/empty); operators opt out to the core spine with `none`/`spine`.
 
 **ICP:** independent, single-store full-service restaurant in India that lives on the POS: dine-in tables, order to kitchen (KOT), GST invoice, daily report. No franchise play, no marketplace, no kiosk, no HR, no loyalty — yet.
 
-**Current default:** `LAUNCH_FEATURES=all` is now default; spine-only via `LAUNCH_FEATURES=none` (see `FEATURES.md` at the repo root).
+**Current default:** all 53 add-ons are ON — an unset or empty `LAUNCH_FEATURES` mounts every add-on, the same as `LAUNCH_FEATURES=all`. Opt out to the core spine with `LAUNCH_FEATURES=none` (or `spine`) (see `FEATURES.md` at the repo root).
 
 ## In the launch product (always mounted)
 
@@ -21,9 +21,9 @@
 | Reporting | `/api/v1/reports`, `/api/v1/dashboard`, `/api/v1/settings`, `/api/v1/users`, `/api/v1/menu-items`, `/api/v1/customers` (mounted in `app.js`) |
 | Notifications and ops | `/api/v1/notifications`, `/api/v1/ops` |
 
-## Not in the launch product — gated OFF by default
+## Add-on surface — ON by default (opt out to the spine)
 
-Enabled only via `LAUNCH_FEATURES=<key>[,<key>...]` or `LAUNCH_FEATURES=all` (escape hatch, development only). Off in every environment unless explicitly enabled.
+All add-ons below are mounted by default (`LAUNCH_FEATURES` unset/empty, or `all`). Narrow to a subset with `LAUNCH_FEATURES=<key>[,<key>...]`, or opt out entirely to the core spine with `LAUNCH_FEATURES=none` / `spine`.
 
 | Area | Flag | Why it is not in the loop |
 |---|---|---|
@@ -44,9 +44,9 @@ Enabled only via `LAUNCH_FEATURES=<key>[,<key>...]` or `LAUNCH_FEATURES=all` (es
 
 ## Why this is enforced at the router, not the menu
 
-A forgotten menu link is a UX bug. A mounted, unreviewed router is an attack and maintenance surface that can leak a tenant's data or a forgotten price check. `src/routes/registry.js` mounts **only** the launch spine by default; everything else is opt-in per environment via `LAUNCH_FEATURES`.
+A forgotten menu link is a UX bug. A mounted, unreviewed router is an attack and maintenance surface that can leak a tenant's data or a forgotten price check. `src/routes/registry.js` mounts **every add-on** by default (unset/empty `LAUNCH_FEATURES`); operators narrow or opt out per environment via `LAUNCH_FEATURES`.
 
-Tests: `test/platform/launch_scope.test.js` asserts the default mount set, the gated set, and that `LAUNCH_FEATURES=all` restores the full registry.
+Tests: `test/platform/launch_scope.test.js` asserts that all add-ons mount by default (unset/empty, including whitespace-only), that `none`/`spine` narrow to the core spine, and that `LAUNCH_FEATURES=all` restores the full registry.
 
 ## The trustworthy-bill claim (FEA-01)
 

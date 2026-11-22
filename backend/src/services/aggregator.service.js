@@ -234,10 +234,33 @@ async function deleteIntegration(tenantId, integrationId) {
 
 /* Aggregator pure secret generator moved to ./aggregator/pure.js (facade split). */
 
-async function findIntegrationCandidates(provider, outletId = null) {
+/**
+ * Find enabled integrations of a provider for a single tenant (and optionally
+ * a single outlet). These rows include the encrypted webhook secret, GSTIN and
+ * settings, so the lookup MUST be scoped in SQL. A post-fetch tenant filter is
+ * not enough — it would still pull every tenant's secret material into the
+ * process. Fail closed when neither scope is supplied.
+ *
+ * @param {string} provider
+ * @param {number|null} [outletId]
+ * @param {number|null} [tenantId]
+ */
+async function findIntegrationCandidates(provider, outletId = null, tenantId = null) {
+  if (!tenantId && !outletId) {
+    throw AppError.badRequest(
+      "AGGREGATOR_SCOPE_REQUIRED",
+      "A tenant or outlet is required to resolve an aggregator integration"
+    );
+  }
+
   const where = ["provider = ?", "is_enabled = 1"];
   const params = [String(provider || "").toLowerCase()];
 
+  // Scope in the query itself; never rely on the caller to filter rows.
+  if (tenantId) {
+    where.push("tenant_id = ?");
+    params.push(Number(tenantId));
+  }
   if (outletId) {
     where.push("outlet_id = ?");
     params.push(Number(outletId));
@@ -346,7 +369,11 @@ async function ingestWebhook(input = {}) {
     throw AppError.badRequest("INVALID_PROVIDER", `Unknown aggregator: ${provider}`);
   }
 
-  const candidates = await findIntegrationCandidates(provider, input.outletId ?? null);
+  const candidates = await findIntegrationCandidates(
+    provider,
+    input.outletId ?? null,
+    input.tenantId ?? null
+  );
   if (!candidates.length) {
     throw AppError.notFound("AGGREGATOR_NOT_CONFIGURED", "This aggregator is not configured");
   }

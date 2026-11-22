@@ -1,10 +1,15 @@
 /**
- * Frontend Permission Helper (Single Authoritative RBAC Architecture).
+ * Frontend Permission Helper (UI gating only — NOT a security boundary).
  *
- * Evaluates authorization requirements strictly against the user's database
- * permissions array (`user.permissions`) populated on login/refresh.
+ * Evaluates authorization requirements against the user's database-backed
+ * permissions array (`user.permissions`) populated on login/refresh and cached
+ * in localStorage. That blob is browser-editable, so these checks exist purely
+ * to hide UI the user cannot use. The BACKEND (auth.middleware authorize() /
+ * isSuperAdmin, superadmin routes) is the authoritative enforcement point and
+ * must always be trusted over anything computed here.
  *
  * Zero hardcoded role checks.
+ * Zero root-wildcard grants (a client-editable '*' must never unlock anything).
  * Zero coarse string switches.
  * Zero domain prefix wildcard shortcuts.
  */
@@ -13,6 +18,8 @@ import { PERMISSIONS } from "../config/permissions";
 
 /**
  * Extract permissions array safely from user object in localStorage.
+ * NOTE: the source object is browser-editable and therefore untrusted; this
+ * only normalises its shape for UI gating, it does not authenticate anything.
  * @param {object} user
  * @returns {string[]}
  */
@@ -34,8 +41,11 @@ export function getUserPermissions(user) {
  * Check whether a user possesses the required permission(s).
  *
  * Rules:
- * 1. Database-backed permissions in `user.permissions` are the sole authority.
- * 2. Exact match (`code`), module wildcard (`module.*`), or root (`*`).
+ * 1. Database-backed permissions in `user.permissions` are the sole authority
+ *    for UI gating; the backend remains the authoritative enforcement point.
+ * 2. Exact match (`code`) or module wildcard (`module.*`) only. The legacy
+ *    root wildcard (`*`) is intentionally NOT honoured client-side: it can be
+ *    injected into localStorage and the backend never grants it to users/roles.
  * 3. Supports options: `{ mode: "ANY" | "ALL" }` (default "ANY").
  *
  * @param {object} user - User details from localStorage
@@ -48,8 +58,9 @@ export function hasPermission(user, requirement, options = { mode: "ANY" }) {
   const permissions = getUserPermissions(user);
   if (!permissions || permissions.length === 0) return false;
 
-  // Root wildcard grants all
-  if (permissions.includes("*")) return true;
+  // NOTE: no root-wildcard ("*") shortcut on purpose. localStorage is
+  // user-editable, so a forged `{"permissions":["*"]}` blob must fail closed.
+  // The backend prohibits granting "*" to users/roles and is the authority.
 
   const mode = typeof options === "string" ? options : (options?.mode || "ANY");
   const reqs = Array.isArray(requirement) ? requirement : [requirement];

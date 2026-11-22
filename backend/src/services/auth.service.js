@@ -4,6 +4,10 @@ const { CONFIG } = require("../config/index")
 const { getMySqlPromiseConnection } = require("../config/mysql.db")
 const { AppError } = require("../utils/errors");
 
+// A valid-shaped bcrypt hash used only to spend the same work factor as a real
+// password check when no user matches. It is not a credential.
+const DUMMY_BCRYPT_HASH = "$2a$10$invalidinvalidinvalidinvalidinvalidinvalidinvalidinvalidin";
+
 /**
  * Hash a token with SHA-256 for secure storage. We never store raw tokens
  * in the database; only their hashes. A database leak therefore cannot be
@@ -72,6 +76,10 @@ exports.signInDB = async (username, password, tenantHint) => {
         }
 
         if (candidates.length === 0) {
+            // Spend the same bcrypt work factor as a real password check so an
+            // unknown username is not distinguishable by response time (mirrors
+            // authenticateAccount in account_identity.service.js).
+            await bcrypt.compare(String(password || ""), DUMMY_BCRYPT_HASH);
             return null;
         }
 
@@ -242,6 +250,7 @@ exports.isSuperadminEmail = isSuperadminEmail;
 exports.signUpDB = async (bizName, username, password) => {
 
     const conn = await getMySqlPromiseConnection();
+    let tenantId = null;
 
     try {
         // Q-05/SEC-01: a tenant username matching a superadmin e-mail
@@ -254,26 +263,58 @@ exports.signUpDB = async (bizName, username, password) => {
             );
         }
 
-        const [result] = await conn.query(`INSERT INTO tenants (name, is_active, subscription_id) VALUES (?, 0, null)`, [bizName])
+        // Tenant + admin are committed together. The role seeder opens its own
+        // pooled connection (role.service -> db/pool), so the tenant row must be
+        // committed before it runs or its roles.tenant_id FK would block/fail.
+        await conn.beginTransaction();
+        try {
+            const [result] = await conn.query(`INSERT INTO tenants (name, is_active, subscription_id) VALUES (?, 0, null)`, [bizName]);
+            tenantId = result.insertId;
 
-        const tenantId = result.insertId;
+            const sql = `
+            INSERT INTO users (username, password, name, role, tenant_id) VALUES (?, ?, ?, 'admin', ?);
+            `;
+            await conn.query(sql, [username, password, bizName, tenantId]);
+            await conn.commit();
+        } catch (error) {
+            await conn.rollback();
+            throw error;
+        }
 
-        const sql = `
-        INSERT INTO users (username, password, name, role, tenant_id) VALUES (?, ?, ?, 'admin', ?);
-        `;
-
-        await conn.query(sql, [username, password, bizName, tenantId]);
-
-        // Authoritative RBAC: seed default tenant roles and assign Owner role to the new admin
+        // Authoritative RBAC: seeding and the Owner grant are now part of
+        // signup rather than best-effort. Never leave a permissionless admin:
+        // on any failure, remove the tenant (cascades to user/roles/grants) so
+        // a retry can create the account cleanly.
         try {
             const roleService = require("./role.service");
             await roleService.seedDefaultRoles(tenantId);
-            const [ownerRole] = await conn.query("SELECT id FROM roles WHERE tenant_id = ? AND slug = 'owner' LIMIT 1", [tenantId]);
-            if (ownerRole && ownerRole[0]) {
-                await conn.query("INSERT IGNORE INTO user_roles (username, role_id, tenant_id) VALUES (?, ?, ?)", [username, ownerRole[0].id, tenantId]);
+
+            await conn.beginTransaction();
+            try {
+                const [ownerRole] = await conn.query("SELECT id FROM roles WHERE tenant_id = ? AND slug = 'owner' LIMIT 1", [tenantId]);
+                if (!ownerRole || !ownerRole[0]) {
+                    throw new Error("[signUpDB] Default owner role was not seeded for the new tenant");
+                }
+                const ownerRoleId = ownerRole[0].id;
+                await conn.query("INSERT IGNORE INTO user_roles (username, role_id, tenant_id) VALUES (?, ?, ?)", [username, ownerRoleId, tenantId]);
+
+                // INSERT IGNORE can silently insert 0 rows; verify the grant
+                // actually exists before reporting success.
+                const [assigned] = await conn.query(
+                    "SELECT 1 FROM user_roles WHERE username = ? AND role_id = ? AND tenant_id = ? LIMIT 1",
+                    [username, ownerRoleId, tenantId]
+                );
+                if (!assigned || assigned.length === 0) {
+                    throw new Error("[signUpDB] Owner role assignment could not be verified for the new admin");
+                }
+                await conn.commit();
+            } catch (error) {
+                await conn.rollback();
+                throw error;
             }
         } catch (seedErr) {
-            console.error("[signUpDB] Failed to seed roles for new tenant:", seedErr);
+            await conn.query("DELETE FROM tenants WHERE id = ?", [tenantId]);
+            throw seedErr;
         }
     } catch (error) {
         console.error(error);
@@ -661,6 +702,29 @@ exports.updateTenantSubscriptionAccess = async (email, status, subscriptionId, p
         `;
 
         await conn.query(sql, [status, subscriptionId, paymentCustomerId, subscriptionStartTimestamp, subscriptionEndTimestamp, email]);
+
+        // P066-01: re-subscribing must release any pending trial-expiry lock.
+        // Otherwise the grace-period job can still archive/delete a tenant that
+        // is actively paying (it only looked at the stale tenant_locks row).
+        if (Number(status) === 1) {
+            await conn.query(
+                `UPDATE tenant_locks
+                    SET status = 'released', unlock_at = NOW()
+                  WHERE tenant_id = (
+                        SELECT tenant_id FROM users WHERE username = ?
+                  )
+                    AND status IN ('locked','scheduled_for_deletion')`,
+                [email]
+            );
+            await conn.query(
+                `UPDATE tenants
+                    SET locked_at = NULL, lock_reason = NULL
+                  WHERE id = (
+                        SELECT tenant_id FROM users WHERE username = ?
+                  )`,
+                [email]
+            );
+        }
         return;
     } catch (error) {
         console.error(error);

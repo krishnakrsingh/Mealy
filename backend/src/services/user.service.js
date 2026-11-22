@@ -1,36 +1,25 @@
 const { getMySqlPromiseConnection } = require("../config/mysql.db")
 const { AppError } = require("../utils/errors");
 
+// RBAC-18: there must be ONE canonical identity loader. `auth.middleware`
+// historically called this local copy while `user.controller` called
+// auth.service.getUserDB, giving two divergent views of the same principal
+// (different columns, different `plan_features`/`planFeatures` spellings and
+// different soft-deleted-plan filtering). Delegate to the canonical loader
+// used at login/refresh so every caller sees the same authoritative row.
+// Required lazily to avoid any load-order coupling between the two services.
 exports.getUserDB = async (username, tenantId) => {
-    const conn = await getMySqlPromiseConnection();
-    try {
+    const { getUserDB: getCanonicalUserDB } = require("./auth.service");
+    const user = await getCanonicalUserDB(username, tenantId);
+    if (!user) return user;
 
-        const sql = `
-           SELECT 
-            u.username,
-            u.role,
-            p.features AS plan_features,
-            t.is_active,
-            t.name
-        FROM users u
-        LEFT JOIN tenants t 
-            ON u.tenant_id = t.id
-        LEFT JOIN plans p
-            ON t.payment_gateway_product_id = p.payment_gateway_product_id
-        WHERE 
-            u.username = ?
-            AND u.tenant_id = ?
-        LIMIT 1;
-        `;
-
-        const [result] = await conn.query(sql, [username, tenantId]);
-        return result[0];
-    } catch (error) {
-        console.error(error);
-        throw error;
-    } finally {
-        conn.release();
+    // Backward-compatible alias: auth.middleware.authorize() reads
+    // `plan_features`, while the canonical loader exposes the same plan data
+    // as `planFeatures`. Keep both so no consumer depends on the spelling.
+    if (user.plan_features === undefined) {
+        user.plan_features = user.planFeatures;
     }
+    return user;
 };
 
 exports.getAllUsersDB = async (tenantId) => {

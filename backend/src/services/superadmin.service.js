@@ -449,9 +449,9 @@ exports.getTenantStoreDetailsDB = async (tenantId) => {
 exports.getTenantsDB = async (page, perPage, search, status, type, from, to) => {
     const conn = await getMySqlPromiseConnection();
     try {
-        const currentPage = parseInt(page) || 1;
-        const limit = parseInt(perPage) || 5;
-        const offset = (currentPage - 1) * limit;
+        const currentPage = Math.max(parseInt(page) || 1, 1);
+        const limit = Math.min(Math.max(parseInt(perPage) || 5, 1), 200);
+        const offset = Math.max((currentPage - 1) * limit, 0);
         let queryParams = [];
 
         let query = `
@@ -468,20 +468,21 @@ exports.getTenantsDB = async (page, perPage, search, status, type, from, to) => 
         }
 
         if (search) {
-            const searchParam = `%${search}%`
-            query += ` AND (t.name LIKE '${searchParam}' OR u.username LIKE '${searchParam}')`;
+            const searchParam = `%${search}%`;
+            query += " AND (t.name LIKE ? OR u.username LIKE ?)";
+            queryParams.push(searchParam, searchParam);
         }
 
         const { filter, params } = getFilterConditionForTenants('created_at', type, from, to)
 
         if (filter) {
             query += ` AND ${filter}`;
-            queryParams.push(params);
+            queryParams.push(...params);
         }
 
         query += ` ORDER BY t.id DESC LIMIT ${limit} OFFSET ${offset}`;
 
-        const [tenants] = await conn.execute(query, params);
+        const [tenants] = await conn.execute(query, queryParams);
 
         const response = {
             tenants,

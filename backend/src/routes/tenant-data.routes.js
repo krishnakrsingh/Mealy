@@ -18,18 +18,45 @@ const controller = require("../controllers/tenant_data.controller");
 
 const router = Router();
 
-/** The guard chain of every route of this area. */
-const guard = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.SETTINGS_VIEW])];
+const authenticate = [isLoggedIn, isAuthenticated, isSubscriptionActive];
 
-router.get("/status", ...guard, controller.status);
+/**
+ * Read-only operations. They report the tenant name, its size and a purge
+ * dry run, but never export data or change tenant state, so settings.view is
+ * sufficient here.
+ */
+const viewGuard = [...authenticate, authorize([PERMISSIONS.SETTINGS_VIEW])];
 
-router.get("/export", ...guard, controller.exportBundle);
+/**
+ * A full export reads EVERY tenant table, including the audit trail and the
+ * credential/session stores. It must not be reachable with the plain
+ * settings.view grant every manager holds. (The service additionally redacts
+ * secret columns from the bundle.)
+ */
+const exportGuard = [...authenticate, authorize([PERMISSIONS.SETTINGS_AUDIT])];
 
-router.get("/purge/plan", ...guard, controller.purgePlan);
+/**
+ * Purge/archive/unarchive change the state of the whole tenant. They need a
+ * genuine administrative grant, not a read-level one; the service also
+ * enforces the owner role level fail-closed for every caller.
+ */
+const ownerGuard = [
+  ...authenticate,
+  authorize(
+    [PERMISSIONS.SETTINGS_ROLES, PERMISSIONS.STAFF_PERMISSIONS_MANAGE],
+    { mode: "ALL" }
+  ),
+];
+
+router.get("/status", ...viewGuard, controller.status);
+
+router.get("/export", ...exportGuard, controller.exportBundle);
+
+router.get("/purge/plan", ...viewGuard, controller.purgePlan);
 
 router.post(
   "/purge",
-  ...guard,
+  ...ownerGuard,
   validate([
     body("confirmation")
       .isString()
@@ -42,7 +69,7 @@ router.post(
 
 router.post(
   "/archive",
-  ...guard,
+  ...ownerGuard,
   validate([
     body("note").optional({ values: "falsy" }).isString().trim().isLength({ max: 255 }),
   ]),
@@ -51,7 +78,7 @@ router.post(
 
 router.post(
   "/unarchive",
-  ...guard,
+  ...ownerGuard,
   validate([
     body("note").optional({ values: "falsy" }).isString().trim().isLength({ max: 255 }),
   ]),

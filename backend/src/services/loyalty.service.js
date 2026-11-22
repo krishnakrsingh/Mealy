@@ -37,7 +37,10 @@ const { createLoyaltyEngine } = require("./loyalty/engine");
 /* -------------------------------------------------------------------------- */
 
 function createDbStore() {
-  return {
+  const exec = (conn, sql, params) =>
+    conn ? conn.query(sql, params).then(([result]) => result) : query(sql, params);
+
+  const store = {
     async findMembership(tenantId, phone) {
       return queryOne(
         `SELECT id, points_balance, stamps_balance, lifetime_points, loyalty_tier_id, status
@@ -74,8 +77,8 @@ function createDbStore() {
       );
       return Boolean(row);
     },
-    async insertTransaction(entry) {
-      const result = await query(
+    async insertTransaction(entry, conn = null) {
+      const result = await exec(conn,
         `INSERT INTO loyalty_transactions
            (membership_id, tenant_id, type, points, stamps, amount, balance_after,
             order_id, invoice_id, description, idempotency_key)
@@ -96,8 +99,8 @@ function createDbStore() {
       );
       return { id: Number(result.insertId) };
     },
-    async updateMembership(tenantId, membershipId, patch) {
-      await query(
+    async updateMembership(tenantId, membershipId, patch, conn = null) {
+      await exec(conn,
         `UPDATE loyalty_memberships
             SET points_balance = ?, stamps_balance = ?, lifetime_points = ?, loyalty_tier_id = ?
           WHERE id = ? AND tenant_id = ?`,
@@ -111,7 +114,19 @@ function createDbStore() {
         ]
       );
     },
+    /* The engine detects this and uses its transactional branch
+       (engine.js:120) instead of the unsafe insert-then-update path. */
+    async withTransaction(fn) {
+      return withTransaction((conn) =>
+        fn({
+          insertTransaction: (entry) => store.insertTransaction(entry, conn),
+          updateMembership: (tid, id, patch) =>
+            store.updateMembership(tid, id, patch, conn),
+        })
+      );
+    },
   };
+  return store;
 }
 
 let defaultEngine = null;
@@ -716,6 +731,31 @@ async function grantPoints(tenantId, membershipId, payload = {}) {
  */
 async function redeemPoints(tenantId, membershipId, payload = {}) {
   const member = await getMembership(tenantId, membershipId);
+  const idempotencyKey = payload.idempotency_key
+    ? `redeem:${payload.idempotency_key}`
+    : payload.invoice_id
+      ? `redeem:invoice:${payload.invoice_id}`
+      : payload.order_id
+        ? `redeem:order:${payload.order_id}`
+        : null;
+  if (idempotencyKey) {
+    const prior = await queryOne(
+      `SELECT amount, balance_after FROM loyalty_transactions
+        WHERE tenant_id = ? AND idempotency_key = ? LIMIT 1`,
+      [tenantId, idempotencyKey]
+    );
+    if (prior) {
+      const amountMinor = money.toMinor(prior.amount || 0);
+      return {
+        membership_id: Number(membershipId),
+        points_redeemed: 0,
+        amount_minor: amountMinor,
+        amount: money.format(amountMinor),
+        balance: Number(prior.balance_after || 0),
+        idempotent: true,
+      };
+    }
+  }
   const program = await getProgram(tenantId);
   if (!program) {
     throw AppError.badRequest("NO_LOYALTY_PROGRAM", "Create the loyalty programme first");
@@ -739,10 +779,7 @@ async function redeemPoints(tenantId, membershipId, payload = {}) {
     });
   }
 
-  if (points > Number(member.points_balance || 0)) {
-    throw AppError.badRequest("NOT_ENOUGH_POINTS", "The member does not have enough points");
-  }
-
+  let balanceAfter;
   await withTransaction(async (conn) => {
     const [rows] = await conn.query(
       `SELECT points_balance FROM loyalty_memberships WHERE id = ? AND tenant_id = ? FOR UPDATE`,
@@ -750,13 +787,17 @@ async function redeemPoints(tenantId, membershipId, payload = {}) {
     );
     if (!rows.length) throw AppError.notFound("MEMBERSHIP_NOT_FOUND", "Member not found");
 
-    const balanceAfter = Math.max(0, Number(rows[0].points_balance || 0) - points);
+    const current = Number(rows[0].points_balance || 0);
+    if (points > current) {
+      throw AppError.badRequest("NOT_ENOUGH_POINTS", "The member does not have enough points");
+    }
+    balanceAfter = current - points;
 
     await conn.query(
       `INSERT INTO loyalty_transactions
          (membership_id, tenant_id, type, points, stamps, amount, balance_after,
-          order_id, invoice_id, description, created_by)
-       VALUES (?, ?, 'redeem', ?, 0, ?, ?, ?, ?, ?, ?)`,
+          order_id, invoice_id, description, created_by, idempotency_key)
+       VALUES (?, ?, 'redeem', ?, 0, ?, ?, ?, ?, ?, ?, ?)`,
       [
         membershipId,
         tenantId,
@@ -767,6 +808,7 @@ async function redeemPoints(tenantId, membershipId, payload = {}) {
         payload.invoice_id ?? null,
         payload.description || "Points redeemed",
         payload.actor ?? null,
+        idempotencyKey,
       ]
     );
 
@@ -799,7 +841,8 @@ async function redeemPoints(tenantId, membershipId, payload = {}) {
     points_redeemed: points,
     amount_minor: value.amountMinor,
     amount: money.format(value.amountMinor),
-    balance: Math.max(0, Number(member.points_balance || 0) - points),
+    balance: balanceAfter,
+    idempotencyKey,
   };
 }
 
