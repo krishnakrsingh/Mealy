@@ -40,7 +40,7 @@
     "react-hot-toast": "^2.4.1",
     "react-i18next": "^15.4.0",
     "react-router-dom": "^7.18.4",
-    "react-select": "^5.10.1",
+    "react-select": "^5.10.2",
     "socket.io-client": "^4.7.5",
     "swr": "^2.2.4",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz#sha512-oLDq3jw7AcLqKWH2AhCpVTZl8mf6X2YReP+Neh0SJUzV/BdZYjth94tG5toiMB1PPrYtxOCfaoUCkvtuH+3AJA=="
