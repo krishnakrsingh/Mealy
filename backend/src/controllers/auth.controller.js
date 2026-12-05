@@ -155,7 +155,10 @@ exports.signIn = async (req, res) => {
 
       result.password = undefined;
       delete result.scope;
-      result.permissions = await getEffectivePermissions(result.username, result.tenant_id).catch(() => []);
+      // Never turn a permission-resolution failure into an empty permission
+      // set: that produced a valid session with no dashboard and 403s on
+      // every API call. Fail the login so the fault is visible and retryable.
+      result.permissions = await getEffectivePermissions(result.username, result.tenant_id);
 
       const payload = {
         user_id: result.user_id,
@@ -510,7 +513,8 @@ exports.getNewAccessToken = async (req, res) => {
       throw error;
     }
 
-    const effectivePermissions = await getEffectivePermissions(user.username, user.tenant_id).catch(() => []);
+    // Fail the refresh rather than minting a session with zero permissions.
+    const effectivePermissions = await getEffectivePermissions(user.username, user.tenant_id);
 
     delete user.scope;
     const userDetails = {

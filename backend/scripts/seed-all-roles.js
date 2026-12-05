@@ -6,14 +6,17 @@ require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
 
 const bcrypt = require("bcryptjs");
 const mysql = require("mysql2/promise");
-const { SCOPES } = require("../src/config/user.config");
-const { DEFAULT_ROLES } = require("../src/services/role.service");
+const { DEFAULT_ROLES, seedDefaultRoles } = require("../src/services/role.service");
+const { PLAN_FEATURES } = require("../src/services/permission.service");
 
 const DB_URL =
   process.env.DATABASE_URL ||
   "mysql://root:12345678@localhost:3309/restropro_saas";
 
-const ALL_SCOPES_STR = Object.values(SCOPES).join(",");
+// Plan entitlements are the canonical feature names, not the removed legacy
+// `SCOPES` export from user.config.js. Permission codes are seeded separately
+// by seedDefaultRoles() below.
+const ALL_PLAN_FEATURES = PLAN_FEATURES.slice();
 
 const DEMO_PASSWORD = "Admin@123";
 
@@ -48,7 +51,7 @@ async function main() {
       `INSERT INTO plans (id, title, payment_gateway, payment_gateway_product_id, is_trial, trial_days, features, is_deleted)
        VALUES (1, 'Demo Enterprise Full Access', 'demo', ?, 0, 0, ?, 0)
        ON DUPLICATE KEY UPDATE features = VALUES(features)`,
-      [productId, JSON.stringify(Object.values(SCOPES))]
+      [productId, JSON.stringify(ALL_PLAN_FEATURES)]
     );
     await conn.query(
       "UPDATE tenants SET payment_gateway_product_id = ? WHERE id = ?",
@@ -212,6 +215,13 @@ async function main() {
       }
       console.log(`Seeded user: ${u.username} (${u.designation}) / ${DEMO_PASSWORD}`);
     }
+
+    // 6b. A role assignment without role_permissions resolves to ZERO
+    // effective permissions: every demo user then lands on an empty profile
+    // page and every API call 403s. Reconcile the canonical permission sets
+    // for all system roles (idempotent, transactional inside role.service).
+    await seedDefaultRoles(tenantId);
+    console.log("System roles reconciled with canonical permissions");
 
     // 7. Ensure Tax & Menu Categories & Dishes
     const [taxes] = await conn.query("SELECT id FROM taxes WHERE tenant_id = ? LIMIT 1", [tenantId]);

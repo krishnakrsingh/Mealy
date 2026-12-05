@@ -195,7 +195,7 @@ export default function StockCountPage() {
                     <td>
                       <StatusPill
                         status={row.status}
-                        label={t(`stock_count.status_${row.status}`)}
+                        label={row.status ? t(`stock_count.status_${row.status}`) : "—"}
                       />
                     </td>
                     <td>{Number(row.total_variance || 0).toFixed(2)}</td>

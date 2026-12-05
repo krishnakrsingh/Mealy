@@ -359,7 +359,9 @@ async function switchTenant(params = {}) {
   }
 
   const link = await queryOne(
-    `SELECT id, role, is_owner FROM account_tenants WHERE account_id = ? AND tenant_id = ? AND is_active = 1 LIMIT 1`,
+    `SELECT id, role, is_owner, staff_username
+       FROM account_tenants
+      WHERE account_id = ? AND tenant_id = ? AND is_active = 1 LIMIT 1`,
     [accountId, tenantId]
   );
   if (!link) {
@@ -390,8 +392,118 @@ async function switchTenant(params = {}) {
     tenantId: Number(tenantId),
     role: link.role,
     isOwner: Boolean(link.is_owner),
+    // Set only by an explicit account -> staff link. See linkStaff().
+    staffUsername: link.staff_username || null,
     session,
   };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Explicit account -> staff delegation                                        */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Staff members of a tenant that an account may delegate to. Only tenant
+ * owners / admins in the account may see this list.
+ */
+async function listTenantStaff(accountId, tenantId) {
+  const link = await queryOne(
+    `SELECT role, is_owner FROM account_tenants
+      WHERE account_id = ? AND tenant_id = ? AND is_active = 1 LIMIT 1`,
+    [accountId, tenantId]
+  );
+  if (!link || (!link.is_owner && !["owner", "admin"].includes(link.role))) {
+    throw AppError.forbidden("TENANT_ADMIN_REQUIRED", "Only an account admin can delegate staff access");
+  }
+
+  const rows = await query(
+    `SELECT u.username, u.name, u.role, r.slug AS role_slug
+       FROM users u
+       LEFT JOIN user_roles ur
+         ON ur.username = u.username AND ur.tenant_id = u.tenant_id
+       LEFT JOIN roles r
+         ON r.id = ur.role_id AND r.tenant_id = u.tenant_id AND r.is_active = 1
+      WHERE u.tenant_id = ? AND u.is_active = 1
+      ORDER BY u.username`,
+    [tenantId]
+  );
+  const seen = new Set();
+  return rows
+    .filter((row) => {
+      const key = String(row.username).toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .map((row) => ({
+      username: row.username,
+      name: row.name,
+      role: row.role,
+      roleSlug: row.role_slug || null,
+    }));
+}
+
+/**
+ * Link an account's tenant to an existing staff user. This is the ONLY way an
+ * account principal may act through the staff APIs: the delegated staff
+ * user's database permissions are authoritative. There is no name-matching
+ * shortcut.
+ */
+async function linkStaff(accountId, tenantId, staffUsername, actor) {
+  const username = String(staffUsername || "").trim();
+  if (!username) throw AppError.badRequest("MISSING_DETAILS", "A staff username is required");
+
+  const link = await queryOne(
+    `SELECT role, is_owner FROM account_tenants
+      WHERE account_id = ? AND tenant_id = ? AND is_active = 1 LIMIT 1`,
+    [accountId, tenantId]
+  );
+  if (!link || (!link.is_owner && !["owner", "admin"].includes(link.role))) {
+    throw AppError.forbidden("TENANT_ADMIN_REQUIRED", "Only an account admin can delegate staff access");
+  }
+
+  const staff = await queryOne(
+    "SELECT username, name, role FROM users WHERE tenant_id = ? AND username = ? AND is_active = 1 LIMIT 1",
+    [tenantId, username]
+  );
+  if (!staff) {
+    throw AppError.notFound("STAFF_USER_NOT_FOUND", "That staff user does not exist in this company");
+  }
+
+  await query(
+    `UPDATE account_tenants SET staff_username = ? WHERE account_id = ? AND tenant_id = ? AND is_active = 1`,
+    [username, accountId, tenantId]
+  );
+
+  await audit.record(
+    {
+      action: audit.ACTIONS.ACCESS,
+      entity: "account_tenant",
+      entity_id: accountId,
+      summary: `Delegated tenant ${tenantId} to staff user ${username}`,
+    },
+    { tenant_id: tenantId, username: actor || null }
+  );
+
+  return { tenantId: Number(tenantId), staffUsername: username, staff };
+}
+
+/** Remove a staff delegation, returning the account to account-scoped access. */
+async function unlinkStaff(accountId, tenantId, actor) {
+  await query(
+    `UPDATE account_tenants SET staff_username = NULL WHERE account_id = ? AND tenant_id = ? AND is_active = 1`,
+    [accountId, tenantId]
+  );
+  await audit.record(
+    {
+      action: audit.ACTIONS.ACCESS,
+      entity: "account_tenant",
+      entity_id: accountId,
+      summary: `Removed staff delegation for tenant ${tenantId}`,
+    },
+    { tenant_id: tenantId, username: actor || null }
+  );
+  return { tenantId: Number(tenantId), staffUsername: null };
 }
 
 /**
@@ -556,6 +668,9 @@ module.exports = {
   isSessionActive,
   revokeSession,
   switchTenant,
+  listTenantStaff,
+  linkStaff,
+  unlinkStaff,
   requestPasswordReset,
   resetPassword,
   requestEmailVerification,

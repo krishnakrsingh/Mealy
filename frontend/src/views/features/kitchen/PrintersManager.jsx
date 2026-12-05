@@ -61,7 +61,7 @@ export default function PrintersManager({ compact = false }) {
   }
 
   const fieldClass =
-    "block w-full lg:min-w-96 rounded-lg px-4 py-2 text-restro-text bg-restro-gray border border-restro-border-green focus:outline-restro-button-hover";
+    "block w-full lg:min-w-0 max-w-full rounded-lg px-4 py-2 text-restro-text bg-restro-gray border border-restro-border-green focus:outline-restro-button-hover";
 
   const onSave = async () => {
     if (!form.name) {
@@ -281,7 +281,7 @@ export default function PrintersManager({ compact = false }) {
         </div>
 
         <div className="text-gray-500 text-sm">
-          <div className="w-full lg:min-w-96">
+          <div className="w-full lg:min-w-0 max-w-full">
             <label htmlFor="printerName" className="block mb-1">
               {t("kitchen.printers_page.name")}
             </label>
@@ -293,7 +293,7 @@ export default function PrintersManager({ compact = false }) {
             />
           </div>
 
-          <div className="mt-4 w-full lg:min-w-96">
+          <div className="mt-4 w-full lg:min-w-0 max-w-full">
             <label htmlFor="printerTransport" className="block mb-1">
               {t("kitchen.printers_page.transport")}
             </label>
@@ -311,7 +311,7 @@ export default function PrintersManager({ compact = false }) {
             </select>
           </div>
 
-          <div className="mt-4 w-full lg:min-w-96">
+          <div className="mt-4 w-full lg:min-w-0 max-w-full">
             <label htmlFor="printerAddress" className="block mb-1">
               {t("kitchen.printers_page.address")}
             </label>
@@ -324,7 +324,7 @@ export default function PrintersManager({ compact = false }) {
             <p className="text-xs mt-1">{t("kitchen.printers_page.address_hint")}</p>
           </div>
 
-          <div className="mt-4 w-full lg:min-w-96 flex gap-3">
+          <div className="mt-4 w-full lg:min-w-0 max-w-full flex gap-3">
             <div className="flex-1">
               <label htmlFor="printerType" className="block mb-1">
                 {t("kitchen.printers_page.printer_type")}
@@ -363,7 +363,7 @@ export default function PrintersManager({ compact = false }) {
             </div>
           </div>
 
-          <div className="mt-4 w-full lg:min-w-96 flex gap-3">
+          <div className="mt-4 w-full lg:min-w-0 max-w-full flex gap-3">
             <div className="flex-1">
               <label htmlFor="printerPaper" className="block mb-1">
                 {t("kitchen.printers_page.paper_size")}
@@ -401,7 +401,7 @@ export default function PrintersManager({ compact = false }) {
             </div>
           </div>
 
-          <div className="mt-4 w-full lg:min-w-96 flex gap-3">
+          <div className="mt-4 w-full lg:min-w-0 max-w-full flex gap-3">
             <div className="flex-1">
               <label htmlFor="printerCommandSet" className="block mb-1">
                 {t("kitchen.printers_page.command_set")}
@@ -450,7 +450,7 @@ export default function PrintersManager({ compact = false }) {
             </div>
           </div>
 
-          <div className="mt-4 w-full lg:min-w-96 flex items-center justify-between">
+          <div className="mt-4 w-full lg:min-w-0 max-w-full flex items-center justify-between">
             <label htmlFor="printerDefault" className="flex items-center gap-2">
               {t("kitchen.printers_page.is_default")}
             </label>
@@ -463,7 +463,7 @@ export default function PrintersManager({ compact = false }) {
             />
           </div>
 
-          <div className="mt-4 w-full lg:min-w-96 flex items-center justify-between">
+          <div className="mt-4 w-full lg:min-w-0 max-w-full flex items-center justify-between">
             <label htmlFor="printerActive" className="flex items-center gap-2">
               {t("kitchen.printers_page.is_active")}
             </label>
@@ -479,7 +479,7 @@ export default function PrintersManager({ compact = false }) {
           <button
             onClick={onSave}
             disabled={saving}
-            className="text-white w-full lg:min-w-96 transition active:scale-95 rounded-xl px-4 py-2 mt-6 bg-restro-green hover:bg-restro-green-button-hover"
+            className="text-white w-full lg:min-w-0 max-w-full transition active:scale-95 rounded-xl px-4 py-2 mt-6 bg-restro-green hover:bg-restro-green-button-hover"
           >
             <IconDeviceFloppy size={18} stroke={iconStroke} />{" "}
             {form.id ? t("kitchen.printers_page.edit") : t("kitchen.printers_page.add")}

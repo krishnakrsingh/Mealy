@@ -76,7 +76,7 @@ router.post(
 router.get(
   "/redemptions",
   ...auth,
-  validate([query("coupon_id").optional({ values: "falsy" }).isInt({ min: 1 })]),
+  validate([query("coupon_id").optional({ values: "falsy" }).isInt({ min: 0 })]),
   controller.getRedemptions
 );
 

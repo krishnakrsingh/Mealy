@@ -259,7 +259,7 @@ exports.saveDiscountDB = async (tenantId, payload, username = null) => {
             buy_x_get_y_discount_percent, scope, application, stacking_mode, priority, tax_treatment,
             max_discount_amount, min_order_amount, valid_from, valid_to, valid_days, valid_from_time,
             valid_to_time, usage_limit, per_user_limit, requires_approval, is_active, created_by)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           tenantId,
           name,
@@ -398,7 +398,7 @@ async function loadOrderLines(conn, tenantId, orderId) {
   const [rows] = await conn.query(
     `SELECT oi.id, oi.item_id, oi.quantity, oi.price, oi.line_discount_amount, oi.tax_rate,
             oi.tax_type, oi.tax_amount, oi.is_complimentary, oi.seat_number, oi.status,
-            mi.category_id, o.table_id, o.order_type, o.id AS order_id
+            mi.category AS category_id, o.table_id, o.order_type, o.id AS order_id
        FROM order_items oi
        JOIN orders o ON o.id = oi.order_id AND o.tenant_id = oi.tenant_id
        LEFT JOIN menu_items mi ON mi.id = oi.item_id AND mi.tenant_id = oi.tenant_id
@@ -595,7 +595,7 @@ exports.applyDiscountsToOrderDB = async (tenantId, orderId, payload = {}) => {
     const discountTotal = Number(sumRows[0]?.total || 0);
     await conn.query(
       `UPDATE orders SET discount_total = ? WHERE id = ? AND tenant_id = ?`,
-      [discountTotal, orderId]
+      [discountTotal, orderId, tenantId]
     );
 
     await conn.query(

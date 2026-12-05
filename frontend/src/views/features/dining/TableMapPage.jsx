@@ -150,7 +150,7 @@ export default function TableMapPage() {
                         <p className="font-medium">{table.table_title}</p>
                         <StatusBadge
                           status={table.status}
-                          label={t(`dining.tables.status_${table.status}`)}
+                          label={table.status ? t(`dining.tables.status_${table.status}`) : "—"}
                         />
                       </div>
 

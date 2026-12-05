@@ -253,7 +253,14 @@ export async function quoteCart(qrcode, items, options = {}) {
  */
 export async function placeGuestOrder(qrcode, items, customer = {}, idempotencyKey, options = {}) {
   const token = getStoredSessionToken(qrcode);
-  const body = { items, customer };
+  // An anonymous guest has no name/phone. Sending explicit nulls fails the
+  // API's optional-string validation; omit absent fields instead.
+  const cleanCustomer = Object.fromEntries(
+    Object.entries(customer || {}).filter(
+      ([, value]) => value !== null && value !== undefined && value !== ""
+    )
+  );
+  const body = { items, customer: cleanCustomer };
   if (options?.channel) body.channel = options.channel;
   if (options?.pickup_time !== undefined && options?.pickup_time !== null && options?.pickup_time !== "") {
     body.pickup_time = options.pickup_time;

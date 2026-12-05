@@ -3,7 +3,7 @@ import { clsx } from "clsx";
 import Logo from "../assets/logo.svg";
 import LogoDark from "../assets/LogoDark.svg";
 import { toast } from "react-hot-toast";
-import { signIn } from "../controllers/auth.controller";
+import { signIn, verifyTwoFactorLogin } from "../controllers/auth.controller";
 import { Link, useNavigate } from "react-router-dom";
 import { isRestroUserAuthenticated } from "../helpers/AuthStatus";
 import {
@@ -82,6 +82,8 @@ export default function LoginPage() {
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [twoFactor, setTwoFactor] = useState(null);
+  const [twoFactorCode, setTwoFactorCode] = useState("");
 
   useEffect(() => {
     const restroAuthenticated = isRestroUserAuthenticated();
@@ -96,6 +98,42 @@ export default function LoginPage() {
       navigate(getDefaultDashboardRoute(user), { replace: true });
     }
   }, []);
+
+  const completeSignIn = (result) => {
+    let planFeatures = [];
+    try {
+      if (Array.isArray(result?.features)) planFeatures = result.features;
+      else if (typeof result?.features === "string") planFeatures = JSON.parse(result.features);
+    } catch { planFeatures = []; }
+
+    let features_description = null;
+    try {
+      if (typeof result?.features_description === "string") {
+        features_description = JSON.parse(result.features_description);
+      } else {
+        features_description = result?.features_description || null;
+      }
+    } catch { features_description = null; }
+
+    const user = { ...result, planFeatures, features_description };
+    saveUserDetailsInLocalStorage(user);
+    toast.dismiss();
+    toast.success(t("login.success_message"));
+    navigate(getDefaultDashboardRoute(user), { replace: true });
+  };
+
+  const handleTwoFactorSubmit = async (e) => {
+    e.preventDefault();
+    if (!twoFactorCode || !twoFactor?.challengeToken) return;
+    try {
+      toast.loading(t("login.loading_message"));
+      const res = await verifyTwoFactorLogin(twoFactor.challengeToken, twoFactorCode);
+      completeSignIn(res.data.user);
+    } catch (error) {
+      toast.dismiss();
+      toast.error(error?.response?.data?.message || t("login.error_message"));
+    }
+  };
 
   const executeLogin = async (userVal, passVal) => {
     if (!userVal) {
@@ -114,34 +152,19 @@ export default function LoginPage() {
       const res = await signIn(userVal, passVal);
 
       if (res.status == 200) {
-        toast.dismiss();
-        toast.success(t("login.success_message"));
-
-        const result = res.data.user;
-
-        let planFeatures = [];
-        try {
-          if (Array.isArray(result?.features)) planFeatures = result.features;
-          else if (typeof result?.features === "string") planFeatures = JSON.parse(result.features);
-        } catch { planFeatures = []; }
-
-        let features_description = null;
-        try {
-          if (typeof result?.features_description === "string") {
-            features_description = JSON.parse(result.features_description);
-          } else {
-            features_description = result?.features_description || null;
-          }
-        } catch { features_description = null; }
-
-        const user = {
-          ...result,
-          planFeatures,
-          features_description,
-        };
-        saveUserDetailsInLocalStorage(user);
-
-        navigate(getDefaultDashboardRoute(user), { replace: true });
+        // A correct password is only step one when 2FA is enabled. Caching
+        // this partial user (no permissions/features) produced an empty
+        // /dashboard/profile for every 2FA tenant user.
+        if (res.data?.requiresTwoFactor) {
+          toast.dismiss();
+          setTwoFactor({
+            challengeToken: res.data.challengeToken,
+            user: res.data.user,
+          });
+          setTwoFactorCode("");
+          return;
+        }
+        completeSignIn(res.data.user);
         return;
       } else {
         const message = res.data.message;
@@ -278,6 +301,44 @@ export default function LoginPage() {
             </div>
           </div>
 
+          {twoFactor ? (
+            <form className="mt-6" onSubmit={handleTwoFactorSubmit}>
+              <div className="text-lg font-medium">{t("login.two_factor_title")}</div>
+              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                {t("login.two_factor_hint")}
+              </p>
+              <label htmlFor="two-factor-code" className="mt-4 block text-restro-text text-sm font-medium">
+                {t("login.two_factor_code_label")}
+              </label>
+              <input
+                id="two-factor-code"
+                name="code"
+                required
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={twoFactorCode}
+                onChange={(e) => setTwoFactorCode(e.target.value)}
+                className="mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-restro-gray focus-visible:ring-restro-ring text-sm"
+              />
+              <button
+                type="submit"
+                className="block w-full mt-6 text-white rounded-xl px-4 py-3 bg-restro-green hover:bg-restro-green-button-hover font-bold text-sm"
+              >
+                {t("login.two_factor_submit")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTwoFactor(null);
+                  setTwoFactorCode("");
+                  setPassword("");
+                }}
+                className="mt-3 block w-full text-center text-xs text-gray-400 hover:underline"
+              >
+                {t("login.two_factor_cancel")}
+              </button>
+            </form>
+          ) : (
           <form className="mt-6" onSubmit={handleSubmit}>
             <div>
               <label htmlFor="username" className="text-restro-text text-sm font-medium">
@@ -362,6 +423,7 @@ export default function LoginPage() {
               🧹 Reset Session & Clear Stale Cookies
             </button>
           </form>
+          )}
         </div>
 
       </div>

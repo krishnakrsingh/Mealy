@@ -230,7 +230,7 @@ export default function LocationsPage() {
                       </button>
                     </td>
                     <td>{location.code || "-"}</td>
-                    <td>{t(`locations.type_${location.location_type}`)}</td>
+                    <td>{location.location_type ? t(`locations.type_${location.location_type}`) : "—"}</td>
                     <td>{Number(location.total_quantity || 0).toFixed(2)}</td>
                     <td>{location.stock_lines}</td>
                     <td><StatusBadge active={location.is_active} /></td>

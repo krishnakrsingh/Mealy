@@ -49,6 +49,9 @@ const ALLOWED_SQL_INTERPOLATIONS = {
   "src/db/pool.js": [
     "sql", // placeholders — lockRows() appends " FOR UPDATE" to a caller-supplied literal statement.
   ],
+  "src/services/journal.service.js": [
+    "placeholders", // placeholders - ids.map(() => "?").join(",") over journal entry ids; values are bound
+  ],
   "src/services/aggregator.service.js": [
     "sets.join(\", \")", // set-clause
     "where.join(\" AND \")", // where-clause

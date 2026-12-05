@@ -31,6 +31,15 @@ export async function signUp(biz_name, username, password) {
     }
 }
 
+/** Complete a staff sign-in after the password step returned a 2FA challenge. */
+export async function verifyTwoFactorLogin(challengeToken, code) {
+  const response = await ApiClient.post(`/two-factor/verify-login`, {
+    challengeToken,
+    code,
+  });
+  return response;
+}
+
 export async function signOut() {
     try {
         const response = await ApiClient.post(`/auth/signout`);

@@ -52,7 +52,29 @@ exports.splitInvoice = async (req, res) => {
  */
 exports.previewSplit = async (req, res) => {
   try {
-    const { mode = "equal", allocations = null, total_minor = 0, lines = [] } = req.body || {};
+    const {
+      mode = "equal",
+      allocations = null,
+      total_minor = 0,
+      lines = [],
+      invoice_id = null,
+    } = req.body || {};
+
+    // A preview for a specific invoice must not green-light a split that the
+    // real POST would reject: verify the invoice exists for this tenant.
+    if (invoice_id !== null && invoice_id !== undefined) {
+      const { query } = require("../db/pool");
+      const rows = await query(`SELECT id, total, is_credit_note FROM invoices WHERE id = ? AND tenant_id = ?`, [
+        Number(invoice_id),
+        req.user.tenant_id,
+      ]);
+      const invoice = rows[0];
+      if (!invoice) throw AppError.notFound("INVOICE_NOT_FOUND", "Invoice not found");
+      if (invoice.is_credit_note) {
+        throw AppError.badRequest("INVOICE_NOT_CREDIT_NOTE", "A credit note cannot be split");
+      }
+    }
+
     const plan = planSplit({
       parentTotalMinor: Number(total_minor) || 0,
       mode,

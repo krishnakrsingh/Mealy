@@ -432,7 +432,7 @@ export default function ReservationPage() {
   }
 
   const btnAdd = async () => {
-    const customerId = state.customer.phone;
+    const customerId = state.customer?.phone;
     const date = reservationDateRef.current.value;
     const tableId = reservationTableRef.current.value || null;
     const peopleCount = reservationPeopleCountRef.current.value || null;

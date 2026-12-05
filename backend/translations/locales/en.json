@@ -132,5 +132,6 @@
 	"invalid_credentials": "Invalid Payment Gateway Credentials!",
 	"no_active_paystack_subscription": "No active Paystack subscription found for this account.",
 	"paystack_not_configured": "Paystack is not configured.",
-	"orders.select_payment_method": "orders.select_payment_method"
+	"orders.select_payment_method": "orders.select_payment_method",
+	"that_username_is_reserved": "that_username_is_reserved"
 }

@@ -11,6 +11,7 @@ const idleTimeout = require("../services/idle_timeout.service");
 const audit = require("../services/audit.service");
 const twoFactor = require("../services/two_factor.service");
 const permissionService = require("../services/permission.service");
+const authService = require("../services/auth.service");
 const { CONFIG } = require("../config");
 const { generateAccessToken, generateRefreshToken } = require("../utils/jwt");
 const {
@@ -388,6 +389,81 @@ exports.listTenants = handle(async (req, res) => {
 });
 
 /**
+ * Mint a FULL staff session for an explicitly delegated staff user.
+ * The account token is replaced: staff authorization then resolves the
+ * user's real DB permissions and rejects any claim of account standing.
+ */
+async function issueStaffSession(req, res, staffUsername, tenantId) {
+  const user = await authService.getUserDB(staffUsername, tenantId);
+  if (!user) {
+    throw AppError.forbidden("STAFF_DELEGATION_INVALID", "The delegated staff user no longer exists");
+  }
+
+  delete user.scope;
+  user.permissions = await permissionService.getEffectivePermissions(user.username, user.tenant_id);
+
+  const payload = {
+    user_id: user.user_id,
+    tenant_id: user.tenant_id,
+    username: user.username,
+    name: user.name,
+    role: user.role,
+    tokenVersion: user.token_version,
+    is_active: user.is_active,
+  };
+  const accessToken = generateAccessToken(payload);
+  const refreshToken = generateRefreshToken(payload);
+
+  const refreshTokenExpiry = new Date(Date.now() + parseInt(CONFIG.COOKIE_EXPIRY_REFRESH));
+  const cookieOptions = {
+    ...baseCookieOptions(),
+    expires: new Date(Date.now() + parseInt(CONFIG.COOKIE_EXPIRY)),
+  };
+  res.cookie("accessToken", accessToken, cookieOptions);
+  res.cookie("refreshToken", refreshToken, { ...cookieOptions, expires: refreshTokenExpiry });
+  res.cookie("restroprosaas__authenticated", true, {
+    ...clearCookieOptions(),
+    httpOnly: false,
+    expires: refreshTokenExpiry,
+  });
+
+  await authService.addRefreshTokenDB(
+    user.username,
+    refreshToken,
+    refreshTokenExpiry,
+    req.ip,
+    null,
+    "",
+    user.tenant_id
+  );
+  return user;
+}
+
+/** GET /api/v1/account-identity/staff?tenantId=... */
+exports.listStaff = handle(async (req, res) => {
+  const accountId = requireAccount(req);
+  const tenantId = Number(req.query?.tenantId || req.user?.tenant_id);
+  if (!tenantId) throw AppError.badRequest("MISSING_TENANT", "A tenant is required");
+  const staff = await accountService.listTenantStaff(accountId, tenantId);
+  return res.status(200).json({ success: true, data: staff });
+});
+
+/** POST /api/v1/account-identity/link-staff { tenantId, staffUsername } */
+exports.linkStaff = handle(async (req, res) => {
+  const accountId = requireAccount(req);
+  const tenantId = Number(req.body?.tenantId);
+  const result = await accountService.linkStaff(accountId, tenantId, req.body?.staffUsername, req.user?.username);
+  return res.status(200).json({ success: true, data: result });
+});
+
+/** POST /api/v1/account-identity/unlink-staff { tenantId } */
+exports.unlinkStaff = handle(async (req, res) => {
+  const accountId = requireAccount(req);
+  const result = await accountService.unlinkStaff(accountId, Number(req.body?.tenantId), req.user?.username);
+  return res.status(200).json({ success: true, data: result });
+});
+
+/**
  * POST /api/v1/account-identity/switch-tenant
  * Switch the active company; the JWT carries the new active tenant.
  */
@@ -404,6 +480,19 @@ exports.switchTenant = handle(async (req, res) => {
     tenantId,
     refreshToken,
   });
+
+  // Explicit staff delegation replaces the account session with a real staff
+  // session. Permissions come from the staff user's DB roles, never from the
+  // account link or a same-named user.
+  if (result.staffUsername) {
+    const user = await issueStaffSession(req, res, result.staffUsername, tenantId);
+    return res.status(200).json({
+      success: true,
+      mode: "staff",
+      data: result,
+      user,
+    });
+  }
 
   const payload = {
     account_id: accountId,

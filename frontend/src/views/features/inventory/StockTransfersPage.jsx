@@ -250,7 +250,7 @@ export default function StockTransfersPage() {
                     <td>
                       <StatusPill
                         status={transfer.status}
-                        label={t(`transfers.status_${transfer.status}`)}
+                        label={transfer.status ? t(`transfers.status_${transfer.status}`) : "—"}
                       />
                     </td>
                     <td className="flex gap-2">

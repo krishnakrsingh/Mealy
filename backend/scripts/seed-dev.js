@@ -34,7 +34,7 @@ require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
 const bcrypt = require("bcryptjs");
 const { withTransaction } = require("../src/db/pool");
 const { CONFIG } = require("../src/config");
-const { SCOPES } = require("../src/config/user.config");
+const { PLAN_FEATURES } = require("../src/services/permission.service");
 
 const DEFAULTS = {
   tenantName: "Demo Restaurant",
@@ -76,7 +76,7 @@ async function ensureTenant(conn, name) {
  */
 async function ensurePlan(conn, tenantId) {
   const productId = "demo-seed-full-access";
-  const features = JSON.stringify(Object.values(SCOPES));
+  const features = JSON.stringify(PLAN_FEATURES);
 
   const [rows] = await conn.query(
     "SELECT id FROM plans WHERE payment_gateway_product_id = ? LIMIT 1",
@@ -248,6 +248,26 @@ async function main() {
     await ensureTables(conn, tenantId);
     await ensurePaymentTypes(conn, tenantId);
     return { tenantId };
+  });
+
+  // A staff user with no user_roles row resolves zero effective permissions
+  // and lands on an empty dashboard. Seed the canonical roles and grant the
+  // demo admin the owner role after the main transaction has committed
+  // (role.service opens its own transaction).
+  const { seedDefaultRoles } = require("../src/services/role.service");
+  await seedDefaultRoles(summary.tenantId);
+  await withTransaction(async (conn) => {
+    const [ownerRole] = await conn.query(
+      "SELECT id FROM roles WHERE tenant_id = ? AND slug = 'owner' LIMIT 1",
+      [summary.tenantId]
+    );
+    if (!ownerRole[0]) {
+      throw new Error("Owner role was not seeded for the development tenant");
+    }
+    await conn.query(
+      `INSERT IGNORE INTO user_roles (username, role_id, tenant_id) VALUES (?, ?, ?)`,
+      [args.username, ownerRole[0].id, summary.tenantId]
+    );
   });
 
   console.log("Seeded development tenant.");

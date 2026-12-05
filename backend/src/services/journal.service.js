@@ -145,7 +145,7 @@ exports.listJournalEntriesDB = async (tenantId, filters = {}) => {
     `SELECT jel.*, coa.code AS account_code, coa.name AS account_name
        FROM journal_entry_lines jel
        LEFT JOIN chart_of_accounts coa ON coa.id = jel.account_id AND coa.tenant_id = jel.tenant_id
-      WHERE jel.tenant_id = ? AND jel.journal_entry_id IN (${placeholders.join(",")})
+      WHERE jel.tenant_id = ? AND jel.journal_entry_id IN (${placeholders})
       ORDER BY jel.journal_entry_id ASC, jel.line_no ASC`,
     [tenantId, ...ids]
   );

@@ -19,7 +19,9 @@ import {
 } from "./api";
 import { Modal, StateBlock, StatusBadge } from "./ui";
 
-const EMPTY_FORM = { guest_name: "", phone: "", email: "", party_size: 2, notes: "" };
+// No email control exists on this form; sending an empty string would fail
+// the server's optional-email validation, so omit it entirely.
+const EMPTY_FORM = { guest_name: "", phone: "", party_size: 2, notes: "" };
 
 export default function WaitlistPage() {
   const { t } = useDiningTranslation();

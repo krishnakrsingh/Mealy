@@ -13,7 +13,9 @@ const controller = require("../controllers/dayclose.controller");
 const router = Router();
 
 const readAuth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.BILLING_DAY_CLOSE_EXECUTE])];
-const executeAuth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.SETTINGS_VIEW])];
+// Closing a business day is a privileged write: a read-only settings viewer
+// must not be able to execute it, while an execute-permitted user must.
+const executeAuth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.BILLING_DAY_CLOSE_EXECUTE])];
 
 router.get(
   "/business-date",

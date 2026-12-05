@@ -108,7 +108,7 @@ export default function PayrollRunsPage() {
                 <td className="font-mono">{formatMinor(run.net_total_minor)}</td>
                 <td>{t(`payroll.status_${run.status}`)}</td>
                 <td>
-                  <GhostButton onClick={() => navigate(`/payroll/runs/${run.id}`)}>
+                  <GhostButton onClick={() => navigate(`/dashboard/workforce/payroll/${run.id}`)}>
                     {t("common.actions")}
                   </GhostButton>
                 </td>

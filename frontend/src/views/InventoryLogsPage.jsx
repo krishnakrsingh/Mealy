@@ -267,7 +267,7 @@ export default function InventoryLogsPage() {
                             "bg-red-100 dark:bg-red-600 text-red-600 dark:text-red-200" : type == "IN",
                           })}
                         >
-                          {t(`inventory.movement_type_${type.toLowerCase()}`)}
+                          {t(`inventory.movement_type_${String(type ?? "").toLowerCase()}`)}
                         </div>
                         {reference_type ? (
                           <span className="ml-1 text-xs text-gray-500">{reference_type}</span>

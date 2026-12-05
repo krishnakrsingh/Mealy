@@ -2,6 +2,7 @@ import React from "react";
 import Page from "../../../components/Page";
 import toast from "react-hot-toast";
 import { IconArrowBackUp, IconCheck, IconRefresh, IconSend } from "@tabler/icons-react";
+import { useParams } from "react-router-dom";
 import { iconStroke } from "../../../config/config";
 import { useAccountingTranslation } from "../../../i18n/features/accounting";
 import {
@@ -13,7 +14,9 @@ import {
 } from "./api";
 import { Card, ErrorState, KeyValueTable, LoadingState, PageHeader, SimpleTable, StatusBadge, formatMoney } from "./ui";
 
-export default function JournalEntryPage({ id }) {
+export default function JournalEntryPage({ id: idProp = null }) {
+  const { id: routeId } = useParams();
+  const id = idProp || routeId;
   const { t } = useAccountingTranslation();
   const { data: entry, error, isLoading, mutate } = useJournalEntry(id);
 

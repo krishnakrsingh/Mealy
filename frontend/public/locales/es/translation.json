@@ -1,5 +1,10 @@
 {
   "login": {
+    "two_factor_title": "Two-factor authentication",
+    "two_factor_hint": "Enter the 6-digit code from your authenticator app to finish signing in.",
+    "two_factor_code_label": "Authentication code",
+    "two_factor_submit": "Verify and sign in",
+    "two_factor_cancel": "Cancel",
     "title": "Iniciar sesión",
     "email_label": "Correo electrónico",
     "email_placeholder": "Ingrese su correo electrónico aquí...",
@@ -614,6 +619,7 @@
   "navbar": {
     "dashboard": "Panel de control",
     "pos": "POS",
+    "waiter": "Modo camarero",
     "orders": "Pedidos",
     "kitchen": "Cocina",
     "offerings": "Ofertas",

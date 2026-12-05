@@ -202,7 +202,8 @@ exports.verifyLogin = handle(async (req, res) => {
   const user = await authService.getUserDB(principalId, challenge.tenant_id);
   if (!user) throw AppError.unauthorized("UNAUTHENTICATED", "The user no longer exists");
 
-  const effectivePermissions = await permissionService.getEffectivePermissions(user.username, user.tenant_id).catch(() => []);
+  // A failed 2FA step-up must never mint a permissionless session.
+  const effectivePermissions = await permissionService.getEffectivePermissions(user.username, user.tenant_id);
   delete user.scope;
   user.permissions = effectivePermissions;
 

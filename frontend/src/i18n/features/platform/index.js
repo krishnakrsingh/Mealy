@@ -98,7 +98,11 @@ export function usePlatformTranslation() {
       const translated = globalT(key, values);
       if (translated && translated !== key) return translated;
 
-      const fallback = PLATFORM_TRANSLATION_KEYS[key];
+      // Feature screens call t("storage.setQuota") / t("common.save") with
+      // unprefixed paths; the local catalogue is keyed "platform.<path>".
+      const fallback =
+        PLATFORM_TRANSLATION_KEYS[key] ??
+        PLATFORM_TRANSLATION_KEYS[`${PLATFORM_NAMESPACE}.${key}`];
       if (typeof fallback === "string") return interpolate(fallback, values);
 
       return translated || key;

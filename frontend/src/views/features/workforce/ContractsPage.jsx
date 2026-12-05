@@ -228,7 +228,7 @@ export default function ContractsPage() {
           <Card title={`${t("contracts.version")} v${detailData.current_version} — ${detailData.employee_name}`}>
             <div className="mb-4 flex flex-wrap gap-2">
               <GhostButton type="button" onClick={() => activate(detailData)}>
-                {detailData.status === "active" ? t("common.edit") : t("common.apply")}
+                {detailData.status === "active" ? t("contracts.expire") : t("common.apply")}
               </GhostButton>
               <label className="rounded-xl border border-restro-border-green bg-restro-card-bg px-3 py-2 text-sm text-restro-text hover:bg-restro-button-hover cursor-pointer">
                 {busyUpload ? t("common.loading") : t("contracts.upload")}

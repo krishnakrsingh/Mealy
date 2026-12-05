@@ -38,6 +38,7 @@ export default function SplitBillPage() {
     setBusy(true);
     try {
       const res = await paymentsApi.previewSplit({
+        invoice_id: Number(invoiceId),
         mode,
         total_minor: 0,
         allocations:

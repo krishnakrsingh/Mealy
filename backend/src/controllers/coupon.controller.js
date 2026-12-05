@@ -82,9 +82,10 @@ exports.deleteCoupon = async (req, res) => {
 exports.getRedemptions = async (req, res) => {
   try {
     const tenantId = req.user.tenant_id;
+    const couponId = Number(req.query.coupon_id);
     const data = await getCouponRedemptionsDB(
       tenantId,
-      req.query.coupon_id ? Number(req.query.coupon_id) : null,
+      Number.isFinite(couponId) && couponId > 0 ? couponId : null,
       req.query.limit
     );
     return res.status(200).json({ success: true, data });

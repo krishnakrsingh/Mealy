@@ -290,16 +290,31 @@ exports.parseScopeList = parseScopeList;
  * - The RBAC permission check evaluates effective permissions from the database.
  * - NO hardcoded role === "admin" bypass. All access is granted via relational permissions.
  * - Supports explicit AND / OR semantics (mode: "ANY" [default] or mode: "ALL").
+ *   Existing routes pass lists of ALTERNATIVE codes (read roles, plan scopes,
+ *   payment methods). Making multi-code lists default to ALL silently locked
+ *   those roles out of their own endpoints. Callers that genuinely require
+ *   every code opt in with { mode: "ALL" } or authorize.all([...]).
  *
  * @param {string|string[]} requiredPermissions - Canonical permission code(s)
  * @param {{ mode?: "ANY" | "ALL" }} [options] - Authorization mode
  */
+
+/**
+ * Resolve AND/OR semantics for an authorization requirement.
+ * Pure so the contract can be regression-tested without a database.
+ * @param {string|string[]} requiredPermissions
+ * @param {{ mode?: string }} options
+ * @returns {"ANY"|"ALL"}
+ */
+function resolveAuthorizationMode(requiredPermissions, options = {}) {
+    const requested = String(options?.mode || "").toUpperCase();
+    if (requested === "ALL") return "ALL";
+    return "ANY";
+}
+
 const authorize = (requiredPermissions, options = {}) => {
     const required = Array.isArray(requiredPermissions) ? requiredPermissions : [requiredPermissions];
-    // A list of codes means ALL of them unless OR is explicitly requested.
-    // Silent ANY let read-level codes unlock write endpoints (loyalty,
-    // accounting, expenses). Callers that want OR pass { mode: "ANY" }.
-    const mode = String(options?.mode || (required.length > 1 ? "ALL" : "ANY")).toUpperCase();
+    const mode = resolveAuthorizationMode(requiredPermissions, options);
 
     return async (req, res, next) => {
         try {
@@ -384,6 +399,7 @@ authorize.any = (permissions) => authorize(permissions, { mode: "ANY" });
 authorize.all = (permissions) => authorize(permissions, { mode: "ALL" });
 
 exports.authorize = authorize;
+exports.resolveAuthorizationMode = resolveAuthorizationMode;
 
 /**
  * Platform-only guard.

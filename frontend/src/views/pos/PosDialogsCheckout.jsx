@@ -5,6 +5,8 @@ import { iconStroke } from "../../config/config";
 import { PAYMENT_ICONS } from "../../config/payment_icons";
 import DialogAddCustomer from "../../components/DialogAddCustomer";
 import { useTheme } from "../../contexts/ThemeContext";
+import useSWR from "swr";
+import { discountsApi } from "../features/billing/api";
 
 /**
  * Customer / send-to-kitchen / pay / print-token / QR-order dialogs,
@@ -21,6 +23,10 @@ export function PosDialogsCheckout({
   handlers,
 }) {
   const { theme } = useTheme();
+  const { data: activeDiscounts } = useSWR("pos-active-discounts", () =>
+    discountsApi.list({ is_active: 1 }).then((response) => response.data)
+  );
+  const discounts = activeDiscounts?.data || activeDiscounts || [];
   const { paymentTypes, currency } = state;
   const {
     setCustomer,
@@ -182,7 +188,7 @@ export function PosDialogsCheckout({
               { label: t('pos.tax_total'), value: state.taxTotal, prefix: "+" },
               { label: t('pos.service_charge_total'), value: state.serviceChargeTotal, prefix: "+" },
             ].map(({ label, value, prefix = "" }, index) => (
-              <div key={index} className='flex items-center justify-between' text-restro-text>
+              <div key={index} className='flex items-center justify-between text-restro-text'>
                 <p>{label}</p>
                 <p className="text-lg">
                   {prefix}{currency}{value.toFixed(2)}
@@ -197,6 +203,30 @@ export function PosDialogsCheckout({
               </p>
             </div>
           </div>
+
+          {discounts.length ? (
+            <div className="flex items-center justify-between gap-3">
+              <label htmlFor="pos-discount" className="text-sm font-medium">
+                {t("pos.discount") || "Discount"}
+              </label>
+              <select
+                id="pos-discount"
+                data-testid="pos-discount"
+                className="select select-bordered select-sm w-full max-w-xs"
+                value={state.selectedDiscountId || ""}
+                onChange={(event) =>
+                  setState({ ...state, selectedDiscountId: event.target.value })
+                }
+              >
+                <option value="">{t("pos.no_discount") || "No discount"}</option>
+                {discounts.map((discount) => (
+                  <option key={discount.id} value={discount.id}>
+                    {discount.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
 
           <div
             className={`grid gap-2 grid-cols-3`

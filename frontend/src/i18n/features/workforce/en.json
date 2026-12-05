@@ -445,7 +445,8 @@
     "upload": "Upload the signed document (PDF)",
     "uploaded": "Signed document uploaded.",
     "print": "Print view",
-    "print_new_tab": "Open the print view"
+    "print_new_tab": "Open the print view",
+    "expire": "Expire the contract"
   },
   "contract_templates": {
     "title": "Contract templates",

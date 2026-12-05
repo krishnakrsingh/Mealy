@@ -84,6 +84,28 @@ router.post(
   controller.switchTenant
 );
 
+/* Explicit account -> staff delegation. Account-scoped endpoints only. */
+router.get("/staff", isLoggedIn, isAuthenticated, controller.listStaff);
+
+router.post(
+  "/link-staff",
+  isLoggedIn,
+  isAuthenticated,
+  validate([
+    body("tenantId").isInt({ min: 1 }),
+    body("staffUsername").isString().trim().isLength({ min: 1, max: 255 }),
+  ]),
+  controller.linkStaff
+);
+
+router.post(
+  "/unlink-staff",
+  isLoggedIn,
+  isAuthenticated,
+  validate([body("tenantId").isInt({ min: 1 })]),
+  controller.unlinkStaff
+);
+
 router.post(
   "/request-email-verification",
   isLoggedIn,

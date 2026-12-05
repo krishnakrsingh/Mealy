@@ -371,6 +371,8 @@ exports.grantBirthdayBonus = async (req, res) => {
 exports.lookupCustomers = async (req, res) => {
   try {
     const tenantId = req.user.tenant_id;
+    // Page load sends no search term; return an empty list, not 400.
+    if (!req.query.search) return res.status(200).json({ success: true, data: [] });
     const customers = await crmService.lookupGuest(tenantId, req.query.search);
     return res.status(200).json({ success: true, data: customers });
   } catch (error) {

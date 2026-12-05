@@ -92,15 +92,17 @@ function hasPermission(permissions, code) {
  * @param {string} reqItem
  * @returns {string} Plan feature identifier (e.g. 'POS', 'INVENTORY', etc.)
  */
+/** Canonical plan entitlement names used by `plans.features` and JWT checks. */
+const KNOWN_PLAN_FEATURES = new Set([
+  "DASHBOARD", "POS", "ORDERS", "KITCHEN", "RESERVATIONS", "CUSTOMERS",
+  "INVOICES", "MEMBERSHIP", "INVENTORY", "SETTINGS", "REPORTS", "FEEDBACK"
+]);
+
 function mapRequirementToPlanFeature(reqItem) {
   if (!reqItem) return "";
   const str = String(reqItem).trim();
   const upper = str.toUpperCase();
 
-  const KNOWN_PLAN_FEATURES = new Set([
-    "DASHBOARD", "POS", "ORDERS", "KITCHEN", "RESERVATIONS", "CUSTOMERS",
-    "INVOICES", "MEMBERSHIP", "INVENTORY", "SETTINGS", "REPORTS", "FEEDBACK"
-  ]);
   if (KNOWN_PLAN_FEATURES.has(upper)) return upper;
 
   const moduleName = str.includes(".") ? str.split(".")[0].toLowerCase() : str.toLowerCase();
@@ -550,6 +552,7 @@ module.exports = {
   PERMISSION_CATALOGUE,
   PERMISSION_MODULES,
   PERMISSION_CODE_SET,
+  PLAN_FEATURES: Array.from(KNOWN_PLAN_FEATURES),
   DEFAULT_PERMISSION_CACHE_TTL_MS,
   // catalogue persistence
   seedDefaultPermissions,

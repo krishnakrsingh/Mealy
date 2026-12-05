@@ -150,6 +150,9 @@ export function usePosCheckout({
         customer_type: customerType,
         customer_id: customer || null,
         table_id: tableId || null,
+        // Server-only pricing: the selected discount code is sent as an id;
+        // the server reloads it and applies its own value/caps.
+        discount_ids: state.selectedDiscountId ? [Number(state.selectedDiscountId)] : [],
         payments: [{ payment_method_id: state.selectedPaymentType }],
         client_request_id: checkoutRequestIdRef.current,
       }, checkoutRequestIdRef.current);
@@ -207,6 +210,8 @@ export function usePosCheckout({
           qrOrders: newQROrders,
           qrOrdersCount: newQROrderItemCount,
           selectedPaymentType: null,
+          // A discount applies to one order only; never leak it into the next.
+          selectedDiscountId: null,
         }))
 
         _initPOS()
@@ -319,7 +324,9 @@ export function usePosCheckout({
           orderId: data.orderId,
           selectedQrOrderItem: null,
           qrOrders: newQROrders,
-          qrOrdersCount: newQROrderItemCount
+          qrOrdersCount: newQROrderItemCount,
+          // A discount applies to one order only; never leak it into the next.
+          selectedDiscountId: null,
         }))
 
         _initPOS()

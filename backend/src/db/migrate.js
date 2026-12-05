@@ -450,20 +450,25 @@ async function applyPending({ dryRun = false, log = defaultLog } = {}) {
   let lockAcquired = false;
   let schemaLockAcquired = false;
   try {
-    const [migrateLock] = await lockConn.query("SELECT GET_LOCK(?, ?) AS acquired", [
+    // mysql2 resolves to [rows, fields]; take the row, not the rows array.
+    // Destructuring the tuple directly made `acquired` always undefined,
+    // so a fresh database never applied any migration.
+    const [migrateLockRows] = await lockConn.query("SELECT GET_LOCK(?, ?) AS acquired", [
       MIGRATION_LOCK,
       0,
     ]);
+    const migrateLock = migrateLockRows[0];
     if (!migrateLock || Number(migrateLock.acquired) !== 1) {
       log("Another migration process holds the lock; skipping this run.");
       return { applied: [], pending, skipped: true, reason: "locked-elsewhere" };
     }
     lockAcquired = true;
 
-    const [schemaLock] = await lockConn.query("SELECT GET_LOCK(?, ?) AS acquired", [
+    const [schemaLockRows] = await lockConn.query("SELECT GET_LOCK(?, ?) AS acquired", [
       MIGRATION_SCHEMA_LOCK,
       30,
     ]);
+    const schemaLock = schemaLockRows[0];
     if (!schemaLock || Number(schemaLock.acquired) !== 1) {
       throw new Error("Could not acquire schema migration lock");
     }

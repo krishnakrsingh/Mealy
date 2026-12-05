@@ -1,5 +1,10 @@
 {
   "login": {
+    "two_factor_title": "Two-factor authentication",
+    "two_factor_hint": "Enter the 6-digit code from your authenticator app to finish signing in.",
+    "two_factor_code_label": "Authentication code",
+    "two_factor_submit": "Verify and sign in",
+    "two_factor_cancel": "Cancel",
     "title": "लॉग इन",
     "email_label": "ईमेल",
     "email_placeholder": "अपना ईमेल यहां दर्ज करें...",
@@ -738,6 +743,7 @@
   "navbar": {
     "dashboard": "डैशबोर्ड",
     "pos": "पीओएस",
+    "waiter": "वेटर मोड",
     "orders": "आदेश",
     "kitchen": "रसोई",
     "offerings": "प्रस्ताव",

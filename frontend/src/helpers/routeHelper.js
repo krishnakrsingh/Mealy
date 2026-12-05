@@ -42,7 +42,17 @@ export function getDefaultDashboardRoute(user) {
     return "/dashboard/inventory";
   }
 
-  // Operational POS staff (Cashier, Waiter) without executive reports access -> /dashboard/pos
+  // Waiters hold POS_ACCESS and KITCHEN_KOT_VIEW but no reports access. They
+  // must land in their own tablet workflow, not in the cashier register.
+  if (
+    hasPermission(user, PERMISSIONS.POS_ACCESS) &&
+    hasPermission(user, PERMISSIONS.KITCHEN_KOT_VIEW) &&
+    !hasPermission(user, PERMISSIONS.REPORTS_VIEW)
+  ) {
+    return "/dashboard/waiter";
+  }
+
+  // Operational POS staff (Cashier) without executive reports access -> /dashboard/pos
   if (hasPermission(user, PERMISSIONS.POS_ACCESS)) {
     if (!hasPermission(user, PERMISSIONS.REPORTS_VIEW)) {
       return "/dashboard/pos";
@@ -51,15 +61,16 @@ export function getDefaultDashboardRoute(user) {
     return "/dashboard/home";
   }
 
-  // Executives, Accountants, Auditors with reporting / dashboard permissions -> /dashboard/home
-  if (
-    hasPermission(user, [
-      PERMISSIONS.DASHBOARD_VIEW,
-      PERMISSIONS.REPORTS_VIEW,
-      PERMISSIONS.ACCOUNTING_VIEW,
-    ])
-  ) {
+  // Landing must match the guard of the target route. Sending a reports-only
+  // or accounting-only user to /dashboard/home produced a /no-access screen.
+  if (hasPermission(user, PERMISSIONS.DASHBOARD_VIEW)) {
     return "/dashboard/home";
+  }
+  if (hasPermission(user, PERMISSIONS.REPORTS_VIEW)) {
+    return "/dashboard/reports";
+  }
+  if (hasPermission(user, PERMISSIONS.ACCOUNTING_VIEW)) {
+    return "/dashboard/accounting/chart-of-accounts";
   }
 
   // Kitchen display

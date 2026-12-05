@@ -3,6 +3,7 @@ import { IconBuildingStore, IconChevronDown } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import { usePlatformTranslation } from "../../../i18n/features/platform";
 import { switchAccountTenant, useAccount } from "./api";
+import { saveUserDetailsInLocalStorage } from "../../../helpers/UserDetails";
 
 /**
  * The account switcher.
@@ -27,7 +28,30 @@ export default function AccountSwitcher({ className = "" }) {
     if (!tenantId || tenantId === activeTenantId) return;
     setBusy(true);
     try {
-      await switchAccountTenant(tenantId);
+      const response = await switchAccountTenant(tenantId);
+      const result = response?.data;
+      if (result?.mode === "staff" && result.user) {
+        // An explicit account -> staff delegation: the server replaced the
+        // account cookies with a staff session. Cache that identity and let
+        // the dashboard index resolve the correct role workspace.
+        const staff = result.user;
+        let planFeatures = [];
+        try {
+          planFeatures = Array.isArray(staff.features)
+            ? staff.features
+            : JSON.parse(staff.features || "[]");
+        } catch {
+          planFeatures = [];
+        }
+        saveUserDetailsInLocalStorage({
+          ...staff,
+          planFeatures,
+          features_description: staff.features_description || null,
+        });
+        toast.success(t("account.switched"));
+        if (typeof window !== "undefined") window.location.assign("/dashboard");
+        return;
+      }
       toast.success(t("account.switched"));
       await mutate();
       // The whole application reads the tenant from the session, so a reload

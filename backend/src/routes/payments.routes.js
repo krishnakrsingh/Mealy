@@ -233,6 +233,7 @@ router.post(
     body("total_minor").optional().isInt({ min: 0 }),
     body("allocations").optional().isArray(),
     body("lines").optional().isArray(),
+    body("invoice_id").optional({ values: "falsy" }).isInt({ min: 1 }),
   ]),
   splitController.previewSplit
 );

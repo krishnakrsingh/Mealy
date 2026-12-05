@@ -21,8 +21,12 @@ const controller = require("../controllers/discount.controller");
 
 const router = Router();
 
-const readAuth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.BILLING_DISCOUNTS_MANAGE, PERMISSIONS.POS_DISCOUNT_APPLY])];
-const manageAuth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.SETTINGS_VIEW])];
+// Reading an order's discounts and applying a discount at the till are two
+// different privileges. Program management requires the management code; a
+// settings viewer must not be able to create/delete discount programs.
+const readAuth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize.any([PERMISSIONS.BILLING_DISCOUNTS_MANAGE, PERMISSIONS.POS_DISCOUNT_APPLY])];
+const manageAuth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.BILLING_DISCOUNTS_MANAGE])];
+const applyAuth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.POS_DISCOUNT_APPLY])];
 
 /* --- discount reasons (must come before /:id) ------------------------- */
 
@@ -156,7 +160,7 @@ router.get(
 
 router.post(
   "/order/:orderId/apply",
-  ...readAuth,
+  ...applyAuth,
   validate([
     param("orderId").isInt({ min: 1 }),
     body("discount_ids").optional().isArray(),
@@ -168,7 +172,7 @@ router.post(
 
 router.delete(
   "/applied/:id",
-  ...readAuth,
+  ...applyAuth,
   validate([param("id").isInt({ min: 1 })]),
   controller.removeOrderDiscount
 );

@@ -57,7 +57,7 @@ export default function PrintTemplatesPage() {
   }
 
   const fieldClass =
-    "block w-full lg:min-w-96 rounded-lg px-4 py-2 text-restro-text bg-restro-gray border border-restro-border-green focus:outline-restro-button-hover";
+    "block w-full lg:min-w-0 max-w-full rounded-lg px-4 py-2 text-restro-text bg-restro-gray border border-restro-border-green focus:outline-restro-button-hover";
 
   const onSave = async () => {
     if (!form.name) {
@@ -217,7 +217,7 @@ export default function PrintTemplatesPage() {
         </div>
 
         <div className="text-gray-500 text-sm">
-          <div className="w-full lg:min-w-96">
+          <div className="w-full lg:min-w-0 max-w-full">
             <label htmlFor="templateName" className="block mb-1">
               {t("kitchen.templates_page.name")}
             </label>
@@ -229,7 +229,7 @@ export default function PrintTemplatesPage() {
             />
           </div>
 
-          <div className="mt-4 w-full lg:min-w-96">
+          <div className="mt-4 w-full lg:min-w-0 max-w-full">
             <label htmlFor="templateBody" className="block mb-1">
               {t("kitchen.templates_page.body")}
             </label>
@@ -243,7 +243,7 @@ export default function PrintTemplatesPage() {
             <p className="text-xs mt-1">{t("kitchen.templates_page.placeholder_hint")}</p>
           </div>
 
-          <div className="mt-4 w-full lg:min-w-96 flex gap-3">
+          <div className="mt-4 w-full lg:min-w-0 max-w-full flex gap-3">
             <div className="flex-1">
               <label htmlFor="templatePaper" className="block mb-1">
                 {t("kitchen.templates_page.paper_size")}
@@ -274,7 +274,7 @@ export default function PrintTemplatesPage() {
             </div>
           </div>
 
-          <div className="mt-4 w-full lg:min-w-96 flex items-center justify-between">
+          <div className="mt-4 w-full lg:min-w-0 max-w-full flex items-center justify-between">
             <label htmlFor="templateDefault" className="flex items-center gap-2">
               {t("kitchen.templates_page.set_default")}
             </label>
@@ -289,7 +289,7 @@ export default function PrintTemplatesPage() {
 
           <button
             onClick={onSave}
-            className="text-white w-full lg:min-w-96 transition active:scale-95 rounded-xl px-4 py-2 mt-6 bg-restro-green hover:bg-restro-green-button-hover"
+            className="text-white w-full lg:min-w-0 max-w-full transition active:scale-95 rounded-xl px-4 py-2 mt-6 bg-restro-green hover:bg-restro-green-button-hover"
           >
             <IconDeviceFloppy size={18} stroke={iconStroke} />{" "}
             {form.id ? t("kitchen.templates_page.edit") : t("kitchen.templates_page.add")}

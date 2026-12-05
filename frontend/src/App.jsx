@@ -37,13 +37,14 @@ import { getIsNavbarCollapsed } from "./helpers/NavbarSettings";
 import PrintReceiptPage from "./views/PrintReceiptPage";
 import PrintTokenPage from "./views/PrintTokenPage";
 import NoAccessPage from "./views/NoAccessPage";
+import NotFoundPage from "./views/NotFoundPage";
 import ProfilePage from "./views/ProfilePage";
 import { PERMISSIONS } from "./config/permissions";
 import { hasPermission } from "./helpers/permissionHelper";
 import ScopeProtectedRoute from "./helpers/ScopeProtectedRoute";
 import { getDefaultDashboardRoute } from "./helpers/routeHelper";
 import { getUserDetailsInLocalStorage } from "./helpers/UserDetails";
-import { Navigate } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
 import { SocketProvider } from "./contexts/SocketContext";
 import RegistrationPage from "./views/RegistrationPage";
 import ForgotPasswordPage from "./views/ForgotPasswordPage";
@@ -306,13 +307,20 @@ const scoped = (scopes, children) => (
  */
 const dash = (absolute) => absolute.replace(/^\/dashboard\/?/, "");
 
+/* A kiosk is identified by its public code. Without it the screen can only
+ * show "Kiosk unavailable"; /kiosk/:code makes the link from kiosk settings
+ * usable and keeps /kiosk (with ?code=) working too. */
+const KioskRoute = () => {
+  const { code } = useParams();
+  return withSuspense(<KioskPage code={code || null} />);
+};
+
 const DashboardIndexRoute = () => {
   const user = getUserDetailsInLocalStorage();
-  const target = getDefaultDashboardRoute(user);
-  if (target === "/dashboard/home" && hasPermission(user, [PERMISSIONS.DASHBOARD_VIEW, PERMISSIONS.REPORTS_VIEW, PERMISSIONS.ACCOUNTING_VIEW])) {
-    return withSuspense(<DashboardPage />);
-  }
-  return <Navigate to={target} replace />;
+  // Always route through the target's own guard. Rendering DashboardPage
+  // here bypassed /dashboard/home's DASHBOARD_VIEW check and produced an
+  // API 403 for reports/accounting-only users.
+  return <Navigate to={getDefaultDashboardRoute(user)} replace />;
 };
 
 export default function App() {
@@ -349,6 +357,11 @@ export default function App() {
           <Route path={FEATURE_ROUTES.public.takeawayCart} element={<CartPage />} />
           <Route path="/m/order-success" element={<OrderSuccessPage />} />
           <Route path="/m/order-failed" element={<OrderFailedPage />} />
+
+          {/* public staff terminal links (the login page links to /waiter) */}
+          <Route path="/waiter" element={withSuspense(<WaiterPage />)} />
+          <Route path="/kiosk" element={withSuspense(<KioskPage />)} />
+          <Route path="/kiosk/:code" element={<KioskRoute />} />
 
           <Route path="/m/:qrcode/feedback" element={<FeedbackCollectPage />} />
           <Route path="/m/:qrcode/feedback/success" element={<FeedbackCollectSuccessPage />} />
@@ -608,14 +621,14 @@ export default function App() {
             <Route path="workforce/employees" element={scoped([PERMISSIONS.STAFF_VIEW], <EmployeesPage />)} />
             <Route path="workforce/employees/:id" element={scoped([PERMISSIONS.STAFF_VIEW], <EmployeeDetailPage />)} />
             <Route path="workforce/departments" element={scoped([PERMISSIONS.SETTINGS_VIEW], <DepartmentsPage />)} />
-            <Route path="workforce/attendance" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW], <AttendancePage />)} />
+            <Route path="workforce/attendance" element={scoped([PERMISSIONS.STAFF_ATTENDANCE_VIEW, PERMISSIONS.STAFF_ATTENDANCE_MANAGE], <AttendancePage />)} />
             <Route path="workforce/roster" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW], <RosterPage />)} />
             <Route path="workforce/holidays" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW], <HolidaysPage />)} />
             <Route path="workforce/leave" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW], <LeavePage />)} />
             <Route path="workforce/leave-types" element={scoped([PERMISSIONS.SETTINGS_VIEW], <LeaveTypesPage />)} />
             <Route path="workforce/pay-profiles" element={scoped([PERMISSIONS.SETTINGS_VIEW], <PayProfilesPage />)} />
-            <Route path="workforce/payroll" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW], <PayrollRunsPage />)} />
-            <Route path="workforce/payroll/:id" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW], <PayrollRunDetailPage />)} />
+            <Route path="workforce/payroll" element={scoped([PERMISSIONS.STAFF_PAYROLL_VIEW, PERMISSIONS.STAFF_PAYROLL_MANAGE], <PayrollRunsPage />)} />
+            <Route path="workforce/payroll/:id" element={scoped([PERMISSIONS.STAFF_PAYROLL_VIEW, PERMISSIONS.STAFF_PAYROLL_MANAGE], <PayrollRunDetailPage />)} />
             <Route path="workforce/labour-cost" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW], <LabourCostPage />)} />
             <Route path="workforce/tip-distribution" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW], <TipDistributionPage />)} />
             <Route path="workforce/commissions" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW], <CommissionsPage />)} />
@@ -652,24 +665,24 @@ export default function App() {
             <Route path="analytics/ops-health" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW], <OpsHealthPage />)} />
             <Route path="analytics/integrations" element={scoped([PERMISSIONS.SETTINGS_VIEW], <IntegrationsPage />)} />
 {/* --- Accounting (B1) — paths from FEATURE_ROUTES (single source) --- */}
-<Route path={dash(FEATURE_ROUTES.accounting.chartOfAccounts)} element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW], <ChartOfAccountsPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.journalEntries)} element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW], <JournalEntriesPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.journalEntryDetail)} element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW], <JournalEntryPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.trialBalance)} element={scoped([PERMISSIONS.BILLING_VIEW, PERMISSIONS.SETTINGS_VIEW], <TrialBalancePage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.profitLoss)} element={scoped([PERMISSIONS.BILLING_VIEW, PERMISSIONS.SETTINGS_VIEW], <ProfitLossPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.balanceSheet)} element={scoped([PERMISSIONS.BILLING_VIEW, PERMISSIONS.SETTINGS_VIEW], <BalanceSheetPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.cashFlow)} element={scoped([PERMISSIONS.BILLING_VIEW, PERMISSIONS.SETTINGS_VIEW], <CashFlowPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.agedReceivables)} element={scoped([PERMISSIONS.BILLING_VIEW, PERMISSIONS.SETTINGS_VIEW], <AgedReceivablesPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.agedPayables)} element={scoped([PERMISSIONS.BILLING_VIEW, PERMISSIONS.SETTINGS_VIEW], <AgedPayablesPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.paymentEntries)} element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW], <PaymentEntriesPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.bankAccounts)} element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW], <BankAccountsPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.bankReconciliation)} element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW], <BankReconciliationPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.budgets)} element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW], <BudgetsPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.fiscalYears)} element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW], <FiscalYearsPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.periodClosing)} element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW], <PeriodClosingPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.expenses)} element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW], <ExpensesPage />)} />
-            <Route path={dash(FEATURE_ROUTES.accounting.audit)} element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW], <AccountingAuditPage />)} />
-            <Route path={dash(FEATURE_ROUTES.accounting.accountMapping)} element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW], <AccountMappingPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.chartOfAccounts)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <ChartOfAccountsPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.journalEntries)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <JournalEntriesPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.journalEntryDetail)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <JournalEntryPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.trialBalance)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <TrialBalancePage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.profitLoss)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <ProfitLossPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.balanceSheet)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <BalanceSheetPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.cashFlow)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <CashFlowPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.agedReceivables)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <AgedReceivablesPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.agedPayables)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <AgedPayablesPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.paymentEntries)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <PaymentEntriesPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.bankAccounts)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <BankAccountsPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.bankReconciliation)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <BankReconciliationPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.budgets)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <BudgetsPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.fiscalYears)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <FiscalYearsPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.periodClosing)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <PeriodClosingPage />)} />
+<Route path={dash(FEATURE_ROUTES.accounting.expenses)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <ExpensesPage />)} />
+            <Route path={dash(FEATURE_ROUTES.accounting.audit)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <AccountingAuditPage />)} />
+            <Route path={dash(FEATURE_ROUTES.accounting.accountMapping)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <AccountMappingPage />)} />
 {/* --- Payments & communications (B2) — paths from FEATURE_ROUTES (single source) --- */}
 <Route path={dash(FEATURE_ROUTES.payments.gateways)} element={scoped([PERMISSIONS.GATEWAYS_VIEW, PERMISSIONS.GATEWAYS_MANAGE], <GatewaysPage />)} />
 <Route path={dash(FEATURE_ROUTES.payments.posProfiles)} element={scoped([PERMISSIONS.SETTINGS_PAYMENT_TYPES, PERMISSIONS.SETTINGS_VIEW], <PosProfilesPage />)} />
@@ -737,6 +750,8 @@ export default function App() {
               <Route path="devices" element={withSuspense(<DevicesPage />)} />
               <Route path="contact-support" element={withSuspense(<ContactSupport />)} />
             </Route>
+            {/* Unknown dashboard URLs: explicit not-found instead of blank. */}
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
           {/* app routes */}
 

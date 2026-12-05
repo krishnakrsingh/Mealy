@@ -78,6 +78,10 @@ source and restore. The full drill script is in `DEPLOYMENT.md`.
 | `docker-compose.yml` | Production stack (loopback-only, required secrets) |
 | `docker-compose.dev.yml` | Dev override (stub + HMR, no DB) |
 | `PROBLEMS.md` | Master audit checklist — agent area ownership + status; the source of truth for what is fixed and what remains |
+| `docs/TESTING_STRATEGY.md` | Gate suite, role matrix, manual/true-UI coverage map and honest gaps |
+| `docs/RECOVERY_TRACKER.md` | Verified gate results and defect ledger pointer |
+| `docs/BUG_TRACKER.md` | Every defect found during testing, its root cause and verification |
+| `docs/UI_*_RESULTS.md` | Step-by-step click/typing walkthroughs with screenshots per role |
 | `.github/workflows/ci.yml` | CI (read-only token, SHA-pinned actions) |
 
 Active engineering tasks and agent ownership live in

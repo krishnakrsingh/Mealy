@@ -95,7 +95,7 @@ async function nextPurchaseOrderNumber(tenantId, outletId) {
 
   const { withTransaction } = db();
   return withTransaction(async (conn) => {
-    const rows = await conn.query(
+    const [rows] = await conn.query(
       `SELECT id, current_value
          FROM po_number_counters
         WHERE tenant_id = ? AND entity = 'purchase_order' AND outlet_id = ? AND year = ?
@@ -288,7 +288,7 @@ exports.updatePurchaseOrderDraftItemQuantityDB = async (id, quantity, tenantId) 
   const { withTransaction } = db();
 
   return withTransaction(async (conn) => {
-    const rows = await conn.query(
+    const [rows] = await conn.query(
       `SELECT poi.purchase_order_id
          FROM purchase_order_items poi
          JOIN purchase_orders po ON po.id = poi.purchase_order_id AND po.tenant_id = poi.tenant_id
@@ -319,7 +319,7 @@ exports.deletePurchaseOrderDraftItemDB = async (id, tenantId) => {
   const { withTransaction } = db();
 
   return withTransaction(async (conn) => {
-    const rows = await conn.query(
+    const [rows] = await conn.query(
       `SELECT poi.purchase_order_id
          FROM purchase_order_items poi
          JOIN purchase_orders po ON po.id = poi.purchase_order_id AND po.tenant_id = poi.tenant_id
@@ -636,7 +636,7 @@ exports.updatePurchaseOrderDB = async (tenantId, purchaseOrderId, payload = {}) 
   const { withTransaction } = db();
 
   await withTransaction(async (conn) => {
-    const rows = await conn.query(
+    const [rows] = await conn.query(
       `SELECT id, status FROM purchase_orders WHERE id = ? AND tenant_id = ? FOR UPDATE`,
       [purchaseOrderId, tenantId]
     );
@@ -713,7 +713,7 @@ exports.transitionPurchaseOrderDB = async (tenantId, purchaseOrderId, nextStatus
   const { withTransaction } = db();
 
   await withTransaction(async (conn) => {
-    const rows = await conn.query(
+    const [rows] = await conn.query(
       `SELECT id, status, po_number FROM purchase_orders WHERE id = ? AND tenant_id = ? FOR UPDATE`,
       [purchaseOrderId, tenantId]
     );
@@ -821,7 +821,7 @@ exports.receivePurchaseOrderDB = async (tenantId, purchaseOrderId, payload = {})
   const grnNumber = await nextGoodsReceiptNumber(tenantId, payload.outletId || null);
 
   const result = await withTransaction(async (conn) => {
-    const poRows = await conn.query(
+    const [poRows] = await conn.query(
       `SELECT id, status, supplier_id, outlet_id, po_number
          FROM purchase_orders
         WHERE id = ? AND tenant_id = ?
@@ -1085,7 +1085,7 @@ async function nextGoodsReceiptNumber(tenantId, outletId) {
 
   const { withTransaction } = db();
   return withTransaction(async (conn) => {
-    const rows = await conn.query(
+    const [rows] = await conn.query(
       `SELECT id, current_value
          FROM po_number_counters
         WHERE tenant_id = ? AND entity = 'goods_receipt' AND outlet_id = ? AND year = ?
@@ -1119,7 +1119,7 @@ async function nextGoodsReceiptNumber(tenantId, outletId) {
 async function upsertBatch(conn, { tenantId, itemId, locationId, batchCode, expiresAt, receivedQty, unitCost }) {
   if (!batchCode) return null;
 
-  const rows = await conn.query(
+  const [rows] = await conn.query(
     `SELECT id, quantity_received, quantity_remaining, unit_cost, inventory_item_id, location_id
        FROM stock_batches
       WHERE tenant_id = ? AND batch_code = ?
@@ -1251,7 +1251,7 @@ exports.convertToSupplierInvoiceDB = async (tenantId, purchaseOrderId, payload =
     payload.invoiceNumber || payload.invoice_number || `INV-${purchaseOrderId}`;
 
   const invoiceId = await withTransaction(async (conn) => {
-    const rows = await conn.query(
+    const [rows] = await conn.query(
       `SELECT id, status, supplier_id, sub_total, tax_total, total_amount
          FROM purchase_orders
         WHERE id = ? AND tenant_id = ?
@@ -1386,7 +1386,7 @@ exports.paySupplierInvoiceDB = async (tenantId, invoiceId, amount, username = nu
   }
 
   return withTransaction(async (conn) => {
-    const rows = await conn.query(
+    const [rows] = await conn.query(
       `SELECT id, supplier_id, total_amount, amount_paid, status
          FROM supplier_invoices
         WHERE id = ? AND tenant_id = ?

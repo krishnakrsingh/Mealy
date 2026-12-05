@@ -307,7 +307,10 @@ exports.createTipDistributionDB = async (tenantId, payload = {}) => {
 
   events().emit("tip.distributed", {
     tenant_id: tenantId,
-    distribution_id: result.distribution.id,
+    // Use the id from the INSERT; a re-read can legitimately return no row
+    // under a stub/transaction shim and must not turn a successful write
+    // into a 500.
+    distribution_id: distributionId ?? result?.distribution?.id,
     pool_minor: poolTotal,
   });
 

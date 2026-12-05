@@ -68,6 +68,14 @@ export const getNavbarItems = (t) => [
   },
   {
     type: "link",
+    text: t("navbar.waiter"),
+    icon: <IconBellRinging stroke={iconStroke} />,
+    path: "/dashboard/waiter",
+    scopes: [PERMISSIONS.RESERVATIONS_MANAGE],
+    features: [PLAN_FEATURES.POS],
+  },
+  {
+    type: "link",
     text: t("navbar.orders"),
     icon: <IconToolsKitchen3 stroke={iconStroke} />,
     path: "/dashboard/orders",
@@ -200,7 +208,7 @@ export const getNavbarItems = (t) => [
       {
         text: t("navbar.coupons"),
         path: FEATURE_ROUTES.billing.coupons,
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
+        scopes: [PERMISSIONS.BILLING_DISCOUNTS_MANAGE],
         features: [PLAN_FEATURES.SETTINGS],
       },
       {
@@ -217,7 +225,7 @@ export const getNavbarItems = (t) => [
       {
         text: t("navbar.shift"),
         path: FEATURE_ROUTES.billing.shift,
-        scopes: [PERMISSIONS.POS_ACCESS],
+        scopes: [PERMISSIONS.STAFF_SHIFTS_MANAGE, PERMISSIONS.POS_SHIFT_CLOSE],
         features: [PLAN_FEATURES.POS],
       },
       {
@@ -297,13 +305,13 @@ export const getNavbarItems = (t) => [
     text: t("navbar.workforce"),
     icon: <IconUsersGroup stroke={iconStroke} />,
     path: FEATURE_ROUTES.workforce.employees,
-    scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW],
+    scopes: [PERMISSIONS.STAFF_VIEW, PERMISSIONS.SETTINGS_VIEW],
     features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
     children: [
       {
         text: t("navbar.employees"),
         path: FEATURE_ROUTES.workforce.employees,
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
+        scopes: [PERMISSIONS.STAFF_VIEW],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
@@ -315,7 +323,7 @@ export const getNavbarItems = (t) => [
       {
         text: t("navbar.attendance"),
         path: FEATURE_ROUTES.workforce.attendance,
-        scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW],
+        scopes: [PERMISSIONS.STAFF_ATTENDANCE_VIEW, PERMISSIONS.STAFF_ATTENDANCE_MANAGE],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
@@ -351,7 +359,7 @@ export const getNavbarItems = (t) => [
       {
         text: t("navbar.payroll"),
         path: FEATURE_ROUTES.workforce.payroll,
-        scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW],
+        scopes: [PERMISSIONS.STAFF_PAYROLL_VIEW, PERMISSIONS.STAFF_PAYROLL_MANAGE],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
@@ -421,7 +429,7 @@ export const getNavbarItems = (t) => [
       {
         text: t("navbar.gift_cards"),
         path: FEATURE_ROUTES.dining.giftCards,
-        scopes: [PERMISSIONS.CUSTOMERS_LOYALTY_MANAGE, PERMISSIONS.SETTINGS_VIEW],
+        scopes: [PERMISSIONS.CUSTOMERS_LOYALTY_MANAGE, PERMISSIONS.POS_ACCESS],
         features: [PLAN_FEATURES.MEMBERSHIP, PLAN_FEATURES.SETTINGS],
       },
     ],
@@ -540,79 +548,79 @@ export const getNavbarItems = (t) => [
     text: t("navbar.accounting"),
     icon: <IconFileInvoice stroke={iconStroke} />,
     path: "/dashboard/accounting/chart-of-accounts",
-    scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW],
+    scopes: [PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE],
     features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
     children: [
       {
         text: t("navbar.chart_of_accounts"),
         path: "/dashboard/accounting/chart-of-accounts",
-        scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW],
+        scopes: [PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.journal_entries"),
         path: "/dashboard/accounting/journal-entries",
-        scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW],
+        scopes: [PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.trial_balance"),
         path: "/dashboard/accounting/trial-balance",
-        scopes: [PERMISSIONS.BILLING_VIEW, PERMISSIONS.SETTINGS_VIEW],
+        scopes: [PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE],
         features: [PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.profit_loss"),
         path: "/dashboard/accounting/profit-loss",
-        scopes: [PERMISSIONS.BILLING_VIEW, PERMISSIONS.SETTINGS_VIEW],
+        scopes: [PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE],
         features: [PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.balance_sheet"),
         path: "/dashboard/accounting/balance-sheet",
-        scopes: [PERMISSIONS.BILLING_VIEW, PERMISSIONS.SETTINGS_VIEW],
+        scopes: [PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE],
         features: [PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.cash_flow"),
         path: "/dashboard/accounting/cash-flow",
-        scopes: [PERMISSIONS.BILLING_VIEW, PERMISSIONS.SETTINGS_VIEW],
+        scopes: [PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE],
         features: [PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.aged_receivables"),
         path: "/dashboard/accounting/aged-receivables",
-        scopes: [PERMISSIONS.BILLING_VIEW, PERMISSIONS.SETTINGS_VIEW],
+        scopes: [PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE],
         features: [PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.aged_payables"),
         path: "/dashboard/accounting/aged-payables",
-        scopes: [PERMISSIONS.BILLING_VIEW, PERMISSIONS.SETTINGS_VIEW],
+        scopes: [PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE],
         features: [PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.payment_entries"),
         path: "/dashboard/accounting/payment-entries",
-        scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW],
+        scopes: [PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.bank_accounts"),
         path: "/dashboard/accounting/bank-accounts",
-        scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW],
+        scopes: [PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE],
         features: [PLAN_FEATURES.SETTINGS],
       },
       {
         text: t("navbar.bank_reconciliation"),
         path: "/dashboard/accounting/bank-reconciliation",
-        scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW],
+        scopes: [PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.budgets"),
         path: "/dashboard/accounting/budgets",
-        scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW],
+        scopes: [PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
@@ -624,25 +632,25 @@ export const getNavbarItems = (t) => [
       {
         text: t("navbar.period_closing"),
         path: "/dashboard/accounting/period-closing",
-        scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW],
+        scopes: [PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE],
         features: [PLAN_FEATURES.SETTINGS],
       },
       {
         text: t("navbar.expenses"),
         path: "/dashboard/accounting/expenses",
-        scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW],
+        scopes: [PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.accounting_audit"),
         path: "/dashboard/accounting/audit",
-        scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW],
+        scopes: [PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE],
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
         text: t("navbar.account_mapping"),
         path: "/dashboard/accounting/account-mapping",
-        scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.BILLING_VIEW],
+        scopes: [PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE],
         features: [PLAN_FEATURES.SETTINGS],
       },
     ],
@@ -658,7 +666,7 @@ export const getNavbarItems = (t) => [
       {
         text: t("navbar.gateways"),
         path: "/dashboard/payments/gateways",
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
+        scopes: [PERMISSIONS.GATEWAYS_VIEW, PERMISSIONS.GATEWAYS_MANAGE],
         features: [PLAN_FEATURES.SETTINGS],
       },
       {
@@ -942,7 +950,7 @@ export const getNavbarItems = (t) => [
     text: t("navbar.users"),
     icon: <IconUsersGroup stroke={iconStroke} />,
     path: "/dashboard/users",
-    scopes: [PERMISSIONS.SETTINGS_VIEW],
+    scopes: [PERMISSIONS.STAFF_VIEW],
     features: [PLAN_FEATURES.USER],
   },
   {

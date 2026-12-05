@@ -1,4 +1,5 @@
 import React from 'react';
+import { Navigate } from "react-router-dom";
 import Page from "../components/Page";
 import { IconCreditCard, IconUser } from "@tabler/icons-react";
 import { getUserDetailsInLocalStorage } from "../helpers/UserDetails"
@@ -10,6 +11,7 @@ import { useTheme } from "../contexts/ThemeContext";
 export default function ProfilePage() {
   const { t } = useTranslation();
   const user = getUserDetailsInLocalStorage();
+  if (!user) return <Navigate to="/login" replace />;
   const {name, designation, photo, role} = user;
   const { theme } = useTheme();
 

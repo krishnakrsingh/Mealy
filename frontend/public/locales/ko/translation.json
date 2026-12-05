@@ -1,5 +1,10 @@
 {
   "login": {
+    "two_factor_title": "Two-factor authentication",
+    "two_factor_hint": "Enter the 6-digit code from your authenticator app to finish signing in.",
+    "two_factor_code_label": "Authentication code",
+    "two_factor_submit": "Verify and sign in",
+    "two_factor_cancel": "Cancel",
     "title": "로그인",
     "email_label": "이메일",
     "email_placeholder": "이메일을 입력하세요...",
@@ -614,6 +619,7 @@
   "navbar": {
     "dashboard": "대시보드",
     "pos": "POS",
+    "waiter": "웨이터 모드",
     "orders": "주문",
     "kitchen": "주방",
     "offerings": "상품",

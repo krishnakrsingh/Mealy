@@ -50,14 +50,25 @@ test("a grant without an expiry is never active", () => {
 });
 
 test("the default expiry is clamped between one hour and thirty days", () => {
+  // defaultExpiry computes against its own Date.now(), so bracket the call
+  // rather than subtracting a later Date.now() (which loses the elapsed ms).
+  const before = Date.now();
   const oneHour = supportAccess.defaultExpiry(1);
   const thirtyDays = supportAccess.defaultExpiry(9999);
   const tooSmall = supportAccess.defaultExpiry(0);
+  const after = Date.now();
 
-  assert.equal(oneHour.getTime() - Date.now(), 60 * 60 * 1000);
-  assert.equal(thirtyDays.getTime() - Date.now(), 30 * 24 * 60 * 60 * 1000);
+  const clamped = (expiry, expectedMs) => {
+    assert.ok(
+      expiry.getTime() >= before + expectedMs && expiry.getTime() <= after + expectedMs,
+      `expected expiry ${expiry.toISOString()} to be ${expectedMs}ms after a clock reading between ${before} and ${after}`
+    );
+  };
+
+  clamped(oneHour, 60 * 60 * 1000);
+  clamped(thirtyDays, 30 * 24 * 60 * 60 * 1000);
   // Zero is replaced by the 24 hour default.
-  assert.equal(tooSmall.getTime() - Date.now(), 24 * 60 * 60 * 1000);
+  clamped(tooSmall, 24 * 60 * 60 * 1000);
 });
 
 test("the grant is written and audited", async () => {

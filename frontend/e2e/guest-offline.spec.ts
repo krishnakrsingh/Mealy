@@ -43,53 +43,16 @@ async function signIn(page: Page) {
 
 test.describe("guest QR flow", () => {
   test("opens the public menu for the seeded demo QR code without sign-in", async ({ page }) => {
-    // Fixture for GET /api/v1/qrmenu/demo-bistro, shaped after
-    // backend/src/controllers/qrmenu.controller.js getQRMenuInit. The stub
-    // backend currently 500s on this endpoint (its guest_sessions table is
-    // absent from backend/scripts/stub/db.js seed, so
-    // guestSessionService.createOrResumeSession returns null and
-    // session.session_token throws) — the live version of this test must
-    // wait until the stub backend serves guest sessions. The page.route
-    // fixture keeps the frontend guest flow covered meanwhile.
-    await page.route("**/api/v1/qrmenu/demo-bistro*", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          success: true,
-          categories: [
-            { id: 1, title: "Starters" },
-            { id: 2, title: "Mains" },
-            { id: 3, title: "Drinks" },
-          ],
-          storeSettings: {
-            tenant_id: 2,
-            store_name: "Demo Bistro",
-            address: "12 Demo Street",
-            phone: "+10000000000",
-            email: "hello@demo.test",
-            store_image: null,
-            currency: "USD",
-            is_qr_menu_enabled: 1,
-            is_qr_order_enabled: 1,
-            is_feedback_enabled: 1,
-            unique_qr_code: "demo-bistro",
-          },
-          menuItems: [
-            { id: 1, title: "Garlic Bread", description: "Garlic Bread - demo menu item", price: 4.5, category_id: 1, category_title: "Starters", image: null, is_enabled: 1 },
-            { id: 3, title: "Margherita Pizza", description: "Margherita Pizza - demo menu item", price: 12.0, category_id: 2, category_title: "Mains", image: null, is_enabled: 1 },
-          ],
-          banners: [],
-          storeTable: null,
-          serviceCharge: 0,
-          table: null,
-          config: { currency: "USD", service_charge_percent: 0, qr_order_enabled: true, feedback_enabled: true },
-          session: { session_token: "guest-test-token", table_id: null, guest_name: null, guest_phone: null, status: "active", expires_at: null, cart: [] },
-        }),
-      });
-    });
-
+    // Real contract: GET /api/v1/qrmenu/demo-bistro against the stub's
+    // seeded Demo Bistro. No page.route fixture — the guest flow must
+    // exercise the actual endpoint and session creation.
+    const menuResponse = page.waitForResponse(
+      (response) =>
+        response.url().includes("/api/v1/qrmenu/demo-bistro") &&
+        response.status() === 200
+    );
     await page.goto("/m/demo-bistro");
+    expect((await menuResponse).status()).toBe(200);
 
     // Stayed on the public route — no auth redirect.
     await expect(page).toHaveURL(/\/m\/demo-bistro/);

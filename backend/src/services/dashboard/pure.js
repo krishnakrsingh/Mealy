@@ -161,7 +161,12 @@ function buildOutletConsolidation(outlets, todayRows, monthRows, orderRows) {
 function buildDashboardV2Payload(keys, results) {
   const payload = {};
   (keys || []).forEach((key, index) => {
-    payload[key.replace(/^get/, "").replace(/DB$/, "")] = results[index];
+    const pascal = key.replace(/^get/, "").replace(/DB$/, "");
+    // The SPA destructures these as camelCase (revenueVsTarget, aovTrend, ...).
+    // Emitting PascalCase made every v2 widget render its empty state even
+    // when the queries returned real data.
+    const camel = pascal.charAt(0).toLowerCase() + pascal.slice(1);
+    payload[camel] = results[index];
   });
   return payload;
 }

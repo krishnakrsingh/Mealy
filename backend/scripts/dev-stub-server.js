@@ -70,6 +70,10 @@ const stub = createDbStub();
   let shimId = 5000;
   stub.connectionFactory = async () => {
     const conn = await origConnectionFactory();
+    // The stub reuses the same connection object. Wrapping it again on every
+    // checkout would nest dispatch() around itself until the stack overflows.
+    if (conn.__stubRefreshWrapped) return conn;
+    conn.__stubRefreshWrapped = true;
     const origQuery = conn.query.bind(conn);
     const origExecute = conn.execute.bind(conn);
     const dispatch = async (orig, sql, params = []) => {
@@ -152,6 +156,20 @@ const stub = createDbStub();
       allow_partial: 1,
       is_refundable: 1,
       sort_order: 200,
+    },
+    {
+      id: 3,
+      tenant_id: 2,
+      legacy_payment_type_id: 3,
+      title: "UPI",
+      code: "upi",
+      method_type: "upi",
+      icon: "upi",
+      gateway: null,
+      is_active: 1,
+      allow_partial: 1,
+      is_refundable: 1,
+      sort_order: 300,
     },
   ];
   if (!Array.isArray(stub.data.orders)) stub.data.orders = [];
@@ -308,6 +326,13 @@ const stub = createDbStub();
             : null;
           return [{ total: invoice ? Number(invoice.total) || 0 : 0 }];
         }
+        if (/from orders\b/.test(q) && /(\bo\.id|\borders\.id|^select \* from orders where id|\band id)\s*=\s*\?/.test(q)) {
+          // Waiter binds [tenant_id, order_id, source]; discount/others bind
+          // [order_id, tenant_id].
+          const orderId = q.includes("source") ? Number(params[1]) : Number(params[0]);
+          const found = stub.data.orders.find((o) => Number(o.id) === orderId);
+          return found ? [{ ...found }] : [];
+        }
         if (q.startsWith("select id") && q.includes("invoice_id = ?")) {
           const invoiceParam = Number(params[0]);
           const tenantParam = Number(params[1]);
@@ -326,30 +351,65 @@ const stub = createDbStub();
     /* ---- writes ---- */
     const insOrders = /insert into\s+orders\b/.test(q);
     if (insOrders) {
-      const order = {
-        id: shimOrderId++,
-        delivery_type: params[0],
-        customer_type: params[1],
-        customer_id: params[2],
-        table_id: params[3],
-        status: params[4],
-        token_no: params[5],
-        payment_status: params[6],
-        tenant_id: params[7],
-        created_by: params[8],
-        outlet_id: params[9],
-        order_type: params[10],
-        source: params[11],
-        notes: params[12],
-        business_date: params[13],
-        shift_id: params[14],
-        cash_session_id: params[15],
-        client_request_id: params[16],
-        packing_charge: params[17],
-        apply_packing_charge: params[18],
-      };
+      // POS and waiter flows INSERT different column orders. Map by column
+      // name so stored rows are correct for both callers.
+      const columnsMatch = /insert\s+into\s+orders\s*\(([^)]+)\)/i.exec(String(sql));
+      const order = { id: shimOrderId++ };
+      if (columnsMatch) {
+        const columns = columnsMatch[1]
+          .split(",")
+          .map((column) => column.trim().replace(/`/g, ""))
+          .filter(Boolean);
+        columns.forEach((column, index) => {
+          if (params[index] !== undefined) order[column] = params[index];
+        });
+        // orders.service.insertOrderRecordDB uses literal 'created'/'pending'
+        // values, so its placeholders are offset from the column list.
+        if (/'created'/.test(String(sql)) && /'pending'/.test(String(sql))) {
+          Object.assign(order, {
+            status: "created",
+            payment_status: "pending",
+            token_no: params[4],
+            tenant_id: params[5],
+            created_by: params[6],
+            outlet_id: params[7],
+            order_type: params[8],
+            source: params[9],
+            notes: params[10],
+            business_date: params[11],
+            shift_id: params[12],
+            cash_session_id: params[13],
+          });
+        }
+      } else {
+        Object.assign(order, {
+          delivery_type: params[0], customer_type: params[1], customer_id: params[2],
+          table_id: params[3], status: params[4], token_no: params[5],
+          payment_status: params[6], tenant_id: params[7], created_by: params[8],
+          source: params[11],
+        });
+      }
       stub.data.orders.push(order);
       return { insertId: order.id, affectedRows: 1, changedRows: 1 };
+    }
+
+    // POS checkout inserts order items in one bulk VALUES array. Store each
+    // row so discount/refund services can read them back.
+    if (/insert into\s+order_items\b/.test(q) && Array.isArray(params?.[0])) {
+      const columns = [
+        "order_id", "item_id", "variant_id", "price", "quantity", "notes",
+        "addons", "tenant_id", "line_discount_amount", "tax_amount",
+        "tax_rate", "tax_type", "is_complimentary", "seat_number",
+      ];
+      const rows = params[0];
+      rows.forEach((values) => {
+        const item = { id: shimOrderId++ };
+        columns.forEach((column, index) => {
+          if (values[index] !== undefined) item[column] = values[index];
+        });
+        stub.data.order_items.push(item);
+      });
+      return { insertId: rows.length, affectedRows: rows.length, changedRows: rows.length };
     }
 
     if (/insert into\s+invoices\b/.test(q)) {
