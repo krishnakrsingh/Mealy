@@ -44,6 +44,25 @@ Most restaurant software makes you stitch together five separate apps — one fo
 
 ---
 
+## See It in Action
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/dashboard.png" alt="Mealy Owner Dashboard" /><br/><sub><strong>Today Dashboard</strong> — Calm role-based sidebar, live Online/Offline pill &amp; daily KPIs</sub></td>
+    <td width="50%"><img src="docs/screenshots/pos.png" alt="Mealy POS Terminal" /><br/><sub><strong>Offline-First POS</strong> — Fast cart, channels toolbar &amp; Cash/UPI/Razorpay checkout</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/reports.png" alt="Mealy Reports Hub" /><br/><sub><strong>Reports &amp; Owner&apos;s Daily 5</strong> — 62 curated reports across 4 clean workspace tabs</sub></td>
+    <td width="50%"><img src="docs/screenshots/ai.png" alt="Ask Mealy AI Hub" /><br/><sub><strong>Ask Mealy AI</strong> — Assistant, photo-to-menu &amp; recipe scanning in one tabbed hub</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/kitchen.png" alt="Mealy Live KDS" /><br/><sub><strong>Live Kitchen KDS</strong> — Station-routed tickets, prep stages &amp; printer controls</sub></td>
+    <td width="50%"><img src="docs/screenshots/login.png" alt="Mealy 1-Click Demo Login" /><br/><sub><strong>1-Click Demo Roles</strong> — Try Owner, Manager, Cashier, Waiter &amp; Chef instantly</sub></td>
+  </tr>
+</table>
+
+---
+
 ## Inside the App
 
 Everything is grouped into **6 calm daily workspaces** plus **Settings**:

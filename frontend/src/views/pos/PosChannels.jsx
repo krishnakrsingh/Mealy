@@ -41,7 +41,7 @@ export function ChannelsHeader({ mode, goToMode }) {
         <IconToolsKitchen2 size={18} stroke={iconStroke} /> {tChannels("channels.menus.title")}
       </button>
       <button onClick={() => goToMode("settings")} className={btn}>
-        <IconSettingsAutomation size={18} stroke={iconStroke} /> {tChannels("channels.kiosk.title")}
+        <IconSettingsAutomation size={18} stroke={iconStroke} /> Kiosk settings
       </button>
       <button
         onClick={() => setTouchMode(!touch)}

@@ -1,9 +1,9 @@
 /**
-import SectionTabs from "../../../components/ui/SectionTabs";
-import { HUB_TABS } from "../../../config/hubTabs";
  * Table map — the live state of every table, grouped by floor.
  */
 
+import SectionTabs from "../../../components/ui/SectionTabs";
+import { HUB_TABS } from "../../../config/hubTabs";
 import React, { useMemo, useState } from "react";
 import Page from "../../../components/Page";
 import { IconRefresh, IconUsers } from "@tabler/icons-react";

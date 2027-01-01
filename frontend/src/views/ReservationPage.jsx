@@ -75,7 +75,7 @@ export default function ReservationPage() {
       <div className="flex flex-wrap gap-4 flex-col md:flex-row md:items-center md:justify-between">
         <div>
           <h3 className="text-2xl">{dt("dining.reservations.title")}</h3>
-          <p className="text-sm text-mealy-gray mt-1">
+          <p className="text-sm text-mealy-text mt-1">
             {dt("dining.reservations.subtitle")}
           </p>
         </div>

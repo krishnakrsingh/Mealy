@@ -1,9 +1,9 @@
 /**
-import SectionTabs from "../../../components/ui/SectionTabs";
-import { HUB_TABS } from "../../../config/hubTabs";
  * Loyalty members — the list of the members, their points and their ledger.
  */
 
+import SectionTabs from "../../../components/ui/SectionTabs";
+import { HUB_TABS } from "../../../config/hubTabs";
 import React, { useState } from "react";
 import Page from "../../../components/Page";
 import { IconCoins, IconPlus, IconTrash } from "@tabler/icons-react";

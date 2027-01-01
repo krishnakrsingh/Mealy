@@ -1,9 +1,9 @@
 /**
-import SectionTabs from "../../../components/ui/SectionTabs";
-import { HUB_TABS } from "../../../config/hubTabs";
  * Loyalty programme — the programme settings and the tiers.
  */
 
+import SectionTabs from "../../../components/ui/SectionTabs";
+import { HUB_TABS } from "../../../config/hubTabs";
 import React, { useEffect, useState } from "react";
 import Page from "../../../components/Page";
 import { IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";

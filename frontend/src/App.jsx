@@ -143,7 +143,6 @@ import {
   GatewaysPage,
   PosProfilesPage,
   PaymentMethodDiscountsPage,
-  EmailSettingsPage,
   /* --- data ops (B5) --- */
   ImportPage,
   ImportJobsPage,
@@ -540,7 +539,6 @@ export default function App() {
 <Route path={dash(FEATURE_ROUTES.payments.gateways)} element={scoped([PERMISSIONS.GATEWAYS_VIEW, PERMISSIONS.GATEWAYS_MANAGE], <GatewaysPage />)} />
 <Route path={dash(FEATURE_ROUTES.payments.posProfiles)} element={scoped([PERMISSIONS.SETTINGS_PAYMENT_TYPES, PERMISSIONS.SETTINGS_VIEW], <PosProfilesPage />)} />
 <Route path={dash(FEATURE_ROUTES.payments.paymentMethodDiscounts)} element={scoped([PERMISSIONS.SETTINGS_VIEW], <PaymentMethodDiscountsPage />)} />
-<Route path={dash(FEATURE_ROUTES.payments.emailSettings)} element={scoped([PERMISSIONS.SETTINGS_VIEW], <EmailSettingsPage />)} />
 {/* --- Data operations (B5) --- */}
 <Route path="dataops/import" element={scoped([PERMISSIONS.SETTINGS_VIEW], <ImportPage />)} />
 <Route path="dataops/import-jobs" element={scoped([PERMISSIONS.SETTINGS_VIEW], <ImportJobsPage />)} />

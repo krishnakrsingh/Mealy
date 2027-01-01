@@ -1,9 +1,9 @@
 /**
-import SectionTabs from "../../../components/ui/SectionTabs";
-import { HUB_TABS } from "../../../config/hubTabs";
  * Delivery zones — where the restaurant delivers and what it costs.
  */
 
+import SectionTabs from "../../../components/ui/SectionTabs";
+import { HUB_TABS } from "../../../config/hubTabs";
 import React, { useState } from "react";
 import Page from "../../../components/Page";
 import { IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";

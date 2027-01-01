@@ -1,9 +1,9 @@
 /**
-import SectionTabs from "../../../components/ui/SectionTabs";
-import { HUB_TABS } from "../../../config/hubTabs";
  * Floors — the rooms of the restaurant.
  */
 
+import SectionTabs from "../../../components/ui/SectionTabs";
+import { HUB_TABS } from "../../../config/hubTabs";
 import React, { useState } from "react";
 import Page from "../../../components/Page";
 import { IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";

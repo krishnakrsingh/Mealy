@@ -342,6 +342,9 @@ jobs:
 
       - name: POS load smoke
         working-directory: backend
+        env:
+          TRUST_PROXY: "1"
+          TENANT_RATE_LIMIT_MAX: "50000"
         shell: bash
         run: |
           npm run stub > /tmp/stub.log 2>&1 &
@@ -430,6 +433,7 @@ jobs:
           MYSQL_ROOT_PASSWORD: ci-dummy-root-password
           JWT_SECRET: ci-dummy-jwt-secret-0123456789abcdef
           ENCRYPTION_KEY: ci-dummy-encryption-key-0123456789abcdef
+          CREDENTIAL_ENCRYPTION_KEY: ci-dummy-credential-key-0123456789abcdef
         run: docker compose config --quiet
 
       - name: Build backend image

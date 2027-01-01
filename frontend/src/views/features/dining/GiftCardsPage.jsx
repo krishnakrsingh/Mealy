@@ -1,9 +1,9 @@
 /**
-import SectionTabs from "../../../components/ui/SectionTabs";
-import { HUB_TABS } from "../../../config/hubTabs";
  * Gift cards — issue, activate, reload and redeem.
  */
 
+import SectionTabs from "../../../components/ui/SectionTabs";
+import { HUB_TABS } from "../../../config/hubTabs";
 import React, { useState } from "react";
 import Page from "../../../components/Page";
 import { IconPlus, IconRefresh } from "@tabler/icons-react";

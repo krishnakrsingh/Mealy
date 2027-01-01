@@ -1,9 +1,9 @@
 /**
-import SectionTabs from "../../../components/ui/SectionTabs";
-import { HUB_TABS } from "../../../config/hubTabs";
  * Couriers — the delivery team and the jobs waiting for them.
  */
 
+import SectionTabs from "../../../components/ui/SectionTabs";
+import { HUB_TABS } from "../../../config/hubTabs";
 import React, { useState } from "react";
 import Page from "../../../components/Page";
 import { IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";

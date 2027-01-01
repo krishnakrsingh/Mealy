@@ -57,7 +57,6 @@ export const REPORT_CATEGORIES = [
   "Customers",
   "Operations",
   "Delivery",
-  "Workforce",
   "Inventory",
   "Tax & Close",
   "Reservations",

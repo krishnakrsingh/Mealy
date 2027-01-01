@@ -1,9 +1,9 @@
 /**
-import SectionTabs from "../../../components/ui/SectionTabs";
-import { HUB_TABS } from "../../../config/hubTabs";
  * Floor plan — a canvas the tables can be dragged and resized on.
  */
 
+import SectionTabs from "../../../components/ui/SectionTabs";
+import { HUB_TABS } from "../../../config/hubTabs";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Page from "../../../components/Page";
 import { IconDeviceFloppy, IconRefresh } from "@tabler/icons-react";

@@ -59,20 +59,6 @@ const DEMO_ROLES = DEMO_LOGIN_ENABLED ? [
     icon: "👨‍🍳",
     desc: "Live KDS Kitchen Board, Station Routing",
   },
-  {
-    role: "Finance Accountant",
-    username: "accountant@demo.test",
-    password: "Admin@123",
-    icon: "📊",
-    desc: "General Ledger, Trial Balance, P&L, GST",
-  },
-  {
-    role: "Store Manager",
-    username: "storemanager@demo.test",
-    password: "Admin@123",
-    icon: "🏬",
-    desc: "Single Outlet Ops, Inventory Rota & Staff",
-  },
 ] : [];
 
 export default function LoginPage() {
