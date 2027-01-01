@@ -24,14 +24,18 @@
 exports.getPOSChannelsDB = async (tenantId, { at = new Date(), outletId = 0 } = {}) => {
   // Required lazily: the channel services use the POS service themselves.
   const menuChannel = require("../menu_channel.service");
-  const branding = require("../branding.service");
+  const { BRAND } = require("../../config/brand");
 
-  const [active, settings, brand, allMenus] = await Promise.all([
+  const [active, settings, allMenus] = await Promise.all([
     menuChannel.resolveActiveMenus(tenantId, at),
     menuChannel.getChannelSettingsDB(tenantId, outletId),
-    branding.getBrandingDB(tenantId, outletId),
     menuChannel.listMenusDB(tenantId, { includeInactive: false }),
   ]);
+  const brand = {
+    brand_name: BRAND.name,
+    primary_color: "#70B56A",
+    outlet_id: outletId || null,
+  };
 
   // The dishes of every menu, so the register can offer the menus that are
   // not served right now as well.

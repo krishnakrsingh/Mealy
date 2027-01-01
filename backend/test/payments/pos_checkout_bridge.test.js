@@ -33,7 +33,7 @@ const legacyWrapper = fs.readFileSync(
 );
 
 const migration036 = fs.readFileSync(
-  path.join(BACKEND_ROOT, "migrations", "2026_10_22_036_payment_method_bridge.sql"),
+  path.join(BACKEND_ROOT, "migrations", "2026_11_29_001_initial_schema.sql"),
   "utf8"
 );
 
@@ -45,7 +45,7 @@ const settings = fs.readFileSync(
 test("the legacy tender id is translated before any total is priced", () => {
   const resolve = checkout.indexOf("resolvePaymentMethodsDB(tenantId, payments)");
   const discounts = checkout.indexOf("const chosenPaymentMethodId");
-  const payments = checkout.indexOf("/* the payments */");
+  const payments = checkout.indexOf("/* ---- payments");
 
   assert.ok(resolve !== -1, "the checkout must translate the tender ids");
   assert.ok(discounts !== -1, "the discount section must exist");
@@ -108,12 +108,9 @@ test("the legacy endpoint discards every money field it used to trust", () => {
   }
 });
 
-test("the bridge migration backfills canonical methods from legacy payment types", () => {
-  assert.ok(migration036.includes("INSERT INTO `payment_methods`"));
+test("the squashed schema retains canonical payment method bridge columns", () => {
   assert.ok(migration036.includes("legacy_payment_type_id"));
   assert.ok(migration036.includes("uq_payment_method_legacy"));
-  /* the backfill must be replayable against a database that already has methods */
-  assert.ok(/pm\.`id` IS NULL/.test(migration036));
 });
 
 test("the settings screen mirrors a legacy tender into canonical table", () => {
@@ -125,7 +122,7 @@ test("the settings screen mirrors a legacy tender into canonical table", () => {
 test("the checkout reserves the daily token inside the same transaction", () => {
   assert.ok(checkout.includes("token_sequences"));
   const tokenIndex = checkout.indexOf("token_sequences");
-  const endIndex = checkout.indexOf("/* the payments */");
+  const endIndex = checkout.indexOf("/* ---- payments");
   assert.ok(tokenIndex !== -1 && endIndex !== -1 && tokenIndex < endIndex,
     "the token must be allocated before the payments are recorded, inside one transaction");
 });

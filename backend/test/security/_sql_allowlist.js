@@ -191,6 +191,9 @@ const ALLOWED_SQL_INTERPOLATIONS = {
     "orderPlaceholders", // placeholders
     "addonPlaceholders", // placeholders
   ],
+  "src/services/kot/analytics.js": [
+    "ticketClauses.join(\" AND \")", // where-clause — moved verbatim from kot.service.js
+  ],
   "src/services/kot.service.js": [
     "placeholders", // placeholders
     "addonPlaceholders", // placeholders

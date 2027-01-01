@@ -25,15 +25,15 @@ const TENANT_ID = 42;
 const SECRET_KEY = "sk_live_this-is-the-secret-value";
 const WEBHOOK_SECRET = "whsec_this-is-the-webhook-secret";
 
-/** The AAD binding a stripe credential blob to this tenant and gateway. */
-function stripeCredentialAad() {
-  return credentialCrypto.buildCredentialAad(TENANT_ID, "stripe");
+/** The AAD binding a razorpay credential blob to this tenant and gateway. */
+function razorpayCredentialAad() {
+  return credentialCrypto.buildCredentialAad(TENANT_ID, "razorpay");
 }
 
 /** The encrypted payload of a stored credential row. */
 function encryptedCredentials(credentials) {
   return JSON.stringify(
-    credentialCrypto.encryptCredential(JSON.stringify(credentials), stripeCredentialAad())
+    credentialCrypto.encryptCredential(JSON.stringify(credentials), razorpayCredentialAad())
   );
 }
 
@@ -46,8 +46,8 @@ test("the credentials are encrypted before they touch the database", async () =>
   try {
     await service.saveGatewayCredentialsDB(
       TENANT_ID,
-      "stripe",
-      { secret_key: SECRET_KEY, publishable_key: "pk_test_x", webhook_secret: WEBHOOK_SECRET },
+      "razorpay",
+      { key_id: "rzp_test_x", key_secret: SECRET_KEY, webhook_secret: WEBHOOK_SECRET },
       "sandbox"
     );
 
@@ -61,17 +61,17 @@ test("the credentials are encrypted before they touch the database", async () =>
 
     /* the AAD-bound envelope decrypts back to the credentials */
     const decrypted = JSON.parse(
-      credentialCrypto.decrypt(JSON.parse(stored), stripeCredentialAad())
+      credentialCrypto.decrypt(JSON.parse(stored), razorpayCredentialAad())
     );
-    assert.equal(decrypted.secret_key, SECRET_KEY);
-    assert.equal(decrypted.publishable_key, "pk_test_x");
+    assert.equal(decrypted.key_secret, SECRET_KEY);
+    assert.equal(decrypted.key_id, "rzp_test_x");
 
     /* a wrong domain (different tenant or gateway) cannot authenticate it */
     assert.throws(
       () =>
         credentialCrypto.decrypt(
           JSON.parse(stored),
-          credentialCrypto.buildCredentialAad(TENANT_ID + 1, "stripe")
+          credentialCrypto.buildCredentialAad(TENANT_ID + 1, "razorpay")
         ),
       /Unsupported state|authenticate/i
     );
@@ -79,7 +79,7 @@ test("the credentials are encrypted before they touch the database", async () =>
       () =>
         credentialCrypto.decrypt(
           JSON.parse(stored),
-          credentialCrypto.buildCredentialAad(TENANT_ID, "razorpay")
+          credentialCrypto.buildCredentialAad(TENANT_ID, "sandbox")
         ),
       /Unsupported state|authenticate/i
     );
@@ -100,15 +100,15 @@ test("the read endpoint never returns the secret material", async () => {
         rows: [
           {
             id: 1,
-            gateway: "stripe",
+            gateway: "razorpay",
             mode: "sandbox",
             is_active: 1,
             last_verified_at: null,
             created_at: null,
             updated_at: null,
             credentials: encryptedCredentials({
-              secret_key: SECRET_KEY,
-              publishable_key: "pk_test_x",
+              key_secret: SECRET_KEY,
+              key_id: "rzp_test_x",
               webhook_secret: WEBHOOK_SECRET,
             }),
           },
@@ -127,8 +127,8 @@ test("the read endpoint never returns the secret material", async () => {
     assert.ok(!body.includes(WEBHOOK_SECRET), "the response must not carry the webhook secret");
 
     /* the field names are reported, the values are not */
-    assert.equal(rows[0].fields.secret_key.configured, true);
-    assert.equal(rows[0].fields.publishable_key.configured, true);
+    assert.equal(rows[0].fields.key_secret.configured, true);
+    assert.equal(rows[0].fields.key_id.configured, true);
     assert.equal(rows[0].fields.webhook_secret.configured, true);
   } finally {
     uninstallStub();
@@ -143,15 +143,15 @@ test("the controller response carries no secret material", async () => {
         rows: [
           {
             id: 1,
-            gateway: "stripe",
+            gateway: "razorpay",
             mode: "sandbox",
             is_active: 1,
             last_verified_at: null,
             created_at: null,
             updated_at: null,
             credentials: encryptedCredentials({
-              secret_key: SECRET_KEY,
-              publishable_key: "pk_test_x",
+              key_secret: SECRET_KEY,
+              key_id: "rzp_test_x",
               webhook_secret: WEBHOOK_SECRET,
             }),
           },
@@ -184,7 +184,7 @@ test("every credential query is scoped to the tenant", async () => {
 
   try {
     await service.listGatewayCredentialsDB(TENANT_ID);
-    await service.readGatewayCredentials(TENANT_ID, "stripe");
+    await service.readGatewayCredentials(TENANT_ID, "razorpay");
 
     const calls = stub.callsMatching("gateway_credentials");
     assert.ok(calls.length >= 2);
@@ -202,7 +202,7 @@ test("every credential query is scoped to the tenant", async () => {
 
 test("the credential payload is validated against the gateway", () => {
   assert.throws(
-    () => service.validateCredentialPayload("stripe", { secret_key: "sk" }),
+    () => service.validateCredentialPayload("razorpay", { key_id: "rzp_test_1" }),
     (error) => error.code === "INVALID_CREDENTIALS"
   );
   assert.throws(
@@ -210,12 +210,12 @@ test("the credential payload is validated against the gateway", () => {
     (error) => error.code === "UNKNOWN_GATEWAY"
   );
 
-  const normalised = service.validateCredentialPayload("stripe", {
-    secret_key: " sk_test ",
-    publishable_key: "pk_test",
+  const normalised = service.validateCredentialPayload("razorpay", {
+    key_id: " rzp_test ",
+    key_secret: "sec_test",
   });
-  assert.equal(normalised.secret_key, "sk_test");
-  assert.equal(normalised.publishable_key, "pk_test");
+  assert.equal(normalised.key_id, "rzp_test");
+  assert.equal(normalised.key_secret, "sec_test");
 });
 
 test("the catalogue lists every gateway with the tenant status", async () => {
@@ -228,7 +228,7 @@ test("the catalogue lists every gateway with the tenant status", async () => {
     const gateways = await service.listGatewaysDB(TENANT_ID);
     const ids = gateways.map((g) => g.gateway);
 
-    for (const expected of ["cash", "stripe", "razorpay", "paypal", "mpesa", "jazzcash", "telebirr", "sandbox"]) {
+    for (const expected of ["cash", "razorpay", "sandbox"]) {
       assert.ok(ids.includes(expected), `${expected} must be in the catalogue`);
     }
 

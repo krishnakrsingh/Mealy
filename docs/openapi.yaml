@@ -1,0 +1,205 @@
+openapi: 3.1.0
+info:
+  title: Mealy API
+  version: 2.0.0
+  description: >
+    Multi-tenant restaurant operating system API powering POS checkout,
+    real-time KDS/KOT, guest QR ordering, inventory deduction, offline
+    terminal sync, Razorpay payments, reservations, loyalty, delivery, and
+    tool-calling AI assistance.
+  license:
+    name: MIT
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local development server
+tags:
+  - name: System
+  - name: Auth
+  - name: POS
+  - name: Orders
+  - name: Kitchen
+  - name: Inventory
+  - name: Dining
+  - name: Guest
+  - name: Payments
+  - name: Reports
+  - name: Sync
+  - name: AI
+paths:
+  /auth/csrf:
+    get:
+      tags: [Auth]
+      summary: Issue CSRF double-submit token cookie & payload
+      responses:
+        "200": { description: CSRF token issued }
+  /auth/signin:
+    post:
+      tags: [Auth]
+      summary: Staff sign in (returns access token, HttpOnly refresh cookie, or 2FA challenge)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string }
+                tenant_id: { type: integer }
+      responses:
+        "200": { description: Authenticated }
+        "401": { description: Invalid credentials }
+  /auth/refresh-token:
+    post:
+      tags: [Auth]
+      summary: Rotate HttpOnly refresh token and issue a fresh access JWT
+      responses:
+        "200": { description: Rotated }
+        "401": { description: Invalid or replayed refresh token }
+  /pos/init:
+    get:
+      tags: [POS]
+      summary: Bootstrap POS terminal payload (categories, menu, tables, taxes, active menus, channel flags)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: POS init payload }
+  /pos/checkout:
+    post:
+      tags: [POS]
+      summary: Atomic transactional checkout (order + invoice + GST + payments + recipe stock deduction + audit event)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cart]
+              properties:
+                client_request_id: { type: string, description: Idempotency key for offline/retry safety }
+                cart: { type: array, items: { type: object } }
+                payments: { type: array, items: { type: object } }
+                table_id: { type: integer }
+                delivery_type: { type: string, enum: [dinein, takeaway, delivery] }
+      responses:
+        "200": { description: Checkout succeeded with exact minor-unit totals and GST split }
+  /orders:
+    get:
+      tags: [Orders]
+      summary: List tenant orders with status/date filters
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Order list }
+  /kot/fire:
+    post:
+      tags: [Kitchen]
+      summary: Fire order items to station-routed KOT tickets and broadcast over Socket.IO
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Tickets fired }
+  /inventory:
+    get:
+      tags: [Inventory]
+      summary: List tenant inventory items and low-stock status
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Inventory list }
+  /qrmenu/{qrcode}:
+    get:
+      tags: [Guest]
+      summary: Public table/storefront QR menu
+      parameters:
+        - in: path
+          name: qrcode
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Storefront menu }
+  /guest/orders:
+    post:
+      tags: [Guest]
+      summary: Place a server-repriced guest QR order
+      responses:
+        "200": { description: Order placed }
+  /floors:
+    get:
+      tags: [Dining]
+      summary: List restaurant floors and table layouts
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Floors payload }
+  /reservations:
+    get:
+      tags: [Dining]
+      summary: List reservations (v2 slot & status engine)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Reservations payload }
+  /waitlist:
+    get:
+      tags: [Dining]
+      summary: View active dining waitlist queue
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Waitlist queue }
+  /loyalty:
+    get:
+      tags: [Dining]
+      summary: Loyalty programs, points, and gift cards
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Loyalty summary }
+  /delivery:
+    get:
+      tags: [Dining]
+      summary: Delivery board, zones, and couriers
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Delivery board }
+  /gateways:
+    get:
+      tags: [Payments]
+      summary: Configured tenant payment gateways (Razorpay, Cash, Sandbox)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Gateway list }
+  /reports/{reportId}:
+    get:
+      tags: [Reports]
+      summary: Run sales, GST, payment, menu-engineering, inventory, or day-close report
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: reportId
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Report data }
+  /sync/push:
+    post:
+      tags: [Sync]
+      summary: Replay queued offline POS operations with conflict detection and idempotency
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Sync batch results }
+  /sync/pull:
+    get:
+      tags: [Sync]
+      summary: Pull delta updates for an offline terminal
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Delta snapshot }
+  /ai/assistant/chat:
+    post:
+      tags: [AI]
+      summary: Tool-calling restaurant AI assistant (read-only tenant-scoped SQL tools)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Assistant response with tool call trace }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

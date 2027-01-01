@@ -17,7 +17,6 @@ export { default as RefundsPage } from "./RefundsPage";
 export { default as GstSettingsPage } from "./GstSettingsPage";
 export { default as NumberPoliciesPage } from "./NumberPoliciesPage";
 export { default as TipsPage } from "./TipsPage";
-export { default as CoversPage } from "./CoversPage";
 export { default as DayCloseSettingsPage } from "./DayCloseSettingsPage";
 export { default as BillingMenu } from "./BillingMenu";
 

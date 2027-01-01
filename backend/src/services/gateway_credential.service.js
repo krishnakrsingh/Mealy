@@ -67,16 +67,6 @@ function buildProvider(gateway, { mode = "sandbox", credentials = {} } = {}) {
   const resolvedMode = mode === "live" ? "live" : "sandbox";
 
   switch (id) {
-    case "stripe": {
-      // eslint-disable-next-line global-require, import/no-dynamic-require
-      const { StripeProvider } = require("./payment_provider.stripe");
-      return new StripeProvider({
-        secretKey: pick(creds, "secret_key", "secretKey"),
-        publishableKey: pick(creds, "publishable_key", "publishableKey"),
-        webhookSecret: pick(creds, "webhook_secret", "webhookSecret"),
-        mode: resolvedMode,
-      });
-    }
     case "razorpay": {
       // eslint-disable-next-line global-require, import/no-dynamic-require
       const { RazorpayProvider } = require("./payment_provider.razorpay");
@@ -84,55 +74,6 @@ function buildProvider(gateway, { mode = "sandbox", credentials = {} } = {}) {
         keyId: pick(creds, "key_id", "keyId"),
         keySecret: pick(creds, "key_secret", "keySecret"),
         webhookSecret: pick(creds, "webhook_secret", "webhookSecret"),
-        mode: resolvedMode,
-      });
-    }
-    case "paypal": {
-      // eslint-disable-next-line global-require, import/no-dynamic-require
-      const { PayPalProvider } = require("./payment_provider.paypal");
-      return new PayPalProvider({
-        clientId: pick(creds, "client_id", "clientId"),
-        clientSecret: pick(creds, "client_secret", "clientSecret"),
-        webhookSecret: pick(creds, "webhook_secret", "webhookSecret"),
-        mode: resolvedMode,
-      });
-    }
-    case "mpesa": {
-      // eslint-disable-next-line global-require, import/no-dynamic-require
-      const { MpesaProvider } = require("./payment_provider.mpesa");
-      return new MpesaProvider({
-        consumerKey: pick(creds, "consumer_key", "consumerKey"),
-        consumerSecret: pick(creds, "consumer_secret", "consumerSecret"),
-        shortcode: pick(creds, "shortcode", "shortCode"),
-        passkey: pick(creds, "passkey", "passKey"),
-        webhookSecret: pick(creds, "webhook_secret", "webhookSecret"),
-        callbackUrl: pick(creds, "callback_url", "callbackUrl"),
-        mode: resolvedMode,
-      });
-    }
-    case "jazzcash": {
-      // eslint-disable-next-line global-require, import/no-dynamic-require
-      const { JazzCashProvider } = require("./payment_provider.jazzcash");
-      return new JazzCashProvider({
-        merchantId: pick(creds, "merchant_id", "merchantId"),
-        merchantPassword: pick(creds, "merchant_password", "merchantPassword") || pick(creds, "password", "password"),
-        merchantIntegritySalt:
-          pick(creds, "merchant_integrity_salt", "merchantIntegritySalt") || pick(creds, "app_key", "appKey"),
-        username: pick(creds, "username", "username"),
-        webhookSecret: pick(creds, "webhook_secret", "webhookSecret"),
-        mode: resolvedMode,
-      });
-    }
-    case "telebirr": {
-      // eslint-disable-next-line global-require, import/no-dynamic-require
-      const { TelebirrProvider } = require("./payment_provider.telebirr");
-      return new TelebirrProvider({
-        appId: pick(creds, "app_id", "appId"),
-        appSecret: pick(creds, "app_secret", "appSecret"),
-        merchantCode: pick(creds, "merchant_code", "merchantCode"),
-        webhookSecret: pick(creds, "webhook_secret", "webhookSecret"),
-        returnUrl: pick(creds, "return_url", "returnUrl"),
-        notifyUrl: pick(creds, "notify_url", "notifyUrl"),
         mode: resolvedMode,
       });
     }

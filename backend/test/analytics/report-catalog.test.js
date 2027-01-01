@@ -113,7 +113,7 @@ test("the original 52 reports are still registered", () => {
 test("the new analytics reports are registered", () => {
   const added = [
     "discount-audit", "void-audit", "refund-report", "payment-method-summary",
-    "tips-report", "labour-cost", "overtime-report", "attendance-summary",
+    "tips-report",
     "menu-engineering", "food-cost", "wastage-analysis", "stock-valuation",
     "reorder-suggestions", "table-turnover-extended", "waiter-performance",
     "peak-hours-staffing", "crm-retention", "gift-card-liability",

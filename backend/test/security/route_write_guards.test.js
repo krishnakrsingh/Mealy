@@ -36,10 +36,6 @@ test("Hardened mutating routes do not grant write access via *_VIEW permissions 
     "outlets.routes.js",
     "orders.routes.js",
     "guest.routes.js",
-    "display.routes.js",
-    "token-board.routes.js",
-    "branch-sync.routes.js",
-    "public-menu.routes.js",
     "setup-wizard.routes.js",
     "storage-quota.routes.js",
     "support.routes.js",
@@ -78,13 +74,4 @@ test("app.js does not double-mount /api/v1/reservations when the reservations ad
     /if\s*\(\s*!featuresConfig\.isAddonEnabled\(["']reservations["']\)\s*\)/,
     "app.js should gate the legacy /api/v1/reservations mount when v2 addon is enabled"
   );
-});
-
-test("public-menu.routes.js declares /settings before /:tenantRef", () => {
-  const src = fs.readFileSync(path.join(ROUTES_DIR, "public-menu.routes.js"), "utf8");
-  const settingsIdx = src.indexOf('router.get("/settings"');
-  const paramIdx = src.indexOf('router.get(\n  "/:tenantRef"');
-  const paramIdxFallback = paramIdx >= 0 ? paramIdx : src.indexOf('"/:tenantRef"');
-  assert.ok(settingsIdx >= 0 && paramIdxFallback >= 0, "Expected both /settings and /:tenantRef routes");
-  assert.ok(settingsIdx < paramIdxFallback, "/settings must be registered before /:tenantRef");
 });

@@ -9,10 +9,7 @@
 export { default as GatewaysPage } from "./GatewaysPage";
 export { default as PosProfilesPage } from "./PosProfilesPage";
 export { default as PaymentMethodDiscountsPage } from "./PaymentMethodDiscountsPage";
-export { default as EmailTemplatesPage } from "./EmailTemplatesPage";
 export { default as EmailSettingsPage } from "./EmailSettingsPage";
-export { default as SocialPostsPage } from "./SocialPostsPage";
-export { default as SocialIntegrationsPage } from "./SocialIntegrationsPage";
 
 export { default as api } from "./api";
 export * from "./api";

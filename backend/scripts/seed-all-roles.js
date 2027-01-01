@@ -17,6 +17,7 @@ const DB_URL =
 // `SCOPES` export from user.config.js. Permission codes are seeded separately
 // by seedDefaultRoles() below.
 const ALL_PLAN_FEATURES = PLAN_FEATURES.slice();
+const ALL_SCOPES_STR = ALL_PLAN_FEATURES.join(",");
 
 const DEMO_PASSWORD = "Admin@123";
 

@@ -53,12 +53,13 @@ const CORE = [
 
 const ADD_ONS = [
   "/api/v1/ai",
-  "/api/v1/agency",
   "/api/v1/guest",
-  "/api/v1/marketplace",
-  "/api/v1/payroll",
-  "/api/v1/buffet",
-  "/api/v1/branch-sync",
+  "/api/v1/floors",
+  "/api/v1/waitlist",
+  "/api/v1/loyalty",
+  "/api/v1/delivery",
+  "/api/v1/kiosk",
+  "/api/v1/waiter",
 ];
 
 test("by default all add-ons are mounted (gated == [])", () => {
@@ -77,13 +78,13 @@ test("by default all add-ons are mounted (gated == [])", () => {
 });
 
 test("an explicit add-on list enables only those surfaces", () => {
-  withEnv("ai,agency", () => {
+  withEnv("ai,floors", () => {
     const app = mockApp();
     const result = mountFeatureRoutes(app, { logger: { log() {}, error() {} } });
     assert.ok(result.mounted.includes("/api/v1/ai"));
-    assert.ok(result.mounted.includes("/api/v1/agency"));
-    assert.ok(!result.mounted.includes("/api/v1/marketplace"));
-    assert.ok(result.gated.includes("/api/v1/payroll"));
+    assert.ok(result.mounted.includes("/api/v1/floors"));
+    assert.ok(!result.mounted.includes("/api/v1/kiosk"));
+    assert.ok(result.gated.includes("/api/v1/waiter"));
   });
 });
 

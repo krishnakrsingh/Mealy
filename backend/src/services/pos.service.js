@@ -523,43 +523,6 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
     throw AppError.badRequest("CART_EMPTY", "The cart is empty");
   }
 
-  /* ---- prepaid tenders: explicit apply is required --------------------- */
-  /* A cover / deposit presented at checkout must be applied *explicitly*,
-     otherwise silently ignoring it lets the guest be charged in full for
-     money they already paid. */
-  const coverCode = payload.cover_code || payload.coverCode || null;
-  if (coverCode && payload.apply_cover !== true) {
-    throw AppError.badRequest(
-      "COVER_APPLY_FLAG_REQUIRED",
-      "A cover must be explicitly applied (apply_cover: true) before checkout"
-    );
-  }
-  if (payload.apply_cover === true && !coverCode) {
-    throw AppError.badRequest("COVER_CODE_REQUIRED", "apply_cover requires a cover_code");
-  }
-  const depositIntent =
-    payload.apply_deposit === true ||
-    (Array.isArray(payload.deposit_ids) && payload.deposit_ids.length > 0) ||
-    payload.deposit_amount !== undefined && payload.deposit_amount !== null;
-  if (depositIntent && payload.apply_deposit !== true) {
-    throw AppError.badRequest(
-      "DEPOSIT_APPLY_FLAG_REQUIRED",
-      "A deposit must be explicitly applied (apply_deposit: true) before checkout"
-    );
-  }
-  if (payload.apply_deposit === true && !payload.reservation_id) {
-    throw AppError.badRequest(
-      "DEPOSIT_ORDER_REQUIRED",
-      "Applying a deposit at checkout requires a reservation_id"
-    );
-  }
-  if (payload.reservation_id && payload.apply_deposit !== true) {
-    throw AppError.badRequest(
-      "DEPOSIT_APPLY_FLAG_REQUIRED",
-      "A reservation deposit must be explicitly applied (apply_deposit: true) before checkout"
-    );
-  }
-
   /* A legacy `payment_types` id is accepted and translated here; from this
      point on every payment carries a canonical `payment_methods.id`. */
   const tender = await resolvePaymentMethodsDB(tenantId, payments);
@@ -1198,93 +1161,12 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
       [invoice.id, orderId, tenantId]
     );
 
-    /* ---- prepaid tenders: covers + reservation deposits ----------------- */
-    /* Money the guest already paid (door cover, reservation deposit) is
-       applied here, inside the transaction, and reduces the amount still
-       due. Covers settle through the payment service exactly like any other
-       tender (same as cover.service.redeemCoverDB); deposits are marked
-       `applied` (same as deposit.service.reconcileOrderDepositsDB). */
+    /* ---- payments ------------------------------------------------------- */
     const recordedPayments = [];
-    let coverAppliedMinor = 0;
-    let depositAppliedMinor = 0;
-
-    if (coverCode) {
-      const coverService = require("./cover.service");
-      const [coverRows] = await conn.query(
-        `SELECT * FROM covers WHERE tenant_id = ? AND code = ? FOR UPDATE`,
-        [tenantId, String(coverCode).toUpperCase()]
-      );
-      const cover = coverRows[0];
-      if (!cover) throw AppError.notFound("COVER_NOT_FOUND", "Cover not found");
-      if (!["active", "partially_redeemed"].includes(cover.status)) {
-        throw AppError.conflict("COVER_NOT_REDEEMABLE", "This cover can no longer be redeemed");
-      }
-      const remainingMinor = Math.round(Number(cover.remaining || 0) * 100);
-      const redemption = coverService.computeRedemption({ remainingMinor, dueMinor: totalMinor });
-      if (redemption.applied_minor <= 0) {
-        throw AppError.unprocessable("NOTHING_TO_REDEEM", "The due amount is zero");
-      }
-      const coverPayment = await paymentService.createPaymentDB(tenantId, {
-        conn,
-        invoice_id: invoice.id,
-        order_id: orderId,
-        payment_method_id: null,
-        amount_minor: redemption.applied_minor,
-        status: "captured",
-        username,
-        idempotency_key: `cover_redeem:${cover.id}:${invoice.id}`,
-      });
-      const coverPaymentId = coverPayment?.payment?.id ?? null;
-      const nextRemainingMinor = remainingMinor - redemption.applied_minor;
-      const nextStatus = nextRemainingMinor === 0 ? "redeemed" : "partially_redeemed";
-      await conn.query(
-        `INSERT INTO cover_redemptions
-           (tenant_id, cover_id, invoice_id, order_id, payment_id, amount, redeemed_by)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [tenantId, cover.id, invoice.id, orderId, coverPaymentId, redemption.applied_minor / 100, username]
-      );
-      await conn.query(
-        `UPDATE covers SET remaining = ?, status = ? WHERE id = ? AND tenant_id = ?`,
-        [nextRemainingMinor / 100, nextStatus, cover.id, tenantId]
-      );
-      if (coverPayment?.payment) recordedPayments.push(coverPayment.payment);
-      coverAppliedMinor = redemption.applied_minor;
-    }
-
-    if (payload.apply_deposit === true && payload.reservation_id) {
-      const depositService = require("./deposit.service");
-      const [depRows] = await conn.query(
-        `SELECT * FROM order_deposits WHERE tenant_id = ? AND reservation_id = ? AND status = 'held' FOR UPDATE`,
-        [tenantId, Number(payload.reservation_id)]
-      );
-      /* depRows is the mysql2 result array itself; depRows[0] used to
-         keep only the first deposit and silently drop the rest. */
-      const held = depRows || [];
-      const plan = depositService.reconcileDeposits(held, totalMinor);
-      for (const id of plan.applied_ids) {
-        await conn.query(
-          `UPDATE order_deposits SET status = 'applied', applied_at = NOW() WHERE id = ? AND tenant_id = ?`,
-          [id, tenantId]
-        );
-      }
-      await conn.query(
-        `UPDATE order_deposits SET order_id = ? WHERE tenant_id = ? AND reservation_id = ? AND order_id IS NULL`,
-        [orderId, tenantId, Number(payload.reservation_id)]
-      );
-      depositAppliedMinor = plan.applied_minor;
-      if (depositAppliedMinor > 0) {
-        await conn.query(
-          `UPDATE orders SET deposit_total = COALESCE(deposit_total, 0) + ? WHERE id = ? AND tenant_id = ?`,
-          [money.toMajor(depositAppliedMinor), orderId, tenantId]
-        );
-      }
-    }
-
-    /* the payments */
     /* A payment with no amount settles the remainder. The register no longer
        sends a client-computed total, and a split tender still sends explicit
        amounts; either way the server derives what is due. */
-    let outstandingMinor = totalMinor - coverAppliedMinor - depositAppliedMinor;
+    let outstandingMinor = totalMinor;
     if (outstandingMinor < 0) outstandingMinor = 0;
     for (const payment of tender) {
       const omitted =
@@ -1318,20 +1200,6 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
          order is only completed when the bill is settled in full. */
       const paymentStatus = await paymentService.syncOrderPaymentStatus(conn, tenantId, orderId);
 
-      if (paymentStatus === "paid") {
-        await conn.query(
-          `UPDATE orders SET status = 'completed', completed_at = NOW() WHERE id = ? AND tenant_id = ?`,
-          [orderId, tenantId]
-        );
-      }
-    } else if (
-      totalMinor > 0 &&
-      coverAppliedMinor + depositAppliedMinor >= totalMinor
-    ) {
-      /* a bill settled entirely by prepaid tenders (e.g. a reservation
-         deposit) has no new tender rows. Re-derive via the sync helper;
-         syncOrderPaymentStatus already writes the derived status. */
-      const paymentStatus = await paymentService.syncOrderPaymentStatus(conn, tenantId, orderId);
       if (paymentStatus === "paid") {
         await conn.query(
           `UPDATE orders SET status = 'completed', completed_at = NOW() WHERE id = ? AND tenant_id = ?`,
@@ -1396,10 +1264,7 @@ exports.createPosCheckoutDB = async (tenantId, payload = {}) => {
         service_charge_minor: serviceChargeMinor,
         packing_charge_minor: packingChargeMinor,
         total_minor: totalMinor,
-        cover_applied_minor: coverAppliedMinor,
-        deposit_applied_minor: depositAppliedMinor,
-        prepaid_applied_minor: coverAppliedMinor + depositAppliedMinor,
-        due_minor: Math.max(0, totalMinor - coverAppliedMinor - depositAppliedMinor),
+        due_minor: totalMinor,
       },
       gst: {
         cgst_minor: gstResult.totals.cgst_minor,

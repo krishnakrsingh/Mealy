@@ -214,12 +214,7 @@ registerProvider("mock", new MockProvider());
  * `src/services/gateway_credential.service.js`).
  */
 const GATEWAY_FACTORIES = Object.freeze({
-  stripe: (options) => buildGatewayProvider("stripe", options),
   razorpay: (options) => buildGatewayProvider("razorpay", options),
-  paypal: (options) => buildGatewayProvider("paypal", options),
-  mpesa: (options) => buildGatewayProvider("mpesa", options),
-  jazzcash: (options) => buildGatewayProvider("jazzcash", options),
-  telebirr: (options) => buildGatewayProvider("telebirr", options),
   cash: (options) => buildGatewayProvider("cash", options),
   sandbox: (options) => buildGatewayProvider("sandbox", options),
 });

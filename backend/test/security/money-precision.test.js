@@ -133,22 +133,14 @@ const ALLOWED_FLOAT_MONEY_MODULES = new Set([
   "src/services/reports/operations.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
   "src/services/reports/inventory.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
   "src/services/reports/gst.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
-  "src/services/reports/hr.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
-  "src/services/reports/accounting.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
   "src/services/reports/forecast.js", // ARC-03 split; verbatim from reports.service.js (known limitation)
-  "src/services/margin_cockpit.service.js", // FEA-04 avg-price derivation (a ratio, not an amount)
   "src/services/franchise.service.js", // FEA-08 food-cost share + margin % (rounded percentages, not amounts)
   "src/services/kot.service.js",
   "src/services/gst.service.js",
   "src/services/gst/pure.js", // verbatim move from gst.service.js (god-file split)
   "src/services/plans.service.js",
   "src/services/pricing.service.js",
-  "src/services/recipe_cost.service.js",
-  "src/services/purchase.service.js",
-  "src/services/valuation.service.js",
-  "src/services/labour_report.service.js",
   "src/services/loyalty.service.js",
-  "src/services/payroll.service.js",
   "src/services/print_job.service.js",
   "src/services/void.service.js", // rounds a DECIMAL total to 2 dp
   "src/services/inventory.service.js",

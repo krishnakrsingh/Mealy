@@ -8,7 +8,6 @@
 
 export { default as MenusPage } from "./MenusPage";
 export { default as MenuItemsMapPage } from "./MenuItemsMapPage";
-export { default as BrandingPage } from "./BrandingPage";
 export { default as KioskSettingsPage } from "./KioskSettingsPage";
 export { default as TakeawayBoardPage } from "./TakeawayBoardPage";
 

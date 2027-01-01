@@ -57,9 +57,6 @@ const REPORT_TITLES = {
   "refund-report": "Refund Report",
   "payment-method-summary": "Payment Method Summary",
   "tips-report": "Tips Report",
-  "labour-cost": "Labour Cost",
-  "overtime-report": "Overtime Report",
-  "attendance-summary": "Attendance Summary",
   "menu-engineering": "Menu Engineering",
   "food-cost": "Food Cost",
   "wastage-analysis": "Wastage Analysis",
@@ -75,18 +72,6 @@ const REPORT_TITLES = {
   // --- B12 — delivery & guest completion -----------------------------------
   "delivery-density": "Delivery Density",
   // --- B1 — accounting & finance ------------------------------------------
-  "trial-balance": "Trial Balance",
-  "profit-loss": "Profit & Loss",
-  "balance-sheet": "Balance Sheet",
-  "cash-flow": "Cash Flow",
-  "day-book": "Day Book",
-  "general-ledger": "General Ledger",
-  "aged-receivables": "Aged Receivables",
-  "aged-payables": "Aged Payables",
-  "expense-report": "Expense Report",
-  "accounting-audit": "Accounting Audit",
-  "cash-settlement-audit": "Cash Settlement Audit",
-  "budget-vs-actual": "Budget vs Actual",
   // --- B10 — inventory deep-dive ---------------------------------------------
   "kitchen-reconciliation": "Kitchen Reconciliation",
   // --- 17.5 — demand forecasting ---------------------------------------------

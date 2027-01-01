@@ -7,10 +7,6 @@
  * While the outlet is inside its closing window (or the cycle is in the
  * `closing` state) order creation and mutation are refused with `POS_CLOSED`,
  * unless the caller carries the manager bypass.
- *
- * This module also hosts the "auto clock-out on idle" job (3.13): staff whose
- * attendance entry has been idle beyond the tenant threshold are clocked out
- * with the reason `auto_clockout`, audited and notified.
  */
 
 const { AppError } = require("../utils/errors");
@@ -433,131 +429,12 @@ exports.assertOrderingAllowedDB = async (tenantId, outletId = null, options = {}
 };
 
 /* ========================================================================== */
-/* Auto clock-out on idle (3.13)                                              */
-/* ========================================================================== */
-
-/**
- * Clock out every open attendance entry whose staff member has been idle
- * beyond the tenant threshold. Marks the entry with the reason
- * `auto_clockout`, audits the change and notifies the staff member.
- *
- * @param {number|null} tenantId null = every configured tenant (scheduler mode)
- * @param {object} [options] { thresholdMinutes, dryRun }
- */
-exports.autoClockOutIdleStaffDB = async (tenantId = null, options = {}) => {
-  const { thresholdMinutes = null, dryRun = false } = options;
-  const { query } = pool();
-
-  const tenants = tenantId
-    ? [{ tenant_id: tenantId }]
-    : (await query(
-        `SELECT DISTINCT tenant_id FROM closing_cycle_config WHERE idle_clockout_minutes > 0`
-      )) || [];
-
-  const results = [];
-  for (const row of tenants) {
-    const tid = Number(row.tenant_id);
-    let threshold = thresholdMinutes;
-    if (threshold === null || threshold === undefined) {
-      const config = await exports.getConfigDB(tid, null);
-      threshold = Number(config?.idle_clockout_minutes || 0);
-    }
-    threshold = Math.max(0, Math.round(Number(threshold) || 0));
-    if (threshold <= 0) continue;
-
-    const idleEntries = await query(
-      `SELECT a.id, a.tenant_id, a.employee_id, a.attendance_date, a.clock_in_at, a.outlet_id,
-              e.username, e.full_name,
-              (SELECT MAX(o.date) FROM orders o
-                WHERE o.tenant_id = a.tenant_id AND o.created_by = e.username) AS last_order_at
-         FROM attendance_entries a
-         JOIN employees e ON e.id = a.employee_id AND e.tenant_id = a.tenant_id
-        WHERE a.tenant_id = ? AND a.clock_out_at IS NULL AND a.clock_in_at IS NOT NULL
-        ORDER BY a.id ASC
-        LIMIT 500`,
-      [tid]
-    );
-
-    const now = new Date();
-    const toClockOut = (idleEntries || []).filter((entry) =>
-      isIdleBeyondThreshold({
-        clockInAt: entry.clock_in_at,
-        lastActivityAt: entry.last_order_at,
-        now,
-        thresholdMinutes: threshold,
-      })
-    );
-
-    if (!toClockOut.length) {
-      results.push({ tenant_id: tid, clocked_out: 0 });
-      continue;
-    }
-    if (dryRun) {
-      results.push({ tenant_id: tid, clocked_out: 0, dry_run: true, would_clock_out: toClockOut.length });
-      continue;
-    }
-
-    const attendance = require("./attendance.service");
-    let clockedOut = 0;
-    for (const entry of toClockOut) {
-      try {
-        await attendance.clockOut(
-          tid,
-          {
-            employee_id: entry.employee_id,
-            notes: "auto_clockout",
-          },
-          { username: "system", role: "system" }
-        );
-        clockedOut += 1;
-        await query(
-          `INSERT INTO notifications (tenant_id, recipient_username, type, severity, title, body, entity_type, entity_id)
-           VALUES (?, ?, 'attendance.auto_clockout', 'warning', ?, ?, 'attendance_entry', ?)`,
-          [
-            tid,
-            entry.username || null,
-            "Clocked out automatically",
-            `You were clocked out after ${threshold} minutes of inactivity.`,
-            String(entry.id),
-          ]
-        );
-        try {
-          await audit().record(
-            {
-              action: audit().ACTIONS.UPDATE,
-              entity: "attendance",
-              entity_id: entry.id,
-              summary: `Auto clock-out (idle ${threshold} min) for ${entry.full_name}`,
-              after: { reason: "auto_clockout" },
-            },
-            { tenant_id: tid, username: "system" }
-          );
-        } catch (e) {
-          /* audit must not break the job */
-        }
-      } catch (error) {
-        /* already clocked out in a race — skip */
-      }
-    }
-
-    events().emit("attendance.auto_clockout_batch", {
-      tenant_id: tid,
-      clocked_out: clockedOut,
-      threshold_minutes: threshold,
-    });
-    results.push({ tenant_id: tid, clocked_out: clockedOut });
-  }
-
-  return results;
-};
-
 /* ========================================================================== */
 /* Scheduler jobs                                                             */
 /* ========================================================================== */
 
 const JOBS = Object.freeze({
   CYCLE_END: "closing-cycle-end",
-  AUTO_CLOCKOUT: "auto-clockout-idle",
 });
 
 /**
@@ -571,12 +448,6 @@ function registerJobs() {
       scheduler.register(JOBS.CYCLE_END, {
         everyMs: 5 * 60 * 1000,
         handler: async () => exports.runCycleEndSweepDB(),
-      });
-    }
-    if (!scheduler.describe().some((j) => j.name === JOBS.AUTO_CLOCKOUT)) {
-      scheduler.register(JOBS.AUTO_CLOCKOUT, {
-        everyMs: 10 * 60 * 1000,
-        handler: async () => exports.autoClockOutIdleStaffDB(null, {}),
       });
     }
   } catch (error) {

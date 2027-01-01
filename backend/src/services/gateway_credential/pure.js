@@ -146,16 +146,6 @@ const GATEWAYS = Object.freeze([
     public: [],
   },
   {
-    id: "stripe",
-    label: "Stripe",
-    country: "global",
-    currencies: ["USD", "EUR", "GBP", "AUD", "SGD", "INR"],
-    requires_credentials: true,
-    supports_refund: true,
-    credentials: ["secret_key", "publishable_key", "webhook_secret"],
-    public: ["publishable_key"],
-  },
-  {
     id: "razorpay",
     label: "Razorpay",
     country: "IN",
@@ -164,46 +154,6 @@ const GATEWAYS = Object.freeze([
     supports_refund: true,
     credentials: ["key_id", "key_secret", "webhook_secret"],
     public: ["key_id"],
-  },
-  {
-    id: "paypal",
-    label: "PayPal",
-    country: "global",
-    currencies: ["USD", "EUR", "GBP", "AUD", "CAD"],
-    requires_credentials: true,
-    supports_refund: true,
-    credentials: ["client_id", "client_secret", "webhook_secret"],
-    public: ["client_id"],
-  },
-  {
-    id: "mpesa",
-    label: "M-Pesa (Safaricom Daraja)",
-    country: "KE",
-    currencies: ["KES"],
-    requires_credentials: true,
-    supports_refund: false,
-    credentials: ["consumer_key", "consumer_secret", "shortcode", "passkey", "webhook_secret"],
-    public: ["shortcode"],
-  },
-  {
-    id: "jazzcash",
-    label: "JazzCash",
-    country: "PK",
-    currencies: ["PKR"],
-    requires_credentials: true,
-    supports_refund: true,
-    credentials: ["merchant_id", "merchant_password", "merchant_integrity_salt", "username", "webhook_secret"],
-    public: ["merchant_id", "username"],
-  },
-  {
-    id: "telebirr",
-    label: "Telebirr",
-    country: "ET",
-    currencies: ["ETB"],
-    requires_credentials: true,
-    supports_refund: false,
-    credentials: ["app_id", "app_secret", "merchant_code", "webhook_secret"],
-    public: ["app_id", "merchant_code"],
   },
   {
     id: "sandbox",
@@ -457,12 +407,7 @@ function validateCredentialPayload(gateway, credentials) {
 
   if (definition.requires_credentials) {
     const missing = definition.credentials
-      .filter((field) => field !== "webhook_secret" && !normalised[field])
-      .filter((field) => {
-        /* JazzCash accepts either merchant_password or password. */
-        if (definition.id === "jazzcash" && field === "merchant_password") return false;
-        return true;
-      });
+      .filter((field) => field !== "webhook_secret" && !normalised[field]);
     if (missing.length) {
       throw AppError.badRequest(
         "INVALID_CREDENTIALS",

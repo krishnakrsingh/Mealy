@@ -92,12 +92,8 @@ const ALLOWED_GLOBAL_STATEMENTS = {
     "Superadmin subscriptions console (route requires isSuperAdmin): the latest subscription history per tenant is platform-wide reporting data.",
   "src/services/superadmin.service.js:668":
     "Superadmin console: platform-wide customer counter (route requires isSuperAdmin).",
-  "src/services/agency.service.js:121":
-    "Platform agency console (route requires isSuperAdmin). `agents` is platform-level; the subquery counts that agent's tenant assignments.",
   "src/services/security_anomaly.service.js:294":
     "Platform security-alert console (route requires isSuperAdmin); alerts are platform-wide and addressed by their global id.",
-  "src/services/announcement.service.js:200":
-    "Superadmin announcement detail (route requires isSuperAdmin): the explicit target list of a platform-wide announcement spans tenants by design.",
   "src/db/migrations/sync_canonical_rbac.js:44":
     "Migration-time RBAC reconciliation across every tenant is deliberately platform-wide; each admin username is re-scoped to its own tenant by the following tenant_id = ? lookups and inserts.",
 
@@ -110,18 +106,8 @@ const ALLOWED_GLOBAL_STATEMENTS = {
     "Scheduler sweep: expires stale holds for every tenant when called without a tenantId. It only narrows state.",
   "src/services/kiosk.service.js:271":
     "Scheduler sweep: expires idle kiosk sessions for every tenant. It only narrows state.",
-  "src/services/closing_cycle.service.js:454":
-    "Scheduler: reads only the tenant ids configured for idle clock-out so the job knows which tenants to process; no tenant data is read here.",
-  "src/services/closing_cycle.service.js:594":
+  "src/services/closing_cycle.service.js:465":
     "Scheduler: reads the close configuration of every tenant so the end-of-day job knows which tenants to process.",
-  "src/services/cover.service.js:321":
-    "End-of-day cover lapse: with no tenantId it selects past-day covers for every tenant. Read-only and state-narrowing.",
-  "src/services/cover.service.js:335":
-    "End-of-day cover lapse: the row was selected by the same sweep; the update only lapses active past-day covers.",
-  "src/services/marketplace.service.js:339":
-    "Marketplace outbox worker: drains pending events for every tenant in small batches (LIMIT 25). It reads only queue state; the tenant_id becomes known from each selected row.",
-  "src/services/marketplace.service.js:357":
-    "Outbox worker atomic claim (P033-08): the queue row id is globally unique and was just selected by the pending-queue sweep; the conditional UPDATE skips rows another worker already claimed. tenant_id only becomes known from the row, and claimSeconds is a clamped number bound with ?.",
   "src/services/import_engine.service.js:690":
     "Scheduler sweep: picks pending import jobs across tenants (cron-only, GET_LOCK-guarded). It only schedules; job processing re-scopes by job tenant_id.",
   "src/services/import_engine.service.js:715":
@@ -136,8 +122,6 @@ const ALLOWED_GLOBAL_STATEMENTS = {
     "Scheduler: collects the distinct tenant ids with upcoming reservations so the reminder job knows which tenants to process; it reads only tenant_id.",
   /* The hold-expiry sweep is NOT allow-listed: it now iterates active tenants and
      scopes its SELECT with `tenant_id = ?`, so the scanner proves it on its own. */
-  "src/services/social_publish.service.js:625":
-    "Scheduler: selects due scheduled posts across tenants in small batches; every post is re-scoped with id = ? AND tenant_id = ? before it is published.",
   "src/services/trial_enforcement.service.js:279":
     "Scheduler: finds tenants whose scheduled deletion is due; the SELECT reads only id/tenant_id (and the P066-01 is_active = 0 guard) and the loop re-scopes every write by the row's id/tenant_id.",
   "src/services/trial_enforcement.service.js:298":

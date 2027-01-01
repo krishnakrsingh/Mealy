@@ -109,7 +109,6 @@ import {
   GstSettingsPage,
   NumberPoliciesPage,
   TipsPage,
-  CoversPage,
   DayCloseSettingsPage,
   KitchenStationsPage,
   PrintJobsPage,
@@ -120,42 +119,6 @@ import {
   LabelDesignerPage,
   LabelPrintPage,
   PrintersManagerPage,
-  SuppliersPage,
-  PurchaseOrdersPage,
-  PurchaseOrderDetailPage,
-  GoodsReceiptPage,
-  StockTransfersPage,
-  LocationsPage,
-  WastagePage,
-  StockCountPage,
-  RecipeCostPage,
-  ReorderPage,
-  SerialNumbersPage,
-  ProductionPage,
-  BuffetPage,
-  BarCountPage,
-  KegsPage,
-  LiquorRegisterPage,
-  RequisitionsPage,
-  QuotationsPage,
-  QuotationComparePage,
-  CentralKitchenPage,
-  EmployeesPage,
-  EmployeeDetailPage,
-  DepartmentsPage,
-  AttendancePage,
-  RosterPage,
-  HolidaysPage,
-  LeavePage,
-  LeaveTypesPage,
-  PayProfilesPage,
-  PayrollRunsPage,
-  PayrollRunDetailPage,
-  LabourCostPage,
-  TipDistributionPage,
-  CommissionsPage,
-  ContractsPage,
-  ContractTemplatesPage,
   FloorsPage,
   FloorPlanPage,
   TableMapPage,
@@ -168,46 +131,19 @@ import {
   CouriersPage,
   PublicReservationPage,
   PublicBookingPage,
-  TokenBoardPage,
-  QrSheetPage,
-  MarketplacePage,
   DeliveryBannersPage,
   NotificationsPage,
   NotificationTemplatesPage,
-  CampaignsPage,
-  ReportSubscriptionsPage,
   OpsHealthPage,
-  IntegrationsPage,
   GuestOrderStatusPage,
   GuestOrderHistoryPage,
   GuestCheckoutPage,
   /* --- accounting (B1) --- */
-  ChartOfAccountsPage,
-  JournalEntriesPage,
-  JournalEntryPage,
-  TrialBalancePage,
-  ProfitLossPage,
-  BalanceSheetPage,
-  CashFlowPage,
-  AgedReceivablesPage,
-  AgedPayablesPage,
-  PaymentEntriesPage,
-  BankAccountsPage,
-  BankReconciliationPage,
-  BudgetsPage,
-  FiscalYearsPage,
-  PeriodClosingPage,
-  ExpensesPage,
-  AccountingAuditPage,
-  AccountMappingPage,
   /* --- payments & comms (B2) --- */
   GatewaysPage,
   PosProfilesPage,
   PaymentMethodDiscountsPage,
-  EmailTemplatesPage,
   EmailSettingsPage,
-  SocialPostsPage,
-  SocialIntegrationsPage,
   /* --- data ops (B5) --- */
   ImportPage,
   ImportJobsPage,
@@ -219,8 +155,6 @@ import {
   StorageUsagePage,
   SupportPage,
   SupportAccessPage,
-  AnnouncementsPage,
-  AgencyPage,
   SecurityAlertsPage,
   ClientErrorsPage,
   TwoFactorPage,
@@ -229,7 +163,6 @@ import {
   /* --- channels (B7) --- */
   MenusPage,
   MenuItemsMapPage,
-  BrandingPage,
   KioskSettingsPage,
   TakeawayBoardPage,
   /* --- offline (B3) --- */
@@ -237,15 +170,6 @@ import {
   OfflineSalesPage,
   ConflictQueuePage,
   /* --- customer portal (B6) --- */
-  CustomerLoginPage,
-  CustomerRegisterPage,
-  CustomerVerifyPage,
-  CustomerPortalPage,
-  CustomerOrdersPage,
-  CustomerProfilePage,
-  CustomerLoyaltyPage,
-  CustomerGiftCardsPage,
-  CustomerDisplayPage,
   /* --- AI (B4) --- */
   AiAssistantPage,
   AiReportPage,
@@ -378,16 +302,6 @@ export default function App() {
           <Route path={FEATURE_ROUTES.public.reservation} element={withSuspense(<PublicReservationRoute />)} />
           <Route path={FEATURE_ROUTES.public.reservationIndex} element={withSuspense(<PublicReservationPage />)} />
 {/* --- Customer portal & display (B6) --- */}
-<Route path="/portal" element={withSuspense(<CustomerPortalPage />)} />
-<Route path="/portal/login" element={withSuspense(<CustomerLoginPage />)} />
-<Route path="/portal/register" element={withSuspense(<CustomerRegisterPage />)} />
-<Route path="/portal/verify" element={withSuspense(<CustomerVerifyPage />)} />
-<Route path="/portal/orders" element={withSuspense(<CustomerOrdersPage />)} />
-<Route path="/portal/profile" element={withSuspense(<CustomerProfilePage />)} />
-<Route path="/portal/loyalty" element={withSuspense(<CustomerLoyaltyPage />)} />
-<Route path="/portal/gift-cards" element={withSuspense(<CustomerGiftCardsPage />)} />
-<Route path="/display/:outletId" element={withSuspense(<CustomerDisplayPage />)} />
-<Route path="/display/:outletId/now-serving" element={withSuspense(<CustomerDisplayPage nowServing />)} />
 
           {/* app routes */}
           <Route
@@ -575,7 +489,6 @@ export default function App() {
             <Route path="billing/tips" element={scoped([PERMISSIONS.POS_ACCESS, PERMISSIONS.SETTINGS_VIEW], <TipsPage />)} />
             <Route path="billing/gst" element={scoped([PERMISSIONS.SETTINGS_VIEW], <GstSettingsPage />)} />
             <Route path="billing/number-policies" element={scoped([PERMISSIONS.SETTINGS_VIEW], <NumberPoliciesPage />)} />
-            <Route path="billing/covers" element={scoped([PERMISSIONS.POS_ACCESS, PERMISSIONS.SETTINGS_VIEW], <CoversPage />)} />
             <Route path="billing/day-close-settings" element={scoped([PERMISSIONS.SETTINGS_VIEW], <DayCloseSettingsPage />)} />
 
             {/* ----------------------------------------------------------------
@@ -594,46 +507,10 @@ export default function App() {
             {/* ----------------------------------------------------------------
              * Inventory and procurement
              * -------------------------------------------------------------- */}
-            <Route path="inventory/suppliers" element={scoped([PERMISSIONS.INVENTORY_VIEW], <SuppliersPage />)} />
-            <Route path="inventory/purchase-orders" element={scoped([PERMISSIONS.INVENTORY_VIEW], <PurchaseOrdersPage />)} />
-            <Route path="inventory/purchase-orders/:id" element={scoped([PERMISSIONS.INVENTORY_VIEW], <PurchaseOrderDetailPage />)} />
-            <Route path="inventory/goods-receipt/:id" element={scoped([PERMISSIONS.INVENTORY_VIEW], <GoodsReceiptPage />)} />
-            <Route path="inventory/stock-transfers" element={scoped([PERMISSIONS.INVENTORY_VIEW], <StockTransfersPage />)} />
-            <Route path="inventory/locations" element={scoped([PERMISSIONS.INVENTORY_VIEW], <LocationsPage />)} />
-            <Route path="inventory/wastage" element={scoped([PERMISSIONS.INVENTORY_VIEW], <WastagePage />)} />
-            <Route path="inventory/stock-counts" element={scoped([PERMISSIONS.INVENTORY_VIEW], <StockCountPage />)} />
-            <Route path="inventory/recipe-cost" element={scoped([PERMISSIONS.INVENTORY_VIEW], <RecipeCostPage />)} />
-            <Route path="inventory/reorder" element={scoped([PERMISSIONS.INVENTORY_VIEW], <ReorderPage />)} />
-            <Route path="inventory/serials" element={scoped([PERMISSIONS.INVENTORY_VIEW], <SerialNumbersPage />)} />
-            <Route path="inventory/production" element={scoped([PERMISSIONS.INVENTORY_VIEW], <ProductionPage />)} />
-            <Route path="inventory/buffet" element={scoped([PERMISSIONS.INVENTORY_VIEW], <BuffetPage />)} />
-            <Route path="inventory/bar-count" element={scoped([PERMISSIONS.INVENTORY_VIEW], <BarCountPage />)} />
-            <Route path="inventory/kegs" element={scoped([PERMISSIONS.INVENTORY_VIEW], <KegsPage />)} />
-            <Route path="inventory/liquor-register" element={scoped([PERMISSIONS.INVENTORY_VIEW, PERMISSIONS.REPORTS_VIEW], <LiquorRegisterPage />)} />
-            <Route path="inventory/requisitions" element={scoped([PERMISSIONS.INVENTORY_VIEW], <RequisitionsPage />)} />
-            <Route path="inventory/quotations" element={scoped([PERMISSIONS.INVENTORY_VIEW], <QuotationsPage />)} />
-            <Route path="inventory/quotation-compare" element={scoped([PERMISSIONS.INVENTORY_VIEW], <QuotationComparePage />)} />
-            <Route path="inventory/central-kitchen" element={scoped([PERMISSIONS.INVENTORY_VIEW], <CentralKitchenPage />)} />
 
             {/* ----------------------------------------------------------------
              * Workforce
              * -------------------------------------------------------------- */}
-            <Route path="workforce/employees" element={scoped([PERMISSIONS.STAFF_VIEW], <EmployeesPage />)} />
-            <Route path="workforce/employees/:id" element={scoped([PERMISSIONS.STAFF_VIEW], <EmployeeDetailPage />)} />
-            <Route path="workforce/departments" element={scoped([PERMISSIONS.SETTINGS_VIEW], <DepartmentsPage />)} />
-            <Route path="workforce/attendance" element={scoped([PERMISSIONS.STAFF_ATTENDANCE_VIEW, PERMISSIONS.STAFF_ATTENDANCE_MANAGE], <AttendancePage />)} />
-            <Route path="workforce/roster" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW], <RosterPage />)} />
-            <Route path="workforce/holidays" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW], <HolidaysPage />)} />
-            <Route path="workforce/leave" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW], <LeavePage />)} />
-            <Route path="workforce/leave-types" element={scoped([PERMISSIONS.SETTINGS_VIEW], <LeaveTypesPage />)} />
-            <Route path="workforce/pay-profiles" element={scoped([PERMISSIONS.SETTINGS_VIEW], <PayProfilesPage />)} />
-            <Route path="workforce/payroll" element={scoped([PERMISSIONS.STAFF_PAYROLL_VIEW, PERMISSIONS.STAFF_PAYROLL_MANAGE], <PayrollRunsPage />)} />
-            <Route path="workforce/payroll/:id" element={scoped([PERMISSIONS.STAFF_PAYROLL_VIEW, PERMISSIONS.STAFF_PAYROLL_MANAGE], <PayrollRunDetailPage />)} />
-            <Route path="workforce/labour-cost" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW], <LabourCostPage />)} />
-            <Route path="workforce/tip-distribution" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW], <TipDistributionPage />)} />
-            <Route path="workforce/commissions" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW], <CommissionsPage />)} />
-            <Route path="workforce/contracts" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW], <ContractsPage />)} />
-            <Route path="workforce/contract-templates" element={scoped([PERMISSIONS.SETTINGS_VIEW], <ContractTemplatesPage />)} />
 
             {/* ----------------------------------------------------------------
              * Dining
@@ -645,14 +522,11 @@ export default function App() {
             <Route path="dining/loyalty" element={scoped([PERMISSIONS.CUSTOMERS_LOYALTY_MANAGE, PERMISSIONS.CUSTOMERS_VIEW], <LoyaltyPage />)} />
             <Route path="dining/loyalty/members" element={scoped([PERMISSIONS.CUSTOMERS_LOYALTY_MANAGE, PERMISSIONS.CUSTOMERS_VIEW], <LoyaltyMembersPage />)} />
             <Route path="dining/gift-cards" element={scoped([PERMISSIONS.CUSTOMERS_LOYALTY_MANAGE, PERMISSIONS.POS_ACCESS], <GiftCardsPage />)} />
-            <Route path="dining/token-board" element={scoped([PERMISSIONS.ORDERS_VIEW, PERMISSIONS.POS_ACCESS], <TokenBoardPage />)} />
-            <Route path="dining/qr-sheet" element={scoped([PERMISSIONS.SETTINGS_VIEW], <QrSheetPage />)} />
 
             {/* delivery */}
             <Route path="delivery/board" element={scoped([PERMISSIONS.ORDERS_VIEW, PERMISSIONS.SETTINGS_VIEW], <DeliveryBoardPage />)} />
             <Route path="delivery/zones" element={scoped([PERMISSIONS.ORDERS_VIEW, PERMISSIONS.SETTINGS_VIEW], <DeliveryZonesPage />)} />
             <Route path="delivery/couriers" element={scoped([PERMISSIONS.ORDERS_VIEW, PERMISSIONS.SETTINGS_VIEW], <CouriersPage />)} />
-            <Route path="delivery/marketplace" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.ORDERS_VIEW], <MarketplacePage />)} />
             <Route path="delivery/banners" element={scoped([PERMISSIONS.SETTINGS_VIEW], <DeliveryBannersPage />)} />
 
             {/* ----------------------------------------------------------------
@@ -660,37 +534,13 @@ export default function App() {
              * -------------------------------------------------------------- */}
             <Route path="analytics/notifications" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW], <NotificationsPage />)} />
             <Route path="analytics/notification-templates" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW], <NotificationTemplatesPage />)} />
-            <Route path="analytics/campaigns" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.CUSTOMERS_VIEW], <CampaignsPage />)} />
-            <Route path="analytics/report-subscriptions" element={scoped([PERMISSIONS.REPORTS_VIEW, PERMISSIONS.SETTINGS_VIEW], <ReportSubscriptionsPage />)} />
             <Route path="analytics/ops-health" element={scoped([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW], <OpsHealthPage />)} />
-            <Route path="analytics/integrations" element={scoped([PERMISSIONS.SETTINGS_VIEW], <IntegrationsPage />)} />
 {/* --- Accounting (B1) — paths from FEATURE_ROUTES (single source) --- */}
-<Route path={dash(FEATURE_ROUTES.accounting.chartOfAccounts)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <ChartOfAccountsPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.journalEntries)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <JournalEntriesPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.journalEntryDetail)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <JournalEntryPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.trialBalance)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <TrialBalancePage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.profitLoss)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <ProfitLossPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.balanceSheet)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <BalanceSheetPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.cashFlow)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <CashFlowPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.agedReceivables)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <AgedReceivablesPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.agedPayables)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <AgedPayablesPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.paymentEntries)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <PaymentEntriesPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.bankAccounts)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <BankAccountsPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.bankReconciliation)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <BankReconciliationPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.budgets)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <BudgetsPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.fiscalYears)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <FiscalYearsPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.periodClosing)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <PeriodClosingPage />)} />
-<Route path={dash(FEATURE_ROUTES.accounting.expenses)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <ExpensesPage />)} />
-            <Route path={dash(FEATURE_ROUTES.accounting.audit)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <AccountingAuditPage />)} />
-            <Route path={dash(FEATURE_ROUTES.accounting.accountMapping)} element={scoped([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE], <AccountMappingPage />)} />
 {/* --- Payments & communications (B2) — paths from FEATURE_ROUTES (single source) --- */}
 <Route path={dash(FEATURE_ROUTES.payments.gateways)} element={scoped([PERMISSIONS.GATEWAYS_VIEW, PERMISSIONS.GATEWAYS_MANAGE], <GatewaysPage />)} />
 <Route path={dash(FEATURE_ROUTES.payments.posProfiles)} element={scoped([PERMISSIONS.SETTINGS_PAYMENT_TYPES, PERMISSIONS.SETTINGS_VIEW], <PosProfilesPage />)} />
 <Route path={dash(FEATURE_ROUTES.payments.paymentMethodDiscounts)} element={scoped([PERMISSIONS.SETTINGS_VIEW], <PaymentMethodDiscountsPage />)} />
-<Route path={dash(FEATURE_ROUTES.payments.emailTemplates)} element={scoped([PERMISSIONS.SETTINGS_VIEW], <EmailTemplatesPage />)} />
 <Route path={dash(FEATURE_ROUTES.payments.emailSettings)} element={scoped([PERMISSIONS.SETTINGS_VIEW], <EmailSettingsPage />)} />
-<Route path={dash(FEATURE_ROUTES.payments.socialPosts)} element={scoped([PERMISSIONS.SETTINGS_VIEW], <SocialPostsPage />)} />
-<Route path={dash(FEATURE_ROUTES.payments.socialIntegrations)} element={scoped([PERMISSIONS.SETTINGS_VIEW], <SocialIntegrationsPage />)} />
 {/* --- Data operations (B5) --- */}
 <Route path="dataops/import" element={scoped([PERMISSIONS.SETTINGS_VIEW], <ImportPage />)} />
 <Route path="dataops/import-jobs" element={scoped([PERMISSIONS.SETTINGS_VIEW], <ImportJobsPage />)} />
@@ -702,8 +552,6 @@ export default function App() {
 <Route path="platform/storage" element={scoped([PERMISSIONS.SETTINGS_VIEW], <StorageUsagePage />)} />
 <Route path="platform/support" element={<SupportPage />} />
 <Route path="platform/support-access" element={scoped([PERMISSIONS.SETTINGS_VIEW], <SupportAccessPage />)} />
-<Route path="platform/announcements" element={scoped([PERMISSIONS.SETTINGS_VIEW], <AnnouncementsPage />)} />
-<Route path="platform/agency" element={scoped([PERMISSIONS.SETTINGS_VIEW], <AgencyPage />)} />
 <Route path="platform/security-alerts" element={scoped([PERMISSIONS.SETTINGS_VIEW], <SecurityAlertsPage />)} />
 <Route path="platform/client-errors" element={scoped([PERMISSIONS.SETTINGS_VIEW], <ClientErrorsPage />)} />
 <Route path="platform/two-factor" element={<TwoFactorPage />} />
@@ -711,7 +559,6 @@ export default function App() {
 {/* --- Channels (B7) --- */}
 <Route path="channels/menus" element={scoped([PERMISSIONS.SETTINGS_VIEW], <MenusPage />)} />
 <Route path="channels/menu-items" element={scoped([PERMISSIONS.SETTINGS_VIEW], <MenuItemsMapPage />)} />
-<Route path="channels/branding" element={scoped([PERMISSIONS.SETTINGS_VIEW], <BrandingPage />)} />
 <Route path="channels/kiosk-settings" element={scoped([PERMISSIONS.SETTINGS_VIEW], <KioskSettingsPage />)} />
 <Route path="channels/takeaway" element={scoped([PERMISSIONS.ORDERS_VIEW, PERMISSIONS.POS_ACCESS], <TakeawayBoardPage />)} />
 {/* --- Offline & sync (B3) --- */}

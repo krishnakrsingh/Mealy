@@ -64,13 +64,6 @@ const PUBLIC_MUTATING_ROUTES = {
   "src/routes/kiosk.routes.js:68": "Kiosk cart — scoped by the kiosk session token.",
   "src/routes/kiosk.routes.js:75": "Kiosk order — scoped by the kiosk session token, rate limited, server repriced.",
   "src/routes/kiosk.routes.js:86": "Kiosk session end — scoped by the kiosk session token.",
-  "src/routes/customer-accounts.routes.js:75": "Customer registration — the public customer account sign-up, rate limited and locked out.",
-  "src/routes/customer-accounts.routes.js:89": "Customer sign in — the credential exchange itself, rate limited and locked out.",
-  "src/routes/customer-accounts.routes.js:100": "Customer token refresh — authenticated by the refresh token.",
-  "src/routes/customer-accounts.routes.js:110": "Customer e-mail verification — authenticated by the one-time code.",
-  "src/routes/customer-accounts.routes.js:121": "Customer verification resend — rate limited, does not disclose whether the address exists.",
-  "src/routes/customer-accounts.routes.js:128": "Customer password reset request — rate limited, does not disclose whether the address exists.",
-  "src/routes/customer-accounts.routes.js:135": "Customer password reset — authenticated by the one-time code.",
   "src/routes/guest.routes.js:92": "Table PIN verification — rate limited, PIN only.",
   "src/routes/guest.routes.js:102": "Guest order edit — scoped by the guest session token.",
   "src/routes/guest.routes.js:103": "Guest order cancel — scoped by the guest session token.",
@@ -99,8 +92,6 @@ const PUBLIC_MUTATING_ROUTES = {
  */
 const PUBLIC_READ_ROUTES = {
   "src/routes/delivery.routes.js:85": "Public delivery tracking — scoped by the order token.",
-  "src/routes/display.routes.js:51": "Customer-facing display board � the counter screen; the payload carries the token and the state only.",
-  "src/routes/display.routes.js:63": "Customer-facing display now-serving board � the counter screen; the payload carries the token only.",
   "src/routes/guest.routes.js:81": "Guest session read — scoped by the session token.",
   "src/routes/kiosk.routes.js:59": "Kiosk menu read — scoped by the kiosk session token.",
   "src/routes/guest.routes.js:86": "Guest table status — public guest API.",
@@ -113,14 +104,9 @@ const PUBLIC_READ_ROUTES = {
   "src/routes/print-jobs.routes.js:44": "LAN print agent poll — authenticated by the agent token.",
   "src/routes/qrmenu.routes.js:95": "Public QR menu configuration.",
   "src/routes/qrmenu.routes.js:97": "Public QR menu.",
-  "src/routes/public-receipt.routes.js:27": "Public receipt — scoped by the signed, expiring receipt token.",
   "src/routes/reservations-v2.routes.js:83": "Public availability — public storefront channel.",
   "src/routes/reservations-v2.routes.js:84": "Public booking read — scoped by the booking token.",
   "src/routes/staff-invites.routes.js:19": "Invite preview — authenticated by the invite token.",
-  "src/routes/public-menu.routes.js:92": "Public marketing menu — read-only, rate limited, tenant visibility flag.",
-  "src/routes/public-menu.routes.js:102": "Public embed payload — read-only, same visibility rules as the menu.",
-  "src/routes/token-board.routes.js:40": "Public token board — read-only counters, no prices, no customer names.",
-  "src/routes/token-board.routes.js:50": "Token board verify — read-only, display-token scoped.",
 };
 
 /**
@@ -164,7 +150,6 @@ const NO_VALIDATION_ROUTES = {
   "src/routes/reservations-v2.routes.js:85": "No free-form payload.",
   "src/routes/staff-invites.routes.js:25": "The invite token is the credential.",
   "src/routes/waitlist.routes.js:45": "Validated in the controller.",
-  "src/routes/marketplace.routes.js:335": "Multipart banner upload � the file type and size are checked in the controller.",
 };
 
 /**
@@ -260,9 +245,6 @@ const SCOPE_EXEMPT_ROUTES = {
   "src/routes/reservations-v2.routes.js:85": "Cancel a public booking.",
   "src/routes/staff-invites.routes.js:25": "Accept a staff invite.",
   "src/routes/waitlist.routes.js:45": "Public waitlist join.",
-  "src/routes/announcements.routes.js:34": "Platform announcement creation � isSuperAdmin guarded.",
-  "src/routes/announcements.routes.js:61": "Platform announcement publish � isSuperAdmin guarded.",
-  "src/routes/announcements.routes.js:73": "Platform announcement delete � isSuperAdmin guarded.",
 };
 
 /** Load every route in the routes directory. */

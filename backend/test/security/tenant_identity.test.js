@@ -41,12 +41,12 @@ function allMigrations() {
 /* -------------------------------------------------------------------------- */
 
 test("users has a surrogate key and a per-tenant username key", () => {
-  const sql = readMigration("2026_10_22_000_legacy_core.sql");
-  const users = sql.slice(sql.indexOf("CREATE TABLE IF NOT EXISTS `users`"));
+  const sql = readMigration("2026_11_29_001_initial_schema.sql");
+  const users = sql.slice(sql.indexOf("CREATE TABLE `users`"));
 
   assert.match(users, /`user_id` int NOT NULL AUTO_INCREMENT/);
   assert.match(users, /PRIMARY KEY \(`user_id`\)/);
-  assert.match(users, /UNIQUE KEY `uq_username_tenant` \(`tenant_id`, `username`\)/);
+  assert.match(users, /UNIQUE KEY `uq_username_tenant` \(`tenant_id`,\s*`username`\)/);
   assert.doesNotMatch(
     users,
     /PRIMARY KEY \(`username`\)/,
@@ -69,10 +69,10 @@ test("no migration creates a foreign key to users(username)", () => {
 });
 
 test("staff attribution is a tenant-scoped username, stored in a string column", () => {
-  const sql = readMigration("2026_10_22_000_legacy_core.sql");
+  const sql = readMigration("2026_11_29_001_initial_schema.sql");
 
   for (const table of ["orders", "invoices", "inventory_logs"]) {
-    const start = sql.indexOf(`CREATE TABLE IF NOT EXISTS \`${table}\``);
+    const start = sql.indexOf(`CREATE TABLE \`${table}\``);
     assert.notEqual(start, -1, `${table} must exist`);
     const block = sql.slice(start, sql.indexOf(") ENGINE=InnoDB", start));
 
@@ -82,7 +82,7 @@ test("staff attribution is a tenant-scoped username, stored in a string column",
        by it as `username`. A user id would silently match nothing. */
     assert.match(
       block,
-      /`created_by` varchar\(255\) DEFAULT NULL/,
+      /`created_by` varchar\(255\)(?: COLLATE \w+)? DEFAULT NULL/,
       `${table}.created_by must be a username string`
     );
     assert.doesNotMatch(
@@ -118,9 +118,9 @@ test("the POS checkout attributes the sale to the signed-in username", () => {
 });
 
 test("session and reset tables stay username-keyed", () => {
-  const sql = readMigration("2026_10_22_000_legacy_core.sql");
+  const sql = readMigration("2026_11_29_001_initial_schema.sql");
 
-  const refresh = sql.slice(sql.indexOf("CREATE TABLE IF NOT EXISTS `refresh_tokens`"));
+  const refresh = sql.slice(sql.indexOf("CREATE TABLE `refresh_tokens`"));
   assert.match(refresh, /`username` varchar\(255\)/);
   assert.doesNotMatch(
     refresh.slice(0, refresh.indexOf(") ENGINE=InnoDB")),
@@ -128,7 +128,7 @@ test("session and reset tables stay username-keyed", () => {
     "superadmins have no users row, so refresh_tokens must not require a user_id"
   );
 
-  const reset = sql.slice(sql.indexOf("CREATE TABLE IF NOT EXISTS `reset_password_tokens`"));
+  const reset = sql.slice(sql.indexOf("CREATE TABLE `reset_password_tokens`"));
   assert.match(reset.slice(0, reset.indexOf(") ENGINE=InnoDB")), /PRIMARY KEY \(`username`\)/);
 });
 

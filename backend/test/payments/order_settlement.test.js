@@ -199,7 +199,7 @@ test("the checkout never asserts payment_status and links the invoice first", ()
   );
 
   const linkIndex = source.indexOf("UPDATE orders SET invoice_id");
-  const paymentsIndex = source.indexOf("/* the payments */");
+  const paymentsIndex = source.indexOf("/* ---- payments");
 
   assert.ok(linkIndex !== -1, "the checkout must link the invoice to the order");
   assert.ok(paymentsIndex !== -1, "the payments section must exist");

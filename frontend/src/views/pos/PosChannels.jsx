@@ -5,7 +5,7 @@ import { iconStroke } from "../../config/config";
 import Page from "../../components/Page";
 import WaiterPage from "../WaiterPage";
 import KioskPage from "../KioskPage";
-import { MenusPage, MenuItemsMapPage, BrandingPage, KioskSettingsPage, TakeawayBoardPage } from "../features/channels";
+import { MenusPage, MenuItemsMapPage, KioskSettingsPage, TakeawayBoardPage } from "../features/channels";
 import { useChannelsTranslation } from "../../i18n/features/channels";
 import useTouchMode from "../../components/pos/useTouchMode";
 
@@ -39,9 +39,6 @@ export function ChannelsHeader({ mode, goToMode }) {
       </button>
       <button onClick={() => goToMode("menus")} className={btn}>
         <IconToolsKitchen2 size={18} stroke={iconStroke} /> {tChannels("channels.menus.title")}
-      </button>
-      <button onClick={() => goToMode("branding")} className={btn}>
-        <IconPalette size={18} stroke={iconStroke} /> {tChannels("channels.branding.title")}
       </button>
       <button onClick={() => goToMode("settings")} className={btn}>
         <IconSettingsAutomation size={18} stroke={iconStroke} /> {tChannels("channels.kiosk.title")}
@@ -132,16 +129,6 @@ export function PosChannelScreens({ mode, menuId, goToMode, children }) {
               goToMode("menu-items", params?.menuId ? { menu: params.menuId } : {})
             }
           />
-        </div>
-      </Page>
-    );
-  }
-  if (mode === "branding") {
-    return (
-      <Page className="px-4 py-3 flex flex-col min-h-0">
-        {header}
-        <div className="mt-4 flex-1 min-h-0 overflow-auto">
-          <BrandingPage embedded />
         </div>
       </Page>
     );

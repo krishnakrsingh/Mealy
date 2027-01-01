@@ -11,8 +11,6 @@ export { default as SetupWizardPage } from "./SetupWizardPage";
 export { default as StorageUsagePage } from "./StorageUsagePage";
 export { default as SupportPage } from "./SupportPage";
 export { default as SupportAccessPage } from "./SupportAccessPage";
-export { default as AnnouncementsPage } from "./AnnouncementsPage";
-export { default as AgencyPage } from "./AgencyPage";
 export { default as SecurityAlertsPage } from "./SecurityAlertsPage";
 export { default as ClientErrorsPage } from "./ClientErrorsPage";
 export { default as TwoFactorPage } from "./TwoFactorPage";

@@ -45,34 +45,10 @@ const JOB_INVENTORY = Object.freeze([
     note: "AI anomaly scan (duplicate payments, abnormal discounts, refund spikes).",
   }),
   Object.freeze({
-    name: "inventory.batch-expiry",
-    service: "services/batch.service.js",
-    everyMs: 60 * 60 * 1000,
-    note: "Expire inventory batches past their expiry date.",
-  }),
-  Object.freeze({
-    name: "campaign.winback.daily",
-    service: "services/campaign.service.js",
-    everyMs: 24 * 60 * 60 * 1000,
-    note: "Campaign win-back sweep.",
-  }),
-  Object.freeze({
     name: "closing-cycle-end",
     service: "services/closing_cycle.service.js",
     everyMs: 5 * 60 * 1000,
     note: "Closing-cycle window-end sweep (put outlets into `closing`).",
-  }),
-  Object.freeze({
-    name: "auto-clockout-idle",
-    service: "services/closing_cycle.service.js",
-    everyMs: 10 * 60 * 1000,
-    note: "Auto clock-out idle staff.",
-  }),
-  Object.freeze({
-    name: "cover-lapse",
-    service: "services/cover.service.js",
-    everyMs: 30 * 60 * 1000,
-    note: "Cover lapse sweep.",
   }),
   Object.freeze({
     name: "franchise.royalty.monthly",
@@ -93,18 +69,6 @@ const JOB_INVENTORY = Object.freeze([
     note: "Drain the import queue (default cadence; caller may override).",
   }),
   Object.freeze({
-    name: "marketplace.outbound.retry",
-    service: "services/marketplace.service.js",
-    everyMs: 5 * 60 * 1000,
-    note: "Retry marketplace outbound deliveries.",
-  }),
-  Object.freeze({
-    name: "report-digests",
-    service: "services/report_subscription.service.js",
-    everyMs: 15 * 60 * 1000,
-    note: "Scheduled report digests.",
-  }),
-  Object.freeze({
     name: "reservation.reminders",
     service: "services/reservation_v2.service.js",
     everyMs: 5 * 60 * 1000,
@@ -115,12 +79,6 @@ const JOB_INVENTORY = Object.freeze([
     service: "services/reservation_v2.service.js",
     everyMs: 5 * 60 * 1000,
     note: "Expire abandoned pending reservation holds and release their seats.",
-  }),
-  Object.freeze({
-    name: "social.publish",
-    service: "services/social_publish.service.js",
-    everyMs: 60 * 1000,
-    note: "Scheduled social posts publish worker.",
   }),
   Object.freeze({
     name: "platform.trial_enforcement",
@@ -143,17 +101,11 @@ const NOT_REGISTERED = Object.freeze([
 /** Expected number of `.register(` call sites per service file. */
 const EXPECTED_REGISTER_COUNTS = Object.freeze({
   "services/ai_anomaly.service.js": 1,
-  "services/batch.service.js": 1,
-  "services/campaign.service.js": 1,
-  "services/closing_cycle.service.js": 2,
-  "services/cover.service.js": 1,
+  "services/closing_cycle.service.js": 1,
   "services/franchise.service.js": 1,
   "services/guest_session.service.js": 1,
   "services/import_engine.service.js": 1,
-  "services/marketplace.service.js": 1,
-  "services/report_subscription.service.js": 1,
   "services/reservation_v2.service.js": 2,
-  "services/social_publish.service.js": 1,
   "services/trial_enforcement.service.js": 1,
 });
 

@@ -1,4 +1,4 @@
-﻿const { getMySqlPromiseConnection } = require("../config/mysql.db");
+const { getMySqlPromiseConnection } = require("../config/mysql.db");
 const { getCurrencyDB, getStoreSettingDB } = require("./settings.service");
 const {
   REPORT_TITLES,
@@ -20,8 +20,6 @@ const operations = require("./reports/operations");
 const inventory = require("./reports/inventory");
 const gst = require("./reports/gst");
 const community = require("./reports/community");
-const hr = require("./reports/hr");
-const accounting = require("./reports/accounting");
 const forecastMod = require("./reports/forecast");
 const {
   getSalesSummaryReport,
@@ -111,28 +109,6 @@ const {
   getNegativeFeedbackReport,
   getRecommendationScoreReport,
 } = community;
-const {
-  getLabourCostReport,
-  getOvertimeReport,
-  getAttendanceSummaryReport,
-} = hr;
-const {
-  getAccountingRange,
-  getPreviousRange,
-  accountingExecutor,
-  getTrialBalanceReport,
-  getProfitLossReport,
-  getBalanceSheetReport,
-  getCashFlowReport,
-  getDayBookReport,
-  getGeneralLedgerReport,
-  getAgedReceivablesReport,
-  getAgedPayablesReport,
-  getExpenseReport,
-  getAccountingAuditReport,
-  getCashSettlementAuditReport,
-  getBudgetVsActualReport,
-} = accounting;
 const {
   FORECAST_HISTORY_DAYS,
   FORECAST_HORIZON_DAYS,
@@ -265,9 +241,6 @@ const REPORT_BUILDERS = {
   "refund-report": getRefundReport,
   "payment-method-summary": getPaymentMethodSummaryReport,
   "tips-report": getTipsReport,
-  "labour-cost": getLabourCostReport,
-  "overtime-report": getOvertimeReport,
-  "attendance-summary": getAttendanceSummaryReport,
   "menu-engineering": getMenuEngineeringReport,
   "food-cost": getFoodCostReport,
   "wastage-analysis": getWastageAnalysisReport,
@@ -280,19 +253,6 @@ const REPORT_BUILDERS = {
   "gift-card-liability": getGiftCardLiabilityReport,
   "daily-close-summary": getDailyCloseSummaryReport,
   "gst-summary": getGstSummaryReport,
-  // --- B1 — accounting & finance ------------------------------------------
-  "trial-balance": getTrialBalanceReport,
-  "profit-loss": getProfitLossReport,
-  "balance-sheet": getBalanceSheetReport,
-  "cash-flow": getCashFlowReport,
-  "day-book": getDayBookReport,
-  "general-ledger": getGeneralLedgerReport,
-  "aged-receivables": getAgedReceivablesReport,
-  "aged-payables": getAgedPayablesReport,
-  "expense-report": getExpenseReport,
-  "accounting-audit": getAccountingAuditReport,
-  "cash-settlement-audit": getCashSettlementAuditReport,
-  "budget-vs-actual": getBudgetVsActualReport,
   "kitchen-reconciliation": getKitchenReconciliationReport,
   // --- B12 — delivery completion -------------------------------------------
   "delivery-density": getDeliveryDensityReport,

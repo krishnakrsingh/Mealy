@@ -316,32 +316,6 @@ test("a successful gift-card PIN verify clears the failure count", async () => {
 });
 
 /* -------------------------------------------------------------------------- */
-/* Display board                                                              */
-/* -------------------------------------------------------------------------- */
-
-test("display reads carry Cache-Control no-store and are rate limited", () => {
-  const source = fs.readFileSync(
-    path.join(BACKEND_ROOT, "src", "routes", "display.routes.js"),
-    "utf8"
-  );
-  assert.match(source, /INTENTIONALLY PUBLIC/);
-  assert.match(source, /displayLimiter/);
-  assert.match(source, /noStore/);
-  assert.match(source, /Cache-Control.*no-store/);
-  assert.match(source, /max:\s*120/);
-
-  const router = require("../../src/routes/display.routes");
-  assert.equal(typeof router.noStore, "function");
-  const headers = {};
-  let advanced = false;
-  router.noStore({}, { setHeader: (name, value) => { headers[name] = value; } }, () => {
-    advanced = true;
-  });
-  assert.equal(advanced, true);
-  assert.equal(headers["Cache-Control"], "no-store");
-});
-
-/* -------------------------------------------------------------------------- */
 /* File sniff                                                                   */
 /* -------------------------------------------------------------------------- */
 

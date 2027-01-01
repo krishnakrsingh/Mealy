@@ -17,9 +17,6 @@ export { default as DeliveryZonesPage } from "./DeliveryZonesPage";
 export { default as CouriersPage } from "./CouriersPage";
 export { default as PublicReservationPage } from "./PublicReservationPage";
 export { default as PublicBookingPage } from "./PublicBookingPage";
-export { default as TokenBoardPage } from "./TokenBoardPage";
-export { default as QrSheetPage } from "./QrSheetPage";
-export { default as MarketplacePage } from "./MarketplacePage";
 export { default as DeliveryBannersPage } from "./DeliveryBannersPage";
 
 export * from "./api";

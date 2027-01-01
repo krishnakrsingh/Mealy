@@ -23,10 +23,7 @@ import {
 import { getReportPageComponent } from "./reports/reportPageRegistry.jsx";
 import NotificationsPage from "./features/analytics/NotificationsPage";
 import NotificationTemplatesPage from "./features/analytics/NotificationTemplatesPage";
-import CampaignsPage from "./features/analytics/CampaignsPage";
-import ReportSubscriptionsPage from "./features/analytics/ReportSubscriptionsPage";
 import OpsHealthPage from "./features/analytics/OpsHealthPage";
-import IntegrationsPage from "./features/analytics/IntegrationsPage";
 
 const DATE_FILTERS = [
   { key: "today", label: "Today" },
@@ -55,10 +52,7 @@ const READY_REPORTS = new Set(
 const ANALYTICS_SCREENS = {
   notifications: { title: "Notifications", component: NotificationsPage },
   "notification-templates": { title: "Notification Templates", component: NotificationTemplatesPage },
-  campaigns: { title: "Campaigns", component: CampaignsPage },
-  "report-subscriptions": { title: "Report Subscriptions", component: ReportSubscriptionsPage },
   "ops-health": { title: "Operations & Health", component: OpsHealthPage },
-  integrations: { title: "Integrations", component: IntegrationsPage },
 };
 
 const categoryAccentClasses = [

@@ -27,7 +27,6 @@ import { registerAnalyticsTranslations } from "./i18n/features/analytics";
 import { registerDiningTranslations } from "./i18n/features/dining";
 import billingEn from "./i18n/features/billing/en.json";
 import inventoryEn from "./i18n/features/inventory/en.json";
-import workforceEn from "./i18n/features/workforce/en.json";
 import guestEn from "./i18n/features/guest/en.json";
 
 /** The languages the feature catalogues are registered for. */
@@ -85,7 +84,6 @@ i18n.on("languageChanged", (lng) => {
 
 registerFeatureNamespace("billing", billingEn);
 registerFeatureNamespace("inventory", inventoryEn);
-registerFeatureNamespace("workforce", workforceEn);
 registerFeatureNamespace("guest", guestEn);
 
 export default i18n;

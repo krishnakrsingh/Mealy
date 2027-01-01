@@ -7,15 +7,12 @@ const assert = require("node:assert/strict");
 
 const services = path.resolve(__dirname, "../../src/services");
 const discountSource = fs.readFileSync(path.join(services, "discount.service.js"), "utf8");
-const purchaseSource = fs.readFileSync(path.join(services, "purchase.service.js"), "utf8");
 
 /*
- * mysql2/promise resolves query() to [rows, fields]. These three real defects
+ * mysql2/promise resolves query() to [rows, fields]. These real defects
  * were only visible against MySQL:
  *   - discount INSERT had 25 columns but 24 placeholders;
- *   - discount loadOrderLines selected a non-existent menu_items.category_id;
- *   - purchase.service locked rows with the whole tuple, so every PO status
- *     transition and goods receipt saw status === undefined.
+ *   - discount loadOrderLines selected a non-existent menu_items.category_id.
  */
 test("discount INSERT placeholder count matches its column list", () => {
   const insert = discountSource.match(
@@ -30,9 +27,4 @@ test("discount INSERT placeholder count matches its column list", () => {
 test("discount order-line query uses the real menu_items.category column", () => {
   assert.doesNotMatch(discountSource, /mi\.category_id/);
   assert.match(discountSource, /mi\.category AS category_id/);
-});
-
-test("purchase service always extracts the rows array from mysql2 results", () => {
-  assert.doesNotMatch(purchaseSource, /const rows = await conn\.query/);
-  assert.doesNotMatch(purchaseSource, /const poRows = await conn\.query/);
 });
