@@ -22,12 +22,12 @@ test("RBAC Manifest Parity: Backend, Frontend, and Database", async (t) => {
 
   await t.test("Backend and Frontend define identical permission keys", () => {
     assert.deepEqual(backendKeys, frontendKeys, "Permission constant keys must be 1:1 identical");
-    assert.equal(backendKeys.length, 117, "Expected exactly 117 canonical permissions");
+    assert.equal(backendKeys.length, 103, "Expected exactly 103 canonical permissions");
   });
 
   await t.test("Backend and Frontend define identical permission string values", () => {
     assert.deepEqual(backendValues, frontendValues, "Permission string values must be 1:1 identical");
-    assert.equal(backendValues.length, 117, "Expected exactly 117 canonical permission values");
+    assert.equal(backendValues.length, 103, "Expected exactly 103 canonical permission values");
   });
 
   await t.test("No duplicate permission values exist within Backend or Frontend", () => {
@@ -44,7 +44,7 @@ test("RBAC Manifest Parity: Backend, Frontend, and Database", async (t) => {
       const [rows] = await conn.query("SELECT id, code, module, description FROM permissions ORDER BY code ASC");
       const dbPermCodes = rows.map((r) => r.code).sort();
 
-      assert.equal(dbPermCodes.length, backendValues.length, "Database row count must match manifest count (117)");
+      assert.equal(dbPermCodes.length, backendValues.length, "Database row count must match manifest count (103)");
       assert.deepEqual(dbPermCodes, backendValues, "Every database permission code must match backend manifest");
 
       // Verify no empty codes or modules

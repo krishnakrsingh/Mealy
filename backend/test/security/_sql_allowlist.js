@@ -171,12 +171,14 @@ const ALLOWED_SQL_INTERPOLATIONS = {
   ],
   "src/services/inventory.service.js": [
     "sets.join(\", \")", // set-clause
+    "placeholders", // placeholders
+  ],
+  "src/services/inventory/queries.js": [
     "filter", // literal
     "movementTypeFilter", // literal
     "where.join(\" AND \")", // where-clause
     "perPage", // pagination
     "offset", // pagination
-    "placeholders", // placeholders
   ],
   "src/services/invoice.service.js": [
     "filter", // literal
@@ -334,6 +336,8 @@ const ALLOWED_SQL_INTERPOLATIONS = {
   ],
   "src/services/print_job.service.js": [
     "clauses.join(\" AND \")", // where-clause
+  ],
+  "src/services/print_job/payload.js": [
     "placeholders", // placeholders
   ],
   "src/services/print_template.service.js": [

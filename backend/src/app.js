@@ -24,7 +24,6 @@ const { issueCsrfToken, csrfProtection } = require("./middlewares/csrf.middlewar
 const authRoutes = require("./routes/auth.routes");
 const settingsRoutes = require("./routes/settings.routes");
 const customerRoutes = require("./routes/customer.routes");
-const reservationRoutes = require("./routes/reservation.routes");
 const userRoutes = require("./routes/user.routes");
 const menuItemRoutes = require("./routes/menu_item.routes");
 const posRoutes = require("./routes/pos.routes");
@@ -349,11 +348,6 @@ app.use("/api/v1/auth", authLimiter, authRoutes);
 app.use("/api/v1/settings", settingsRoutes);
 const featuresConfig = require("./config/features");
 app.use("/api/v1/customers", customerRoutes);
-// Mount legacy /api/v1/reservations only when the v2 addon router (which wraps
-// it) is disabled, preventing a duplicate mount on the exact same prefix.
-if (!featuresConfig.isAddonEnabled("reservations")) {
-  app.use("/api/v1/reservations", reservationRoutes);
-}
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/menu-items", menuItemRoutes);
 app.use("/api/v1/pos", posRoutes);

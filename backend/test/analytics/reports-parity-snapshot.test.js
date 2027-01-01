@@ -36,7 +36,7 @@ function fakeConn() {
 }
 
 test("snapshot: every builder returns the golden envelope on empty data", async () => {
-  assert.equal(REPORT_IDS.length, 72);
+  assert.equal(REPORT_IDS.length, 62);
   for (const reportId of REPORT_IDS) {
     const conn = fakeConn();
     const report = await REPORT_BUILDERS[reportId](

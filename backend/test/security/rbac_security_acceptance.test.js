@@ -26,14 +26,14 @@ test("RBAC Security Acceptance: Least-Privilege & Boundary Enforcement", async (
     assert.equal(canManageUsers, false, "billing.view must NOT grant users.manage");
   });
 
-  await t.test("Case 2: staff.attendance.view CANNOT configure payment gateways", () => {
-    const userPerms = [PERMISSIONS.STAFF_ATTENDANCE_VIEW];
+  await t.test("Case 2: staff.shifts.manage CANNOT configure payment gateways", () => {
+    const userPerms = [PERMISSIONS.STAFF_SHIFTS_MANAGE];
 
     const canManageGateways = isAllowedByPermissions(userPerms, [PERMISSIONS.GATEWAYS_MANAGE]);
     const canRotateCreds = isAllowedByPermissions(userPerms, [PERMISSIONS.GATEWAYS_CREDENTIALS_ROTATE]);
 
-    assert.equal(canManageGateways, false, "staff.attendance.view must NOT grant gateways.manage");
-    assert.equal(canRotateCreds, false, "staff.attendance.view must NOT grant gateways.credentials.rotate");
+    assert.equal(canManageGateways, false, "staff.shifts.manage must NOT grant gateways.manage");
+    assert.equal(canRotateCreds, false, "staff.shifts.manage must NOT grant gateways.credentials.rotate");
   });
 
   await t.test("Case 3: pos.access CANNOT void orders or close cash sessions", () => {

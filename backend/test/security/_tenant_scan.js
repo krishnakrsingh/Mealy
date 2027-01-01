@@ -60,7 +60,7 @@ const ALLOWED_GLOBAL_STATEMENTS = {
     "Guest-order access: session_token in the WHERE clause is the capability and the row is keyed by a global surrogate id plus that token; verifyGuestOrderAccess compares the token again before returning tenant_id.",
   "src/services/idle_timeout.service.js:216":
     "getSession — the refresh-token hash is the capability token; the row is resolved by that token and yields the tenant_id used only for idle bookkeeping on that session.",
-  "src/services/print_job.service.js:976":
+  "src/services/print_job/agents.js:104":
     "resolveAgentByToken — the token hash is globally unique and is the print agent's credential; the lookup must be tenant-agnostic to log the agent in and returns its tenant_id.",
   "src/services/qrmenu.service.js:250":
     "Public QR menu: the table qr_token is the capability that identifies the tenant and table; the lookup is intentionally tenant-agnostic and returns tenant_id.",

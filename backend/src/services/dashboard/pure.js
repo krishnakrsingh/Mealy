@@ -78,21 +78,15 @@ function buildOutstandingAmounts(unpaidRow, refundRow, giftCardRow, cashSessionR
  * Approvals waiting for an administrator, totalled.
  * @param {object} discountsRow
  * @param {object} refundsRow
- * @param {object} leaveRow
- * @param {object} purchaseOrdersRow
  */
-function buildPendingApprovals(discountsRow, refundsRow, leaveRow, purchaseOrdersRow) {
+function buildPendingApprovals(discountsRow, refundsRow) {
   const discountApprovals = Number(discountsRow?.count || 0);
   const refundApprovals = Number(refundsRow?.count || 0);
-  const leaveApprovals = Number(leaveRow?.count || 0);
-  const purchaseOrderApprovals = Number(purchaseOrdersRow?.count || 0);
 
   return {
     discountApprovals,
     refundApprovals,
-    leaveApprovals,
-    purchaseOrderApprovals,
-    total: discountApprovals + refundApprovals + leaveApprovals + purchaseOrderApprovals,
+    total: discountApprovals + refundApprovals,
   };
 }
 

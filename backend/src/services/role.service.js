@@ -76,10 +76,6 @@ const OWNER_PERMISSION_CODES = Object.freeze([
   PERMISSIONS.INVENTORY_VIEW,
   PERMISSIONS.INVENTORY_ITEMS_MANAGE,
   PERMISSIONS.INVENTORY_STOCK_ADJUST,
-  PERMISSIONS.INVENTORY_PURCHASE_MANAGE,
-  PERMISSIONS.INVENTORY_RECEIPTS_MANAGE,
-  PERMISSIONS.INVENTORY_TRANSFERS_MANAGE,
-  PERMISSIONS.INVENTORY_SUPPLIERS_MANAGE,
   PERMISSIONS.INVENTORY_WASTAGE_RECORD,
   PERMISSIONS.INVENTORY_RECIPES_MANAGE,
   // Reports
@@ -102,7 +98,7 @@ const OWNER_PERMISSION_CODES = Object.freeze([
   PERMISSIONS.SETTINGS_FEATURE_FLAGS,
   PERMISSIONS.SETTINGS_ROLES,
   PERMISSIONS.SETTINGS_AUDIT,
-  // Staff & Workforce
+  // Staff
   PERMISSIONS.STAFF_VIEW,
   PERMISSIONS.STAFF_CREATE,
   PERMISSIONS.STAFF_UPDATE,
@@ -110,18 +106,13 @@ const OWNER_PERMISSION_CODES = Object.freeze([
   PERMISSIONS.STAFF_INVITE,
   PERMISSIONS.STAFF_ROLES_MANAGE,
   PERMISSIONS.STAFF_PERMISSIONS_MANAGE,
-  PERMISSIONS.STAFF_ATTENDANCE_VIEW,
-  PERMISSIONS.STAFF_ATTENDANCE_MANAGE,
   PERMISSIONS.STAFF_SHIFTS_MANAGE,
-  PERMISSIONS.STAFF_PAYROLL_VIEW,
-  PERMISSIONS.STAFF_PAYROLL_MANAGE,
   // Finance
   PERMISSIONS.FINANCE_VIEW,
   PERMISSIONS.FINANCE_PAYMENTS_VIEW,
   PERMISSIONS.FINANCE_REFUNDS_APPROVE,
   PERMISSIONS.FINANCE_CASH_SESSION_VIEW,
   PERMISSIONS.FINANCE_CASH_SESSION_CLOSE,
-  PERMISSIONS.FINANCE_EXPENSES_MANAGE,
   PERMISSIONS.FINANCE_REPORTS_VIEW,
   // Customers
   PERMISSIONS.CUSTOMERS_VIEW,
@@ -129,12 +120,6 @@ const OWNER_PERMISSION_CODES = Object.freeze([
   PERMISSIONS.CUSTOMERS_UPDATE,
   PERMISSIONS.CUSTOMERS_DELETE,
   PERMISSIONS.CUSTOMERS_LOYALTY_MANAGE,
-  // Accounting
-  PERMISSIONS.ACCOUNTING_VIEW,
-  PERMISSIONS.ACCOUNTING_MANAGE,
-  PERMISSIONS.ACCOUNTING_JOURNALS_MANAGE,
-  PERMISSIONS.ACCOUNTING_REPORTS_VIEW,
-  PERMISSIONS.ACCOUNTING_AUDIT_VIEW,
   // Billing
   PERMISSIONS.BILLING_VIEW,
   PERMISSIONS.BILLING_DISCOUNTS_MANAGE,
@@ -174,7 +159,7 @@ const OWNER_PERMISSION_CODES = Object.freeze([
 ]);
 
 /**
- * The seven system roles every tenant receives.
+ * The five system roles every tenant receives.
  * `permissionSelectors` may use `module.*` (other roles) or be an explicit
  * list of codes (Owner). No role persists a literal `"*"`.
  */
@@ -213,8 +198,6 @@ const DEFAULT_ROLES = [
       "staff.invite",
       "staff.roles.manage",
       "staff.shifts.manage",
-      "staff.attendance.view",
-      "staff.attendance.manage",
       "finance.view",
       "finance.payments.view",
       "finance.cash_session.view",
@@ -283,54 +266,6 @@ const DEFAULT_ROLES = [
     description: "Runs the kitchen, manages tickets and station routing",
     legacyScopes: ["KITCHEN", "ORDERS", "INVENTORY"],
     permissionSelectors: ["kitchen.*", "orders.view", "inventory.view", "notifications.view"],
-  },
-  {
-    slug: "accountant",
-    name: "Accountant",
-    level: 50,
-    description: "Handles payments, day close, expenses and finance reports",
-    legacyScopes: ["INVOICES", "REPORTS", "ORDERS", "INVENTORY"],
-    permissionSelectors: [
-      "finance.*",
-      "accounting.*",
-      "reports.*",
-      "orders.view",
-      "orders.view_all",
-      "inventory.view",
-      "customers.view",
-      "dashboard.view",
-      "staff.payroll.view",
-      "staff.payroll.manage",
-      "notifications.view",
-    ],
-  },
-  {
-    slug: "store_manager",
-    name: "Store Manager",
-    level: 60,
-    description: "Manages one outlet: stock, staff rota, customers and tables",
-    legacyScopes: ["INVENTORY", "POS", "ORDERS", "CUSTOMERS", "REPORTS"],
-    permissionSelectors: [
-      "inventory.*",
-      "pos.access",
-      "pos.order.create",
-      "pos.table.manage",
-      "orders.view",
-      "orders.create",
-      "kitchen.kot.view",
-      "customers.view",
-      "customers.create",
-      "reports.inventory",
-      "reports.sales",
-      "staff.view",
-      "staff.attendance.view",
-      "staff.attendance.manage",
-      "staff.shifts.manage",
-      "reservations.view",
-      "reservations.manage",
-      "dashboard.view",
-      "notifications.view",
-    ],
   },
 ];
 

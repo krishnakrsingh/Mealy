@@ -81,8 +81,8 @@ const PUBLIC_MUTATING_ROUTES = {
   "src/routes/qrmenu.routes.js:111": "QR cart quote — public guest API.",
   "src/routes/qrmenu.routes.js:121": "QR place order — public guest API, rate limited, server repriced.",
   "src/routes/qrmenu.routes.js:139": "QR feedback — public guest API, rate limited.",
-  "src/routes/reservations-v2.routes.js:67": "Public booking — public storefront channel.",
-  "src/routes/reservations-v2.routes.js:85": "Cancel a public booking — scoped by the booking token.",
+  "src/routes/reservations-v2.routes.js:63": "Public booking — public storefront channel.",
+  "src/routes/reservations-v2.routes.js:81": "Cancel a public booking — scoped by the booking token.",
   "src/routes/staff-invites.routes.js:25": "Accept a staff invite — authenticated by the invite token.",
   "src/routes/waitlist.routes.js:45": "Public waitlist join — public storefront channel.",
 };
@@ -104,8 +104,8 @@ const PUBLIC_READ_ROUTES = {
   "src/routes/print-jobs.routes.js:44": "LAN print agent poll — authenticated by the agent token.",
   "src/routes/qrmenu.routes.js:95": "Public QR menu configuration.",
   "src/routes/qrmenu.routes.js:97": "Public QR menu.",
-  "src/routes/reservations-v2.routes.js:83": "Public availability — public storefront channel.",
-  "src/routes/reservations-v2.routes.js:84": "Public booking read — scoped by the booking token.",
+  "src/routes/reservations-v2.routes.js:79": "Public availability — public storefront channel.",
+  "src/routes/reservations-v2.routes.js:80": "Public booking read — scoped by the booking token.",
   "src/routes/staff-invites.routes.js:19": "Invite preview — authenticated by the invite token.",
 };
 
@@ -146,8 +146,8 @@ const NO_VALIDATION_ROUTES = {
   "src/routes/qrmenu.routes.js:121": "Cart items are validated in the controller.",
   "src/routes/qrmenu.routes.js:139": "Feedback payload is validated in the controller.",
   "src/routes/loyalty.routes.js:230": "Validated in the controller.",
-  "src/routes/reservations-v2.routes.js:67": "Validated in the controller.",
-  "src/routes/reservations-v2.routes.js:85": "No free-form payload.",
+  "src/routes/reservations-v2.routes.js:63": "Validated in the controller.",
+  "src/routes/reservations-v2.routes.js:81": "No free-form payload.",
   "src/routes/staff-invites.routes.js:25": "The invite token is the credential.",
   "src/routes/waitlist.routes.js:45": "Validated in the controller.",
 };
@@ -174,7 +174,6 @@ const LEGACY_UNVALIDATED_FILES = new Set([
   "src/routes/pos.routes.js",
   "src/routes/print-jobs.routes.js",
   "src/routes/qrmenu.routes.js",
-  "src/routes/reservation.routes.js",
   "src/routes/reservations-v2.routes.js",
   "src/routes/roles.routes.js",
   "src/routes/settings.routes.js",
@@ -241,8 +240,8 @@ const SCOPE_EXEMPT_ROUTES = {
   "src/routes/qrmenu.routes.js:111": "QR cart quote.",
   "src/routes/qrmenu.routes.js:121": "QR place order.",
   "src/routes/qrmenu.routes.js:139": "QR feedback.",
-  "src/routes/reservations-v2.routes.js:67": "Public booking.",
-  "src/routes/reservations-v2.routes.js:85": "Cancel a public booking.",
+  "src/routes/reservations-v2.routes.js:63": "Public booking.",
+  "src/routes/reservations-v2.routes.js:81": "Cancel a public booking.",
   "src/routes/staff-invites.routes.js:25": "Accept a staff invite.",
   "src/routes/waitlist.routes.js:45": "Public waitlist join.",
 };

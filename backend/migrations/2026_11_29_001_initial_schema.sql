@@ -17,20 +17,6 @@ CREATE TABLE `account_email_verifications` (
   CONSTRAINT `aev_account_fk` FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `account_mapping` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `logical_key` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `account_id` int NOT NULL,
-  `description` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_am_tenant_key` (`tenant_id`,`logical_key`),
-  CONSTRAINT `am_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `account_password_resets` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `account_id` bigint NOT NULL,
@@ -79,42 +65,6 @@ CREATE TABLE `account_tenants` (
   KEY `idx_account_tenants_staff` (`staff_username`),
   CONSTRAINT `at_account_fk` FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `at_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `accounting_audit` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `check_type` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `severity` enum('info','warning','error') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'warning',
-  `entity_type` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `entity_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `message` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `details` json DEFAULT NULL,
-  `status` enum('open','resolved') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'open',
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_aa_tenant` (`tenant_id`,`status`,`check_type`),
-  CONSTRAINT `aa_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `accounting_periods` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `fiscal_year_id` int DEFAULT NULL,
-  `name` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `period_start` date NOT NULL,
-  `period_end` date NOT NULL,
-  `status` enum('open','locked','closed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'open',
-  `close_entry_id` int DEFAULT NULL COMMENT 'the close voucher (journal entry)',
-  `closed_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `closed_at` datetime DEFAULT NULL,
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_ap_tenant_name` (`tenant_id`,`name`),
-  KEY `idx_ap_range` (`tenant_id`,`period_start`,`period_end`),
-  CONSTRAINT `ap_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `accounts` (
@@ -182,28 +132,6 @@ CREATE TABLE `aggregator_integrations` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_aggregator_tenant_provider` (`tenant_id`,`provider`,`outlet_id`),
   CONSTRAINT `aggregator_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `aggregator_payouts` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `provider` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `integration_id` int DEFAULT NULL,
-  `period_start` date NOT NULL,
-  `period_end` date NOT NULL,
-  `gross_amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `expected_commission` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `expected_fees` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `expected_net` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `actual_received` decimal(14,2) DEFAULT NULL,
-  `currency` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'INR',
-  `status` enum('expected','received','disputed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'expected',
-  `reference` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_agg_payout_tenant_provider_period` (`tenant_id`,`provider`,`period_start`,`period_end`),
-  CONSTRAINT `agg_payout_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `aggregator_webhook_events` (
@@ -388,107 +316,6 @@ CREATE TABLE `ai_warnings` (
   CONSTRAINT `ai_warning_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `announcement_dismissals` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `announcement_id` bigint NOT NULL,
-  `tenant_id` int NOT NULL,
-  `dismissed_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `dismissed_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_announcement_dismissal` (`announcement_id`,`tenant_id`),
-  KEY `idx_announcement_dismissals_tenant` (`tenant_id`),
-  CONSTRAINT `ad_announcement_fk` FOREIGN KEY (`announcement_id`) REFERENCES `announcements` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `ad_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `announcement_targets` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `announcement_id` bigint NOT NULL,
-  `tenant_id` int NOT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_announcement_target` (`announcement_id`,`tenant_id`),
-  KEY `idx_announcement_targets_tenant` (`tenant_id`),
-  CONSTRAINT `at_announcement_fk` FOREIGN KEY (`announcement_id`) REFERENCES `announcements` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `at_target_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `announcements` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `body` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `display_type` enum('banner','modal') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'banner',
-  `target_type` enum('all','plan','tenants') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'all',
-  `target_plan_id` int DEFAULT NULL,
-  `publish_at` datetime DEFAULT NULL,
-  `expires_at` datetime DEFAULT NULL,
-  `is_published` tinyint(1) NOT NULL DEFAULT '0',
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_announcements_publish` (`is_published`,`publish_at`,`expires_at`),
-  KEY `idx_announcements_plan` (`target_plan_id`),
-  CONSTRAINT `ann_plan_fk` FOREIGN KEY (`target_plan_id`) REFERENCES `plans` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `attendance_adjustments` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `attendance_entry_id` int NOT NULL,
-  `employee_id` int NOT NULL,
-  `field_name` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `old_value` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `new_value` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `reason` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `adjusted_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_attendance_adjustments_entry` (`tenant_id`,`attendance_entry_id`),
-  KEY `attendance_adjustment_entry_fk` (`attendance_entry_id`),
-  CONSTRAINT `attendance_adjustment_entry_fk` FOREIGN KEY (`attendance_entry_id`) REFERENCES `attendance_entries` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `attendance_breaks` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `attendance_entry_id` int NOT NULL,
-  `tenant_id` int NOT NULL,
-  `break_start` datetime NOT NULL,
-  `break_end` datetime DEFAULT NULL,
-  `break_type` enum('meal','rest','other') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'meal',
-  PRIMARY KEY (`id`),
-  KEY `idx_attendance_breaks_entry` (`attendance_entry_id`),
-  CONSTRAINT `att_break_fk` FOREIGN KEY (`attendance_entry_id`) REFERENCES `attendance_entries` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `attendance_entries` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `employee_id` int NOT NULL,
-  `outlet_id` int DEFAULT NULL,
-  `attendance_date` date NOT NULL,
-  `clock_in_at` datetime DEFAULT NULL,
-  `clock_out_at` datetime DEFAULT NULL,
-  `scheduled_start` time DEFAULT NULL,
-  `scheduled_end` time DEFAULT NULL,
-  `worked_minutes` int NOT NULL DEFAULT '0',
-  `break_minutes` int NOT NULL DEFAULT '0',
-  `overtime_minutes` int NOT NULL DEFAULT '0',
-  `late_minutes` int NOT NULL DEFAULT '0',
-  `early_leave_minutes` int NOT NULL DEFAULT '0',
-  `status` enum('present','absent','late','half_day','leave','holiday','week_off') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'present',
-  `clock_in_method` enum('app','qr','manual','auto') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'app',
-  `clock_in_ip` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `adjusted_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_attendance_employee_date` (`employee_id`,`attendance_date`),
-  KEY `idx_attendance_tenant_date` (`tenant_id`,`attendance_date`),
-  CONSTRAINT `attendance_employee_fk` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `audit_logs` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `tenant_id` int DEFAULT NULL,
@@ -530,152 +357,6 @@ CREATE TABLE `auto_close_runs` (
   CONSTRAINT `acr_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `bank_accounts` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `account_id` int NOT NULL COMMENT 'chart of accounts id of the ledger account',
-  `bank_name` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `account_number` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `ifsc` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `branch` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `currency` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'INR',
-  `opening_balance` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `opening_date` date DEFAULT NULL,
-  `current_balance` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_ba_tenant` (`tenant_id`,`is_active`),
-  CONSTRAINT `ba_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `bank_statement_imports` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `bank_account_id` int NOT NULL,
-  `file_name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `column_mapping` json DEFAULT NULL,
-  `imported_count` int NOT NULL DEFAULT '0',
-  `matched_count` int NOT NULL DEFAULT '0',
-  `status` enum('completed','failed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'completed',
-  `imported_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_bsi_tenant` (`tenant_id`,`bank_account_id`),
-  CONSTRAINT `bsi_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `bank_transactions` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `bank_account_id` int NOT NULL,
-  `transaction_date` date NOT NULL,
-  `value_date` date DEFAULT NULL,
-  `description` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `reference` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `amount` decimal(14,2) NOT NULL DEFAULT '0.00' COMMENT 'signed: negative = money out',
-  `transaction_type` enum('debit','credit') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'credit',
-  `balance` decimal(14,2) DEFAULT NULL,
-  `status` enum('unmatched','matched','reconciled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'unmatched',
-  `matched_journal_entry_id` int DEFAULT NULL,
-  `matched_payment_entry_id` int DEFAULT NULL,
-  `import_batch_id` int DEFAULT NULL,
-  `source` enum('manual','csv') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'manual',
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_bt_account_date` (`tenant_id`,`bank_account_id`,`transaction_date`),
-  KEY `idx_bt_status` (`tenant_id`,`status`),
-  KEY `idx_bt_batch` (`import_batch_id`),
-  KEY `bt_account_fk` (`bank_account_id`),
-  CONSTRAINT `bt_account_fk` FOREIGN KEY (`bank_account_id`) REFERENCES `bank_accounts` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `bt_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `bar_count_lines` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `bar_count_id` int NOT NULL,
-  `inventory_item_id` int NOT NULL,
-  `system_quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `counted_quantity` decimal(14,4) DEFAULT NULL,
-  `variance_quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `unit_cost` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `variance_value` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `status` enum('pending','counted','approved','rejected','posted') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_bar_count_line` (`bar_count_id`,`inventory_item_id`),
-  KEY `idx_bar_count_line_item` (`tenant_id`,`inventory_item_id`),
-  CONSTRAINT `bcl_count_fk` FOREIGN KEY (`bar_count_id`) REFERENCES `bar_counts` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `bar_counts` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `outlet_id` int DEFAULT NULL,
-  `location_id` int DEFAULT NULL,
-  `count_number` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `business_date` date DEFAULT NULL,
-  `status` enum('draft','counted','pending_approval','approved','posted','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
-  `counted_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `counted_at` datetime DEFAULT NULL,
-  `approved_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `approved_at` datetime DEFAULT NULL,
-  `posted_at` datetime DEFAULT NULL,
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_bar_count_tenant_number` (`tenant_id`,`count_number`),
-  KEY `idx_bar_count_status` (`tenant_id`,`status`),
-  CONSTRAINT `bar_count_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `bar_tab_items` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `tab_id` bigint NOT NULL,
-  `menu_item_id` int DEFAULT NULL,
-  `name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `quantity` int NOT NULL DEFAULT '1',
-  `unit_price` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `notes` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `added_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `voided_at` datetime DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_bar_tab_item_tab` (`tenant_id`,`tab_id`,`created_at`),
-  KEY `bar_tab_item_tab_fk` (`tab_id`),
-  CONSTRAINT `bar_tab_item_tab_fk` FOREIGN KEY (`tab_id`) REFERENCES `bar_tabs` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `bar_tab_item_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `bar_tabs` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `outlet_id` int DEFAULT NULL,
-  `table_id` int DEFAULT NULL,
-  `customer_id` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `status` enum('open','closed','void') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'open',
-  `order_id` int DEFAULT NULL,
-  `opened_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `closed_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `opened_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `closed_at` datetime DEFAULT NULL,
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_bar_tab_tenant_status` (`tenant_id`,`status`,`opened_at`),
-  CONSTRAINT `bar_tab_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `bill_series` (
   `id` int NOT NULL AUTO_INCREMENT,
   `tenant_id` int NOT NULL,
@@ -689,37 +370,6 @@ CREATE TABLE `bill_series` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_bill_series` (`tenant_id`,`series_code`,`financial_year`),
   CONSTRAINT `bill_series_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `branch_changes` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `branch_id` int NOT NULL,
-  `table_name` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `record_id` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `operation` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'updated',
-  `cursor` bigint NOT NULL,
-  `payload` json DEFAULT NULL,
-  `source` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `source_cursor` bigint NOT NULL DEFAULT '0',
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_branch_change` (`tenant_id`,`branch_id`,`table_name`,`record_id`,`source_cursor`),
-  KEY `idx_branch_change_cursor` (`tenant_id`,`cursor`),
-  KEY `idx_branch_change_branch` (`tenant_id`,`branch_id`,`table_name`,`cursor`),
-  CONSTRAINT `branch_change_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `branch_sync_cursors` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `branch_id` int NOT NULL,
-  `table_name` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `cursor` bigint NOT NULL DEFAULT '0',
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_branch_sync_cursor` (`tenant_id`,`branch_id`,`table_name`),
-  CONSTRAINT `branch_sync_cursor_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `brand_settings` (
@@ -739,22 +389,6 @@ CREATE TABLE `brand_settings` (
   CONSTRAINT `brand_settings_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `budget_items` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `budget_id` int NOT NULL,
-  `account_id` int NOT NULL,
-  `planned_amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `control_action` enum('warn','stop','ignore') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'warn',
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_bi_budget` (`budget_id`),
-  KEY `idx_bi_account` (`tenant_id`,`account_id`),
-  CONSTRAINT `bi_budget_fk` FOREIGN KEY (`budget_id`) REFERENCES `budgets` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `bi_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `budgets` (
   `id` int NOT NULL AUTO_INCREMENT,
   `tenant_id` int NOT NULL,
@@ -772,57 +406,6 @@ CREATE TABLE `budgets` (
   PRIMARY KEY (`id`),
   KEY `idx_budget_tenant_period` (`tenant_id`,`period_start`,`period_end`),
   CONSTRAINT `budget_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `buffet_menu_items` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `buffet_menu_id` int NOT NULL,
-  `inventory_item_id` int NOT NULL,
-  `expected_per_cover` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_buffet_menu_item` (`buffet_menu_id`,`inventory_item_id`),
-  CONSTRAINT `bmi_menu_fk` FOREIGN KEY (`buffet_menu_id`) REFERENCES `buffet_menus` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `buffet_menus` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `price_per_cover` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_buffet_menu_tenant` (`tenant_id`,`is_active`),
-  CONSTRAINT `buffet_menu_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `buffet_sessions` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `buffet_menu_id` int NOT NULL,
-  `location_id` int DEFAULT NULL,
-  `outlet_id` int DEFAULT NULL,
-  `session_number` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `status` enum('open','closed','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'open',
-  `opened_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `closed_at` datetime DEFAULT NULL,
-  `expected_covers` int NOT NULL DEFAULT '0',
-  `actual_covers` int NOT NULL DEFAULT '0',
-  `expected_consumption` json DEFAULT NULL,
-  `actual_consumption` json DEFAULT NULL,
-  `total_cost` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `waste_cost` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `revenue` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `closed_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_buffet_session_tenant_number` (`tenant_id`,`session_number`),
-  KEY `idx_buffet_session_status` (`tenant_id`,`status`),
-  CONSTRAINT `buffet_session_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `bug_reports` (
@@ -857,22 +440,6 @@ CREATE TABLE `business_days` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_business_day` (`tenant_id`,`outlet_id`,`business_date`),
   KEY `idx_bd_tenant_date` (`tenant_id`,`business_date`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `campaign_recipients` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `campaign_id` int NOT NULL,
-  `tenant_id` int NOT NULL,
-  `recipient_key` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'phone or email of the recipient',
-  `channel` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'sms',
-  `status` enum('pending','sent','skipped','failed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
-  `skip_reason` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `notification_log_id` bigint DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_campaign_recipient` (`campaign_id`,`recipient_key`),
-  KEY `idx_campaign_recipients_tenant` (`tenant_id`,`campaign_id`),
-  CONSTRAINT `campaign_recipient_fk` FOREIGN KEY (`campaign_id`) REFERENCES `campaigns` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `campaigns` (
@@ -977,70 +544,6 @@ CREATE TABLE `categories` (
   CONSTRAINT `categories_ibfk_1` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `central_batch_items` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `central_kitchen_batch_id` int NOT NULL,
-  `inventory_item_id` int NOT NULL,
-  `quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `barcode` varchar(96) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `unit_cost` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  PRIMARY KEY (`id`),
-  KEY `idx_cbi_batch` (`central_kitchen_batch_id`),
-  KEY `idx_cbi_barcode` (`tenant_id`,`barcode`),
-  CONSTRAINT `cbi_batch_fk` FOREIGN KEY (`central_kitchen_batch_id`) REFERENCES `central_kitchen_batches` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `central_batch_transfers` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `central_kitchen_batch_id` int NOT NULL,
-  `outlet_id` int NOT NULL,
-  `destination_location_id` int DEFAULT NULL,
-  `transfer_number` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `stock_transfer_id` int DEFAULT NULL,
-  `status` enum('pending','dispatched','received','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
-  `dispatched_at` datetime DEFAULT NULL,
-  `received_at` datetime DEFAULT NULL,
-  `received_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `idx_cbt_batch` (`central_kitchen_batch_id`),
-  KEY `idx_cbt_outlet` (`tenant_id`,`outlet_id`),
-  CONSTRAINT `cbt_batch_fk` FOREIGN KEY (`central_kitchen_batch_id`) REFERENCES `central_kitchen_batches` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `central_kitchen_batches` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `source_location_id` int DEFAULT NULL,
-  `batch_number` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `status` enum('draft','in_production','ready','dispatched','completed','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
-  `produced_at` datetime DEFAULT NULL,
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_ck_batch_tenant_number` (`tenant_id`,`batch_number`),
-  KEY `idx_ck_batch_status` (`tenant_id`,`status`),
-  CONSTRAINT `ck_batch_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `central_transfer_items` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `central_batch_transfer_id` int NOT NULL,
-  `inventory_item_id` int NOT NULL,
-  `quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `received_quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `barcode` varchar(96) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `batch_id` int DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `idx_cti_transfer` (`central_batch_transfer_id`),
-  CONSTRAINT `cti_transfer_fk` FOREIGN KEY (`central_batch_transfer_id`) REFERENCES `central_batch_transfers` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `channel_settings` (
   `id` int NOT NULL AUTO_INCREMENT,
   `tenant_id` int NOT NULL,
@@ -1061,32 +564,6 @@ CREATE TABLE `channel_settings` (
   UNIQUE KEY `uq_channel_settings_kiosk_code` (`kiosk_code`),
   KEY `idx_channel_settings_tenant` (`tenant_id`),
   CONSTRAINT `channel_settings_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `chart_of_accounts` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `code` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `account_type` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'one of the 17 account types',
-  `root_type` enum('Asset','Liability','Equity','Income','Expense') COLLATE utf8mb4_unicode_ci NOT NULL,
-  `parent_id` int DEFAULT NULL,
-  `is_group` tinyint(1) NOT NULL DEFAULT '0',
-  `is_postable` tinyint(1) NOT NULL DEFAULT '1',
-  `currency` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'INR',
-  `opening_balance` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `description` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `system_key` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'stable logical key used by the posting engine',
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_coa_tenant_code` (`tenant_id`,`code`),
-  KEY `idx_coa_tenant_parent` (`tenant_id`,`parent_id`),
-  KEY `idx_coa_tenant_type` (`tenant_id`,`account_type`),
-  KEY `idx_coa_system_key` (`tenant_id`,`system_key`),
-  CONSTRAINT `coa_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `client_errors` (
@@ -1153,121 +630,6 @@ CREATE TABLE `closing_cycles` (
   CONSTRAINT `cc_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `commission_entries` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `payout_id` int DEFAULT NULL,
-  `rate_id` int DEFAULT NULL,
-  `employee_id` int DEFAULT NULL,
-  `username` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `order_id` int NOT NULL,
-  `invoice_id` int DEFAULT NULL,
-  `service_type` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `category_id` int DEFAULT NULL,
-  `order_date` date DEFAULT NULL,
-  `base_amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `rate_type` enum('percent','flat') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'percent',
-  `rate_value` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `commission_amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_commission_entry` (`tenant_id`,`order_id`,`rate_id`),
-  KEY `idx_commission_entry_tenant` (`tenant_id`,`username`),
-  KEY `fk_commission_entries_invoice_tenant` (`tenant_id`,`invoice_id`),
-  CONSTRAINT `ce_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `fk_commission_entries_invoice_tenant` FOREIGN KEY (`tenant_id`, `invoice_id`) REFERENCES `invoices` (`tenant_id`, `id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `commission_payout_items` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `payout_id` int NOT NULL,
-  `employee_id` int DEFAULT NULL,
-  `username` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `commission_amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `entry_count` int NOT NULL DEFAULT '0',
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_commission_payout_item_payout` (`tenant_id`,`payout_id`),
-  KEY `cpi_payout_fk` (`payout_id`),
-  CONSTRAINT `cpi_payout_fk` FOREIGN KEY (`payout_id`) REFERENCES `commission_payouts` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `cpi_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `commission_payouts` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `period_from` date NOT NULL,
-  `period_to` date NOT NULL,
-  `status` enum('draft','approved','paid','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
-  `total_amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `item_count` int NOT NULL DEFAULT '0',
-  `payment_reference` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `approved_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `approved_at` datetime DEFAULT NULL,
-  `paid_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `paid_at` datetime DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_commission_payout_tenant` (`tenant_id`,`status`),
-  CONSTRAINT `cp_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `commission_rates` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `employee_id` int DEFAULT NULL,
-  `username` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `service_type` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `category_id` int DEFAULT NULL,
-  `rate_type` enum('percent','flat') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'percent',
-  `rate_value` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `effective_from` date NOT NULL,
-  `effective_to` date DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_commission_rate_tenant` (`tenant_id`,`is_active`),
-  KEY `idx_commission_rate_employee` (`tenant_id`,`employee_id`),
-  CONSTRAINT `cr_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `cost_centers` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_cost_center_tenant_name` (`tenant_id`,`name`),
-  CONSTRAINT `cost_center_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `cost_change_log` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `inventory_item_id` int NOT NULL,
-  `source` enum('purchase','recipe','manual','wastage','revaluation','import','production') COLLATE utf8mb4_unicode_ci NOT NULL,
-  `old_cost` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `new_cost` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `variance` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `reference_type` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `reference_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `note` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `changed_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_cost_change_item` (`tenant_id`,`inventory_item_id`,`created_at`),
-  KEY `idx_cost_change_source` (`tenant_id`,`source`,`created_at`),
-  KEY `cost_change_item_fk` (`inventory_item_id`),
-  CONSTRAINT `cost_change_item_fk` FOREIGN KEY (`inventory_item_id`) REFERENCES `inventory_items` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `cost_change_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `coupon_redemptions` (
   `id` int NOT NULL AUTO_INCREMENT,
   `coupon_id` int NOT NULL,
@@ -1329,27 +691,6 @@ CREATE TABLE `couriers` (
   CONSTRAINT `courier_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `cover_redemptions` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `cover_id` int NOT NULL,
-  `invoice_id` int DEFAULT NULL,
-  `order_id` int DEFAULT NULL,
-  `payment_id` int DEFAULT NULL,
-  `amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `redeemed_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `refunded` tinyint(1) NOT NULL DEFAULT '0',
-  `refunded_at` datetime DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_cover_redemption_cover` (`tenant_id`,`cover_id`),
-  KEY `idx_cover_redemption_invoice` (`tenant_id`,`invoice_id`),
-  KEY `crd_cover_fk` (`cover_id`),
-  CONSTRAINT `crd_cover_fk` FOREIGN KEY (`cover_id`) REFERENCES `covers` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `crd_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `fk_cover_redemptions_invoice_tenant` FOREIGN KEY (`tenant_id`, `invoice_id`) REFERENCES `invoices` (`tenant_id`, `id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `covers` (
   `id` int NOT NULL AUTO_INCREMENT,
   `tenant_id` int NOT NULL,
@@ -1371,130 +712,6 @@ CREATE TABLE `covers` (
   UNIQUE KEY `uq_cover_code` (`tenant_id`,`code`),
   KEY `idx_cover_tenant_date` (`tenant_id`,`business_date`),
   CONSTRAINT `cover_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `customer_account_sessions` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `customer_account_id` int NOT NULL,
-  `refresh_token_hash` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'SHA-256 of the opaque refresh token',
-  `user_agent` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `ip_address` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `expires_at` datetime NOT NULL,
-  `revoked_at` datetime DEFAULT NULL,
-  `last_used_at` datetime DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_customer_session_refresh` (`refresh_token_hash`),
-  KEY `idx_customer_session_account` (`tenant_id`,`customer_account_id`),
-  KEY `customer_session_account_fk` (`customer_account_id`),
-  CONSTRAINT `customer_session_account_fk` FOREIGN KEY (`customer_account_id`) REFERENCES `customer_accounts` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `customer_session_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `customer_account_tokens` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `customer_account_id` int NOT NULL,
-  `purpose` enum('email_verification','password_reset') COLLATE utf8mb4_unicode_ci NOT NULL,
-  `code_hash` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'SHA-256 of the one-time code',
-  `expires_at` datetime NOT NULL,
-  `consumed_at` datetime DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_customer_token_lookup` (`tenant_id`,`purpose`,`customer_account_id`),
-  KEY `customer_token_account_fk` (`customer_account_id`),
-  CONSTRAINT `customer_token_account_fk` FOREIGN KEY (`customer_account_id`) REFERENCES `customer_accounts` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `customer_token_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `customer_accounts` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `email` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `phone` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `name` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `password_hash` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `email_verified_at` datetime DEFAULT NULL,
-  `status` enum('pending_verification','active','suspended','deleted') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending_verification',
-  `last_login_at` datetime DEFAULT NULL,
-  `token_version` int NOT NULL DEFAULT '0' COMMENT 'Bumped to revoke every outstanding token',
-  `guest_session_token` varchar(96) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'The guest session this account was registered from',
-  `loyalty_membership_id` int DEFAULT NULL COMMENT 'Link to loyalty_memberships (points live there)',
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_customer_account_email` (`tenant_id`,`email`),
-  UNIQUE KEY `uq_customer_account_phone` (`tenant_id`,`phone`),
-  KEY `idx_customer_account_tenant` (`tenant_id`,`status`),
-  KEY `idx_customer_account_membership` (`loyalty_membership_id`),
-  CONSTRAINT `customer_account_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `customer_consents` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `customer_phone` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `channel` enum('marketing_email','marketing_sms','marketing_whatsapp','analytics','profiling','third_party') COLLATE utf8mb4_unicode_ci NOT NULL,
-  `granted` tinyint(1) NOT NULL DEFAULT '0',
-  `source` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `policy_version` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `ip_address` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `user_agent` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `granted_at` datetime DEFAULT NULL,
-  `revoked_at` datetime DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_customer_consent` (`tenant_id`,`customer_phone`,`channel`),
-  KEY `idx_customer_consent_channel` (`tenant_id`,`channel`,`granted`),
-  CONSTRAINT `customer_consent_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `customer_credit_transactions` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `customer_id` int DEFAULT NULL,
-  `customer_phone` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `customer_name` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `transaction_type` enum('issued','repaid','adjusted','written_off') COLLATE utf8mb4_unicode_ci NOT NULL,
-  `amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `balance_after` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `credit_limit` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `transaction_date` date NOT NULL,
-  `reference` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `memo` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_cct_tenant_phone` (`tenant_id`,`customer_phone`,`transaction_date`),
-  KEY `idx_cct_customer` (`tenant_id`,`customer_id`),
-  CONSTRAINT `cct_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `customer_favourites` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `customer_account_id` int NOT NULL,
-  `menu_item_id` int NOT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_customer_favourite` (`customer_account_id`,`menu_item_id`),
-  KEY `idx_customer_favourite_account` (`tenant_id`,`customer_account_id`),
-  CONSTRAINT `customer_favourite_account_fk` FOREIGN KEY (`customer_account_id`) REFERENCES `customer_accounts` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `customer_favourite_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `customer_login_attempts` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `identifier` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'The e-mail or phone the attempt was made with',
-  `ip_address` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `successful` tinyint(1) NOT NULL DEFAULT '0',
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_customer_login_attempts` (`tenant_id`,`identifier`,`created_at`),
-  CONSTRAINT `customer_login_attempt_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `customer_visits` (
@@ -1632,18 +849,6 @@ CREATE TABLE `delivery_zones` (
   CONSTRAINT `delivery_zone_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `departments` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `description` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `cost_center` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_department_tenant_name` (`tenant_id`,`name`),
-  CONSTRAINT `department_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `discount_approvals` (
   `id` int NOT NULL AUTO_INCREMENT,
   `tenant_id` int NOT NULL,
@@ -1772,90 +977,6 @@ CREATE TABLE `dish_station_routes` (
   KEY `dsr_station_fk` (`station_id`),
   CONSTRAINT `dsr_item_fk` FOREIGN KEY (`menu_item_id`) REFERENCES `menu_items` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `dsr_station_fk` FOREIGN KEY (`station_id`) REFERENCES `kitchen_stations` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `display_now_serving` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `outlet_id` int NOT NULL,
-  `token_no` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `order_id` int DEFAULT NULL,
-  `state` enum('ready','called','served') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'called',
-  `called_at` datetime DEFAULT NULL,
-  `served_at` datetime DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_display_now_serving` (`tenant_id`,`outlet_id`,`state`,`called_at`),
-  CONSTRAINT `display_now_serving_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `email_templates` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `template_key` varchar(96) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'event key, e.g. order.paid',
-  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `subject` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `body` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_email_template_key` (`tenant_id`,`template_key`),
-  KEY `idx_email_template_tenant` (`tenant_id`,`is_active`),
-  CONSTRAINT `email_template_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `employee_shifts` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `employee_id` int NOT NULL,
-  `outlet_id` int DEFAULT NULL,
-  `shift_date` date NOT NULL,
-  `shift_template_id` int DEFAULT NULL,
-  `start_time` time NOT NULL,
-  `end_time` time NOT NULL,
-  `break_minutes` int NOT NULL DEFAULT '0',
-  `role` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `status` enum('scheduled','confirmed','swapped','completed','absent') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'scheduled',
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_employee_shift` (`employee_id`,`shift_date`,`start_time`),
-  KEY `idx_employee_shifts_date` (`tenant_id`,`shift_date`),
-  CONSTRAINT `employee_shift_fk` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `employees` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `outlet_id` int DEFAULT NULL,
-  `username` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Linked users.username when the staff member has a login',
-  `employee_code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `full_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `email` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `phone` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `designation` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `department_id` int DEFAULT NULL,
-  `employment_type` enum('full_time','part_time','contract','intern','probation','seasonal') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'full_time',
-  `status` enum('active','on_leave','suspended','terminated','resigned') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'active',
-  `date_joined` date DEFAULT NULL,
-  `date_left` date DEFAULT NULL,
-  `hourly_rate` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `monthly_salary` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `position_id` int DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_employee_tenant_code` (`tenant_id`,`employee_code`),
-  KEY `idx_employee_tenant` (`tenant_id`,`status`),
-  KEY `idx_employee_username` (`username`),
-  KEY `idx_employee_position` (`tenant_id`,`position_id`),
-  KEY `employee_position_fk` (`position_id`),
-  CONSTRAINT `employee_position_fk` FOREIGN KEY (`position_id`) REFERENCES `positions` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
-  CONSTRAINT `employee_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `eway_bills` (
@@ -2172,37 +1293,6 @@ CREATE TABLE `gift_cards` (
   CONSTRAINT `gift_card_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `gl_entries` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `journal_entry_id` int NOT NULL,
-  `journal_line_id` int NOT NULL,
-  `account_id` int NOT NULL,
-  `entry_date` date NOT NULL,
-  `fiscal_year_id` int DEFAULT NULL,
-  `period` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `description` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `memo` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `reference` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `debit` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `credit` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `running_balance` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `outlet_id` int DEFAULT NULL,
-  `party_type` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `party_id` int DEFAULT NULL,
-  `source_type` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `source_id` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_gl_line` (`journal_line_id`),
-  KEY `idx_gl_account_date` (`tenant_id`,`account_id`,`entry_date`),
-  KEY `idx_gl_tenant_date` (`tenant_id`,`entry_date`),
-  KEY `idx_gl_entry` (`journal_entry_id`),
-  KEY `idx_gl_period` (`tenant_id`,`period`),
-  CONSTRAINT `gl_entry_fk` FOREIGN KEY (`journal_entry_id`) REFERENCES `journal_entries` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `gl_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `gst_return_exports` (
   `id` int NOT NULL AUTO_INCREMENT,
   `tenant_id` int NOT NULL,
@@ -2356,38 +1446,6 @@ CREATE TABLE `import_jobs` (
   CONSTRAINT `import_job_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `integration_configs` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `provider_id` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `is_enabled` tinyint(1) NOT NULL DEFAULT '0',
-  `config` json DEFAULT NULL,
-  `status` enum('unconfigured','configured','healthy','error','disabled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'unconfigured',
-  `last_run_at` datetime DEFAULT NULL,
-  `last_success_at` datetime DEFAULT NULL,
-  `last_error` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_integration_provider` (`tenant_id`,`provider_id`),
-  KEY `idx_integration_tenant` (`tenant_id`,`is_enabled`),
-  CONSTRAINT `integration_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `integration_runs` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `provider_id` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `action` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `status` enum('success','failed','skipped') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'success',
-  `detail` json DEFAULT NULL,
-  `error_message` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_integration_runs` (`tenant_id`,`provider_id`,`created_at`),
-  CONSTRAINT `integration_run_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `inventory_items` (
   `id` int NOT NULL AUTO_INCREMENT,
   `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -2526,87 +1584,6 @@ CREATE TABLE `job_runs` (
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   PRIMARY KEY (`id`),
   KEY `idx_job_runs_name` (`job_name`,`created_at`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `journal_entries` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `entry_no` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `entry_date` date NOT NULL,
-  `memo` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `reference` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `status` enum('draft','submitted','posted','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
-  `fiscal_year_id` int DEFAULT NULL,
-  `period` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'YYYY-MM of the entry date',
-  `total_debit` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `total_credit` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `source_type` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'manual|order.paid|payment.captured|...',
-  `source_id` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `source_event_key` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'idempotency key of the source domain event',
-  `reversal_of_id` int DEFAULT NULL,
-  `attachment` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `submitted_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `submitted_at` datetime DEFAULT NULL,
-  `posted_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `posted_at` datetime DEFAULT NULL,
-  `cancelled_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `cancelled_at` datetime DEFAULT NULL,
-  `cancel_reason` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_je_tenant_no` (`tenant_id`,`entry_no`),
-  UNIQUE KEY `uq_je_source_event` (`tenant_id`,`source_event_key`),
-  KEY `idx_je_tenant_status` (`tenant_id`,`status`),
-  KEY `idx_je_tenant_date` (`tenant_id`,`entry_date`),
-  KEY `idx_je_period` (`tenant_id`,`period`),
-  CONSTRAINT `je_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `journal_entry_lines` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `journal_entry_id` int NOT NULL,
-  `line_no` int NOT NULL DEFAULT '1',
-  `account_id` int NOT NULL,
-  `description` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `debit` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `credit` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `tax_amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `tax_code` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `outlet_id` int DEFAULT NULL,
-  `party_type` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'customer|supplier|employee|account',
-  `party_id` int DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_jel_entry` (`journal_entry_id`),
-  KEY `idx_jel_account` (`tenant_id`,`account_id`),
-  KEY `idx_jel_party` (`tenant_id`,`party_type`,`party_id`),
-  CONSTRAINT `jel_entry_fk` FOREIGN KEY (`journal_entry_id`) REFERENCES `journal_entries` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `jel_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `keg_changes` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `outlet_id` int DEFAULT NULL,
-  `location_id` int DEFAULT NULL,
-  `inventory_item_id` int NOT NULL,
-  `keg_code` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `change_type` enum('tap_in','tap_out','return') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'tap_in',
-  `full_quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `remaining_quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `sold_quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `lost_quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `unit` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT 'l',
-  `stock_adjusted` tinyint(1) NOT NULL DEFAULT '0',
-  `reason` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_keg_changes_tenant_item` (`tenant_id`,`inventory_item_id`),
-  CONSTRAINT `keg_changes_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `kiosk_sessions` (
@@ -2810,100 +1787,6 @@ CREATE TABLE `label_templates` (
   CONSTRAINT `lt_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `leave_balances` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `employee_id` int NOT NULL,
-  `leave_type_id` int NOT NULL,
-  `year` int NOT NULL,
-  `entitled` decimal(8,2) NOT NULL DEFAULT '0.00',
-  `used` decimal(8,2) NOT NULL DEFAULT '0.00',
-  `carried_forward` decimal(8,2) NOT NULL DEFAULT '0.00',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_leave_balance` (`employee_id`,`leave_type_id`,`year`),
-  CONSTRAINT `leave_balance_employee_fk` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `leave_ledger` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `employee_id` int NOT NULL,
-  `leave_type_id` int NOT NULL,
-  `leave_request_id` int DEFAULT NULL,
-  `year` int NOT NULL,
-  `entry_type` enum('accrual','carry_forward','usage','reversal','adjustment') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'accrual',
-  `days` decimal(8,2) NOT NULL DEFAULT '0.00',
-  `balance_after` decimal(8,2) NOT NULL DEFAULT '0.00',
-  `note` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_leave_ledger_employee` (`tenant_id`,`employee_id`,`year`),
-  KEY `idx_leave_ledger_request` (`leave_request_id`),
-  KEY `leave_ledger_employee_fk` (`employee_id`),
-  KEY `leave_ledger_type_fk` (`leave_type_id`),
-  CONSTRAINT `leave_ledger_employee_fk` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `leave_ledger_type_fk` FOREIGN KEY (`leave_type_id`) REFERENCES `leave_types` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `leave_requests` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `employee_id` int NOT NULL,
-  `leave_type_id` int NOT NULL,
-  `from_date` date NOT NULL,
-  `to_date` date NOT NULL,
-  `days` decimal(8,2) NOT NULL DEFAULT '1.00',
-  `reason` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `status` enum('pending','approved','rejected','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
-  `reviewed_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `reviewed_at` datetime DEFAULT NULL,
-  `review_note` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_leave_employee` (`employee_id`,`from_date`),
-  KEY `idx_leave_status` (`tenant_id`,`status`),
-  KEY `leave_request_type_fk` (`leave_type_id`),
-  CONSTRAINT `leave_request_employee_fk` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `leave_request_type_fk` FOREIGN KEY (`leave_type_id`) REFERENCES `leave_types` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `leave_types` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `is_paid` tinyint(1) NOT NULL DEFAULT '1',
-  `annual_quota` decimal(8,2) NOT NULL DEFAULT '0.00',
-  `max_consecutive_days` int DEFAULT NULL,
-  `carry_forward` tinyint(1) NOT NULL DEFAULT '0',
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_leave_type_tenant_name` (`tenant_id`,`name`),
-  CONSTRAINT `leave_type_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `liquor_register` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `outlet_id` int DEFAULT NULL,
-  `location_id` int DEFAULT NULL,
-  `inventory_item_id` int NOT NULL,
-  `movement_type` enum('receipt','sale','wastage','bar_count','keg_change','transfer_in','transfer_out','adjustment') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'adjustment',
-  `quantity_in` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `quantity_out` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `balance_after` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `unit_cost` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `reference_type` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `reference_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `note` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_liquor_register_tenant_item` (`tenant_id`,`inventory_item_id`,`created_at`),
-  KEY `idx_liquor_register_outlet` (`tenant_id`,`outlet_id`),
-  CONSTRAINT `liquor_register_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `location_stock` (
   `id` int NOT NULL AUTO_INCREMENT,
   `location_id` int NOT NULL,
@@ -3022,65 +1905,6 @@ CREATE TABLE `loyalty_transactions` (
   CONSTRAINT `loyalty_tx_member_fk` FOREIGN KEY (`membership_id`) REFERENCES `loyalty_memberships` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `marketplace_item_map` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `integration_id` int NOT NULL COMMENT 'aggregator_integrations.id',
-  `provider` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `menu_item_id` int NOT NULL,
-  `provider_item_id` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `title` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `price` decimal(14,2) DEFAULT NULL COMMENT 'the price pushed to the provider',
-  `is_available` tinyint(1) NOT NULL DEFAULT '1',
-  `last_pushed_at` datetime DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_marketplace_item` (`tenant_id`,`integration_id`,`menu_item_id`),
-  KEY `idx_marketplace_item_provider` (`tenant_id`,`provider`),
-  CONSTRAINT `marketplace_item_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `marketplace_outbound_events` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `integration_id` int DEFAULT NULL,
-  `provider` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `event_type` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'test_connection | catalogue_push | availability_push | order_accept | order_reject | order_status',
-  `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ok' COMMENT 'ok | failed | not_configured',
-  `http_status` int DEFAULT NULL,
-  `request_summary` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `response_summary` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `error_message` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `delivery_order_id` int DEFAULT NULL,
-  `external_order_id` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_marketplace_events_tenant` (`tenant_id`,`provider`,`created_at`),
-  KEY `idx_marketplace_events_order` (`tenant_id`,`delivery_order_id`),
-  CONSTRAINT `marketplace_events_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `marketplace_outbound_queue` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `integration_id` int NOT NULL,
-  `provider` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `event_type` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `payload` json DEFAULT NULL,
-  `status` enum('pending','done','failed','dead','blocked') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
-  `attempts` int NOT NULL DEFAULT '0',
-  `max_attempts` int NOT NULL DEFAULT '5',
-  `next_attempt_at` datetime DEFAULT NULL,
-  `last_error` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_marketplace_queue_due` (`status`,`next_attempt_at`),
-  KEY `idx_marketplace_queue_tenant` (`tenant_id`,`provider`),
-  CONSTRAINT `marketplace_queue_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `menu_item_addons` (
   `id` int NOT NULL AUTO_INCREMENT,
   `item_id` int NOT NULL,
@@ -3093,19 +1917,6 @@ CREATE TABLE `menu_item_addons` (
   KEY `tenant_id` (`tenant_id`),
   CONSTRAINT `fk_addon_menu_item` FOREIGN KEY (`item_id`) REFERENCES `menu_items` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `menu_item_addons_ibfk_1` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `menu_item_modifier_groups` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `menu_item_id` int NOT NULL,
-  `modifier_group_id` int NOT NULL,
-  `tenant_id` int NOT NULL,
-  `sort_order` int NOT NULL DEFAULT '100',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_item_modifier_group` (`menu_item_id`,`modifier_group_id`),
-  KEY `mimg_group_fk` (`modifier_group_id`),
-  CONSTRAINT `mimg_group_fk` FOREIGN KEY (`modifier_group_id`) REFERENCES `modifier_groups` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `mimg_item_fk` FOREIGN KEY (`menu_item_id`) REFERENCES `menu_items` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `menu_item_recipes` (
@@ -3366,67 +2177,6 @@ CREATE TABLE `number_sequences` (
   CONSTRAINT `number_sequence_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `opening_balances` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `fiscal_year_id` int NOT NULL,
-  `account_id` int NOT NULL,
-  `opening_balance` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `opening_date` date NOT NULL,
-  `reference` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `memo` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_ob_account` (`tenant_id`,`fiscal_year_id`,`account_id`),
-  KEY `idx_ob_tenant` (`tenant_id`,`fiscal_year_id`),
-  CONSTRAINT `ob_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `order_bundle_items` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `bundle_id` bigint NOT NULL,
-  `menu_item_id` int NOT NULL,
-  `variant_id` int DEFAULT NULL,
-  `quantity` int NOT NULL DEFAULT '1',
-  `is_choice` tinyint(1) NOT NULL DEFAULT '0',
-  `choice_group` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `price_override` decimal(14,2) DEFAULT NULL,
-  `sort_order` int NOT NULL DEFAULT '0',
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_bundle_item_bundle` (`tenant_id`,`bundle_id`,`sort_order`),
-  KEY `bundle_item_bundle_fk` (`bundle_id`),
-  KEY `bundle_item_menu_fk` (`menu_item_id`),
-  CONSTRAINT `bundle_item_bundle_fk` FOREIGN KEY (`bundle_id`) REFERENCES `order_bundles` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `bundle_item_menu_fk` FOREIGN KEY (`menu_item_id`) REFERENCES `menu_items` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `bundle_item_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `order_bundles` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `outlet_id` int DEFAULT NULL,
-  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `description` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `pricing_mode` enum('fixed','component_discount') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'fixed',
-  `price` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `discount_type` enum('none','percent','amount') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'none',
-  `discount_value` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `image_url` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `available_from` time DEFAULT NULL,
-  `available_to` time DEFAULT NULL,
-  `sort_order` int NOT NULL DEFAULT '0',
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_bundle_tenant` (`tenant_id`,`is_active`,`sort_order`),
-  CONSTRAINT `bundle_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `order_deposits` (
   `id` int NOT NULL AUTO_INCREMENT,
   `tenant_id` int NOT NULL,
@@ -3632,102 +2382,6 @@ CREATE TABLE `outlets` (
   CONSTRAINT `outlets_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `pay_profiles` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `employee_id` int DEFAULT NULL,
-  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `pay_type` enum('hourly','daily','monthly','weekly','per_shift','per_cover','commission') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'hourly',
-  `rate` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `overtime_multiplier` decimal(6,3) NOT NULL DEFAULT '1.500',
-  `working_days_per_month` decimal(5,2) NOT NULL DEFAULT '26.00',
-  `working_hours_per_day` decimal(4,2) NOT NULL DEFAULT '8.00',
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_pay_profile_employee` (`employee_id`),
-  KEY `pay_profile_tenant_fk` (`tenant_id`),
-  CONSTRAINT `pay_profile_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `payment_allocations` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `payment_entry_id` int NOT NULL,
-  `reference_type` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `reference_id` int NOT NULL,
-  `reference_no` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `allocated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_pa_entry` (`payment_entry_id`),
-  KEY `idx_pa_reference` (`tenant_id`,`reference_type`,`reference_id`),
-  CONSTRAINT `pa_entry_fk` FOREIGN KEY (`payment_entry_id`) REFERENCES `payment_entries` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `pa_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `payment_entries` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `entry_no` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `entry_date` date NOT NULL,
-  `entry_type` enum('receive','pay','transfer') COLLATE utf8mb4_unicode_ci NOT NULL,
-  `amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `currency` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'INR',
-  `account_id` int NOT NULL COMMENT 'cash / bank / ledger account the money lands in',
-  `counter_account_id` int DEFAULT NULL COMMENT 'the other side of a transfer',
-  `party_type` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'customer|supplier',
-  `party_id` int DEFAULT NULL,
-  `party_name` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `status` enum('draft','posted','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'posted',
-  `reference` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `memo` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `bank_account_id` int DEFAULT NULL,
-  `source_type` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `source_id` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_pe_tenant_no` (`tenant_id`,`entry_no`),
-  KEY `idx_pe_tenant_date` (`tenant_id`,`entry_date`),
-  KEY `idx_pe_party` (`tenant_id`,`party_type`,`party_id`),
-  KEY `idx_pe_account` (`tenant_id`,`account_id`),
-  CONSTRAINT `pe_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `payment_entry_deductions` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `payment_entry_id` int NOT NULL,
-  `account_id` int NOT NULL,
-  `amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `description` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_ped_entry` (`payment_entry_id`),
-  KEY `ped_tenant_fk` (`tenant_id`),
-  CONSTRAINT `ped_entry_fk` FOREIGN KEY (`payment_entry_id`) REFERENCES `payment_entries` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `ped_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `payment_entry_references` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `payment_entry_id` int NOT NULL,
-  `reference_type` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'invoice|purchase_receipt|bill',
-  `reference_id` int NOT NULL,
-  `reference_no` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `due_date` date DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_per_entry` (`payment_entry_id`),
-  KEY `idx_per_reference` (`tenant_id`,`reference_type`,`reference_id`),
-  CONSTRAINT `per_entry_fk` FOREIGN KEY (`payment_entry_id`) REFERENCES `payment_entries` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `per_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `payment_gateways` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `gateway_name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -3879,69 +2533,6 @@ CREATE TABLE `payments` (
   CONSTRAINT `payments_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `payroll_adjustments` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `payroll_run_id` int NOT NULL,
-  `payroll_slip_id` int NOT NULL,
-  `employee_id` int NOT NULL,
-  `kind` enum('bonus','deduction') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'bonus',
-  `amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `note` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_payroll_adjustments_slip` (`tenant_id`,`payroll_slip_id`),
-  KEY `payroll_adjustment_slip_fk` (`payroll_slip_id`),
-  CONSTRAINT `payroll_adjustment_slip_fk` FOREIGN KEY (`payroll_slip_id`) REFERENCES `payroll_slips` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `payroll_runs` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `outlet_id` int DEFAULT NULL,
-  `period_start` date NOT NULL,
-  `period_end` date NOT NULL,
-  `status` enum('draft','processing','completed','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
-  `employee_count` int NOT NULL DEFAULT '0',
-  `gross_total` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `deduction_total` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `net_total` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `processed_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `processed_at` datetime DEFAULT NULL,
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `currency` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'INR',
-  PRIMARY KEY (`id`),
-  KEY `idx_payroll_run_period` (`tenant_id`,`period_start`,`period_end`),
-  CONSTRAINT `payroll_run_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `payroll_slips` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `payroll_run_id` int NOT NULL,
-  `employee_id` int NOT NULL,
-  `tenant_id` int NOT NULL,
-  `worked_minutes` int NOT NULL DEFAULT '0',
-  `overtime_minutes` int NOT NULL DEFAULT '0',
-  `pay_days` decimal(6,2) NOT NULL DEFAULT '0.00',
-  `gross_amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `overtime_amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `bonus_amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `tip_amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `deduction_amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `net_amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `breakdown` json DEFAULT NULL,
-  `status` enum('draft','approved','paid') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `basic_amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `pay_type` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'hourly',
-  `pay_rate` decimal(14,2) NOT NULL DEFAULT '0.00',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_payroll_slip` (`payroll_run_id`,`employee_id`),
-  CONSTRAINT `payroll_slip_run_fk` FOREIGN KEY (`payroll_run_id`) REFERENCES `payroll_runs` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `permissions` (
   `id` int NOT NULL AUTO_INCREMENT,
   `code` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -3991,19 +2582,6 @@ CREATE TABLE `plans` (
   UNIQUE KEY `stripe_product_id` (`payment_gateway_product_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `po_number_counters` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `entity` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'purchase_order',
-  `outlet_id` int NOT NULL DEFAULT '0',
-  `year` int NOT NULL,
-  `current_value` int NOT NULL DEFAULT '0',
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_po_counter` (`tenant_id`,`entity`,`outlet_id`,`year`),
-  CONSTRAINT `po_counter_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `pos_profiles` (
   `id` int NOT NULL AUTO_INCREMENT,
   `tenant_id` int NOT NULL,
@@ -4023,39 +2601,6 @@ CREATE TABLE `pos_profiles` (
   KEY `idx_pos_profile_tenant` (`tenant_id`,`is_active`),
   KEY `idx_pos_profile_outlet` (`tenant_id`,`outlet_id`),
   CONSTRAINT `pos_profile_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `positions` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `department_id` int DEFAULT NULL,
-  `default_hourly_rate` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_position_tenant_name` (`tenant_id`,`name`),
-  CONSTRAINT `position_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `posting_rules` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `event_name` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `debit_account_key` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `credit_account_key` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `tax_account_key` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `amount_basis` enum('gross','net','tax','tip','total') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'total',
-  `tax_treatment` enum('none','on_gross','on_net','inclusive','exclusive') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'none',
-  `tax_percent` decimal(6,3) NOT NULL DEFAULT '0.000',
-  `outlet_id` int DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_pr_tenant_event_name` (`tenant_id`,`event_name`,`name`),
-  KEY `idx_pr_tenant_event` (`tenant_id`,`event_name`,`is_active`),
-  CONSTRAINT `pr_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `prep_stage_templates` (
@@ -4214,196 +2759,6 @@ CREATE TABLE `printer_configs` (
   KEY `uq_printer_station_kot` (`tenant_id`,`station_id`,`printer_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `production_batch_items` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `production_batch_id` int NOT NULL,
-  `inventory_item_id` int NOT NULL,
-  `role` enum('input','output') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'input',
-  `quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `actual_quantity` decimal(14,4) DEFAULT NULL,
-  `unit_cost` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `line_cost` decimal(14,2) NOT NULL DEFAULT '0.00',
-  PRIMARY KEY (`id`),
-  KEY `idx_pbi_batch` (`production_batch_id`),
-  KEY `idx_pbi_item` (`tenant_id`,`inventory_item_id`),
-  CONSTRAINT `pbi_batch_fk` FOREIGN KEY (`production_batch_id`) REFERENCES `production_batches` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `production_batches` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `type` enum('produce','move') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'produce',
-  `location_id` int DEFAULT NULL,
-  `outlet_id` int DEFAULT NULL,
-  `batch_number` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `status` enum('draft','in_progress','completed','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
-  `output_item_id` int DEFAULT NULL,
-  `expected_quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `produced_quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `wastage_quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `wastage_reason_id` int DEFAULT NULL,
-  `yield_percent` decimal(6,2) NOT NULL DEFAULT '0.00',
-  `ingredient_cost` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `unit_cost` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `completed_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `completed_at` datetime DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_production_batch_tenant_number` (`tenant_id`,`batch_number`),
-  KEY `idx_production_batch_status` (`tenant_id`,`status`),
-  CONSTRAINT `production_batch_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `public_holidays` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `outlet_id` int DEFAULT NULL,
-  `holiday_date` date NOT NULL,
-  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `is_optional` tinyint(1) NOT NULL DEFAULT '0',
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_holiday_tenant_date` (`tenant_id`,`holiday_date`),
-  CONSTRAINT `holiday_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `public_menu_settings` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `is_enabled` tinyint(1) NOT NULL DEFAULT '0',
-  `default_lang` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'en',
-  `cache_seconds` int NOT NULL DEFAULT '300',
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_public_menu_tenant` (`tenant_id`),
-  CONSTRAINT `public_menu_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `purchase_order_items` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `purchase_order_id` int NOT NULL,
-  `inventory_item_id` int NOT NULL,
-  `tenant_id` int NOT NULL,
-  `quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `received_quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `unit_price` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `tax_rate` decimal(6,3) NOT NULL DEFAULT '0.000',
-  `line_total` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `idx_poi_po` (`purchase_order_id`),
-  KEY `poi_item_fk` (`inventory_item_id`),
-  CONSTRAINT `poi_item_fk` FOREIGN KEY (`inventory_item_id`) REFERENCES `inventory_items` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `poi_po_fk` FOREIGN KEY (`purchase_order_id`) REFERENCES `purchase_orders` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `purchase_orders` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `outlet_id` int DEFAULT NULL,
-  `supplier_id` int DEFAULT NULL,
-  `po_number` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `status` enum('draft','pending_approval','approved','ordered','partially_received','received','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
-  `order_date` date DEFAULT NULL,
-  `expected_date` date DEFAULT NULL,
-  `sub_total` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `tax_total` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `total_amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `notes` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `approved_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `approved_at` datetime DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `cancellation_reason` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_po_tenant_number` (`tenant_id`,`po_number`),
-  KEY `idx_po_status` (`tenant_id`,`status`),
-  KEY `po_supplier_fk` (`supplier_id`),
-  CONSTRAINT `po_supplier_fk` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
-  CONSTRAINT `po_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `purchase_receipt_items` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `purchase_receipt_id` int NOT NULL,
-  `inventory_item_id` int NOT NULL,
-  `tenant_id` int NOT NULL,
-  `quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `unit_price` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `tax_rate` decimal(6,3) NOT NULL DEFAULT '0.000',
-  `line_total` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `batch_id` int DEFAULT NULL,
-  `expires_at` datetime DEFAULT NULL,
-  `po_unit_price` decimal(14,4) DEFAULT NULL,
-  `price_variance` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  PRIMARY KEY (`id`),
-  KEY `idx_pri_receipt` (`purchase_receipt_id`),
-  CONSTRAINT `pri_receipt_fk` FOREIGN KEY (`purchase_receipt_id`) REFERENCES `purchase_receipts` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `purchase_receipts` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `outlet_id` int DEFAULT NULL,
-  `purchase_order_id` int DEFAULT NULL,
-  `supplier_id` int DEFAULT NULL,
-  `grn_number` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `invoice_number` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `invoice_date` date DEFAULT NULL,
-  `received_at` datetime DEFAULT NULL,
-  `sub_total` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `tax_total` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `total_amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `status` enum('draft','received','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
-  `notes` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `location_id` int DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_grn_tenant_number` (`tenant_id`,`grn_number`),
-  KEY `idx_grn_po` (`purchase_order_id`),
-  CONSTRAINT `grn_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `purchase_requisition_items` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `purchase_requisition_id` int NOT NULL,
-  `inventory_item_id` int NOT NULL,
-  `quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `approved_quantity` decimal(14,4) DEFAULT NULL,
-  `estimated_price` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  PRIMARY KEY (`id`),
-  KEY `idx_pri_req` (`purchase_requisition_id`),
-  CONSTRAINT `prri_req_fk` FOREIGN KEY (`purchase_requisition_id`) REFERENCES `purchase_requisitions` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `purchase_requisitions` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `outlet_id` int DEFAULT NULL,
-  `location_id` int DEFAULT NULL,
-  `requisition_number` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `status` enum('draft','submitted','approved','rejected','converted','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
-  `requested_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `approved_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `approved_at` datetime DEFAULT NULL,
-  `purchase_order_id` int DEFAULT NULL,
-  `attachment` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_purchase_requisition_tenant_number` (`tenant_id`,`requisition_number`),
-  KEY `idx_purchase_requisition_status` (`tenant_id`,`status`),
-  CONSTRAINT `purchase_requisition_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `qr_order_items` (
   `id` int NOT NULL AUTO_INCREMENT,
   `order_id` int DEFAULT NULL,
@@ -4456,48 +2811,6 @@ CREATE TABLE `qr_orders` (
   CONSTRAINT `tenantId` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `recurring_journal_lines` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `template_id` int NOT NULL,
-  `line_no` int NOT NULL DEFAULT '1',
-  `account_id` int NOT NULL,
-  `description` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `debit` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `credit` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `tax_amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `tax_code` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_rjl_template` (`template_id`),
-  KEY `rjl_tenant_fk` (`tenant_id`),
-  CONSTRAINT `rjl_template_fk` FOREIGN KEY (`template_id`) REFERENCES `recurring_journal_templates` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `rjl_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `recurring_journal_templates` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `memo` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `reference` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `frequency` enum('daily','weekly','biweekly','monthly') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'monthly',
-  `day_of_week` int DEFAULT NULL COMMENT '0 = Sunday .. 6 = Saturday',
-  `day_of_month` int DEFAULT NULL,
-  `interval_count` int NOT NULL DEFAULT '1',
-  `start_date` date NOT NULL,
-  `end_date` date DEFAULT NULL,
-  `next_run_date` date DEFAULT NULL,
-  `last_run_date` date DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_rjt_tenant_due` (`tenant_id`,`is_active`,`next_run_date`),
-  CONSTRAINT `rjt_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `refresh_token_tombstones` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `username` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -4542,36 +2855,6 @@ CREATE TABLE `report_digest_runs` (
   PRIMARY KEY (`id`),
   KEY `idx_digest_runs_tenant` (`tenant_id`,`created_at`),
   CONSTRAINT `digest_run_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `report_subscriptions` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `recipient_email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `report_ids` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'comma separated report ids; empty = all',
-  `frequency` enum('daily','weekly','monthly') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'daily',
-  `send_time` time NOT NULL DEFAULT '07:00:00',
-  `weekday` tinyint DEFAULT NULL,
-  `day_of_month` tinyint DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `last_sent_at` datetime DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_report_sub_tenant` (`tenant_id`,`is_active`),
-  CONSTRAINT `report_sub_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `requisition_items` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `stock_requisition_id` int NOT NULL,
-  `inventory_item_id` int NOT NULL,
-  `quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `approved_quantity` decimal(14,4) DEFAULT NULL,
-  `fulfilled_quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  PRIMARY KEY (`id`),
-  KEY `idx_requisition_items_req` (`stock_requisition_id`),
-  CONSTRAINT `ri_req_fk` FOREIGN KEY (`stock_requisition_id`) REFERENCES `stock_requisitions` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `reservation_slots` (
@@ -4744,62 +3027,6 @@ CREATE TABLE `self_order_checkouts` (
   CONSTRAINT `self_order_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `serial_movements` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `serial_number_id` int NOT NULL,
-  `from_status` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `to_status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `reference_type` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `reference_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `reason` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_serial_movement_serial` (`tenant_id`,`serial_number_id`,`created_at`),
-  KEY `serial_movement_serial_fk` (`serial_number_id`),
-  CONSTRAINT `serial_movement_serial_fk` FOREIGN KEY (`serial_number_id`) REFERENCES `serial_numbers` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `serial_numbers` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `inventory_item_id` int NOT NULL,
-  `serial` varchar(96) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `status` enum('available','reserved','sold','returned','defective','scrapped','lost') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'available',
-  `purchase_receipt_id` int DEFAULT NULL,
-  `sale_id` int DEFAULT NULL,
-  `order_id` int DEFAULT NULL,
-  `location_id` int DEFAULT NULL,
-  `warranty_until` date DEFAULT NULL,
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_serial_tenant_item_serial` (`tenant_id`,`inventory_item_id`,`serial`),
-  KEY `idx_serial_status` (`tenant_id`,`inventory_item_id`,`status`),
-  KEY `idx_serial_warranty` (`tenant_id`,`warranty_until`),
-  KEY `serial_item_fk` (`inventory_item_id`),
-  CONSTRAINT `serial_item_fk` FOREIGN KEY (`inventory_item_id`) REFERENCES `inventory_items` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `serial_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `shift_templates` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `start_time` time NOT NULL,
-  `end_time` time NOT NULL,
-  `break_minutes` int NOT NULL DEFAULT '0',
-  `grace_minutes` int NOT NULL DEFAULT '10',
-  `color` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_shift_template_tenant_name` (`tenant_id`,`name`),
-  CONSTRAINT `shift_template_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `shifts` (
   `id` int NOT NULL AUTO_INCREMENT,
   `tenant_id` int NOT NULL,
@@ -4820,46 +3047,6 @@ CREATE TABLE `shifts` (
   PRIMARY KEY (`id`),
   KEY `idx_shift_user_date` (`tenant_id`,`username`,`shift_date`),
   KEY `idx_shift_status` (`tenant_id`,`status`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `social_integrations` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `channel` enum('facebook','instagram') COLLATE utf8mb4_unicode_ci NOT NULL,
-  `account_id` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Page id / IG business account id',
-  `account_name` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `access_token_encrypted` text COLLATE utf8mb4_unicode_ci COMMENT 'AES-256-GCM envelope, never returned to a client',
-  `token_expires_at` datetime DEFAULT NULL,
-  `mode` enum('sandbox','live') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'sandbox',
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_social_integration` (`tenant_id`,`channel`,`account_id`),
-  KEY `idx_social_integration_tenant` (`tenant_id`,`channel`,`is_active`),
-  CONSTRAINT `social_integration_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `social_posts` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `integration_id` int DEFAULT NULL,
-  `caption` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `image_path` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `image_url` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `scheduled_at` datetime DEFAULT NULL,
-  `status` enum('draft','scheduled','publishing','published','failed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
-  `published_at` datetime DEFAULT NULL,
-  `channel_status` json DEFAULT NULL COMMENT 'per channel result, never optimistic',
-  `error_message` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_social_posts_due` (`tenant_id`,`status`,`scheduled_at`),
-  KEY `idx_social_posts_integration` (`tenant_id`,`integration_id`),
-  CONSTRAINT `social_post_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `split_group_allocations` (
@@ -4895,70 +3082,6 @@ CREATE TABLE `split_groups` (
   CONSTRAINT `split_group_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `staff_contract_documents` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `contract_id` int NOT NULL,
-  `version_id` int DEFAULT NULL,
-  `file_name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `mime_type` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'application/pdf',
-  `file_size` int NOT NULL DEFAULT '0',
-  `file_data` longtext COLLATE utf8mb4_unicode_ci,
-  `uploaded_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `uploaded_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_scd_contract` (`tenant_id`,`contract_id`),
-  CONSTRAINT `scd_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `staff_contract_templates` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `country` varchar(8) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `body` mediumtext COLLATE utf8mb4_unicode_ci NOT NULL,
-  `is_default` tinyint(1) NOT NULL DEFAULT '0',
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_sct_tenant` (`tenant_id`,`country`),
-  CONSTRAINT `sct_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `staff_contract_versions` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `contract_id` int NOT NULL,
-  `version` int NOT NULL,
-  `snapshot` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `changed_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_contract_version` (`tenant_id`,`contract_id`,`version`),
-  CONSTRAINT `scv_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `staff_contracts` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `employee_id` int NOT NULL,
-  `kind` enum('employment','nda','consultancy','other') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'employment',
-  `status` enum('draft','active','expired','terminated') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
-  `payment_structure` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `salary` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `start_date` date DEFAULT NULL,
-  `end_date` date DEFAULT NULL,
-  `notes` varchar(1000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `current_version` int NOT NULL DEFAULT '1',
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_staff_contract_tenant` (`tenant_id`,`employee_id`),
-  CONSTRAINT `staff_contracts_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `staff_invites` (
   `id` int NOT NULL AUTO_INCREMENT,
   `tenant_id` int NOT NULL,
@@ -4982,33 +3105,6 @@ CREATE TABLE `staff_invites` (
   CONSTRAINT `staff_invites_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `staff_meals` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `outlet_id` int DEFAULT NULL,
-  `employee_id` int NOT NULL,
-  `menu_item_id` int DEFAULT NULL,
-  `name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `quantity` int NOT NULL DEFAULT '1',
-  `unit_cost` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `charge_type` enum('free','discount','full') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'free',
-  `discount_percent` decimal(5,2) NOT NULL DEFAULT '0.00',
-  `amount_charged` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `status` enum('pending','approved','rejected','charged') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
-  `approved_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `approved_at` datetime DEFAULT NULL,
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_staff_meal_tenant` (`tenant_id`,`status`,`created_at`),
-  KEY `idx_staff_meal_employee` (`tenant_id`,`employee_id`,`created_at`),
-  KEY `staff_meal_employee_fk` (`employee_id`),
-  CONSTRAINT `staff_meal_employee_fk` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `staff_meal_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `stock_batches` (
   `id` int NOT NULL AUTO_INCREMENT,
   `tenant_id` int NOT NULL,
@@ -5027,100 +3123,6 @@ CREATE TABLE `stock_batches` (
   UNIQUE KEY `uq_batch_tenant_code` (`tenant_id`,`batch_code`),
   KEY `idx_batch_item_expiry` (`inventory_item_id`,`expires_at`),
   CONSTRAINT `batch_item_fk` FOREIGN KEY (`inventory_item_id`) REFERENCES `inventory_items` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `stock_count_items` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `stock_count_id` int NOT NULL,
-  `inventory_item_id` int NOT NULL,
-  `system_quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `counted_quantity` decimal(14,4) DEFAULT NULL,
-  `variance_quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `unit_cost` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `variance_value` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `status` enum('pending','approved','rejected','posted') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_stock_count_item` (`stock_count_id`,`inventory_item_id`),
-  KEY `idx_sci_tenant_item` (`tenant_id`,`inventory_item_id`),
-  KEY `sci_item_fk` (`inventory_item_id`),
-  CONSTRAINT `sci_count_fk` FOREIGN KEY (`stock_count_id`) REFERENCES `stock_count_sessions` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `sci_item_fk` FOREIGN KEY (`inventory_item_id`) REFERENCES `inventory_items` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `stock_count_sessions` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `outlet_id` int DEFAULT NULL,
-  `location_id` int DEFAULT NULL,
-  `count_number` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `status` enum('draft','counted','pending_approval','approved','posted','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
-  `counted_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `counted_at` datetime DEFAULT NULL,
-  `approved_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `approved_at` datetime DEFAULT NULL,
-  `posted_at` datetime DEFAULT NULL,
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_stock_count_tenant_number` (`tenant_id`,`count_number`),
-  KEY `idx_stock_count_status` (`tenant_id`,`status`),
-  CONSTRAINT `stock_count_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `stock_requisitions` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `outlet_id` int DEFAULT NULL,
-  `location_id` int DEFAULT NULL,
-  `requisition_number` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `status` enum('draft','pending','approved','rejected','in_production','ordered','fulfilled','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
-  `route` enum('central_kitchen','vendor','none') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'none',
-  `routed_to_location_id` int DEFAULT NULL,
-  `routed_to_supplier_id` int DEFAULT NULL,
-  `purchase_order_id` int DEFAULT NULL,
-  `central_kitchen_batch_id` int DEFAULT NULL,
-  `requested_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `approved_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `approved_at` datetime DEFAULT NULL,
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_stock_requisition_tenant_number` (`tenant_id`,`requisition_number`),
-  KEY `idx_stock_requisition_status` (`tenant_id`,`status`),
-  CONSTRAINT `stock_requisition_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `stock_transfer_items` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `stock_transfer_id` int NOT NULL,
-  `inventory_item_id` int NOT NULL,
-  `tenant_id` int NOT NULL,
-  `quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  PRIMARY KEY (`id`),
-  KEY `idx_sti_transfer` (`stock_transfer_id`),
-  CONSTRAINT `sti_transfer_fk` FOREIGN KEY (`stock_transfer_id`) REFERENCES `stock_transfers` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `stock_transfers` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `from_location_id` int NOT NULL,
-  `to_location_id` int NOT NULL,
-  `status` enum('draft','in_transit','completed','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
-  `transfer_number` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `completed_at` datetime DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_transfer_status` (`tenant_id`,`status`),
-  CONSTRAINT `transfer_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `storage_quotas` (
@@ -5224,110 +3226,6 @@ CREATE TABLE `superadmins` (
   `password` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`email`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `supplier_invoices` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `supplier_id` int DEFAULT NULL,
-  `purchase_order_id` int DEFAULT NULL,
-  `invoice_number` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `invoice_date` date DEFAULT NULL,
-  `due_date` date DEFAULT NULL,
-  `sub_total` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `tax_total` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `total_amount` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `amount_paid` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `status` enum('open','partially_paid','paid','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'open',
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_supplier_invoice_tenant_number` (`tenant_id`,`invoice_number`),
-  KEY `idx_si_supplier` (`tenant_id`,`supplier_id`),
-  KEY `idx_si_po` (`purchase_order_id`),
-  KEY `sinv_supplier_fk` (`supplier_id`),
-  CONSTRAINT `si_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `sinv_supplier_fk` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `supplier_items` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `supplier_id` int NOT NULL,
-  `inventory_item_id` int NOT NULL,
-  `tenant_id` int NOT NULL,
-  `unit_price` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `pack_size` decimal(14,4) DEFAULT NULL,
-  `pack_unit` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `lead_time_days` int DEFAULT NULL,
-  `is_preferred` tinyint(1) NOT NULL DEFAULT '0',
-  `last_purchased_at` datetime DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_supplier_item` (`supplier_id`,`inventory_item_id`),
-  KEY `si_item_fk` (`inventory_item_id`),
-  CONSTRAINT `si_item_fk` FOREIGN KEY (`inventory_item_id`) REFERENCES `inventory_items` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `si_supplier_fk` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `supplier_quotation_items` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `supplier_quotation_id` int NOT NULL,
-  `inventory_item_id` int NOT NULL,
-  `quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `unit_price` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `line_total` decimal(14,2) NOT NULL DEFAULT '0.00',
-  PRIMARY KEY (`id`),
-  KEY `idx_sqi_quotation` (`supplier_quotation_id`),
-  CONSTRAINT `sqi_quotation_fk` FOREIGN KEY (`supplier_quotation_id`) REFERENCES `supplier_quotations` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `supplier_quotations` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `supplier_id` int DEFAULT NULL,
-  `quotation_number` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `status` enum('draft','submitted','received','awarded','rejected','expired') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
-  `quotation_date` date DEFAULT NULL,
-  `valid_until` date DEFAULT NULL,
-  `lead_time_days` int DEFAULT NULL,
-  `payment_terms` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `sub_total` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_quotation_tenant_number` (`tenant_id`,`quotation_number`),
-  KEY `idx_quotation_supplier` (`tenant_id`,`supplier_id`),
-  KEY `idx_quotation_status` (`tenant_id`,`status`),
-  KEY `quotation_supplier_fk` (`supplier_id`),
-  CONSTRAINT `quotation_supplier_fk` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
-  CONSTRAINT `quotation_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `suppliers` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `contact_person` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `phone` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `email` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `address` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `gstin` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `payment_terms` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `credit_limit` decimal(14,2) DEFAULT NULL,
-  `balance` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `notes` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `deleted_at` datetime DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_supplier_tenant_name` (`tenant_id`,`name`),
-  KEY `idx_supplier_tenant` (`tenant_id`,`is_active`),
-  KEY `idx_supplier_deleted` (`tenant_id`,`deleted_at`),
-  CONSTRAINT `supplier_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `support_access_grants` (
@@ -5647,26 +3545,6 @@ CREATE TABLE `taxes` (
   CONSTRAINT `taxes_ibfk_1` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `tenant_email_settings` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `host` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `port` int NOT NULL DEFAULT '587',
-  `use_tls` tinyint(1) NOT NULL DEFAULT '1',
-  `use_ssl` tinyint(1) NOT NULL DEFAULT '0',
-  `username` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `password_encrypted` text COLLATE utf8mb4_unicode_ci COMMENT 'AES-256-GCM envelope, never returned to a client',
-  `from_name` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `from_email` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `last_verified_at` datetime DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_tenant_email_settings` (`tenant_id`),
-  CONSTRAINT `tes_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `tenant_feature_audit` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `tenant_id` int NOT NULL,
@@ -5689,28 +3567,6 @@ CREATE TABLE `tenant_feature_flags` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_tenant_feature` (`tenant_id`,`feature_code`),
   CONSTRAINT `tff_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `tenant_licences` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `licence_key` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `signature` varchar(512) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `payload` json DEFAULT NULL,
-  `plan` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `features` json DEFAULT NULL,
-  `allowed_outlets` int NOT NULL DEFAULT '0',
-  `issued_at` datetime DEFAULT NULL,
-  `expires_at` datetime DEFAULT NULL,
-  `status` enum('active','expired','revoked','invalid') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'active',
-  `verified_at` datetime DEFAULT NULL,
-  `issued_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_tenant_licence` (`tenant_id`),
-  KEY `idx_tenant_licences_status` (`status`,`expires_at`),
-  CONSTRAINT `tlic_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `tenant_locks` (
@@ -5921,18 +3777,6 @@ CREATE TABLE `two_factor_tenant_settings` (
   CONSTRAINT `tfts_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `unit_conversions` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `from_unit` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `to_unit` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `multiplier` decimal(18,8) NOT NULL,
-  `item_id` int DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_unit_conversion` (`tenant_id`,`from_unit`,`to_unit`,`item_id`),
-  CONSTRAINT `uc_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `user_dashboard_layouts` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `tenant_id` int NOT NULL,
@@ -6003,30 +3847,6 @@ CREATE TABLE `users` (
   CONSTRAINT `users_ibfk_1` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `users_scope_backup` (
-  `user_id` int NOT NULL,
-  `tenant_id` int DEFAULT NULL,
-  `scope` varchar(2000) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  PRIMARY KEY (`user_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `venue_clockin_secrets` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `outlet_id` int DEFAULT NULL,
-  `label` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `secret_encrypted` text COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'AES-256-GCM envelope of the raw secret',
-  `secret_hash` char(64) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'sha256 of the raw secret, for lookups',
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `revoked_at` datetime DEFAULT NULL,
-  `expires_at` datetime DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_venue_secret_tenant` (`tenant_id`,`is_active`),
-  CONSTRAINT `venue_clockin_secret_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `void_reasons` (
   `id` int NOT NULL AUTO_INCREMENT,
   `tenant_id` int NOT NULL,
@@ -6082,74 +3902,6 @@ CREATE TABLE `waitlist_entries` (
   CONSTRAINT `waitlist_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `wallet_passes` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `customer_account_id` int NOT NULL,
-  `loyalty_membership_id` int DEFAULT NULL,
-  `platform` enum('apple','google') COLLATE utf8mb4_unicode_ci NOT NULL,
-  `serial_number` varchar(96) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `pass_type_id` varchar(96) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `google_object_id` varchar(96) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `google_class_id` varchar(96) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `save_url` varchar(512) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'The "Add to Google Wallet" URL',
-  `web_service_url` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'The PassKit web service that updates the pass',
-  `authentication_token` text COLLATE utf8mb4_unicode_ci COMMENT 'AES-256-GCM encrypted pass web-service token',
-  `last_updated_tag` varchar(96) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `points_balance` int NOT NULL DEFAULT '0',
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_wallet_pass_serial` (`platform`,`serial_number`),
-  KEY `idx_wallet_pass_account` (`tenant_id`,`customer_account_id`),
-  KEY `idx_wallet_pass_membership` (`tenant_id`,`loyalty_membership_id`),
-  KEY `wallet_pass_account_fk` (`customer_account_id`),
-  CONSTRAINT `wallet_pass_account_fk` FOREIGN KEY (`customer_account_id`) REFERENCES `customer_accounts` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `wallet_pass_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `wallet_tokens` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `wallet_pass_id` int DEFAULT NULL,
-  `loyalty_membership_id` int DEFAULT NULL,
-  `customer_account_id` int DEFAULT NULL,
-  `platform` enum('apple','google') COLLATE utf8mb4_unicode_ci NOT NULL,
-  `device_token` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `last_synced_at` datetime DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_wallet_token` (`platform`,`device_token`),
-  KEY `idx_wallet_token_membership` (`tenant_id`,`loyalty_membership_id`),
-  CONSTRAINT `wallet_token_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `wastage_entries` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `inventory_item_id` int NOT NULL,
-  `reason_id` int NOT NULL,
-  `location_id` int DEFAULT NULL,
-  `quantity` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `unit_cost` decimal(14,4) NOT NULL DEFAULT '0.0000',
-  `total_cost` decimal(14,2) NOT NULL DEFAULT '0.00',
-  `status` enum('pending_approval','approved','rejected') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'approved',
-  `note` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `approved_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `approved_at` datetime DEFAULT NULL,
-  `created_by` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_wastage_tenant_item` (`tenant_id`,`inventory_item_id`),
-  KEY `idx_wastage_reason` (`tenant_id`,`reason_id`),
-  KEY `wastage_item_fk` (`inventory_item_id`),
-  KEY `wastage_reason_fk` (`reason_id`),
-  CONSTRAINT `wastage_item_fk` FOREIGN KEY (`inventory_item_id`) REFERENCES `inventory_items` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `wastage_reason_fk` FOREIGN KEY (`reason_id`) REFERENCES `wastage_reasons` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `wastage_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `wastage_reasons` (
   `id` int NOT NULL AUTO_INCREMENT,
   `tenant_id` int NOT NULL,
@@ -6161,22 +3913,6 @@ CREATE TABLE `wastage_reasons` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_wastage_reason` (`tenant_id`,`reason`),
   CONSTRAINT `wastage_reason_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE `workforce_settings` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tenant_id` int NOT NULL,
-  `default_grace_minutes` int NOT NULL DEFAULT '10',
-  `default_break_minutes` int NOT NULL DEFAULT '60',
-  `max_daily_minutes` int NOT NULL DEFAULT '720',
-  `max_weekly_minutes` int NOT NULL DEFAULT '3600',
-  `overtime_threshold_minutes` int NOT NULL DEFAULT '480',
-  `weekly_working_days` int NOT NULL DEFAULT '6',
-  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_workforce_settings_tenant` (`tenant_id`),
-  CONSTRAINT `workforce_settings_tenant_fk` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `write_proposal` (

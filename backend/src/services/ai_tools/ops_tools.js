@@ -416,37 +416,6 @@ module.exports = [
     },
   },
   {
-    name: "attendance_summary",
-    description: "Attendance of the staff: present, late and absent days.",
-    parameters: {
-      type: "object",
-      properties: rangeProperties("The reporting period."),
-      required: [],
-    },
-    handler: async (ctx, args) => {
-      const { type, from, to } = normaliseArgs(args);
-      const where = ["a.tenant_id = ?"];
-      const params = [ctx.tenantId];
-      const range = dateFragments("a.attendance_date", type, from, to);
-      where.push(...range.fragments);
-      params.push(...range.params);
-
-      const rows = await run(
-        ctx,
-        `SELECT a.status AS status, COUNT(*) AS entries
-           FROM attendance_entries a
-          WHERE ${where.join(" AND ")}
-          GROUP BY a.status`,
-        params
-      );
-
-      return {
-        period: { type, from, to },
-        rows: rows.map((row) => ({ status: row.status, entries: num(row.entries) })),
-      };
-    },
-  },
-  {
     name: "waiter_performance",
     description: "Sales, order count and tips of every waiter.",
     parameters: {

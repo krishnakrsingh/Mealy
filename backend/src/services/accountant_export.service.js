@@ -18,12 +18,11 @@ const exportEngine = require("./export_engine.service");
 const PACK_REPORTS = [
   { key: "01-sales-summary", reportId: "sales-summary" },
   { key: "02-invoice-register", reportId: "invoice-register" },
-  { key: "03-gst-summary", reportId: "gst-summary" },
-  { key: "04-tax-summary", reportId: "tax-summary" },
-  { key: "05-payment-method-summary", reportId: "payment-method-summary" },
-  { key: "06-expense-report", reportId: "expense-report" },
-  { key: "07-profit-loss", reportId: "profit-loss" },
-  { key: "08-trial-balance", reportId: "trial-balance" },
+  { key: "03-tax-summary", reportId: "tax-summary" },
+  { key: "04-payment-summary", reportId: "payment-summary" },
+  { key: "05-daily-close", reportId: "daily-close" },
+  { key: "06-refund-report", reportId: "refund-report" },
+  { key: "07-discount-audit", reportId: "discount-audit" },
 ];
 
 const PACK_FORMATS = ["zip", "csv"];

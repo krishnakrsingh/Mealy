@@ -24,13 +24,13 @@ Instead of shipping toy CRUD, Mealy enforces real SaaS invariants automatically 
 | Engineering Pillar | What It Does | Verification |
 | :--- | :--- | :--- |
 | **G-16 Financial Parity** | Runs **100 randomized carts** through real transactional POS checkout on MySQL and asserts that **Receipt == Invoice == GST Export == Dashboard** to the exact single paisa (integer minor-unit math). | `test/parity/receipt-invoice-gst-dashboard.test.js` |
-| **Static Security Gates** | AST/static scanners block unsafe SQL interpolation, unscoped queries across **308 tenant-owned tables**, bad money-controller error handling, and multiple writers to `inventory_items`. | `scan:sql`, `scan:tenant`, `scan:errors`, `scan:inventory` |
-| **Multi-Tenant Relational RBAC** | **117 canonical permissions** with backend, frontend, and DB parity; no role-bypass shortcuts; automated write-guard tests reject `*_VIEW` permissions on mutating routes. | `test:security` |
+| **Static Security Gates** | AST/static scanners block unsafe SQL interpolation, unscoped queries across **189 tenant-owned tables**, bad money-controller error handling, and multiple writers to `inventory_items`. | `scan:sql`, `scan:tenant`, `scan:errors`, `scan:inventory` |
+| **Multi-Tenant Relational RBAC** | **5 built-in roles** (`owner`, `manager`, `cashier`, `waiter`, `chef`) and **103 canonical permissions** across 15 modules with backend, frontend, and DB parity; automated write-guard tests reject `*_VIEW` permissions on mutating routes. | `test:security` |
 | **Hardened Auth & Crypto** | Typed JWT audiences (`mealy:access`, `mealy:refresh`, `mealy:2fa`), HttpOnly refresh rotation with replay revocation, TOTP 2FA lockout, double-submit CSRF, and AES-256-GCM credentials with AAD binding. | `preflight.js` + `test:security` |
 | **Offline-First POS Terminal** | IndexedDB queue (`mealy-terminal`), reserved invoice number pools, idempotent `client_request_id` replay, and explicit conflict queue. | `offline:check` + `/api/v1/sync/*` |
 | **Real-Time Kitchen Pipeline** | Station-routed KOT tickets, prep stages, live Socket.IO updates, and optional Redis adapter for multi-replica horizontal scaling. | `/api/v1/kot/*` + `docker-compose.yml` |
 | **Tool-Calling AI Assistant** | Modularized natural-language ops assistant querying tenant-scoped sales, menu, inventory, shift, and reservation data safely. | `backend/src/services/ai_tools/*` |
-| **Single Squashed DB Schema** | 49 historical migrations canonically squashed and verified against live MySQL (`327` tables, indexes, constraints, foreign keys). | `backend/migrations/2026_11_29_001_initial_schema.sql` |
+| **Single Squashed DB Schema** | 49 historical migrations canonically squashed and pruned of **120 dead ERP tables** — verified live on MySQL (**207 live tables**, zero dangling foreign keys). | `backend/migrations/2026_11_29_001_initial_schema.sql` |
 
 ---
 
@@ -54,7 +54,7 @@ flowchart LR
   end
 
   subgraph Infra["Infrastructure"]
-    MYSQL[("MySQL 8.4\n(327 Tables)")]
+    MYSQL[("MySQL 8.4\n(207 Live Tables)")]
     REDIS[("Redis 7\n(Optional Pub/Sub & Rate Limits)")]
   end
 

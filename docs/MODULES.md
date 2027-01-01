@@ -9,7 +9,7 @@ Focused flagship surface after pruning low-signal ERP sprawl (agency, social, ca
 | `/api/v1/auth` | `auth.routes.js` | `LoginPage`, `RegistrationPage`, `RefreshPage`, `ForgotPasswordPage`, `ResetPasswordPage` |
 | `/api/v1/settings` | `settings.routes.js` | `views/SettingsViews/` |
 | `/api/v1/customers` | `customer.routes.js` | `CustomersPage`, `CustomersImportPage` |
-| `/api/v1/reservations` | `reservation.routes.js` (when `reservations` addon is off; otherwise `reservations-v2.routes.js`) | `ReservationPage` |
+| `/api/v1/reservations` | `reservations-v2.routes.js` (sole reservation engine) | `ReservationPage` + `ReservationStatusBoard` |
 | `/api/v1/users` | `user.routes.js` | `UsersPage` |
 | `/api/v1/menu-items` | `menu_item.routes.js` | `SettingsViews/MenuItemsSettingsPage`, `MenuItemViewPage` |
 | `/api/v1/pos` | `pos.routes.js` | `POSPage`, `views/pos/` |
@@ -39,11 +39,27 @@ Focused flagship surface after pruning low-signal ERP sprawl (agency, social, ca
 | **Data Ops** | `/imports`, `/exports`, `/files`, `/tenant-data` | `views/features/dataops/` |
 | **Platform Ops** | `/account-identity`, `/setup-wizard`, `/storage-quota`, `/support`, `/client-errors`, `/two-factor`, `/dashboard-layout` | `views/features/platform/` |
 
+## Intentional Domain Splits (Not Duplicates)
+
+- **`/api/v1/menus` vs `/api/v1/menu-items`**: `menus` manages **multi-channel menus & takeaway pricing overrides** (Dine-in, QR, Takeaway, Delivery), while `menu-items` manages **canonical dishes, photos, variants, add-ons, and recipes**.
+- **`/api/v1/day-close` vs `/api/v1/closing-cycles`**: `day-close` executes daily Z-report closure; `closing-cycles` configures business-day rollover windows, opening balance, and shift-cycle preview (dead `/auto-clockout` removed).
+
+## RBAC & Analytics Scope
+
+- **5 built-in system roles**: `owner` (100), `manager` (80), `cashier` (40), `waiter` (30), `chef` (30). Legacy `accountant` and `store_manager` removed alongside pruned accounting/procurement modules.
+- **103 canonical permissions** across **15 modules** (auto-synced to `frontend/src/config/permissions.js` via `backend/scripts/generate-permissions.js`).
+- **62 curated reports** (10 duplicate pairs merged; `"Accounting"` relabeled `"Tax & Close"`; `tips-report` fixed to join `users`; Finance & Tax ZIP pack fixed in `accountant_export.service.js`).
+- **207 live SQL tables** in `backend/migrations/2026_11_29_001_initial_schema.sql` (**120 dead ERP tables removed**, zero dangling FKs).
+
 ## Modularized Services & UI Kits
 
 - `backend/src/services/ai_tools/` — `pure`, `sales_menu_orders`, `ops_tools`, `finance_shift_res`
+- `backend/src/services/ai_import/` — photo-to-menu, photo-to-recipe, and column mapping extraction
 - `backend/src/services/pos/` — `init`, `pricing`, `qr_orders`
 - `backend/src/services/sync/` — `pure`, `mysql_adapter`
 - `backend/src/services/kot/` — `pure`, `analytics`
+- `backend/src/services/inventory/` — `pure`, `queries` (all writes remain in `inventory.service.js`)
+- `backend/src/services/print_job/` — `pure`, `agents`, `payload`
+- `backend/src/services/guest_order/` — `pure`, `checkout`
 - `frontend/src/components/ui/` — `featurePrimitives.jsx`, `sectionPrimitives.jsx`, `StateBlock.jsx`
-- `frontend/src/components/navConfig.jsx` & `ReservationStatusBoard.jsx`
+- `frontend/src/components/navConfig.jsx`, `ReservationStatusBoard.jsx`, & `OrderActionDialogs.jsx`

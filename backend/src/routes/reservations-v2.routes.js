@@ -27,12 +27,8 @@ const {
   bool,
 } = require("../utils/validation");
 const controller = require("../controllers/reservation_v2.controller");
-const legacyRouter = require("./reservation.routes.js");
 
 const router = Router();
-
-// --- legacy endpoints (unchanged behaviour) ---------------------------------
-router.use(legacyRouter);
 
 // --- v2 ---------------------------------------------------------------------
 const staff = [isLoggedIn, isAuthenticated, isSubscriptionActive];

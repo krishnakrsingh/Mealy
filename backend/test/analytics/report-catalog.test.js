@@ -88,18 +88,17 @@ test("every title has a builder", () => {
   }
 });
 
-test("the original 52 reports are still registered", () => {
+test("the curated core reports are registered", () => {
   const original = [
-    "sales-summary", "gross-sales", "net-sales", "sales-by-hour", "sales-by-day",
+    "sales-summary", "sales-by-hour", "sales-by-day",
     "sales-by-month", "sales-by-order-type", "sales-by-table", "invoice-detail",
-    "voids-cancellations", "average-order-value", "payment-summary", "cash-report",
-    "card-report", "unpaid-orders", "payment-type-mix", "top-selling-items",
+    "average-order-value", "payment-summary", "cash-report",
+    "card-report", "unpaid-orders", "top-selling-items",
     "low-selling-items", "item-sales", "category-sales", "variant-sales",
     "addon-sales", "menu-price-audit", "customer-summary", "new-customers",
-    "returning-customers", "top-customers", "customer-birthdays", "member-customers",
-    "order-status", "kitchen-performance", "token-report", "qr-order-report",
+    "returning-customers", "top-customers", "customer-birthdays", "order-status", "kitchen-performance", "token-report", "qr-order-report",
     "table-turnover", "staff-created-orders", "inventory-summary", "low-stock",
-    "stock-movements", "wastage", "recipe-usage", "stock-reorder", "tax-summary",
+    "stock-movements", "recipe-usage", "tax-summary",
     "tax-by-item", "service-charge", "daily-close", "invoice-register",
     "reservation-summary", "upcoming-reservations", "reservation-no-show",
     "feedback-summary", "negative-feedback", "recommendation-score",
@@ -112,12 +111,11 @@ test("the original 52 reports are still registered", () => {
 
 test("the new analytics reports are registered", () => {
   const added = [
-    "discount-audit", "void-audit", "refund-report", "payment-method-summary",
-    "tips-report",
+    "discount-audit", "void-audit", "refund-report", "tips-report",
     "menu-engineering", "food-cost", "wastage-analysis", "stock-valuation",
-    "reorder-suggestions", "table-turnover-extended", "waiter-performance",
+    "reorder-suggestions", "waiter-performance",
     "peak-hours-staffing", "crm-retention", "gift-card-liability",
-    "daily-close-summary", "gst-summary",
+    "gst-summary",
   ];
 
   for (const reportId of added) {

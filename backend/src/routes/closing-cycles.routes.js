@@ -1,4 +1,4 @@
-﻿const { Router } = require("express");
+const { Router } = require("express");
 
 const {
   isLoggedIn,
@@ -22,7 +22,6 @@ const configValidation = [
   body("auto_close_payment_method_id").optional({ values: "null" }).isInt({ min: 1 }),
   body("auto_close_print").optional().isIn([0, 1, true, false, "0", "1"]),
   body("carry_forward_enabled").optional().isIn([0, 1, true, false, "0", "1"]),
-  body("idle_clockout_minutes").optional().isInt({ min: 0, max: 10080 }),
 ];
 
 const outletBody = [body("outlet_id").optional({ values: "falsy" }).isInt({ min: 1 })];
@@ -63,8 +62,6 @@ router.get(
   ]),
   controller.getOpeningBalance
 );
-
-router.post("/auto-clockout", ...admin, validate([body("threshold_minutes").optional({ values: "null" }).isInt({ min: 1, max: 10080 }), body("dry_run").optional().isBoolean()]), controller.runAutoClockOut);
 
 module.exports = router;
 

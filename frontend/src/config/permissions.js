@@ -2,7 +2,7 @@
  * Frontend Canonical RBAC Permission Catalogue and Constant Definitions.
  *
  * AUTO-GENERATED from backend/src/config/permissions.config.js.
- * Single source of truth: 117 canonical permissions.
+ * Single source of truth: 116 canonical permissions.
  * Do not edit manually; re-run `node backend/scripts/generate-permissions.js`.
  */
 
@@ -41,10 +41,6 @@ export const PERMISSIONS = Object.freeze({
   INVENTORY_VIEW: "inventory.view",
   INVENTORY_ITEMS_MANAGE: "inventory.items.manage",
   INVENTORY_STOCK_ADJUST: "inventory.stock.adjust",
-  INVENTORY_PURCHASE_MANAGE: "inventory.purchase.manage",
-  INVENTORY_RECEIPTS_MANAGE: "inventory.receipts.manage",
-  INVENTORY_TRANSFERS_MANAGE: "inventory.transfers.manage",
-  INVENTORY_SUPPLIERS_MANAGE: "inventory.suppliers.manage",
   INVENTORY_WASTAGE_RECORD: "inventory.wastage.record",
   INVENTORY_RECIPES_MANAGE: "inventory.recipes.manage",
   REPORTS_VIEW: "reports.view",
@@ -72,28 +68,18 @@ export const PERMISSIONS = Object.freeze({
   STAFF_INVITE: "staff.invite",
   STAFF_ROLES_MANAGE: "staff.roles.manage",
   STAFF_PERMISSIONS_MANAGE: "staff.permissions.manage",
-  STAFF_ATTENDANCE_VIEW: "staff.attendance.view",
-  STAFF_ATTENDANCE_MANAGE: "staff.attendance.manage",
   STAFF_SHIFTS_MANAGE: "staff.shifts.manage",
-  STAFF_PAYROLL_VIEW: "staff.payroll.view",
-  STAFF_PAYROLL_MANAGE: "staff.payroll.manage",
   FINANCE_VIEW: "finance.view",
   FINANCE_PAYMENTS_VIEW: "finance.payments.view",
   FINANCE_REFUNDS_APPROVE: "finance.refunds.approve",
   FINANCE_CASH_SESSION_VIEW: "finance.cash_session.view",
   FINANCE_CASH_SESSION_CLOSE: "finance.cash_session.close",
-  FINANCE_EXPENSES_MANAGE: "finance.expenses.manage",
   FINANCE_REPORTS_VIEW: "finance.reports.view",
   CUSTOMERS_VIEW: "customers.view",
   CUSTOMERS_CREATE: "customers.create",
   CUSTOMERS_UPDATE: "customers.update",
   CUSTOMERS_DELETE: "customers.delete",
   CUSTOMERS_LOYALTY_MANAGE: "customers.loyalty.manage",
-  ACCOUNTING_VIEW: "accounting.view",
-  ACCOUNTING_MANAGE: "accounting.manage",
-  ACCOUNTING_JOURNALS_MANAGE: "accounting.journals.manage",
-  ACCOUNTING_REPORTS_VIEW: "accounting.reports.view",
-  ACCOUNTING_AUDIT_VIEW: "accounting.audit.view",
   BILLING_VIEW: "billing.view",
   BILLING_DISCOUNTS_MANAGE: "billing.discounts.manage",
   BILLING_REFUNDS_MANAGE: "billing.refunds.manage",

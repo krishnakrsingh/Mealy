@@ -61,16 +61,12 @@ export function getDefaultDashboardRoute(user) {
     return "/dashboard/home";
   }
 
-  // Landing must match the guard of the target route. Sending a reports-only
-  // or accounting-only user to /dashboard/home produced a /no-access screen.
+  // Landing must match the guard of the target route.
   if (hasPermission(user, PERMISSIONS.DASHBOARD_VIEW)) {
     return "/dashboard/home";
   }
   if (hasPermission(user, PERMISSIONS.REPORTS_VIEW)) {
     return "/dashboard/reports";
-  }
-  if (hasPermission(user, PERMISSIONS.ACCOUNTING_VIEW)) {
-    return "/dashboard/accounting/chart-of-accounts";
   }
 
   // Kitchen display

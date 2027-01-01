@@ -27,7 +27,6 @@ test("No route file contains duplicate permissions inside the same authorize([..
 
 test("Hardened mutating routes do not grant write access via *_VIEW permissions alone", () => {
   const checkedFiles = [
-    "reservation.routes.js",
     "reservations-v2.routes.js",
     "inventory.routes.js",
     "customer.routes.js",
@@ -67,11 +66,11 @@ test("Hardened mutating routes do not grant write access via *_VIEW permissions 
   assert.deepEqual(offenders, [], offenders.join("\n"));
 });
 
-test("app.js does not double-mount /api/v1/reservations when the reservations addon is enabled", () => {
+test("app.js does not mount legacy reservation.routes.js directly", () => {
   const appSrc = fs.readFileSync(path.resolve(__dirname, "../../src/app.js"), "utf8");
-  assert.match(
+  assert.doesNotMatch(
     appSrc,
-    /if\s*\(\s*!featuresConfig\.isAddonEnabled\(["']reservations["']\)\s*\)/,
-    "app.js should gate the legacy /api/v1/reservations mount when v2 addon is enabled"
+    /reservation\.routes/,
+    "app.js must not mount legacy reservation.routes.js; reservations-v2 is the sole reservation router"
   );
 });

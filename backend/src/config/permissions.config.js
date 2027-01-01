@@ -50,10 +50,6 @@ const PERMISSIONS = Object.freeze({
   INVENTORY_VIEW: "inventory.view",
   INVENTORY_ITEMS_MANAGE: "inventory.items.manage",
   INVENTORY_STOCK_ADJUST: "inventory.stock.adjust",
-  INVENTORY_PURCHASE_MANAGE: "inventory.purchase.manage",
-  INVENTORY_RECEIPTS_MANAGE: "inventory.receipts.manage",
-  INVENTORY_TRANSFERS_MANAGE: "inventory.transfers.manage",
-  INVENTORY_SUPPLIERS_MANAGE: "inventory.suppliers.manage",
   INVENTORY_WASTAGE_RECORD: "inventory.wastage.record",
   INVENTORY_RECIPES_MANAGE: "inventory.recipes.manage",
 
@@ -79,7 +75,7 @@ const PERMISSIONS = Object.freeze({
   SETTINGS_ROLES: "settings.roles",
   SETTINGS_AUDIT: "settings.audit",
 
-  // -- Staff & Workforce ----------------------------------------------------
+  // -- Staff ----------------------------------------------------------------
   STAFF_VIEW: "staff.view",
   STAFF_CREATE: "staff.create",
   STAFF_UPDATE: "staff.update",
@@ -87,11 +83,7 @@ const PERMISSIONS = Object.freeze({
   STAFF_INVITE: "staff.invite",
   STAFF_ROLES_MANAGE: "staff.roles.manage",
   STAFF_PERMISSIONS_MANAGE: "staff.permissions.manage",
-  STAFF_ATTENDANCE_VIEW: "staff.attendance.view",
-  STAFF_ATTENDANCE_MANAGE: "staff.attendance.manage",
   STAFF_SHIFTS_MANAGE: "staff.shifts.manage",
-  STAFF_PAYROLL_VIEW: "staff.payroll.view",
-  STAFF_PAYROLL_MANAGE: "staff.payroll.manage",
 
   // -- Finance --------------------------------------------------------------
   FINANCE_VIEW: "finance.view",
@@ -99,7 +91,6 @@ const PERMISSIONS = Object.freeze({
   FINANCE_REFUNDS_APPROVE: "finance.refunds.approve",
   FINANCE_CASH_SESSION_VIEW: "finance.cash_session.view",
   FINANCE_CASH_SESSION_CLOSE: "finance.cash_session.close",
-  FINANCE_EXPENSES_MANAGE: "finance.expenses.manage",
   FINANCE_REPORTS_VIEW: "finance.reports.view",
 
   // -- Customers ------------------------------------------------------------
@@ -108,13 +99,6 @@ const PERMISSIONS = Object.freeze({
   CUSTOMERS_UPDATE: "customers.update",
   CUSTOMERS_DELETE: "customers.delete",
   CUSTOMERS_LOYALTY_MANAGE: "customers.loyalty.manage",
-
-  // -- Accounting -----------------------------------------------------------
-  ACCOUNTING_VIEW: "accounting.view",
-  ACCOUNTING_MANAGE: "accounting.manage",
-  ACCOUNTING_JOURNALS_MANAGE: "accounting.journals.manage",
-  ACCOUNTING_REPORTS_VIEW: "accounting.reports.view",
-  ACCOUNTING_AUDIT_VIEW: "accounting.audit.view",
 
   // -- Billing --------------------------------------------------------------
   BILLING_VIEW: "billing.view",
@@ -220,10 +204,6 @@ const PERMISSION_CATALOGUE = [
   { code: PERMISSIONS.INVENTORY_VIEW, module: "inventory", description: "View inventory and stock" },
   { code: PERMISSIONS.INVENTORY_ITEMS_MANAGE, module: "inventory", description: "Create and edit inventory items" },
   { code: PERMISSIONS.INVENTORY_STOCK_ADJUST, module: "inventory", description: "Adjust stock levels" },
-  { code: PERMISSIONS.INVENTORY_PURCHASE_MANAGE, module: "inventory", description: "Manage purchase orders" },
-  { code: PERMISSIONS.INVENTORY_RECEIPTS_MANAGE, module: "inventory", description: "Record purchase receipts" },
-  { code: PERMISSIONS.INVENTORY_TRANSFERS_MANAGE, module: "inventory", description: "Manage stock transfers" },
-  { code: PERMISSIONS.INVENTORY_SUPPLIERS_MANAGE, module: "inventory", description: "Manage suppliers" },
   { code: PERMISSIONS.INVENTORY_WASTAGE_RECORD, module: "inventory", description: "Record wastage" },
   { code: PERMISSIONS.INVENTORY_RECIPES_MANAGE, module: "inventory", description: "Manage item recipes and yields" },
 
@@ -257,11 +237,7 @@ const PERMISSION_CATALOGUE = [
   { code: PERMISSIONS.STAFF_INVITE, module: "staff", description: "Invite staff members" },
   { code: PERMISSIONS.STAFF_ROLES_MANAGE, module: "staff", description: "Assign roles to staff members" },
   { code: PERMISSIONS.STAFF_PERMISSIONS_MANAGE, module: "staff", description: "Grant and revoke permissions" },
-  { code: PERMISSIONS.STAFF_ATTENDANCE_VIEW, module: "staff", description: "View attendance records" },
-  { code: PERMISSIONS.STAFF_ATTENDANCE_MANAGE, module: "staff", description: "Manage shifts, clock-ins, and attendance overrides" },
   { code: PERMISSIONS.STAFF_SHIFTS_MANAGE, module: "staff", description: "Manage shifts and rosters" },
-  { code: PERMISSIONS.STAFF_PAYROLL_VIEW, module: "staff", description: "View payroll" },
-  { code: PERMISSIONS.STAFF_PAYROLL_MANAGE, module: "staff", description: "Process, edit, and approve staff payroll disbursements" },
 
   // Finance
   { code: PERMISSIONS.FINANCE_VIEW, module: "finance", description: "Open the finance section" },
@@ -269,7 +245,6 @@ const PERMISSION_CATALOGUE = [
   { code: PERMISSIONS.FINANCE_REFUNDS_APPROVE, module: "finance", description: "Approve refunds" },
   { code: PERMISSIONS.FINANCE_CASH_SESSION_VIEW, module: "finance", description: "View cash sessions" },
   { code: PERMISSIONS.FINANCE_CASH_SESSION_CLOSE, module: "finance", description: "Close cash sessions" },
-  { code: PERMISSIONS.FINANCE_EXPENSES_MANAGE, module: "finance", description: "Manage expenses" },
   { code: PERMISSIONS.FINANCE_REPORTS_VIEW, module: "finance", description: "View finance reports" },
 
   // Customers
@@ -278,13 +253,6 @@ const PERMISSION_CATALOGUE = [
   { code: PERMISSIONS.CUSTOMERS_UPDATE, module: "customers", description: "Edit customers" },
   { code: PERMISSIONS.CUSTOMERS_DELETE, module: "customers", description: "Remove customers" },
   { code: PERMISSIONS.CUSTOMERS_LOYALTY_MANAGE, module: "customers", description: "Manage loyalty points and tiers" },
-
-  // Accounting
-  { code: PERMISSIONS.ACCOUNTING_VIEW, module: "accounting", description: "View chart of accounts and general ledger" },
-  { code: PERMISSIONS.ACCOUNTING_MANAGE, module: "accounting", description: "Manage chart of accounts and fiscal closing" },
-  { code: PERMISSIONS.ACCOUNTING_JOURNALS_MANAGE, module: "accounting", description: "Create and post journal entries" },
-  { code: PERMISSIONS.ACCOUNTING_REPORTS_VIEW, module: "accounting", description: "View balance sheet and profit & loss reports" },
-  { code: PERMISSIONS.ACCOUNTING_AUDIT_VIEW, module: "accounting", description: "View accounting audit trail" },
 
   // Billing
   { code: PERMISSIONS.BILLING_VIEW, module: "billing", description: "View billing and payment configurations" },
@@ -341,7 +309,6 @@ const PERMISSION_MODULES = [
   "staff",
   "finance",
   "customers",
-  "accounting",
   "billing",
   "gateways",
   "reservations",

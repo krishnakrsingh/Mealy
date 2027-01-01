@@ -15,7 +15,7 @@ import { StatusBadge } from "../views/features/dining/ui";
  * Reservation status board (v2 lifecycle actions for staff).
  * Extracted from ReservationPage.jsx.
  */
-export default function ReservationStatusBoard({ onBack }) {
+export default function ReservationStatusBoard({ onBack, refreshToken }) {
   const { t } = useDiningTranslation();
 
   const today = new Date();
@@ -29,6 +29,10 @@ export default function ReservationStatusBoard({ onBack }) {
     from,
     to,
   });
+
+  React.useEffect(() => {
+    if (refreshToken) mutate();
+  }, [refreshToken, mutate]);
 
   const act = async (reservation, action) => {
     setBusyId(reservation.id);
@@ -77,12 +81,14 @@ export default function ReservationStatusBoard({ onBack }) {
           />
         </div>
 
-        <button
-          onClick={onBack}
-          className="text-sm rounded-lg border px-3 py-1 text-mealy-text border-mealy-border-green hover:bg-mealy-button-hover"
-        >
-          {t('dining.common.back')}
-        </button>
+        {onBack ? (
+          <button
+            onClick={onBack}
+            className="text-sm rounded-lg border px-3 py-1 text-mealy-text border-mealy-border-green hover:bg-mealy-button-hover"
+          >
+            {t('dining.common.back')}
+          </button>
+        ) : null}
       </div>
 
       {isLoading ? (

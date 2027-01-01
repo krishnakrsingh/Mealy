@@ -117,7 +117,7 @@ const EXPECTED_SQL_FINGERPRINTS = {
   "src/services/idle_timeout.service.js:216": "2be011e30a942535",
   "src/services/prep_stage.service.js:154": "c1d86a2b87bb5bbf",
   "src/services/prep_stage.service.js:193": "c1d86a2b87bb5bbf",
-  "src/services/print_job.service.js:976": "1b325121dcf0c44f",
+  "src/services/print_job/agents.js:104": "1b325121dcf0c44f",
   "src/services/qrmenu.service.js:250": "e7b23c06ad89bdd7",
   "src/services/qrmenu.service.js:277": "b5aab155a659cd8d",
   "src/services/reservation_v2.service.js:744": "25bcee21ea9dfaa5",
@@ -200,7 +200,7 @@ test("every allow-listed statement has a written justification", () => {
 test("the tenant table list is derived from the migrations", () => {
   const derived = loadTenantTables();
 
-  assert.ok(derived.length > 250, `expected the migrations to define many tenant tables, saw ${derived.length}`);
+  assert.ok(derived.length > 150, `expected the migrations to define many tenant tables, saw ${derived.length}`);
   assert.deepEqual(
     TENANT_TABLES,
     derived,

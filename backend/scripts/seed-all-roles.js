@@ -175,24 +175,6 @@ async function main() {
         scope: DEFAULT_ROLES.find(r => r.slug === "chef").legacyScopes.join(","),
         designation: "Head Chef",
       },
-      {
-        username: "accountant@demo.test",
-        email: "accountant@demo.test",
-        name: "Demo Accountant",
-        role: "user",
-        roleSlug: "accountant",
-        scope: DEFAULT_ROLES.find(r => r.slug === "accountant").legacyScopes.join(","),
-        designation: "Finance Accountant",
-      },
-      {
-        username: "storemanager@demo.test",
-        email: "storemanager@demo.test",
-        name: "Demo Store Manager",
-        role: "user",
-        roleSlug: "store_manager",
-        scope: DEFAULT_ROLES.find(r => r.slug === "store_manager").legacyScopes.join(","),
-        designation: "Store Manager",
-      },
     ];
 
     for (const u of usersToSeed) {
@@ -295,8 +277,10 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error("Seeding failed:", err);
-  process.exit(1);
-});
+main()
+  .then(() => process.exit(0))
+  .catch((err) => {
+    console.error("Seeding failed:", err);
+    process.exit(1);
+  });
 

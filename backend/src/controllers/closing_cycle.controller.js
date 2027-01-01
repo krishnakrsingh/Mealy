@@ -85,12 +85,3 @@ exports.getOpeningBalance = wrap(async (req, res) => {
   );
   return res.status(200).json({ success: true, data: balance || null });
 });
-
-exports.runAutoClockOut = wrap(async (req, res) => {
-  const tenantId = req.user.tenant_id;
-  const result = await closingCycle.autoClockOutIdleStaffDB(tenantId, {
-    thresholdMinutes: req.body?.threshold_minutes ?? null,
-    dryRun: req.body?.dry_run === true,
-  });
-  return res.status(200).json({ success: true, data: result });
-});

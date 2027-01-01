@@ -687,20 +687,8 @@ const DASHBOARD_V2_QUERIES = [
         `,
                 [tenantId]
             );
-            const [leave] = await conn.query(
-                `
-        SELECT COUNT(*) AS count FROM leave_requests WHERE tenant_id = ? AND status = 'pending'
-        `,
-                [tenantId]
-            );
-            const [purchaseOrders] = await conn.query(
-                `
-        SELECT COUNT(*) AS count FROM purchase_orders WHERE tenant_id = ? AND status = 'pending_approval'
-        `,
-                [tenantId]
-            );
 
-            return buildPendingApprovals(discounts[0], refunds[0], leave[0], purchaseOrders[0]);
+            return buildPendingApprovals(discounts[0], refunds[0]);
         } catch (error) {
             console.error(error);
             throw error;

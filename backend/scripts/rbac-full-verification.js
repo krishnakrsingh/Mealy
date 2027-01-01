@@ -19,8 +19,6 @@ const TEST_ROLES = [
   { role: "cashier", username: "cashier@demo.test", pass: "Admin@123", label: "Cashier / Till" },
   { role: "waiter", username: "waiter@demo.test", pass: "Admin@123", label: "Floor Waiter" },
   { role: "chef", username: "chef@demo.test", pass: "Admin@123", label: "Kitchen Chef" },
-  { role: "accountant", username: "accountant@demo.test", pass: "Admin@123", label: "Finance Accountant" },
-  { role: "storemanager", username: "storemanager@demo.test", pass: "Admin@123", label: "Store Manager" },
 ];
 
 async function getCsrf() {
@@ -212,8 +210,8 @@ async function main() {
     if (passed) passedTests++;
   }
 
-  // Test 2.3: Invoices access for Accountant, Manager, Cashier, Admin
-  const invoicesAllowedRoles = ["admin", "manager", "cashier", "accountant"];
+  // Test 2.3: Invoices access for Manager, Cashier, Admin
+  const invoicesAllowedRoles = ["admin", "manager", "cashier"];
   for (const r of TEST_ROLES) {
     totalTests++;
     const s = sessions[r.role];

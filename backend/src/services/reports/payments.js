@@ -486,13 +486,13 @@ const getTipsReport = async (conn, type, from, to, tenantId, currency, store) =>
   const distributionRows = await query(conn, `
     SELECT
       DATE(tde.paid_at) AS date,
-      COALESCE(e.full_name, tde.username, 'Unknown') AS server,
+      COALESCE(u.name, tde.username, 'Unknown') AS server,
       COUNT(tde.id) AS entries,
       COALESCE(SUM(tde.amount), 0) AS amount
     FROM tip_distribution_entries tde
-    LEFT JOIN employees e ON e.id = tde.employee_id AND e.tenant_id = tde.tenant_id
+    LEFT JOIN users u ON u.username = tde.username AND u.tenant_id = tde.tenant_id
     WHERE tde.tenant_id = ? AND tde.paid_at IS NOT NULL
-    GROUP BY DATE(tde.paid_at), e.id, e.full_name, tde.username
+    GROUP BY DATE(tde.paid_at), u.username, u.name, tde.username
     ORDER BY date DESC, amount DESC
   `, [tenantId]);
 

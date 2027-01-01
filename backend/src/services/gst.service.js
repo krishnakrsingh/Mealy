@@ -613,19 +613,8 @@ exports.buildGstr3bExportDB = async (tenantId, options = {}) => {
     return { taxable_minor: taxable, cgst_minor: inter ? 0 : Math.floor(tax / 2), sgst_minor: inter ? 0 : tax - Math.floor(tax / 2), igst_minor: inter ? tax : 0, cess_minor: 0 };
   });
 
-  let inward = [];
-  try {
-    const inwardRows = await query(
-      `SELECT sub_total, tax_total FROM supplier_invoices WHERE tenant_id = ? AND status <> 'cancelled'`,
-      [tenantId]
-    );
-    inward = (inwardRows || []).map((r) => {
-      const tax = Math.round((Number(r.tax_total) || 0) * 100);
-      return { taxable_minor: Math.round((Number(r.sub_total) || 0) * 100), cgst_minor: Math.floor(tax / 2), sgst_minor: tax - Math.floor(tax / 2), igst_minor: 0, cess_minor: 0 };
-    });
-  } catch (error) {
-    inward = []; // pre-015 DB or table missing: ITC treated as zero, never fatal
-  }
+  // Lean inventory omits supplier invoicing/procurement; ITC is reported as zero.
+  const inward = [];
 
   return { tenant_id: tenantId, from: from || null, to: to || null, summary: computeGstr3bSummary({ outward, inward }), generated_at: new Date().toISOString() };
 };

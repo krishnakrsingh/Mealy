@@ -48,8 +48,6 @@ async function run() {
   const cashier = await login("cashier@demo.test", "Admin@123");
   const waiter = await login("waiter@demo.test", "Admin@123");
   const chef = await login("chef@demo.test", "Admin@123");
-  const accountant = await login("accountant@demo.test", "Admin@123");
-  const storemanager = await login("storemanager@demo.test", "Admin@123");
 
   const matrix = [
     {
@@ -62,8 +60,6 @@ async function run() {
         cashier: 403,
         waiter: 403,
         chef: 403,
-        accountant: 403,
-        storemanager: 200, // Store manager has staff.view to schedule and coordinate floor staff
       },
     },
     {
@@ -76,22 +72,6 @@ async function run() {
         cashier: 403,
         waiter: 403,
         chef: 200,         // Head Chef has kitchen.view
-        accountant: 403,
-        storemanager: 403,
-      },
-    },
-    {
-      name: "GET /api/v1/accounting/accounts (accounting.view)",
-      path: "/api/v1/accounting/accounts",
-      method: "GET",
-      expected: {
-        owner: 200,
-        manager: 403,      // Manager has NO accounting access
-        cashier: 403,
-        waiter: 403,
-        chef: 403,
-        accountant: 200,   // Accountant has accounting.view
-        storemanager: 403,
       },
     },
     {
@@ -104,8 +84,6 @@ async function run() {
         cashier: 403,
         waiter: 403,
         chef: 200,         // Chef monitors stock
-        accountant: 200,   // Accountant audits inventory asset values
-        storemanager: 200, // Store manager manages inventory
       },
     },
   ];
@@ -115,7 +93,7 @@ async function run() {
 
   for (const test of matrix) {
     console.log(`\nTesting: ${test.name}`);
-    for (const [roleName, userObj] of Object.entries({ owner, manager, cashier, waiter, chef, accountant, storemanager })) {
+    for (const [roleName, userObj] of Object.entries({ owner, manager, cashier, waiter, chef })) {
       total++;
       const res = await requestJson(test.path, test.method || "GET", test.data || null, {
         Authorization: `Bearer ${userObj.accessToken}`,

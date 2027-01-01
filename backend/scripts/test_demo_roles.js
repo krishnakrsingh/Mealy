@@ -1,13 +1,11 @@
 const http = require("http");
 
 const roles = [
-  { username: "owner@demo.test", pass: "Admin@123", expectedMinPerms: 100 },
-  { username: "manager@demo.test", pass: "Admin@123", expectedMinPerms: 70 },
-  { username: "cashier@demo.test", pass: "Admin@123", expectedMinPerms: 20 },
+  { username: "owner@demo.test", pass: "Admin@123", expectedMinPerms: 95 },
+  { username: "manager@demo.test", pass: "Admin@123", expectedMinPerms: 60 },
+  { username: "cashier@demo.test", pass: "Admin@123", expectedMinPerms: 15 },
   { username: "waiter@demo.test", pass: "Admin@123", expectedMinPerms: 10 },
   { username: "chef@demo.test", pass: "Admin@123", expectedMinPerms: 10 },
-  { username: "accountant@demo.test", pass: "Admin@123", expectedMinPerms: 15 },
-  { username: "storemanager@demo.test", pass: "Admin@123", expectedMinPerms: 10 },
 ];
 
 function postJson(urlPath, data, headers = {}) {

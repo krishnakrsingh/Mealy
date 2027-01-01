@@ -18,8 +18,8 @@ const {
 } = require("../../src/services/role.service");
 const { PERMISSION_CATALOGUE } = require("../../src/services/permission.service");
 
-test("seven system roles are defined with unique slugs", () => {
-  assert.equal(DEFAULT_ROLES.length, 7);
+test("five system roles are defined with unique slugs", () => {
+  assert.equal(DEFAULT_ROLES.length, 5);
 
   const slugs = DEFAULT_ROLES.map((r) => r.slug);
   assert.deepEqual(slugs, [
@@ -28,8 +28,6 @@ test("seven system roles are defined with unique slugs", () => {
     "cashier",
     "waiter",
     "chef",
-    "accountant",
-    "store_manager",
   ]);
   assert.equal(new Set(slugs).size, slugs.length);
 });

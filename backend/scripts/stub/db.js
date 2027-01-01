@@ -108,12 +108,6 @@ function seed() {
     "VIEW_RESERVATIONS",
   ];
   const chefScopes = ["KITCHEN", "KITCHEN_DISPLAY", "ORDERS"];
-  const accountantScopes = ["REPORTS", "INVOICES", "INVENTORY", "VIEW_INVENTORY", "DASHBOARD"];
-  const storeManagerScopes = [
-    "POS", "ORDERS", "ORDER_STATUS", "KITCHEN", "KITCHEN_DISPLAY",
-    "INVENTORY", "VIEW_INVENTORY", "MANAGE_INVENTORY", "CUSTOMERS",
-    "VIEW_CUSTOMERS", "RESERVATIONS", "VIEW_RESERVATIONS", "REPORTS",
-  ];
 
   const allUsers = [
     makeUser(DEMO_USERNAME, "owner", "Demo Admin", ALL_SCOPES),
@@ -123,8 +117,6 @@ function seed() {
     makeUser("cashier@demo.test", "cashier", "Demo Cashier", cashierScopes),
     makeUser("waiter@demo.test", "waiter", "Demo Waiter", waiterScopes),
     makeUser("chef@demo.test", "chef", "Demo Chef", chefScopes),
-    makeUser("accountant@demo.test", "accountant", "Demo Accountant", accountantScopes),
-    makeUser("storemanager@demo.test", "store_manager", "Demo Store Manager", storeManagerScopes),
     makeUser("2fa@demo.test", "owner", "Demo 2FA Owner", ALL_SCOPES),
   ];
 
@@ -295,8 +287,6 @@ function seed() {
     "cashier@demo.test": "cashier",
     "waiter@demo.test": "waiter",
     "chef@demo.test": "chef",
-    "accountant@demo.test": "accountant",
-    "storemanager@demo.test": "store_manager",
     "2fa@demo.test": "owner",
   };
   const user_roles = allUsers

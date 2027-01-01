@@ -129,13 +129,19 @@ paths:
       security: [{ bearerAuth: [] }]
       responses:
         "200": { description: Floors payload }
-  /reservations:
+  /reservations/v2:
     get:
       tags: [Dining]
-      summary: List reservations (v2 slot & status engine)
+      summary: List reservations (unified v2 slot & lifecycle engine)
       security: [{ bearerAuth: [] }]
       responses:
         "200": { description: Reservations payload }
+    post:
+      tags: [Dining]
+      summary: Create a reservation
+      security: [{ bearerAuth: [] }]
+      responses:
+        "201": { description: Reservation created }
   /waitlist:
     get:
       tags: [Dining]
@@ -190,6 +196,13 @@ paths:
       security: [{ bearerAuth: [] }]
       responses:
         "200": { description: Delta snapshot }
+  /exports/accountant:
+    get:
+      tags: [Reports]
+      summary: Download Finance & Tax Export Pack (ZIP/CSV covering sales, invoices, tax, payments, daily close, refunds, discounts)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: ZIP or CSV index archive }
   /ai/assistant/chat:
     post:
       tags: [AI]
@@ -197,6 +210,20 @@ paths:
       security: [{ bearerAuth: [] }]
       responses:
         "200": { description: Assistant response with tool call trace }
+  /ai/import/menu-photo:
+    post:
+      tags: [AI]
+      summary: Extract structured menu items from an uploaded photo
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Staged menu import proposals }
+  /ai/import/recipe-photo:
+    post:
+      tags: [AI]
+      summary: Extract structured recipe ingredients from an uploaded photo
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Staged recipe import proposals }
 components:
   securitySchemes:
     bearerAuth:
