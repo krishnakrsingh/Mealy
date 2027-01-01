@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from "react";
+import SectionTabs from "../../../components/ui/SectionTabs";
+import { HUB_TABS } from "../../../config/hubTabs";
 import Page from "../../../components/Page";
 import toast from "react-hot-toast";
 import ReactApexChart from "react-apexcharts";
@@ -186,6 +188,7 @@ export default function AiReportPage() {
 
   return (
     <Page className="px-8 py-6">
+      <SectionTabs tabs={HUB_TABS.ai} />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h3 className="text-3xl font-light text-mealy-text">{t("ai.report.title")}</h3>

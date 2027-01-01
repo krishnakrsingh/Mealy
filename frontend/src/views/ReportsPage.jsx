@@ -116,17 +116,36 @@ function ReportCard({ report, onOpen }) {
   );
 }
 
+const OWNER_DAILY_FIVE = [
+  { id: "sales-summary", label: "Sales Summary", hint: "Revenue & order count" },
+  { id: "daily-close", label: "Daily Close", hint: "Z-report & variance" },
+  { id: "menu-engineering", label: "Menu Engineering", hint: "Stars vs dogs" },
+  { id: "low-stock", label: "Low Stock", hint: "Ingredients to restock" },
+  { id: "gst-summary", label: "GST Summary", hint: "CGST / SGST / IGST" },
+];
+
+const REPORT_LENSES = [
+  { key: "All", label: "All", match: null },
+  { key: "lens:sales", label: "Sales", match: ["Sales", "Payments"] },
+  { key: "lens:menu", label: "Menu & Stock", match: ["Menu", "Inventory"] },
+  { key: "lens:floor", label: "Floor & Team", match: ["Operations", "Reservations", "Customers", "Feedback", "Delivery"] },
+  { key: "lens:tax", label: "Close & Tax", match: ["Tax & Close"] },
+];
+
 function ReportsIndex() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const normalizedQuery = query.trim().toLowerCase();
 
+  const activeLens = REPORT_LENSES.find((l) => l.key === category);
+
   const groupedReports = useMemo(() => {
     return REPORT_CATEGORIES.map((categoryName) => {
       const reports = REPORT_CATALOG.filter((report) => {
         if (report.category !== categoryName) return false;
-        if (category !== "All" && report.category !== category) return false;
+        if (activeLens?.match && !activeLens.match.includes(report.category)) return false;
+        if (!activeLens && category !== "All" && report.category !== category) return false;
         if (!normalizedQuery) return true;
 
         const searchable = [
@@ -142,7 +161,7 @@ function ReportsIndex() {
 
       return { category: categoryName, reports };
     }).filter((group) => group.reports.length > 0);
-  }, [category, normalizedQuery]);
+  }, [category, normalizedQuery, activeLens]);
 
   const readyReports = REPORT_CATALOG.filter((report) => report.status === "ready").length;
 
@@ -204,6 +223,53 @@ function ReportsIndex() {
                 placeholder="Search reports by name, keyword, or category..."
               />
             </div>
+          </div>
+
+          {/* Owner's Daily 5 pinned bar */}
+          {!normalizedQuery && category === "All" ? (
+            <section className="mb-8">
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-mealy-text">
+                  Owner&apos;s Daily 5
+                </h2>
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                {OWNER_DAILY_FIVE.filter((item) => READY_REPORTS.has(item.id)).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => navigate(`/dashboard/reports/${item.id}`)}
+                    className="group rounded-xl border border-mealy-border-green bg-mealy-green-light/60 p-3.5 text-left transition hover:border-mealy-green hover:bg-mealy-green-light hover:shadow-sm"
+                  >
+                    <p className="text-sm font-bold text-foreground group-hover:text-mealy-green">
+                      {item.label}
+                    </p>
+                    <p className="mt-0.5 text-xs text-mealy-text">{item.hint}</p>
+                  </button>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {/* 4 owner-friendly workspace tabs */}
+          <div className="mb-6 flex flex-wrap gap-2">
+            {REPORT_LENSES.map((lens) => {
+              const selected = category === lens.key;
+              return (
+                <button
+                  key={lens.key}
+                  type="button"
+                  onClick={() => setCategory(lens.key)}
+                  className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                    selected
+                      ? "bg-mealy-green text-white shadow-sm"
+                      : "border border-mealy-border-green text-mealy-text hover:bg-mealy-button-hover hover:text-foreground"
+                  }`}
+                >
+                  {lens.label}
+                </button>
+              );
+            })}
           </div>
 
           {/* Analytics & automation screens */}

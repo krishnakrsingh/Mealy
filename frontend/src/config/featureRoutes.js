@@ -92,7 +92,6 @@ export const FEATURE_ROUTES = {
     gateways: "/dashboard/payments/gateways",
     posProfiles: "/dashboard/payments/pos-profiles",
     paymentMethodDiscounts: "/dashboard/payments/payment-method-discounts",
-    emailSettings: "/dashboard/payments/email-settings",
   },
 
   /* ------------------------------------------------------------------ *

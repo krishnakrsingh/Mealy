@@ -1,4 +1,6 @@
 /**
+import SectionTabs from "../../../components/ui/SectionTabs";
+import { HUB_TABS } from "../../../config/hubTabs";
  * Floor plan — a canvas the tables can be dragged and resized on.
  */
 
@@ -175,6 +177,7 @@ export default function FloorPlanPage() {
 
   return (
     <Page className="px-8 py-6">
+      <SectionTabs tabs={HUB_TABS.tables} />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h3 className="text-3xl font-light text-mealy-text">

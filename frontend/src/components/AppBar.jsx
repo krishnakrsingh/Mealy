@@ -18,9 +18,12 @@ import {
   IconPrinter,
   IconReceiptTax,
   IconSearch,
+  IconSparkles,
   IconToolsKitchen3,
   IconUser,
   IconUsersGroup,
+  IconWifi,
+  IconWifiOff,
   IconX,
 } from "@tabler/icons-react";
 import { Fragment, useEffect, useState } from "react";
@@ -42,7 +45,21 @@ export default function AppBar() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator !== "undefined" ? navigator.onLine : true
+  );
   const { theme } = useTheme();
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, []);
 
   useEffect(() => {
     const down = (e) => {
@@ -221,6 +238,22 @@ export default function AppBar() {
       scopes: [],
       features: [],
     },
+    {
+      title: "Ask Mealy AI",
+      description: "Query live sales, stock & shift data",
+      icon: <IconSparkles stroke={iconStroke} />,
+      link: "/dashboard/ai/assistant",
+      scopes: [PERMISSIONS.DASHBOARD_VIEW, PERMISSIONS.REPORTS_VIEW, PERMISSIONS.SETTINGS_VIEW],
+      features: [PLAN_FEATURES.DASHBOARD, PLAN_FEATURES.REPORTS, PLAN_FEATURES.SETTINGS],
+    },
+    {
+      title: "Sync & Offline Status",
+      description: "Queued offline orders & conflict queue",
+      icon: <IconWifi stroke={iconStroke} />,
+      link: "/dashboard/offline/sync-status",
+      scopes: [PERMISSIONS.POS_ACCESS, PERMISSIONS.SETTINGS_VIEW],
+      features: [PLAN_FEATURES.POS, PLAN_FEATURES.SETTINGS],
+    },
   ];
 
   return (
@@ -247,9 +280,25 @@ export default function AppBar() {
         </button>
         {/* search */}
 
-        {/* profile */}
-        <AppBarDropdown />
-        {/* profile */}
+        {/* connectivity + profile */}
+        <div className="flex items-center gap-3">
+          {hasPermission(user, [PERMISSIONS.POS_ACCESS, PERMISSIONS.SETTINGS_VIEW]) ? (
+            <Link
+              to="/dashboard/offline/sync-status"
+              title={isOnline ? "Online — click for sync status" : "Offline — queued orders will sync on reconnect"}
+              className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium border transition ${
+                isOnline
+                  ? "border-mealy-border-green text-mealy-green bg-mealy-green-light hover:bg-mealy-button-hover"
+                  : "border-amber-400 text-amber-700 bg-amber-50 dark:bg-amber-950/40 dark:text-amber-300"
+              }`}
+            >
+              {isOnline ? <IconWifi size={14} stroke={2} /> : <IconWifiOff size={14} stroke={2} />}
+              <span>{isOnline ? "Online" : "Offline"}</span>
+            </Link>
+          ) : null}
+          <AppBarDropdown />
+        </div>
+        {/* connectivity + profile */}
       </div>
 
       <dialog id="search-modal" className="modal">

@@ -1,4 +1,6 @@
 /**
+import SectionTabs from "../../../components/ui/SectionTabs";
+import { HUB_TABS } from "../../../config/hubTabs";
  * Loyalty programme — the programme settings and the tiers.
  */
 
@@ -138,6 +140,7 @@ export default function LoyaltyPage() {
 
   return (
     <Page className="px-8 py-6">
+      <SectionTabs tabs={HUB_TABS.loyalty} />
       <div>
         <h3 className="text-3xl font-light text-mealy-text">{t("dining.loyalty.title")}</h3>
         <p className="text-sm text-mealy-gray mt-1">{t("dining.loyalty.subtitle")}</p>

@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import SectionTabs from "../../../components/ui/SectionTabs";
+import { HUB_TABS } from "../../../config/hubTabs";
 import Page from "../../../components/Page";
 import toast from "react-hot-toast";
 import { IconCheck, IconLoader2, IconRefresh, IconRobot, IconX } from "@tabler/icons-react";
@@ -46,6 +48,7 @@ export default function AiProposalsPage() {
 
   return (
     <Page className="px-8 py-6">
+      <SectionTabs tabs={HUB_TABS.ai} />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h3 className="text-3xl font-light text-mealy-text">{t("ai.proposals.title")}</h3>

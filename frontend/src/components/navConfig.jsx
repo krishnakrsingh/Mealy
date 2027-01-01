@@ -1,59 +1,45 @@
 /**
- * Sidebar navigation configuration and RBAC/plan filtering helpers.
- * Extracted from Navbar.jsx so navigation rules stay decoupled from UI state.
+ * Calm, role-focused sidebar navigation configuration and RBAC/plan filtering.
+ *
+ * Organized around real restaurant shifts instead of raw backend routers:
+ *   Today · Service · Kitchen · Menu & Stock · Guests · Insights · Close & Tax · Settings
+ *
+ * Offline sync lives in the top-bar connectivity pill (AppBar.jsx), and
+ * developer/SRE diagnostics (Ops Health, Client Errors, Feature Flags, etc.)
+ * stay out of the restaurant staff sidebar.
  */
-import React, { useContext, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import React from "react";
 import {
   IconArmchair2,
   IconBellRinging,
   IconBuildingWarehouse,
+  IconCash,
   IconChartArea,
   IconChefHat,
-  IconChevronDown,
-  IconChevronLeft,
-  IconChevronRight,
+  IconClockHour4,
   IconCoin,
   IconDeviceIpadHorizontal,
   IconFileInvoice,
   IconFriends,
+  IconGift,
   IconLayoutDashboard,
+  IconLayoutGrid,
+  IconReceiptRefund,
   IconSettings2,
-  IconShieldCheck,
+  IconSparkles,
   IconStars,
+  IconToolsKitchen2,
   IconToolsKitchen3,
   IconTruckDelivery,
-  IconUsersGroup,
 } from "@tabler/icons-react";
-import { clsx } from "clsx";
-import Logo from "../assets/logo.svg";
-import LogoDark from "../assets/LogoDark.svg";
-import AvatarImg from "../assets/avatar.svg";
 import { iconStroke } from "../config/config";
-import { getUserDetailsInLocalStorage } from "../helpers/UserDetails";
-import { NavbarContext } from "../contexts/NavbarContext";
-import { toggleNavbar } from "../helpers/NavbarSettings";
 import { PLAN_FEATURES } from "../config/scopes";
 import { PERMISSIONS } from "../config/permissions";
 import { hasPermission } from "../helpers/permissionHelper";
-import { useTranslation } from "react-i18next";
-import { useTheme } from "../contexts/ThemeContext";
 import { FEATURE_ROUTES } from "../config/featureRoutes";
 
-/**
- * The navigation of the application.
- *
- * An item is one of:
- *
- * - `{ type: "text" }` — a section title,
- * - `{ type: "link" }` — a single screen,
- * - `{ type: "group" }` — a group of screens with a landing page.
- *
- * Every item carries the `scopes` (the staff permissions) and the `features`
- * (the plan entitlements) it needs. The items that the current user may not
- * see are filtered out.
- */
 export const getNavbarItems = (t) => [
+  // ── Today ────────────────────────────────────────────────────────────────
   {
     type: "link",
     text: t("navbar.dashboard"),
@@ -62,6 +48,9 @@ export const getNavbarItems = (t) => [
     scopes: [PERMISSIONS.DASHBOARD_VIEW],
     features: [PLAN_FEATURES.DASHBOARD],
   },
+
+  // ── Service (front-of-house rush) ────────────────────────────────────────
+  { type: "text", text: "Service" },
   {
     type: "link",
     text: t("navbar.pos"),
@@ -83,14 +72,44 @@ export const getNavbarItems = (t) => [
     text: t("navbar.orders"),
     icon: <IconToolsKitchen3 stroke={iconStroke} />,
     path: "/dashboard/orders",
-    scopes: [
-      PERMISSIONS.POS_ACCESS,
-      PERMISSIONS.ORDERS_VIEW,
-      PERMISSIONS.ORDERS_VIEW,
-      PERMISSIONS.ORDERS_VIEW,
-    ],
+    scopes: [PERMISSIONS.POS_ACCESS, PERMISSIONS.ORDERS_VIEW],
     features: [PLAN_FEATURES.POS],
   },
+  {
+    type: "link",
+    text: "Tables",
+    icon: <IconLayoutGrid stroke={iconStroke} />,
+    path: FEATURE_ROUTES.dining.floorPlan,
+    scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.POS_TABLE_MANAGE, PERMISSIONS.RESERVATIONS_VIEW],
+    features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.POS, PLAN_FEATURES.RESERVATIONS],
+  },
+  {
+    type: "link",
+    text: t("navbar.reservation"),
+    icon: <IconArmchair2 stroke={iconStroke} />,
+    path: "/dashboard/reservation",
+    scopes: [PERMISSIONS.RESERVATIONS_VIEW, PERMISSIONS.RESERVATIONS_MANAGE],
+    features: [PLAN_FEATURES.RESERVATIONS],
+  },
+  {
+    type: "link",
+    text: t("navbar.waitlist"),
+    icon: <IconClockHour4 stroke={iconStroke} />,
+    path: FEATURE_ROUTES.dining.waitlist,
+    scopes: [PERMISSIONS.RESERVATIONS_VIEW, PERMISSIONS.RESERVATIONS_MANAGE],
+    features: [PLAN_FEATURES.RESERVATIONS],
+  },
+  {
+    type: "link",
+    text: t("navbar.delivery"),
+    icon: <IconTruckDelivery stroke={iconStroke} />,
+    path: FEATURE_ROUTES.delivery.board,
+    scopes: [PERMISSIONS.ORDERS_VIEW, PERMISSIONS.SETTINGS_VIEW],
+    features: [PLAN_FEATURES.ORDERS, PLAN_FEATURES.SETTINGS],
+  },
+
+  // ── Kitchen ──────────────────────────────────────────────────────────────
+  { type: "text", text: "Kitchen" },
   {
     type: "link",
     text: t("navbar.kitchen"),
@@ -100,32 +119,122 @@ export const getNavbarItems = (t) => [
     features: [PLAN_FEATURES.KITCHEN],
   },
   {
-    type: "text",
-    text: t("navbar.offerings"),
+    type: "link",
+    text: t("navbar.kitchen_stations"),
+    icon: <IconToolsKitchen2 stroke={iconStroke} />,
+    path: FEATURE_ROUTES.kitchen.stations,
+    scopes: [PERMISSIONS.KITCHEN_STATIONS_MANAGE],
+    features: [PLAN_FEATURES.KITCHEN],
+  },
+
+  // ── Menu & Stock ─────────────────────────────────────────────────────────
+  { type: "text", text: "Menu & Stock" },
+  {
+    type: "group",
+    text: "Menu",
+    icon: <IconToolsKitchen2 stroke={iconStroke} />,
+    path: "/dashboard/settings/menu-items",
+    scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.SETTINGS_GENERAL, PERMISSIONS.POS_ACCESS],
+    features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.POS],
+    children: [
+      {
+        text: "Dishes & Recipes",
+        path: "/dashboard/settings/menu-items",
+        scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.SETTINGS_GENERAL],
+        features: [PLAN_FEATURES.SETTINGS],
+      },
+      {
+        text: t("navbar.channel_menus"),
+        path: "/dashboard/channels/menus",
+        scopes: [PERMISSIONS.SETTINGS_VIEW],
+        features: [PLAN_FEATURES.SETTINGS],
+      },
+      {
+        text: t("navbar.takeaway_board"),
+        path: "/dashboard/channels/takeaway",
+        scopes: [PERMISSIONS.ORDERS_VIEW, PERMISSIONS.POS_ACCESS],
+        features: [PLAN_FEATURES.ORDERS, PLAN_FEATURES.POS],
+      },
+      {
+        text: "Scan Menu Photo ✨",
+        path: "/dashboard/ai/import",
+        scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.INVENTORY_VIEW],
+        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.INVENTORY],
+      },
+    ],
   },
   {
     type: "link",
-    text: t("navbar.reservation"),
-    icon: <IconArmchair2 stroke={iconStroke} />,
-    path: "/dashboard/reservation",
-    scopes: [
-      PERMISSIONS.RESERVATIONS_VIEW,
-      PERMISSIONS.RESERVATIONS_VIEW,
-      PERMISSIONS.RESERVATIONS_MANAGE,
-    ],
-    features: [PLAN_FEATURES.RESERVATIONS],
+    text: t("navbar.inventory"),
+    icon: <IconBuildingWarehouse stroke={iconStroke} />,
+    path: "/dashboard/inventory",
+    scopes: [PERMISSIONS.INVENTORY_VIEW, PERMISSIONS.INVENTORY_ITEMS_MANAGE],
+    features: [PLAN_FEATURES.INVENTORY],
   },
+
+  // ── Guests ───────────────────────────────────────────────────────────────
+  { type: "text", text: "Guests" },
   {
     type: "link",
     text: t("navbar.customers"),
     icon: <IconFriends stroke={iconStroke} />,
     path: "/dashboard/customers",
-    scopes: [
-      PERMISSIONS.CUSTOMERS_VIEW,
-      PERMISSIONS.CUSTOMERS_VIEW,
-      PERMISSIONS.CUSTOMERS_UPDATE,
-    ],
+    scopes: [PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.CUSTOMERS_UPDATE],
     features: [PLAN_FEATURES.CUSTOMERS],
+  },
+  {
+    type: "link",
+    text: t("navbar.loyalty"),
+    icon: <IconGift stroke={iconStroke} />,
+    path: FEATURE_ROUTES.dining.loyalty,
+    scopes: [PERMISSIONS.CUSTOMERS_LOYALTY_MANAGE, PERMISSIONS.CUSTOMERS_VIEW],
+    features: [PLAN_FEATURES.MEMBERSHIP, PLAN_FEATURES.CUSTOMERS],
+  },
+  {
+    type: "link",
+    text: t("navbar.feedbacks"),
+    icon: <IconStars stroke={iconStroke} />,
+    path: "/dashboard/feedbacks",
+    scopes: [PERMISSIONS.FEEDBACK_VIEW],
+    features: [PLAN_FEATURES.FEEDBACK],
+  },
+
+  // ── Insights ─────────────────────────────────────────────────────────────
+  { type: "text", text: "Insights" },
+  {
+    type: "link",
+    text: t("navbar.reports"),
+    icon: <IconChartArea stroke={iconStroke} />,
+    path: "/dashboard/reports",
+    scopes: [PERMISSIONS.REPORTS_VIEW],
+    features: [PLAN_FEATURES.REPORTS],
+  },
+  {
+    type: "link",
+    text: "Ask Mealy AI",
+    icon: <IconSparkles stroke={iconStroke} />,
+    path: "/dashboard/ai/assistant",
+    scopes: [PERMISSIONS.DASHBOARD_VIEW, PERMISSIONS.REPORTS_VIEW, PERMISSIONS.SETTINGS_VIEW],
+    features: [PLAN_FEATURES.DASHBOARD, PLAN_FEATURES.REPORTS, PLAN_FEATURES.SETTINGS],
+  },
+
+  // ── Close & Tax ──────────────────────────────────────────────────────────
+  { type: "text", text: "Close & Tax" },
+  {
+    type: "link",
+    text: t("navbar.day_close"),
+    icon: <IconCoin stroke={iconStroke} />,
+    path: FEATURE_ROUTES.billing.dayClose,
+    scopes: [PERMISSIONS.BILLING_DAY_CLOSE_EXECUTE],
+    features: [PLAN_FEATURES.SETTINGS],
+  },
+  {
+    type: "link",
+    text: t("navbar.cash_session"),
+    icon: <IconCash stroke={iconStroke} />,
+    path: FEATURE_ROUTES.billing.cashSession,
+    scopes: [PERMISSIONS.FINANCE_CASH_SESSION_VIEW, PERMISSIONS.POS_CASH_SESSION_MANAGE],
+    features: [PLAN_FEATURES.POS],
   },
   {
     type: "link",
@@ -137,26 +246,62 @@ export const getNavbarItems = (t) => [
   },
   {
     type: "link",
-    text: t("navbar.inventory"),
-    icon: <IconBuildingWarehouse stroke={iconStroke} />,
-    path: "/dashboard/inventory",
-    scopes: [PERMISSIONS.INVENTORY_VIEW, PERMISSIONS.INVENTORY_ITEMS_MANAGE],
-    features: [PLAN_FEATURES.INVENTORY],
+    text: t("navbar.refunds"),
+    icon: <IconReceiptRefund stroke={iconStroke} />,
+    path: FEATURE_ROUTES.billing.refunds,
+    scopes: [PERMISSIONS.BILLING_REFUNDS_MANAGE],
+    features: [PLAN_FEATURES.SETTINGS],
   },
-  {
-    type: "text",
-    text: t("navbar.back_office"),
-  },
+
+  // ── Settings Hub (all configuration tucked cleanly in one collapsible) ───
   {
     type: "group",
-    text: t("navbar.billing"),
-    icon: <IconCoin stroke={iconStroke} />,
-    path: FEATURE_ROUTES.billing.discounts, scopes: [PERMISSIONS.BILLING_DISCOUNTS_MANAGE],
-    features: [PLAN_FEATURES.POS, PLAN_FEATURES.SETTINGS],
+    text: t("navbar.settings"),
+    icon: <IconSettings2 stroke={iconStroke} />,
+    path: "/dashboard/settings",
+    scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.STAFF_VIEW],
+    features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.USER],
     children: [
       {
+        text: "Store & General",
+        path: "/dashboard/settings",
+        scopes: [PERMISSIONS.SETTINGS_VIEW],
+        features: [PLAN_FEATURES.SETTINGS],
+      },
+      {
+        text: t("navbar.outlets"),
+        path: FEATURE_ROUTES.core.outlets,
+        scopes: [PERMISSIONS.SETTINGS_OUTLETS, PERMISSIONS.SETTINGS_VIEW],
+        features: [PLAN_FEATURES.SETTINGS],
+      },
+      {
+        text: t("navbar.users"),
+        path: "/dashboard/users",
+        scopes: [PERMISSIONS.STAFF_VIEW],
+        features: [PLAN_FEATURES.USER],
+      },
+      {
+        text: t("navbar.roles"),
+        path: FEATURE_ROUTES.core.roles,
+        scopes: [PERMISSIONS.SETTINGS_ROLES, PERMISSIONS.STAFF_ROLES_MANAGE],
+        features: [PLAN_FEATURES.SETTINGS],
+      },
+      {
+        text: t("navbar.staff_invites"),
+        path: FEATURE_ROUTES.core.staffInvites,
+        scopes: [PERMISSIONS.STAFF_INVITE, PERMISSIONS.STAFF_CREATE],
+        features: [PLAN_FEATURES.SETTINGS],
+      },
+      {
+        text: t("navbar.gateways"),
+        path: "/dashboard/payments/gateways",
+        scopes: [PERMISSIONS.GATEWAYS_VIEW, PERMISSIONS.GATEWAYS_MANAGE],
+        features: [PLAN_FEATURES.SETTINGS],
+      },
+      {
         text: t("navbar.discounts"),
-        path: FEATURE_ROUTES.billing.discounts, scopes: [PERMISSIONS.BILLING_DISCOUNTS_MANAGE],
+        path: FEATURE_ROUTES.billing.discounts,
+        scopes: [PERMISSIONS.BILLING_DISCOUNTS_MANAGE],
         features: [PLAN_FEATURES.SETTINGS],
       },
       {
@@ -172,39 +317,6 @@ export const getNavbarItems = (t) => [
         features: [PLAN_FEATURES.SETTINGS],
       },
       {
-        text: t("navbar.cash_session"),
-        path: FEATURE_ROUTES.billing.cashSession, scopes: [PERMISSIONS.FINANCE_CASH_SESSION_VIEW, PERMISSIONS.POS_CASH_SESSION_MANAGE],
-        features: [PLAN_FEATURES.POS],
-      },
-      {
-        text: t("navbar.shift"),
-        path: FEATURE_ROUTES.billing.shift,
-        scopes: [PERMISSIONS.STAFF_SHIFTS_MANAGE, PERMISSIONS.POS_SHIFT_CLOSE],
-        features: [PLAN_FEATURES.POS],
-      },
-      {
-        text: t("navbar.day_close"),
-        path: FEATURE_ROUTES.billing.dayClose, scopes: [PERMISSIONS.BILLING_DAY_CLOSE_EXECUTE],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.split_bill"),
-        path: FEATURE_ROUTES.billing.splitBill,
-        scopes: [PERMISSIONS.POS_ACCESS],
-        features: [PLAN_FEATURES.POS],
-      },
-      {
-        text: t("navbar.refunds"),
-        path: FEATURE_ROUTES.billing.refunds, scopes: [PERMISSIONS.BILLING_REFUNDS_MANAGE],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.tips"),
-        path: FEATURE_ROUTES.billing.tips,
-        scopes: [PERMISSIONS.POS_ACCESS],
-        features: [PLAN_FEATURES.POS],
-      },
-      {
         text: t("navbar.gst_settings"),
         path: FEATURE_ROUTES.billing.gstSettings,
         scopes: [PERMISSIONS.SETTINGS_VIEW],
@@ -216,31 +328,6 @@ export const getNavbarItems = (t) => [
         scopes: [PERMISSIONS.SETTINGS_VIEW],
         features: [PLAN_FEATURES.SETTINGS],
       },
-    ],
-  },
-  {
-    type: "group",
-    text: t("navbar.kitchen_printing"),
-    icon: <IconChefHat stroke={iconStroke} />,
-    path: FEATURE_ROUTES.kitchen.stations, scopes: [PERMISSIONS.KITCHEN_STATIONS_MANAGE],
-    features: [PLAN_FEATURES.KITCHEN, PLAN_FEATURES.SETTINGS],
-    children: [
-      {
-        text: t("navbar.kitchen_stations"),
-        path: FEATURE_ROUTES.kitchen.stations, scopes: [PERMISSIONS.KITCHEN_STATIONS_MANAGE],
-        features: [PLAN_FEATURES.KITCHEN],
-      },
-      {
-        text: t("navbar.print_jobs"),
-        path: FEATURE_ROUTES.kitchen.printJobs,
-        scopes: [PERMISSIONS.KITCHEN_VIEW, PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.ORDERS_VIEW],
-        features: [PLAN_FEATURES.KITCHEN, PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.print_templates"),
-        path: FEATURE_ROUTES.kitchen.printTemplates, scopes: [PERMISSIONS.KITCHEN_PRINT_MANAGE],
-        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.KITCHEN],
-      },
       {
         text: t("navbar.printers"),
         path: FEATURE_ROUTES.kitchen.printers,
@@ -249,211 +336,19 @@ export const getNavbarItems = (t) => [
       },
       {
         text: t("navbar.kds_settings"),
-        path: FEATURE_ROUTES.kitchen.kdsSettings, scopes: [PERMISSIONS.KITCHEN_DISPLAY_MANAGE],
+        path: FEATURE_ROUTES.kitchen.kdsSettings,
+        scopes: [PERMISSIONS.KITCHEN_DISPLAY_MANAGE],
         features: [PLAN_FEATURES.KITCHEN, PLAN_FEATURES.SETTINGS],
       },
-    ],
-  },
-  {
-    type: "group",
-    text: t("navbar.dining"),
-    icon: <IconArmchair2 stroke={iconStroke} />,
-    path: FEATURE_ROUTES.dining.floors,
-    scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.ORDERS_VIEW, PERMISSIONS.POS_ACCESS, PERMISSIONS.RESERVATIONS_VIEW, PERMISSIONS.CUSTOMERS_LOYALTY_MANAGE],
-    features: [
-      PLAN_FEATURES.SETTINGS,
-      PLAN_FEATURES.ORDERS,
-      PLAN_FEATURES.POS,
-      PLAN_FEATURES.RESERVATIONS,
-      PLAN_FEATURES.MEMBERSHIP,
-    ],
-    children: [
       {
-        text: t("navbar.floors"),
-        path: FEATURE_ROUTES.dining.floors,
+        text: t("navbar.kiosk_settings"),
+        path: "/dashboard/channels/kiosk-settings",
         scopes: [PERMISSIONS.SETTINGS_VIEW],
         features: [PLAN_FEATURES.SETTINGS],
       },
-      {
-        text: t("navbar.floor_plan"),
-        path: FEATURE_ROUTES.dining.floorPlan,
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.table_map"),
-        path: FEATURE_ROUTES.dining.tableMap,
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.waitlist"),
-        path: FEATURE_ROUTES.dining.waitlist,
-        scopes: [PERMISSIONS.RESERVATIONS_VIEW, PERMISSIONS.RESERVATIONS_MANAGE],
-        features: [PLAN_FEATURES.RESERVATIONS],
-      },
-      {
-        text: t("navbar.loyalty"),
-        path: FEATURE_ROUTES.dining.loyalty,
-        scopes: [PERMISSIONS.CUSTOMERS_LOYALTY_MANAGE, PERMISSIONS.CUSTOMERS_VIEW],
-        features: [PLAN_FEATURES.MEMBERSHIP, PLAN_FEATURES.CUSTOMERS],
-      },
-      {
-        text: t("navbar.loyalty_members"),
-        path: FEATURE_ROUTES.dining.loyaltyMembers,
-        scopes: [PERMISSIONS.CUSTOMERS_LOYALTY_MANAGE, PERMISSIONS.CUSTOMERS_VIEW],
-        features: [PLAN_FEATURES.MEMBERSHIP, PLAN_FEATURES.CUSTOMERS],
-      },
-      {
-        text: t("navbar.gift_cards"),
-        path: FEATURE_ROUTES.dining.giftCards,
-        scopes: [PERMISSIONS.CUSTOMERS_LOYALTY_MANAGE, PERMISSIONS.POS_ACCESS],
-        features: [PLAN_FEATURES.MEMBERSHIP, PLAN_FEATURES.SETTINGS],
-      },
-    ],
-  },
-  {
-    type: "group",
-    text: t("navbar.delivery"),
-    icon: <IconTruckDelivery stroke={iconStroke} />,
-    path: FEATURE_ROUTES.delivery.board,
-    scopes: [PERMISSIONS.ORDERS_VIEW, PERMISSIONS.SETTINGS_VIEW],
-    features: [PLAN_FEATURES.ORDERS, PLAN_FEATURES.SETTINGS],
-    children: [
-      {
-        text: t("navbar.delivery_board"),
-        path: FEATURE_ROUTES.delivery.board,
-        scopes: [PERMISSIONS.ORDERS_VIEW, PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.ORDERS, PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.delivery_zones"),
-        path: FEATURE_ROUTES.delivery.zones,
-        scopes: [PERMISSIONS.ORDERS_VIEW, PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.ORDERS, PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.couriers"),
-        path: FEATURE_ROUTES.delivery.couriers,
-        scopes: [PERMISSIONS.ORDERS_VIEW, PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.ORDERS, PLAN_FEATURES.SETTINGS],
-      },
-    ],
-  },
-  {
-    type: "group",
-    text: t("navbar.analytics"),
-    icon: <IconBellRinging stroke={iconStroke} />,
-    path: FEATURE_ROUTES.analytics.notifications,
-    scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW, PERMISSIONS.CUSTOMERS_VIEW],
-    features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS, PLAN_FEATURES.CUSTOMERS],
-    children: [
-      {
-        text: t("navbar.notifications"),
-        path: FEATURE_ROUTES.analytics.notifications,
-        scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
-      },
-      {
-        text: t("navbar.notification_templates"),
-        path: FEATURE_ROUTES.analytics.notificationTemplates,
-        scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
-      },
-      {
-        text: t("navbar.ops_health"),
-        path: FEATURE_ROUTES.analytics.opsHealth,
-        scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
-      },
-    ],
-  },
-  {
-    type: "group",
-    text: t("navbar.platform"),
-    icon: <IconShieldCheck stroke={iconStroke} />,
-    path: FEATURE_ROUTES.core.outlets, scopes: [PERMISSIONS.SETTINGS_OUTLETS, PERMISSIONS.SETTINGS_VIEW],
-    features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
-    children: [
-      {
-        text: t("navbar.outlets"),
-        path: FEATURE_ROUTES.core.outlets, scopes: [PERMISSIONS.SETTINGS_OUTLETS, PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.roles"),
-        path: FEATURE_ROUTES.core.roles, scopes: [PERMISSIONS.SETTINGS_ROLES, PERMISSIONS.STAFF_ROLES_MANAGE],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.feature_flags"),
-        path: FEATURE_ROUTES.core.featureFlags,
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.staff_invites"),
-        path: FEATURE_ROUTES.core.staffInvites, scopes: [PERMISSIONS.STAFF_INVITE, PERMISSIONS.STAFF_CREATE],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.audit_log"),
-        path: FEATURE_ROUTES.core.auditLog, scopes: [PERMISSIONS.SETTINGS_AUDIT, PERMISSIONS.REPORTS_VIEW],
-        features: [PLAN_FEATURES.REPORTS, PLAN_FEATURES.SETTINGS],
-      },
-    ],
-  },
-  {
-    type: "group",
-    text: t("navbar.payments"),
-    icon: <IconCoin stroke={iconStroke} />,
-    path: "/dashboard/payments/gateways",
-    scopes: [PERMISSIONS.SETTINGS_VIEW],
-    features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.POS],
-    children: [
-      {
-        text: t("navbar.gateways"),
-        path: "/dashboard/payments/gateways",
-        scopes: [PERMISSIONS.GATEWAYS_VIEW, PERMISSIONS.GATEWAYS_MANAGE],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.pos_profiles"),
-        path: "/dashboard/payments/pos-profiles",
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.POS],
-      },
-      {
-        text: t("navbar.payment_method_discounts"),
-        path: "/dashboard/payments/payment-method-discounts",
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.POS],
-      },
-      {
-        text: t("navbar.email_settings"),
-        path: "/dashboard/payments/email-settings",
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-    ],
-  },
-  {
-    type: "group",
-    text: t("navbar.dataops"),
-    icon: <IconShieldCheck stroke={iconStroke} />,
-    path: "/dashboard/dataops/import",
-    scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW],
-    features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
-    children: [
       {
         text: t("navbar.import"),
         path: "/dashboard/dataops/import",
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.import_jobs"),
-        path: "/dashboard/dataops/import-jobs",
         scopes: [PERMISSIONS.SETTINGS_VIEW],
         features: [PLAN_FEATURES.SETTINGS],
       },
@@ -464,222 +359,24 @@ export const getNavbarItems = (t) => [
         features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.REPORTS],
       },
       {
-        text: t("navbar.files"),
-        path: "/dashboard/dataops/files",
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.tenant_data"),
-        path: "/dashboard/dataops/tenant-data",
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-    ],
-  },
-  {
-    type: "group",
-    text: t("navbar.platform_tools"),
-    icon: <IconSettings2 stroke={iconStroke} />,
-    path: "/dashboard/platform/setup-wizard",
-    scopes: [PERMISSIONS.SETTINGS_VIEW],
-    features: [PLAN_FEATURES.SETTINGS],
-    children: [
-      {
-        text: t("navbar.setup_wizard"),
-        path: "/dashboard/platform/setup-wizard",
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.storage_usage"),
-        path: "/dashboard/platform/storage",
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.support"),
-        path: "/dashboard/platform/support",
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.support_access"),
-        path: "/dashboard/platform/support-access",
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.security_alerts"),
-        path: "/dashboard/platform/security-alerts",
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.client_errors"),
-        path: "/dashboard/platform/client-errors",
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
         text: t("navbar.two_factor"),
         path: "/dashboard/platform/two-factor",
         scopes: [PERMISSIONS.SETTINGS_VIEW],
         features: [PLAN_FEATURES.SETTINGS],
       },
       {
-        text: t("navbar.customizer"),
-        path: "/dashboard/platform/customizer",
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-    ],
-  },
-  {
-    type: "group",
-    text: t("navbar.channels"),
-    icon: <IconLayoutDashboard stroke={iconStroke} />,
-    path: "/dashboard/channels/menus",
-    scopes: [PERMISSIONS.SETTINGS_VIEW],
-    features: [PLAN_FEATURES.SETTINGS],
-    children: [
-      {
-        text: t("navbar.channel_menus"),
-        path: "/dashboard/channels/menus",
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.channel_menu_items"),
-        path: "/dashboard/channels/menu-items",
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.kiosk_settings"),
-        path: "/dashboard/channels/kiosk-settings",
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.takeaway_board"),
-        path: "/dashboard/channels/takeaway",
-        scopes: [PERMISSIONS.ORDERS_VIEW, PERMISSIONS.POS_ACCESS],
-        features: [PLAN_FEATURES.ORDERS, PLAN_FEATURES.POS],
-      },
-    ],
-  },
-  {
-    type: "group",
-    text: t("navbar.offline"),
-    icon: <IconDeviceIpadHorizontal stroke={iconStroke} />,
-    path: "/dashboard/offline/sync-status",
-    scopes: [PERMISSIONS.POS_ACCESS, PERMISSIONS.SETTINGS_VIEW],
-    features: [PLAN_FEATURES.POS, PLAN_FEATURES.SETTINGS],
-    children: [
-      {
-        text: t("navbar.sync_status"),
-        path: "/dashboard/offline/sync-status",
-        scopes: [PERMISSIONS.POS_ACCESS, PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.POS, PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.offline_sales"),
-        path: "/dashboard/offline/sales",
-        scopes: [PERMISSIONS.POS_ACCESS],
-        features: [PLAN_FEATURES.POS],
-      },
-      {
-        text: t("navbar.conflict_queue"),
-        path: "/dashboard/offline/conflicts",
-        scopes: [PERMISSIONS.POS_ACCESS, PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.POS, PLAN_FEATURES.SETTINGS],
-      },
-    ],
-  },
-  {
-    type: "group",
-    text: t("navbar.ai"),
-    icon: <IconStars stroke={iconStroke} />,
-    path: "/dashboard/ai/assistant",
-    scopes: [PERMISSIONS.DASHBOARD_VIEW, PERMISSIONS.REPORTS_VIEW, PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.INVENTORY_VIEW],
-    features: [PLAN_FEATURES.DASHBOARD, PLAN_FEATURES.REPORTS, PLAN_FEATURES.SETTINGS, PLAN_FEATURES.INVENTORY],
-    children: [
-      {
-        text: t("navbar.ai_assistant"),
-        path: "/dashboard/ai/assistant",
-        scopes: [PERMISSIONS.DASHBOARD_VIEW, PERMISSIONS.REPORTS_VIEW, PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.DASHBOARD, PLAN_FEATURES.REPORTS, PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.ai_import"),
-        path: "/dashboard/ai/import",
-        scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.INVENTORY_VIEW],
-        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.INVENTORY],
-      },
-      {
-        text: t("navbar.ai_recipe_import"),
-        path: "/dashboard/ai/recipe-import",
-        scopes: [PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.INVENTORY_VIEW],
-        features: [PLAN_FEATURES.SETTINGS, PLAN_FEATURES.INVENTORY],
-      },
-      {
-        text: t("navbar.ai_proposals"),
-        path: "/dashboard/ai/proposals",
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.ai_usage"),
-        path: "/dashboard/ai/usage",
-        scopes: [PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.SETTINGS],
-      },
-      {
-        text: t("navbar.ai_warnings"),
-        path: "/dashboard/ai/warnings",
-        scopes: [PERMISSIONS.REPORTS_VIEW, PERMISSIONS.SETTINGS_VIEW],
+        text: t("navbar.audit_log"),
+        path: FEATURE_ROUTES.core.auditLog,
+        scopes: [PERMISSIONS.SETTINGS_AUDIT, PERMISSIONS.REPORTS_VIEW],
         features: [PLAN_FEATURES.REPORTS, PLAN_FEATURES.SETTINGS],
       },
       {
-        text: t("navbar.ai_report"),
-        path: "/dashboard/ai/report",
-        scopes: [PERMISSIONS.REPORTS_VIEW, PERMISSIONS.SETTINGS_VIEW],
-        features: [PLAN_FEATURES.REPORTS, PLAN_FEATURES.SETTINGS],
+        text: t("navbar.setup_wizard"),
+        path: "/dashboard/platform/setup-wizard",
+        scopes: [PERMISSIONS.SETTINGS_VIEW],
+        features: [PLAN_FEATURES.SETTINGS],
       },
     ],
-  },
-  {
-    type: "link",
-    text: t("navbar.feedbacks"),
-    icon: <IconStars stroke={iconStroke} />,
-    path: "/dashboard/feedbacks",
-    scopes: [PERMISSIONS.FEEDBACK_VIEW],
-    features: [PLAN_FEATURES.FEEDBACK],
-  },
-  {
-    type: "link",
-    text: t("navbar.users"),
-    icon: <IconUsersGroup stroke={iconStroke} />,
-    path: "/dashboard/users",
-    scopes: [PERMISSIONS.STAFF_VIEW],
-    features: [PLAN_FEATURES.USER],
-  },
-  {
-    type: "link",
-    text: t("navbar.reports"),
-    icon: <IconChartArea stroke={iconStroke} />,
-    path: "/dashboard/reports",
-    scopes: [PERMISSIONS.REPORTS_VIEW],
-    features: [PLAN_FEATURES.REPORTS],
-  },
-  {
-    type: "link",
-    text: t("navbar.settings"),
-    icon: <IconSettings2 stroke={iconStroke} />,
-    path: "/dashboard/settings",
-    scopes: [PERMISSIONS.SETTINGS_VIEW],
-    features: [PLAN_FEATURES.SETTINGS],
   },
 ];
 
@@ -690,13 +387,18 @@ export const getNavbarItems = (t) => [
  * @param {object} user
  */
 export function canSeeItem(item, user) {
-  const { role: userRole, planFeatures } = user || {};
+  const { planFeatures } = user || {};
   const userPlanFeatures = Array.isArray(planFeatures)
     ? planFeatures
-    : (typeof planFeatures === "string" ? planFeatures.split(",") : []);
+    : typeof planFeatures === "string"
+      ? planFeatures.split(",")
+      : [];
 
   const requiredFeatures = item.features || [];
-  if (requiredFeatures.length > 0 && !requiredFeatures.some((feature) => userPlanFeatures.includes(feature))) {
+  if (
+    requiredFeatures.length > 0 &&
+    !requiredFeatures.some((feature) => userPlanFeatures.includes(feature))
+  ) {
     return false;
   }
 
@@ -707,14 +409,15 @@ export function canSeeItem(item, user) {
 }
 
 /**
- * Remove the items the user may not see.
+ * Remove the items the user may not see, and drop empty section headers so
+ * cashiers and chefs never see orphaned titles like "Close & Tax".
  *
  * @param {Array<object>} items
  * @param {object} user
  * @returns {Array<object>}
  */
 export function filterNavbarItems(items, user) {
-  return items
+  const visible = items
     .filter((item) => {
       if (item.type === "text") return true;
       if (item.type === "group") {
@@ -728,5 +431,11 @@ export function filterNavbarItems(items, user) {
         ? { ...item, children: (item.children || []).filter((child) => canSeeItem(child, user)) }
         : item
     );
-}
 
+  // Strip section headings that have no visible items before the next heading
+  return visible.filter((item, idx) => {
+    if (item.type !== "text") return true;
+    const next = visible[idx + 1];
+    return Boolean(next && next.type !== "text");
+  });
+}
