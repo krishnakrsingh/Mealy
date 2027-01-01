@@ -160,10 +160,14 @@ function ensureTransport() {
         async close() {
           try {
             await pub.quit();
-          } catch {}
+          } catch (err) {
+            logger.warn?.(`[events] redis pub.quit failed: ${err?.message || err}`);
+          }
           try {
             await sub.quit();
-          } catch {}
+          } catch (err) {
+            logger.warn?.(`[events] redis sub.quit failed: ${err?.message || err}`);
+          }
         },
       };
       transport = realTransport;
@@ -194,10 +198,14 @@ function ensureTransport() {
       redisUnavailable = true;
       try {
         await pub?.quit?.();
-      } catch {}
+      } catch (err) {
+        logger.warn?.(`[events] redis cleanup pub.quit failed: ${err?.message || err}`);
+      }
       try {
         await sub?.quit?.();
-      } catch {}
+      } catch (err) {
+        logger.warn?.(`[events] redis cleanup sub.quit failed: ${err?.message || err}`);
+      }
       // Events queued for delivery cannot be sent while Redis is down; drop
       // them instead of holding them forever (unbounded growth / OOM).
       pendingPublishes.length = 0;
@@ -426,7 +434,9 @@ function _setTransportForTests(transportDouble) {
     try {
       const result = transportDouble?.subscribe(channel);
       if (result && typeof result.catch === "function") result.catch(() => {});
-    } catch {}
+    } catch (err) {
+      logger.warn?.(`[events] test transport subscribe failed for "${channel}": ${err?.message || err}`);
+    }
   }
 }
 

@@ -75,7 +75,7 @@ async function request(stub, options) {
     if (options.token) {
       /* the browser's double-submit pair, generated fresh per request */
       const csrf = options.csrf === undefined ? "f".repeat(64) : options.csrf;
-      headers.Cookie = `accessToken=${options.token}${csrf ? `; restroprosaas__csrf=${csrf}` : ""}`;
+      headers.Cookie = `accessToken=${options.token}${csrf ? `; mealy__csrf=${csrf}` : ""}`;
       if (csrf) headers["X-CSRF-Token"] = csrf;
     }
     if (options.body !== undefined) headers["Content-Type"] = "application/json";
@@ -136,7 +136,7 @@ test("GET /health answers 200", async () => {
   const res = await request(stub, { method: "GET", path: "/health" });
   assert.equal(res.status, 200);
   assert.equal(res.body.success, true);
-  assert.equal(res.body.service, "restropro-api");
+  assert.equal(res.body.service, "mealy-api");
 });
 
 test("GET /ready is 200 when the database and migrations are green", async () => {

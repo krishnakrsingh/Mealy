@@ -271,7 +271,7 @@ async function resolveFromName(tenantId) {
   const businessName = await resolveBusinessName(tenantId);
   if (businessName) return { name: businessName, source: "business" };
 
-  return { name: "RestroPro", source: "platform" };
+  return { name: "Mealy", source: "platform" };
 }
 
 module.exports = {

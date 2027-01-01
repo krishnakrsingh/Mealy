@@ -177,14 +177,14 @@ const ALLOWED_GLOBAL_STATEMENTS = {
     "deleteForgotPasswordTokenDB — the reset token hash is the capability token and is globally unique; the tenant was already resolved from that token row before deletion.",
   "src/services/two_factor.service.js:274":
     "getRecord is keyed by principal_type + principal_id and appends 'AND tenant_id = ?' via tenantClause whenever the caller knows the tenant. Legacy account principals and tests intentionally omit it; enroll(), disable() and verifySecondFactor() resolve the tenant first and fail closed via sameTenant().",
-  "src/services/two_factor.service.js:409":
+  "src/services/two_factor.service.js:413":
     "2FA confirmation updates the single row addressed by the table's (principal_type, principal_id) unique key; getRecord() above already resolved that same principal (and tenant when known) and checked status = 'pending'.",
   /* disable() is NOT allow-listed: its UPDATE now carries `AND tenant_id <=> ?`
      and the recovery-code DELETE is guarded by an EXISTS subquery with the
      same tenant predicate, so the scanner proves both scoped on its own. */
-  "src/services/two_factor.service.js:572":
+  "src/services/two_factor.service.js:580":
     "2FA verification bookkeeping: last_used_at is set on the very row getRecord() just resolved (with tenant scoping when the tenant is known) for the accepted TOTP code, addressed by the principal unique key.",
-  "src/services/two_factor.service.js:583":
+  "src/services/two_factor.service.js:591":
     "2FA verification bookkeeping: last_used_at is set on the same principal row whose recovery code was just consumed and checked, addressed by the principal unique key.",
 
   /* ------------------------------------------------------------------ */

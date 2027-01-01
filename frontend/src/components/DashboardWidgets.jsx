@@ -60,13 +60,13 @@ export function KPICard({ label, value, delta, icon: Icon, iconColor, isMoney, c
   const isNeutral = deltaVal === 0;
 
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-restro-border-green bg-background p-5 transition-all hover:shadow-lg hover:-translate-y-0.5">
+    <div className="group relative overflow-hidden rounded-2xl border border-mealy-border-green bg-background p-5 transition-all hover:shadow-lg hover:-translate-y-0.5">
       {/* Subtle background gradient on hover */}
-      <div className="absolute inset-0 bg-gradient-to-br from-restro-green/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+      <div className="absolute inset-0 bg-gradient-to-br from-mealy-green/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
       <div className="relative flex items-start justify-between">
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-restro-text truncate">{label}</p>
+          <p className="text-sm font-semibold text-mealy-text truncate">{label}</p>
           <p className="mt-2 text-3xl font-extrabold tracking-tight text-foreground">
             {isMoney ? formatCurrency(value, currencySymbol) : formatNumber(value)}
           </p>
@@ -74,7 +74,7 @@ export function KPICard({ label, value, delta, icon: Icon, iconColor, isMoney, c
           {/* Delta badge */}
           <div className="mt-2 flex items-center gap-1.5">
             {isNeutral ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-restro-bg-gray px-2 py-0.5 text-xs font-bold text-restro-text">
+              <span className="inline-flex items-center gap-1 rounded-full bg-mealy-bg-gray px-2 py-0.5 text-xs font-bold text-mealy-text">
                 <IconMinus size={12} stroke={2} /> 0%
               </span>
             ) : isPositive ? (
@@ -86,7 +86,7 @@ export function KPICard({ label, value, delta, icon: Icon, iconColor, isMoney, c
                 <IconTrendingDown size={12} stroke={2} /> {deltaVal.toFixed(1)}%
               </span>
             )}
-            <span className="text-[11px] text-restro-text">vs yesterday</span>
+            <span className="text-[11px] text-mealy-text">vs yesterday</span>
           </div>
         </div>
 
@@ -117,9 +117,9 @@ export function RevenueTrendChart({ data, currencySymbol }) {
 
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-2xl border border-restro-border-green bg-background p-6">
+      <div className="rounded-2xl border border-mealy-border-green bg-background p-6">
         <h3 className="font-bold text-foreground">Revenue Trend</h3>
-        <p className="mt-4 text-sm text-restro-text">No revenue data for the last 7 days.</p>
+        <p className="mt-4 text-sm text-mealy-text">No revenue data for the last 7 days.</p>
       </div>
     );
   }
@@ -171,10 +171,10 @@ export function RevenueTrendChart({ data, currencySymbol }) {
   };
 
   return (
-    <div className="rounded-2xl border border-restro-border-green bg-background p-6">
+    <div className="rounded-2xl border border-mealy-border-green bg-background p-6">
       <div className="flex items-center justify-between mb-1">
         <h3 className="font-bold text-foreground">Revenue Trend</h3>
-        <span className="text-xs font-semibold text-restro-text">Last 7 days</span>
+        <span className="text-xs font-semibold text-mealy-text">Last 7 days</span>
       </div>
       <Chart options={options} series={series} type="area" height={260} />
     </div>
@@ -199,9 +199,9 @@ export function PeakHoursChart({ data, currencySymbol }) {
 
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-2xl border border-restro-border-green bg-background p-6 h-full">
+      <div className="rounded-2xl border border-mealy-border-green bg-background p-6 h-full">
         <h3 className="font-bold text-foreground">Peak Hours</h3>
-        <p className="mt-4 text-sm text-restro-text">No sales data yet today.</p>
+        <p className="mt-4 text-sm text-mealy-text">No sales data yet today.</p>
       </div>
     );
   }
@@ -255,10 +255,10 @@ export function PeakHoursChart({ data, currencySymbol }) {
   };
 
   return (
-    <div className="rounded-2xl border border-restro-border-green bg-background p-6 h-full">
+    <div className="rounded-2xl border border-mealy-border-green bg-background p-6 h-full">
       <div className="flex items-center justify-between mb-1">
         <h3 className="font-bold text-foreground">Peak Hours</h3>
-        <span className="text-xs font-semibold text-restro-text">Today</span>
+        <span className="text-xs font-semibold text-mealy-text">Today</span>
       </div>
       <Chart options={options} series={series} type="bar" height={220} />
     </div>
@@ -273,9 +273,9 @@ export function DonutWidget({ title, data, labelKey, valueKey, valuePrefix, isMo
 
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-2xl border border-restro-border-green bg-background p-6 h-full">
+      <div className="rounded-2xl border border-mealy-border-green bg-background p-6 h-full">
         <h3 className="font-bold text-foreground">{title}</h3>
-        <p className="mt-4 text-sm text-restro-text">No data available.</p>
+        <p className="mt-4 text-sm text-mealy-text">No data available.</p>
       </div>
     );
   }
@@ -339,7 +339,7 @@ export function DonutWidget({ title, data, labelKey, valueKey, valuePrefix, isMo
   };
 
   return (
-    <div className="rounded-2xl border border-restro-border-green bg-background p-6 h-full">
+    <div className="rounded-2xl border border-mealy-border-green bg-background p-6 h-full">
       <h3 className="font-bold text-foreground mb-2">{title}</h3>
       <Chart options={options} series={values} type="donut" height={260} />
     </div>
@@ -351,16 +351,16 @@ export function TopItemsList({ items, currencySymbol }) {
   const maxCount = Math.max(...(items || []).map((i) => Number(i.orders_count) || 0), 1);
 
   return (
-    <div className="rounded-2xl border border-restro-border-green bg-background p-6 h-full">
+    <div className="rounded-2xl border border-mealy-border-green bg-background p-6 h-full">
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-bold text-foreground">Top Selling Items</h3>
-        <span className="text-xs font-semibold text-restro-text">Today</span>
+        <span className="text-xs font-semibold text-mealy-text">Today</span>
       </div>
 
       {(!items || items.length === 0) ? (
         <div className="flex flex-col items-center justify-center py-8">
-          <IconCarrot className="text-restro-text opacity-40 mb-2" size={40} stroke={iconStroke} />
-          <p className="text-sm text-restro-text">No items sold yet today.</p>
+          <IconCarrot className="text-mealy-text opacity-40 mb-2" size={40} stroke={iconStroke} />
+          <p className="text-sm text-mealy-text">No items sold yet today.</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -370,21 +370,21 @@ export function TopItemsList({ items, currencySymbol }) {
               <div key={item.id || i} className="group">
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-restro-green-10 text-xs font-bold text-restro-green">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-mealy-green-10 text-xs font-bold text-mealy-green">
                       {i + 1}
                     </span>
                     <span className="text-sm font-semibold text-foreground truncate">{item.title}</span>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
-                    <span className="text-xs text-restro-text">{currencySymbol}{Number(item.price || 0).toFixed(0)}</span>
+                    <span className="text-xs text-mealy-text">{currencySymbol}{Number(item.price || 0).toFixed(0)}</span>
                     <span className="text-sm font-bold text-foreground tabular-nums w-8 text-right">
                       {item.orders_count}
                     </span>
                   </div>
                 </div>
-                <div className="h-1.5 w-full rounded-full bg-restro-bg-gray overflow-hidden">
+                <div className="h-1.5 w-full rounded-full bg-mealy-bg-gray overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-restro-green transition-all duration-500"
+                    className="h-full rounded-full bg-mealy-green transition-all duration-500"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -400,7 +400,7 @@ export function TopItemsList({ items, currencySymbol }) {
 // ─── Low Stock Alerts ─────────────────────────────────────────────
 export function LowStockAlerts({ items }) {
   return (
-    <div className="rounded-2xl border border-restro-border-green bg-background p-6 h-full">
+    <div className="rounded-2xl border border-mealy-border-green bg-background p-6 h-full">
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-bold text-foreground">Low Stock Alerts</h3>
         <IconAlertTriangle size={18} className="text-amber-500" stroke={iconStroke} />
@@ -412,7 +412,7 @@ export function LowStockAlerts({ items }) {
             <IconTrendingUp className="text-emerald-500" size={24} stroke={iconStroke} />
           </div>
           <p className="text-sm font-semibold text-foreground">All stocked up!</p>
-          <p className="text-xs text-restro-text mt-1">No items below threshold.</p>
+          <p className="text-xs text-mealy-text mt-1">No items below threshold.</p>
         </div>
       ) : (
         <div className="space-y-2.5">
@@ -463,9 +463,9 @@ export function AovTrendChart({ data, currencySymbol }) {
 
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-2xl border border-restro-border-green bg-background p-6 h-full">
+      <div className="rounded-2xl border border-mealy-border-green bg-background p-6 h-full">
         <h3 className="font-bold text-foreground">Average Order Value</h3>
-        <p className="mt-4 text-sm text-restro-text">No average order value yet.</p>
+        <p className="mt-4 text-sm text-mealy-text">No average order value yet.</p>
       </div>
     );
   }
@@ -514,10 +514,10 @@ export function AovTrendChart({ data, currencySymbol }) {
   };
 
   return (
-    <div className="rounded-2xl border border-restro-border-green bg-background p-6 h-full">
+    <div className="rounded-2xl border border-mealy-border-green bg-background p-6 h-full">
       <div className="flex items-center justify-between mb-1">
         <h3 className="font-bold text-foreground">Average Order Value</h3>
-        <span className="text-xs font-semibold text-restro-text">Last 14 days</span>
+        <span className="text-xs font-semibold text-mealy-text">Last 14 days</span>
       </div>
       <Chart options={options} series={series} type="area" height={240} />
     </div>
@@ -548,9 +548,9 @@ export function HourlyHeatmap({ data }) {
 
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-2xl border border-restro-border-green bg-background p-6 h-full">
+      <div className="rounded-2xl border border-mealy-border-green bg-background p-6 h-full">
         <h3 className="font-bold text-foreground">Busy Hours</h3>
-        <p className="mt-4 text-sm text-restro-text">No order data for the last 30 days.</p>
+        <p className="mt-4 text-sm text-mealy-text">No order data for the last 30 days.</p>
       </div>
     );
   }
@@ -587,10 +587,10 @@ export function HourlyHeatmap({ data }) {
   };
 
   return (
-    <div className="rounded-2xl border border-restro-border-green bg-background p-6 h-full">
+    <div className="rounded-2xl border border-mealy-border-green bg-background p-6 h-full">
       <div className="flex items-center justify-between mb-1">
         <h3 className="font-bold text-foreground">Busy Hours</h3>
-        <span className="text-xs font-semibold text-restro-text">Last 30 days</span>
+        <span className="text-xs font-semibold text-mealy-text">Last 30 days</span>
       </div>
       <Chart options={options} series={series} type="heatmap" height={280} />
     </div>
@@ -616,7 +616,7 @@ function StarRating({ rating, size = 14 }) {
 // ─── Recent Feedback Widget ───────────────────────────────────────
 export function FeedbackWidget({ feedbacks }) {
   return (
-    <div className="rounded-2xl border border-restro-border-green bg-background p-6 h-full">
+    <div className="rounded-2xl border border-mealy-border-green bg-background p-6 h-full">
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-bold text-foreground">Recent Feedback</h3>
         <IconStar size={18} className="text-amber-400" stroke={iconStroke} />
@@ -624,13 +624,13 @@ export function FeedbackWidget({ feedbacks }) {
 
       {(!feedbacks || feedbacks.length === 0) ? (
         <div className="flex flex-col items-center justify-center py-8">
-          <IconStar className="text-restro-text opacity-40 mb-2" size={40} stroke={iconStroke} />
-          <p className="text-sm text-restro-text">No feedback yet.</p>
+          <IconStar className="text-mealy-text opacity-40 mb-2" size={40} stroke={iconStroke} />
+          <p className="text-sm text-mealy-text">No feedback yet.</p>
         </div>
       ) : (
         <div className="space-y-3">
           {feedbacks.map((fb) => (
-            <div key={fb.id} className="rounded-xl bg-restro-bg-gray/50 p-3">
+            <div key={fb.id} className="rounded-xl bg-mealy-bg-gray/50 p-3">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-sm font-bold text-foreground truncate max-w-[140px]">
                   {fb.customer_name}
@@ -638,7 +638,7 @@ export function FeedbackWidget({ feedbacks }) {
                 <StarRating rating={fb.average_rating} />
               </div>
               {fb.remarks && (
-                <p className="text-xs text-restro-text line-clamp-2 mt-1">"{fb.remarks}"</p>
+                <p className="text-xs text-mealy-text line-clamp-2 mt-1">"{fb.remarks}"</p>
               )}
             </div>
           ))}
@@ -651,16 +651,16 @@ export function FeedbackWidget({ feedbacks }) {
 // ─── Upcoming Reservations Widget ─────────────────────────────────
 export function ReservationWidget({ reservations }) {
   return (
-    <div className="rounded-2xl border border-restro-border-green bg-background p-6 h-full">
+    <div className="rounded-2xl border border-mealy-border-green bg-background p-6 h-full">
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-bold text-foreground">Today's Reservations</h3>
-        <IconClock size={18} className="text-restro-green" stroke={iconStroke} />
+        <IconClock size={18} className="text-mealy-green" stroke={iconStroke} />
       </div>
 
       {(!reservations || reservations.length === 0) ? (
         <div className="flex flex-col items-center justify-center py-8">
-          <IconArmchair2 className="text-restro-text opacity-40 mb-2" size={40} stroke={iconStroke} />
-          <p className="text-sm text-restro-text">No reservations today.</p>
+          <IconArmchair2 className="text-mealy-text opacity-40 mb-2" size={40} stroke={iconStroke} />
+          <p className="text-sm text-mealy-text">No reservations today.</p>
         </div>
       ) : (
         <div className="space-y-2.5">
@@ -674,16 +674,16 @@ export function ReservationWidget({ reservations }) {
             return (
               <div
                 key={res.id || i}
-                className="flex items-center gap-3 rounded-xl bg-restro-bg-gray/50 px-3.5 py-2.5"
+                className="flex items-center gap-3 rounded-xl bg-mealy-bg-gray/50 px-3.5 py-2.5"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-restro-green-10 text-restro-green">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-mealy-green-10 text-mealy-green">
                   <IconClock size={18} stroke={iconStroke} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-foreground truncate">
                     {res.customer_name || res.customer_id}
                   </p>
-                  <p className="text-xs text-restro-text flex items-center gap-2">
+                  <p className="text-xs text-mealy-text flex items-center gap-2">
                     <span>{time}</span>
                     <span>•</span>
                     <span className="flex items-center gap-0.5">

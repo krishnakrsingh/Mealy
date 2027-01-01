@@ -72,12 +72,12 @@ export default function PublicReservationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-restro-bg-gray dark:bg-black px-4 py-8">
+    <div className="min-h-screen bg-mealy-bg-gray dark:bg-black px-4 py-8">
       <div className="max-w-xl mx-auto">
-        <h2 className="text-2xl font-light text-restro-text">
+        <h2 className="text-2xl font-light text-mealy-text">
           {t("dining.public_reservation.title")}
         </h2>
-        <p className="text-sm text-restro-gray mt-1">
+        <p className="text-sm text-mealy-gray mt-1">
           {t("dining.public_reservation.subtitle")}
         </p>
 
@@ -91,7 +91,7 @@ export default function PublicReservationPage() {
           emptyText={t("dining.public_reservation.not_found")}
         >
           {reservation ? (
-            <div className="mt-6 px-5 py-5 border rounded-2xl text-restro-text border-restro-border-green bg-restro-card-bg">
+            <div className="mt-6 px-5 py-5 border rounded-2xl text-mealy-text border-mealy-border-green bg-mealy-card-bg">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-lg font-medium">{reservation.guest_name}</p>
                 <StatusBadge
@@ -102,31 +102,31 @@ export default function PublicReservationPage() {
 
               <dl className="mt-4 space-y-2 text-sm">
                 <div className="flex justify-between gap-4">
-                  <dt className="text-restro-gray">{t("dining.public_reservation.booking")}</dt>
+                  <dt className="text-mealy-gray">{t("dining.public_reservation.booking")}</dt>
                   <dd>
                     {reservation.booking_date} {reservation.booking_time?.slice(0, 5)}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="text-restro-gray">{t("dining.public_reservation.party_size")}</dt>
+                  <dt className="text-mealy-gray">{t("dining.public_reservation.party_size")}</dt>
                   <dd>{reservation.people_count}</dd>
                 </div>
                 {reservation.table_title ? (
                   <div className="flex justify-between gap-4">
-                    <dt className="text-restro-gray">{t("dining.common.table")}</dt>
+                    <dt className="text-mealy-gray">{t("dining.common.table")}</dt>
                     <dd>{reservation.table_title}</dd>
                   </div>
                 ) : null}
                 {reservation.occasion ? (
                   <div className="flex justify-between gap-4">
-                    <dt className="text-restro-gray">{t("dining.public_reservation.occasion")}</dt>
+                    <dt className="text-mealy-gray">{t("dining.public_reservation.occasion")}</dt>
                     <dd>{reservation.occasion}</dd>
                   </div>
                 ) : null}
               </dl>
 
               {reservation.cancellation_policy ? (
-                <p className="mt-4 text-xs text-restro-gray">
+                <p className="mt-4 text-xs text-mealy-gray">
                   {t("dining.public_reservation.policy")}: {reservation.cancellation_policy}
                 </p>
               ) : null}
@@ -135,7 +135,7 @@ export default function PublicReservationPage() {
                 <button
                   onClick={cancel}
                   disabled={busy}
-                  className="mt-5 w-full text-sm rounded-lg border px-4 py-2 text-restro-red border-restro-border-green hover:bg-restro-button-hover disabled:opacity-40"
+                  className="mt-5 w-full text-sm rounded-lg border px-4 py-2 text-mealy-red border-mealy-border-green hover:bg-mealy-button-hover disabled:opacity-40"
                 >
                   {t("dining.public_reservation.cancel")}
                 </button>

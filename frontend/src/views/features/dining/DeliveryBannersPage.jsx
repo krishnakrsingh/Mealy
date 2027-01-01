@@ -204,8 +204,8 @@ export default function DeliveryBannersPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">Delivery banners</h3>
-          <p className="mt-1 text-sm text-restro-gray">
+          <h3 className="text-3xl font-light text-mealy-text">Delivery banners</h3>
+          <p className="mt-1 text-sm text-mealy-gray">
             Images for the guest menu carousel. Placement, date window, order and the
             active switch.
           </p>
@@ -214,14 +214,14 @@ export default function DeliveryBannersPage() {
           <button
             type="button"
             onClick={() => mutate()}
-            className="flex items-center gap-1 rounded-lg border border-restro-border-green bg-restro-gray px-3 py-2 text-sm text-restro-text hover:bg-restro-button-hover"
+            className="flex items-center gap-1 rounded-lg border border-mealy-border-green bg-mealy-gray px-3 py-2 text-sm text-mealy-text hover:bg-mealy-button-hover"
           >
             <IconRefresh size={18} stroke={iconStroke} /> Refresh
           </button>
           <button
             type="button"
             onClick={openCreate}
-            className="flex items-center gap-1 rounded-lg border border-restro-border-green bg-restro-green px-3 py-2 text-sm text-white hover:bg-restro-green-button-hover"
+            className="flex items-center gap-1 rounded-lg border border-mealy-border-green bg-mealy-green px-3 py-2 text-sm text-white hover:bg-mealy-green-button-hover"
           >
             <IconPlus size={18} stroke={iconStroke} /> Add banner
           </button>
@@ -243,9 +243,9 @@ export default function DeliveryBannersPage() {
             return (
               <div
                 key={banner.id}
-                className="overflow-hidden rounded-2xl border border-restro-border-green bg-restro-card-bg text-restro-text"
+                className="overflow-hidden rounded-2xl border border-mealy-border-green bg-mealy-card-bg text-mealy-text"
               >
-                <div className="relative h-40 w-full bg-restro-gray">
+                <div className="relative h-40 w-full bg-mealy-gray">
                   {banner.image_url ? (
                     <img
                       src={resolveImage(banner.image_url)}
@@ -253,11 +253,11 @@ export default function DeliveryBannersPage() {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-sm text-restro-gray">
+                    <div className="flex h-full items-center justify-center text-sm text-mealy-gray">
                       No image
                     </div>
                   )}
-                  <span className="absolute left-3 top-3 rounded-full border border-restro-border-green bg-restro-card-bg px-2 py-0.5 text-[11px] capitalize">
+                  <span className="absolute left-3 top-3 rounded-full border border-mealy-border-green bg-mealy-card-bg px-2 py-0.5 text-[11px] capitalize">
                     {banner.position}
                   </span>
                   <span className={`badge badge-sm absolute right-3 top-3 ${state.tone}`}>
@@ -271,10 +271,10 @@ export default function DeliveryBannersPage() {
                       <p className="truncate font-medium">
                         {banner.title || `Banner #${banner.id}`}
                       </p>
-                      <p className="mt-1 text-xs text-restro-gray">
+                      <p className="mt-1 text-xs text-mealy-gray">
                         {formatWindow(banner)}
                       </p>
-                      <p className="mt-1 text-xs text-restro-gray">
+                      <p className="mt-1 text-xs text-mealy-gray">
                         Order {banner.sort_order} ·{" "}
                         {banner.outlet_id ? `Outlet ${banner.outlet_id}` : "All outlets"}
                       </p>
@@ -286,7 +286,7 @@ export default function DeliveryBannersPage() {
                   </div>
 
                   {banner.link_url ? (
-                    <p className="mt-2 truncate text-xs text-restro-gray" title={banner.link_url}>
+                    <p className="mt-2 truncate text-xs text-mealy-gray" title={banner.link_url}>
                       {banner.link_url}
                     </p>
                   ) : null}
@@ -300,13 +300,13 @@ export default function DeliveryBannersPage() {
                         disabled={togglingId === banner.id}
                         onChange={() => toggle(banner)}
                       />
-                      <div className="h-6 w-11 rounded-full bg-restro-checkbox after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:bg-white after:transition-all after:content-[''] peer-checked:bg-restro-green peer-checked:after:translate-x-full" />
+                      <div className="h-6 w-11 rounded-full bg-mealy-checkbox after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:bg-white after:transition-all after:content-[''] peer-checked:bg-mealy-green peer-checked:after:translate-x-full" />
                     </label>
                     <button
                       type="button"
                       onClick={() => openEdit(banner)}
                       title="Edit banner"
-                      className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-restro-button-hover"
+                      className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-mealy-button-hover"
                     >
                       <IconPencil size={18} stroke={iconStroke} />
                     </button>
@@ -314,7 +314,7 @@ export default function DeliveryBannersPage() {
                       type="button"
                       onClick={() => remove(banner)}
                       title="Delete banner"
-                      className="flex h-8 w-8 items-center justify-center rounded-full text-restro-red hover:bg-restro-button-hover"
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-mealy-red hover:bg-mealy-button-hover"
                     >
                       <IconTrash size={18} stroke={iconStroke} />
                     </button>
@@ -335,7 +335,7 @@ export default function DeliveryBannersPage() {
             <button
               type="button"
               onClick={() => setModal(null)}
-              className="rounded-xl border border-restro-border-green bg-restro-card-bg px-4 py-3 text-restro-text hover:bg-restro-button-hover"
+              className="rounded-xl border border-mealy-border-green bg-mealy-card-bg px-4 py-3 text-mealy-text hover:bg-mealy-button-hover"
             >
               Cancel
             </button>
@@ -343,7 +343,7 @@ export default function DeliveryBannersPage() {
               type="button"
               onClick={save}
               disabled={busy || uploading}
-              className="ml-3 rounded-xl border border-restro-border-green bg-restro-green px-4 py-3 text-white hover:bg-restro-green-button-hover disabled:opacity-40"
+              className="ml-3 rounded-xl border border-mealy-border-green bg-mealy-green px-4 py-3 text-white hover:bg-mealy-green-button-hover disabled:opacity-40"
             >
               {busy ? "Saving…" : "Save banner"}
             </button>
@@ -356,7 +356,7 @@ export default function DeliveryBannersPage() {
               Banner image
             </label>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <div className="h-24 w-40 overflow-hidden rounded-lg border border-restro-border-green bg-restro-gray">
+              <div className="h-24 w-40 overflow-hidden rounded-lg border border-mealy-border-green bg-mealy-gray">
                 {form.image_url ? (
                   <img
                     src={resolveImage(form.image_url)}
@@ -365,7 +365,7 @@ export default function DeliveryBannersPage() {
                   />
                 ) : null}
               </div>
-              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-restro-border-green bg-restro-gray px-3 py-2 text-sm text-restro-text hover:bg-restro-button-hover">
+              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-mealy-border-green bg-mealy-gray px-3 py-2 text-sm text-mealy-text hover:bg-mealy-button-hover">
                 <IconUpload size={16} stroke={iconStroke} />
                 {uploading ? "Uploading…" : "Upload image"}
                 <input
@@ -383,7 +383,7 @@ export default function DeliveryBannersPage() {
               value={form.image_url}
               onChange={(event) => setForm({ ...form, image_url: event.target.value })}
               placeholder="…or paste an image URL"
-              className="mt-2 w-full rounded-lg border border-restro-border-green bg-transparent px-4 py-2 text-sm"
+              className="mt-2 w-full rounded-lg border border-mealy-border-green bg-transparent px-4 py-2 text-sm"
             />
           </div>
 
@@ -396,7 +396,7 @@ export default function DeliveryBannersPage() {
               type="text"
               value={form.title}
               onChange={(event) => setForm({ ...form, title: event.target.value })}
-              className="w-full rounded-lg border border-restro-border-green bg-transparent px-4 py-2 text-sm"
+              className="w-full rounded-lg border border-mealy-border-green bg-transparent px-4 py-2 text-sm"
             />
           </div>
           <div>
@@ -409,7 +409,7 @@ export default function DeliveryBannersPage() {
               value={form.link_url}
               onChange={(event) => setForm({ ...form, link_url: event.target.value })}
               placeholder="https://…"
-              className="w-full rounded-lg border border-restro-border-green bg-transparent px-4 py-2 text-sm"
+              className="w-full rounded-lg border border-mealy-border-green bg-transparent px-4 py-2 text-sm"
             />
           </div>
           <div>
@@ -438,7 +438,7 @@ export default function DeliveryBannersPage() {
               type="number"
               value={form.sort_order}
               onChange={(event) => setForm({ ...form, sort_order: event.target.value })}
-              className="w-full rounded-lg border border-restro-border-green bg-transparent px-4 py-2 text-sm"
+              className="w-full rounded-lg border border-mealy-border-green bg-transparent px-4 py-2 text-sm"
             />
           </div>
           <div>
@@ -450,7 +450,7 @@ export default function DeliveryBannersPage() {
               type="datetime-local"
               value={form.starts_at}
               onChange={(event) => setForm({ ...form, starts_at: event.target.value })}
-              className="w-full rounded-lg border border-restro-border-green bg-transparent px-4 py-2 text-sm"
+              className="w-full rounded-lg border border-mealy-border-green bg-transparent px-4 py-2 text-sm"
             />
           </div>
           <div>
@@ -462,7 +462,7 @@ export default function DeliveryBannersPage() {
               type="datetime-local"
               value={form.ends_at}
               onChange={(event) => setForm({ ...form, ends_at: event.target.value })}
-              className="w-full rounded-lg border border-restro-border-green bg-transparent px-4 py-2 text-sm"
+              className="w-full rounded-lg border border-mealy-border-green bg-transparent px-4 py-2 text-sm"
             />
           </div>
           <div>
@@ -483,7 +483,7 @@ export default function DeliveryBannersPage() {
               ))}
             </select>
           </div>
-          <label className="flex items-center gap-2 text-sm text-restro-text">
+          <label className="flex items-center gap-2 text-sm text-mealy-text">
             <input
               type="checkbox"
               className="checkbox checkbox-sm"
@@ -495,7 +495,7 @@ export default function DeliveryBannersPage() {
             Active
           </label>
         </div>
-        <p className="mt-3 text-xs text-restro-gray">
+        <p className="mt-3 text-xs text-mealy-gray">
           A banner only reaches guests when it is active and the current time is inside
           the start/end window.
         </p>

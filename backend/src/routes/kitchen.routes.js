@@ -19,7 +19,7 @@ const auth = [
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.KITCHEN_VIEW, PERMISSIONS.KITCHEN_VIEW]),
+  authorize([PERMISSIONS.KITCHEN_VIEW]),
 ];
 
 // Legacy flat KDS — kept for backward compatibility with the existing frontend.

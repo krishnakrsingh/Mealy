@@ -114,12 +114,12 @@ export default function FloorsPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("dining.floors.title")}</h3>
-          <p className="text-sm text-restro-gray mt-1">{t("dining.floors.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("dining.floors.title")}</h3>
+          <p className="text-sm text-mealy-gray mt-1">{t("dining.floors.subtitle")}</p>
         </div>
         <button
           onClick={openCreate}
-          className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+          className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
         >
           <IconPlus size={22} stroke={iconStroke} /> {t("dining.common.add")}
         </button>
@@ -138,11 +138,11 @@ export default function FloorsPage() {
           {floors.map((floor, index) => (
             <div
               key={floor.id}
-              className="flex flex-col justify-between gap-4 px-4 py-4 border rounded-2xl text-restro-text border-restro-border-green bg-restro-card-bg"
+              className="flex flex-col justify-between gap-4 px-4 py-4 border rounded-2xl text-mealy-text border-mealy-border-green bg-mealy-card-bg"
             >
               <div>
                 <p className="text-lg font-medium">{floor.name}</p>
-                <p className="text-xs text-restro-gray mt-1">
+                <p className="text-xs text-mealy-gray mt-1">
                   {t("dining.floors.table_count")}: {floor.table_count ?? 0} ·{" "}
                   {t("dining.floors.seats")}: {floor.seats ?? 0}
                 </p>
@@ -153,7 +153,7 @@ export default function FloorsPage() {
                     title={t("dining.common.back")}
                     onClick={() => move(floor, -1)}
                     disabled={index === 0}
-                    className="w-8 h-8 rounded-full text-restro-text disabled:opacity-30 hover:bg-restro-button-hover"
+                    className="w-8 h-8 rounded-full text-mealy-text disabled:opacity-30 hover:bg-mealy-button-hover"
                   >
                     ↑
                   </button>
@@ -161,26 +161,26 @@ export default function FloorsPage() {
                     title={t("dining.common.all")}
                     onClick={() => move(floor, 1)}
                     disabled={index === floors.length - 1}
-                    className="w-8 h-8 rounded-full text-restro-text disabled:opacity-30 hover:bg-restro-button-hover"
+                    className="w-8 h-8 rounded-full text-mealy-text disabled:opacity-30 hover:bg-mealy-button-hover"
                   >
                     ↓
                   </button>
                   <button
                     title={t("dining.common.edit")}
                     onClick={() => openEdit(floor)}
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-restro-text hover:bg-restro-button-hover"
+                    className="w-8 h-8 rounded-full flex items-center justify-center text-mealy-text hover:bg-mealy-button-hover"
                   >
                     <IconPencil stroke={iconStroke} />
                   </button>
                   <button
                     title={t("dining.common.delete")}
                     onClick={() => remove(floor)}
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-restro-red hover:bg-restro-button-hover"
+                    className="w-8 h-8 rounded-full flex items-center justify-center text-mealy-red hover:bg-mealy-button-hover"
                   >
                     <IconTrash stroke={iconStroke} />
                   </button>
                 </div>
-                <span className="text-xs text-restro-gray">#{floor.sort_order}</span>
+                <span className="text-xs text-mealy-gray">#{floor.sort_order}</span>
               </div>
             </div>
           ))}
@@ -198,7 +198,7 @@ export default function FloorsPage() {
             <button
               type="button"
               onClick={() => setModal(null)}
-              className="rounded-xl transition active:scale-95 border px-4 py-3 text-restro-text border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover"
+              className="rounded-xl transition active:scale-95 border px-4 py-3 text-mealy-text border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover"
             >
               {t("dining.common.cancel")}
             </button>
@@ -206,7 +206,7 @@ export default function FloorsPage() {
               type="button"
               disabled={busy}
               onClick={save}
-              className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover"
+              className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover"
             >
               {t("dining.common.save")}
             </button>
@@ -221,7 +221,7 @@ export default function FloorsPage() {
             <input
               id="floor-name"
               type="text"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder={t("dining.floors.name_placeholder")}
@@ -234,7 +234,7 @@ export default function FloorsPage() {
             <input
               id="floor-order"
               type="number"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={form.sort_order}
               onChange={(e) => setForm({ ...form, sort_order: e.target.value })}
             />
@@ -246,7 +246,7 @@ export default function FloorsPage() {
             <input
               id="floor-outlet"
               type="number"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={form.outlet_id}
               onChange={(e) => setForm({ ...form, outlet_id: e.target.value })}
             />

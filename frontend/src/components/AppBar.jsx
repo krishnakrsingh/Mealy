@@ -225,12 +225,12 @@ export default function AppBar() {
 
   return (
     <>
-      <div className="flex items-center justify-between px-4 py-3 border-b w-full sticky top-0 backdrop-blur-md z-[9999] border-restro-border-green">
+      <div className="flex items-center justify-between px-4 py-3 border-b w-full sticky top-0 backdrop-blur-md z-[9999] border-mealy-border-green">
         {/* search */}
         <button
           onClick={btnShowSearchModal}
           aria-label={t("appbar.search_placeholder")}
-          className="rounded-full flex items-center px-3 py-2 gap-2 bg-restro-green-light text-restro-text focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+          className="rounded-full flex items-center px-3 py-2 gap-2 bg-mealy-green-light text-mealy-text focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
         >
           <IconSearch stroke={iconStroke} />
           <div
@@ -254,7 +254,7 @@ export default function AppBar() {
 
       <dialog id="search-modal" className="modal">
         <div className="modal-box max-h-96 relative rounded-2xl">
-          <div className= "flex items-center justify-between gap-4 sticky top-0 text-restro-text">
+          <div className= "flex items-center justify-between gap-4 sticky top-0 text-mealy-text">
             <input type="search" className="input input-bordered w-full rounded-2xl outline-none focus:ring-0" placeholder={t('appbar.search_placeholder')} autoFocus value={search} onChange={e=>setSearch(e.target.value)} />
 
             <div>
@@ -291,7 +291,7 @@ export default function AppBar() {
                 return <button
                   onClick={()=>navigate(item.link)}
                   key={index}
-                  className="flex items-center w-full gap-2 px-4 py-3 mb-2 transition active:scale-90 rounded-2xl justify-between hover:bg-restro-button-hover"
+                  className="flex items-center w-full gap-2 px-4 py-3 mb-2 transition active:scale-90 rounded-2xl justify-between hover:bg-mealy-button-hover"
                 >
                   <div className="flex items-center w-full transition-colors">
                     <div className="mr-2">

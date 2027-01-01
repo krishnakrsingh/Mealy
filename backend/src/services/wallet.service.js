@@ -251,7 +251,7 @@ async function createGoogleWalletObject(tenantId, account, membership) {
   const { classId, objectId } = google.buildObjectIds(tenantId, membership.id);
   const points = Number(membership.points_balance || 0);
 
-  const issuerName = process.env.GOOGLE_WALLET_ISSUER_NAME || "RestroPro";
+  const issuerName = process.env.GOOGLE_WALLET_ISSUER_NAME || "Mealy";
   const programName = process.env.GOOGLE_WALTY_PROGRAM_NAME || process.env.GOOGLE_WALLET_PROGRAM_NAME || "Loyalty";
 
   const classBody = google.buildLoyaltyClass({

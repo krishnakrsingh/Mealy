@@ -161,7 +161,7 @@ export default function FeedbackCollectPage() {
 
               <button
                 onClick={handleNext}
-                className="self-end mt-4 px-4 py-2 bg-restro-green text-white rounded-lg hover:bg-restro-green-dark flex items-center gap-1"
+                className="self-end mt-4 px-4 py-2 bg-mealy-green text-white rounded-lg hover:bg-mealy-green-dark flex items-center gap-1"
               >
                 {t('feedback.next')} <IconArrowRight stroke={iconStroke} size={18} />
               </button>
@@ -176,7 +176,7 @@ export default function FeedbackCollectPage() {
             )}>{t('feedback.enter_details')}</h3>}
             <div className={clsx(
               "relative w-full py-4 px-4 md:py-6 md:px-6 rounded-xl shadow-lg transition-all duration-300 ease-in-out mt-6",
-              theme === "dark" ? "bg-restro-gray-dark-mode" : "bg-white"
+              theme === "dark" ? "bg-mealy-gray-dark-mode" : "bg-white"
             )}>
               {!customerId && <>
               <label htmlFor="name" className="block font-medium">
@@ -187,7 +187,7 @@ export default function FeedbackCollectPage() {
                 name="name"
                 id="name"
                 placeholder={t('feedback.name_placeholder')}
-                className='text-sm w-full border rounded-lg px-4 py-2 bg-restro-card-bg border-restro-border-green disabled:text-gray-400 outline-restro-border-green-light'
+                className='text-sm w-full border rounded-lg px-4 py-2 bg-mealy-card-bg border-mealy-border-green disabled:text-gray-400 outline-mealy-border-green-light'
                 value={userDetails.name}
                 onChange={handleInputChange}
               />
@@ -200,7 +200,7 @@ export default function FeedbackCollectPage() {
                 name="phone"
                 id="phone"
                 placeholder={t('feedback.phone_placeholder')}
-                className='text-sm w-full border rounded-lg px-4 py-2 bg-restro-card-bg border-restro-border-green disabled:text-gray-400 outline-restro-border-green-light'
+                className='text-sm w-full border rounded-lg px-4 py-2 bg-mealy-card-bg border-mealy-border-green disabled:text-gray-400 outline-mealy-border-green-light'
                 value={userDetails.phone}
                 onChange={handleInputChange}
               />
@@ -213,7 +213,7 @@ export default function FeedbackCollectPage() {
                 name="email"
                 id="email"
                 placeholder={t('feedback.email_placeholder')}
-                className='text-sm w-full border rounded-lg px-4 py-2  bg-restro-card-bg border-restro-border-green disabled:text-gray-400 outline-restro-border-green-light'
+                className='text-sm w-full border rounded-lg px-4 py-2  bg-mealy-card-bg border-mealy-border-green disabled:text-gray-400 outline-mealy-border-green-light'
                 value={userDetails.email}
                 onChange={handleInputChange}
               />
@@ -226,7 +226,7 @@ export default function FeedbackCollectPage() {
                 name="birthdate"
                 id="birthdate"
                 placeholder={t('feedback.birthdate_placeholder')}
-                className='text-sm w-full border rounded-lg px-4 py-2 disabled:text-gray-400 bg-restro-card-bg border-restro-border-green outline-restro-border-green-light '
+                className='text-sm w-full border rounded-lg px-4 py-2 disabled:text-gray-400 bg-mealy-card-bg border-mealy-border-green outline-mealy-border-green-light '
                 value={userDetails.birthdate}
                 onChange={handleInputChange}
               />
@@ -239,14 +239,14 @@ export default function FeedbackCollectPage() {
                 name="remarks"
                 id="remarks"
                 placeholder={t('feedback.remarks_placeholder')}
-                className='text-sm w-full border rounded-lg px-4 py-2 disabled:text-gray-400 bg-restro-card-bg border-restro-border-green outline-restro-border-green-light '
+                className='text-sm w-full border rounded-lg px-4 py-2 disabled:text-gray-400 bg-mealy-card-bg border-mealy-border-green outline-mealy-border-green-light '
                 value={userDetails.remarks}
                 onChange={handleInputChange}
               />
 
               <button
                 onClick={handleFormSubmit}
-                className='w-full rounded-lg transition active:scale-95 hover:shadow-lg px-4 py-3 text-white mt-4 bg-restro-green hover:bg-restro-green-button-hover'
+                className='w-full rounded-lg transition active:scale-95 hover:shadow-lg px-4 py-3 text-white mt-4 bg-mealy-green hover:bg-mealy-green-button-hover'
               >
                 {t('feedback.submit')}
               </button>
@@ -262,7 +262,7 @@ export default function FeedbackCollectPage() {
           theme === "dark" ? "bg-[#232323]" : "bg-gray-200"
         )}>
           <div
-            className="bg-restro-green h-2 transition-all duration-300"
+            className="bg-mealy-green h-2 transition-all duration-300"
             style={{
               width: `${Math.min(
                 ((currentQuestion + 1) / (questions.length + 1)) * 100,

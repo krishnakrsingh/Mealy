@@ -26,7 +26,7 @@ import {
 } from "./api";
 import { StateBlock } from "./ui";
 
-const TOKEN_STORAGE_PREFIX = "restropro.tokenBoard.";
+const TOKEN_STORAGE_PREFIX = "mealy.tokenBoard.";
 
 function storageKey(outletId) {
   return `${TOKEN_STORAGE_PREFIX}${outletId}`;
@@ -160,7 +160,7 @@ export default function TokenBoardPage() {
 
   const outletSelector = (
     <select
-      className="select select-bordered bg-transparent text-restro-text"
+      className="select select-bordered bg-transparent text-mealy-text"
       value={outletId}
       onChange={(event) => setOutletId(event.target.value)}
       aria-label="Outlet"
@@ -174,12 +174,12 @@ export default function TokenBoardPage() {
   );
 
   const noTokenPanel = (
-    <div className="mt-8 max-w-2xl rounded-2xl border border-restro-border-green bg-restro-card-bg p-6 text-restro-text">
+    <div className="mt-8 max-w-2xl rounded-2xl border border-mealy-border-green bg-mealy-card-bg p-6 text-mealy-text">
       <div className="flex items-center gap-2">
         <IconKey size={22} stroke={iconStroke} />
         <h4 className="text-lg font-medium">This board needs an access token</h4>
       </div>
-      <p className="mt-2 text-sm text-restro-gray">
+      <p className="mt-2 text-sm text-mealy-gray">
         The public board is protected by the outlet's display token. Paste the token from
         the wall-screen link, or create a new one. Creating a new token replaces the
         current public link.
@@ -190,13 +190,13 @@ export default function TokenBoardPage() {
           value={manualToken}
           onChange={(event) => setManualToken(event.target.value)}
           placeholder="Paste the board token"
-          className="w-full rounded-lg border border-restro-border-green bg-transparent px-4 py-2 text-sm"
+          className="w-full rounded-lg border border-mealy-border-green bg-transparent px-4 py-2 text-sm"
         />
         <button
           type="button"
           onClick={() => useToken(manualToken.trim())}
           disabled={!manualToken.trim()}
-          className="rounded-lg border border-restro-border-green bg-restro-gray px-3 py-2 text-sm text-restro-text hover:bg-restro-button-hover disabled:opacity-40"
+          className="rounded-lg border border-mealy-border-green bg-mealy-gray px-3 py-2 text-sm text-mealy-text hover:bg-mealy-button-hover disabled:opacity-40"
         >
           Use token
         </button>
@@ -206,14 +206,14 @@ export default function TokenBoardPage() {
           type="button"
           onClick={generateToken}
           disabled={busy}
-          className="rounded-lg border border-restro-border-green bg-restro-green px-3 py-2 text-sm text-white hover:bg-restro-green-button-hover disabled:opacity-40"
+          className="rounded-lg border border-mealy-border-green bg-mealy-green px-3 py-2 text-sm text-white hover:bg-mealy-green-button-hover disabled:opacity-40"
         >
           {busy ? "Creating…" : "Create board token"}
         </button>
         <button
           type="button"
           onClick={copyDisplayLink}
-          className="flex items-center gap-1 rounded-lg border border-restro-border-green bg-restro-gray px-3 py-2 text-sm text-restro-text hover:bg-restro-button-hover"
+          className="flex items-center gap-1 rounded-lg border border-mealy-border-green bg-mealy-gray px-3 py-2 text-sm text-mealy-text hover:bg-mealy-button-hover"
         >
           <IconCopy size={16} stroke={iconStroke} /> Copy display link
         </button>
@@ -229,8 +229,8 @@ export default function TokenBoardPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">Token board</h3>
-          <p className="mt-1 text-sm text-restro-gray">
+          <h3 className="text-3xl font-light text-mealy-text">Token board</h3>
+          <p className="mt-1 text-sm text-mealy-gray">
             Live counter and takeaway tokens — numbers, states and wait times only.
           </p>
         </div>
@@ -240,7 +240,7 @@ export default function TokenBoardPage() {
           <button
             type="button"
             onClick={() => mutate()}
-            className="flex items-center gap-1 rounded-lg border border-restro-border-green bg-restro-gray px-3 py-2 text-sm text-restro-text hover:bg-restro-button-hover"
+            className="flex items-center gap-1 rounded-lg border border-mealy-border-green bg-mealy-gray px-3 py-2 text-sm text-mealy-text hover:bg-mealy-button-hover"
           >
             <IconRefresh size={18} stroke={iconStroke} /> Refresh
           </button>
@@ -256,7 +256,7 @@ export default function TokenBoardPage() {
         errorText="Could not load the outlets."
         emptyText="Add an outlet before opening a token board."
       >
-        <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-restro-gray">
+        <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-mealy-gray">
           <span className="flex items-center gap-1">
             <IconClock size={14} stroke={iconStroke} /> Auto-refreshes every 5 seconds
           </span>
@@ -264,7 +264,7 @@ export default function TokenBoardPage() {
             <button
               type="button"
               onClick={copyDisplayLink}
-              className="flex items-center gap-1 hover:text-restro-text"
+              className="flex items-center gap-1 hover:text-mealy-text"
             >
               <IconCopy size={14} stroke={iconStroke} /> Copy display link
             </button>
@@ -273,7 +273,7 @@ export default function TokenBoardPage() {
             <button
               type="button"
               onClick={openDisplay}
-              className="flex items-center gap-1 hover:text-restro-text"
+              className="flex items-center gap-1 hover:text-mealy-text"
             >
               <IconExternalLink size={14} stroke={iconStroke} /> Open display
             </button>
@@ -283,7 +283,7 @@ export default function TokenBoardPage() {
               type="button"
               onClick={generateToken}
               disabled={busy}
-              className="hover:text-restro-text disabled:opacity-40"
+              className="hover:text-mealy-text disabled:opacity-40"
             >
               {busy ? "Creating…" : "New token"}
             </button>
@@ -291,7 +291,7 @@ export default function TokenBoardPage() {
         </div>
 
         {!token && counterLoading ? (
-          <div className="mt-10 flex items-center gap-3 text-restro-text">
+          <div className="mt-10 flex items-center gap-3 text-mealy-text">
             <span className="loading loading-spinner loading-md" />
             <span>Looking for the outlet's board token…</span>
           </div>
@@ -312,20 +312,20 @@ export default function TokenBoardPage() {
             {board ? (
               <div className="mt-6 space-y-6">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <div className="rounded-2xl border border-restro-border-green bg-restro-card-bg px-4 py-3 text-restro-text">
-                    <p className="text-xs uppercase tracking-wide text-restro-gray">Ready</p>
+                  <div className="rounded-2xl border border-mealy-border-green bg-mealy-card-bg px-4 py-3 text-mealy-text">
+                    <p className="text-xs uppercase tracking-wide text-mealy-gray">Ready</p>
                     <p className="mt-1 text-3xl font-light">{board.counts?.ready ?? 0}</p>
                   </div>
-                  <div className="rounded-2xl border border-restro-border-green bg-restro-card-bg px-4 py-3 text-restro-text">
-                    <p className="text-xs uppercase tracking-wide text-restro-gray">
+                  <div className="rounded-2xl border border-mealy-border-green bg-mealy-card-bg px-4 py-3 text-mealy-text">
+                    <p className="text-xs uppercase tracking-wide text-mealy-gray">
                       Now serving
                     </p>
                     <p className="mt-1 text-3xl font-light">
                       {board.counts?.now_serving ?? 0}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-restro-border-green bg-restro-card-bg px-4 py-3 text-restro-text">
-                    <p className="text-xs uppercase tracking-wide text-restro-gray">
+                  <div className="rounded-2xl border border-mealy-border-green bg-mealy-card-bg px-4 py-3 text-mealy-text">
+                    <p className="text-xs uppercase tracking-wide text-mealy-gray">
                       Preparing
                     </p>
                     <p className="mt-1 text-3xl font-light">
@@ -335,8 +335,8 @@ export default function TokenBoardPage() {
                 </div>
 
                 <section>
-                  <div className="flex items-center gap-2 text-restro-text">
-                    <IconCheck size={20} stroke={iconStroke} className="text-restro-green" />
+                  <div className="flex items-center gap-2 text-mealy-text">
+                    <IconCheck size={20} stroke={iconStroke} className="text-mealy-green" />
                     <h4 className="text-lg font-medium">Ready to collect</h4>
                   </div>
                   {board.ready?.length ? (
@@ -344,23 +344,23 @@ export default function TokenBoardPage() {
                       {board.ready.map((line) => (
                         <div
                           key={line.token}
-                          className="rounded-2xl border border-restro-border-green bg-restro-green/10 px-3 py-5 text-center text-restro-text"
+                          className="rounded-2xl border border-mealy-border-green bg-mealy-green/10 px-3 py-5 text-center text-mealy-text"
                         >
                           <p className="text-5xl font-light tracking-wider">{line.token}</p>
-                          <p className="mt-2 text-xs text-restro-gray">
+                          <p className="mt-2 text-xs text-mealy-gray">
                             {elapsedLabel(line.elapsed_minutes)} waiting
                           </p>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="mt-2 text-sm text-restro-gray">Nothing ready yet.</p>
+                    <p className="mt-2 text-sm text-mealy-gray">Nothing ready yet.</p>
                   )}
                 </section>
 
                 <section>
-                  <div className="flex items-center gap-2 text-restro-text">
-                    <IconClock size={20} stroke={iconStroke} className="text-restro-gray" />
+                  <div className="flex items-center gap-2 text-mealy-text">
+                    <IconClock size={20} stroke={iconStroke} className="text-mealy-gray" />
                     <h4 className="text-lg font-medium">Preparing</h4>
                   </div>
                   {board.preparing_detail?.length ? (
@@ -368,31 +368,31 @@ export default function TokenBoardPage() {
                       {board.preparing_detail.map((line) => (
                         <div
                           key={line.token}
-                          className="rounded-xl border border-restro-border-green bg-restro-card-bg px-4 py-2 text-center text-restro-text"
+                          className="rounded-xl border border-mealy-border-green bg-mealy-card-bg px-4 py-2 text-center text-mealy-text"
                         >
                           <p className="text-2xl font-light tracking-wide">{line.token}</p>
-                          <p className="text-[11px] text-restro-gray">
+                          <p className="text-[11px] text-mealy-gray">
                             {elapsedLabel(line.elapsed_minutes)}
                           </p>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="mt-2 text-sm text-restro-gray">No tokens in the kitchen.</p>
+                    <p className="mt-2 text-sm text-mealy-gray">No tokens in the kitchen.</p>
                   )}
                 </section>
 
                 {board.now_serving?.length ? (
                   <section>
-                    <h4 className="text-lg font-medium text-restro-text">Called to the counter</h4>
+                    <h4 className="text-lg font-medium text-mealy-text">Called to the counter</h4>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {board.now_serving.map((line) => (
                         <div
                           key={`${line.token}-${line.called_at || "called"}`}
-                          className="rounded-xl border border-restro-border-green bg-restro-gray px-4 py-2 text-center text-restro-text"
+                          className="rounded-xl border border-mealy-border-green bg-mealy-gray px-4 py-2 text-center text-mealy-text"
                         >
                           <p className="text-2xl font-light tracking-wide">{line.token}</p>
-                          <p className="text-[11px] capitalize text-restro-gray">
+                          <p className="text-[11px] capitalize text-mealy-gray">
                             {line.state || "called"}
                           </p>
                         </div>
@@ -401,7 +401,7 @@ export default function TokenBoardPage() {
                   </section>
                 ) : null}
 
-                <p className="text-xs text-restro-gray">
+                <p className="text-xs text-mealy-gray">
                   Display clock {board.clock?.time || "—"} · Updated{" "}
                   {board.generated_at
                     ? new Date(board.generated_at).toLocaleTimeString()

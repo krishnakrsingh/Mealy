@@ -307,7 +307,7 @@ async function testPrint(tenantId, printerId, options = {}) {
 
   const document = formatter.formatReceipt(
     {
-      store: { name: "RestroPro", address: "Printer test" },
+      store: { name: "Mealy", address: "Printer test" },
       order: { token_no: "TEST", date: options.date || new Date().toISOString() },
       items: [{ title: "Test print", quantity: 1, price_minor: 0 }],
       total_minor: 0,

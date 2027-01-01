@@ -21,7 +21,7 @@ const { AppError } = require("../utils/errors");
 const credentialCrypto = require("../utils/crypto");
 const scheduler = require("../jobs/scheduler");
 
-/** The channels RestroPro can publish to. */
+/** The channels Mealy can publish to. */
 const CHANNELS = Object.freeze(["facebook", "instagram"]);
 
 /** The status of a post. */

@@ -81,14 +81,14 @@ const PricingCard = ({
     <div
       className={`relative rounded-2xl p-8 transition-all duration-500 hover:-translate-y-2 ${
         plan.is_recommended
-          ? "bg-card border-2 border-restro-green popular-shadow scale-105"
+          ? "bg-card border-2 border-mealy-green popular-shadow scale-105"
           : "bg-card border border-border card-shadow hover:card-shadow-hover"
       }`}
       style={{ animationDelay: `${delay}ms` }}
     >
       {/* {plan.is_recommended ? (
         <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-          <span className="bg-restro-green text-white text-sm font-semibold px-4 py-1 rounded-full">
+          <span className="bg-mealy-green text-white text-sm font-semibold px-4 py-1 rounded-full">
             {t("inactive_subscription.most_popular")}
           </span>
         </div>
@@ -98,7 +98,7 @@ const PricingCard = ({
 
       {/* {plan.is_trial ? (
         <div className="absolute top-0 right-2">
-          <span className="bg-restro-green text-white text-sm font-semibold px-4 py-1 rounded-b-lg">
+          <span className="bg-mealy-green text-white text-sm font-semibold px-4 py-1 rounded-b-lg">
             {plan?.trial_days} {t("inactive_subscription.days_free_trial")}
           </span>
         </div>
@@ -109,7 +109,7 @@ const PricingCard = ({
       {plan.is_recommended || plan.is_trial ? (
         <div className="absolute -top-4 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 z-10">
           {plan.is_recommended ? (
-            <span className="bg-restro-green text-white text-xs font-semibold px-4 py-1 rounded-full shadow">
+            <span className="bg-mealy-green text-white text-xs font-semibold px-4 py-1 rounded-full shadow">
               {t("inactive_subscription.most_popular")}
             </span>
           ) : (
@@ -117,7 +117,7 @@ const PricingCard = ({
           )}
 
           {plan.is_trial ? (
-            <span className="bg-restro-green text-white text-xs font-semibold px-3 py-1 rounded-full shadow">
+            <span className="bg-mealy-green text-white text-xs font-semibold px-3 py-1 rounded-full shadow">
               {plan.trial_days} {t("inactive_subscription.days_free_trial")}
             </span>
           ) : (
@@ -151,7 +151,7 @@ const PricingCard = ({
               {symbol}
               {originalPrice}
             </span>
-            <span className="rounded bg-restro-green-10 px-2 py-0.5 text-xs font-medium text-restro-green">
+            <span className="rounded bg-mealy-green-10 px-2 py-0.5 text-xs font-medium text-mealy-green">
               {t("inactive_subscription.save")} {effectiveMonthlyDiscount}%
             </span>
           </div>
@@ -162,7 +162,7 @@ const PricingCard = ({
               {symbol}
               {originalPrice}
             </span>
-            <span className="rounded bg-restro-green-10 px-2 py-0.5 text-xs font-medium text-restro-green">
+            <span className="rounded bg-mealy-green-10 px-2 py-0.5 text-xs font-medium text-mealy-green">
               Save {effectiveYearlyDiscount}%
             </span>
           </div>
@@ -183,8 +183,8 @@ const PricingCard = ({
       <button
         className={`w-full py-3 px-6 rounded-lg font-semibold transition-all duration-300 mb-8 ${
           plan?.is_recommended
-            ? "bg-restro-green text-white hover:opacity-90 shadow-lg"
-            : "bg-restro-green text-white hover:bg-muted"
+            ? "bg-mealy-green text-white hover:opacity-90 shadow-lg"
+            : "bg-mealy-green text-white hover:bg-muted"
         }`}
         onClick={() => {
           setStripePriceId(priceId);
@@ -207,8 +207,8 @@ const PricingCard = ({
         <ul className="space-y-3">
           {plan?.features_description?.map((feature, index) => (
             <li key={index} className="flex items-start gap-3">
-              <div className="flex-shrink-0 w-5 h-5 rounded-full bg-restro-green-10 flex items-center justify-center mt-0.5">
-                <IconCheck className="w-3 h-3 text-restro-green" />
+              <div className="flex-shrink-0 w-5 h-5 rounded-full bg-mealy-green-10 flex items-center justify-center mt-0.5">
+                <IconCheck className="w-3 h-3 text-mealy-green" />
               </div>
               <span className="text-sm text-muted-foreground">{feature}</span>
             </li>

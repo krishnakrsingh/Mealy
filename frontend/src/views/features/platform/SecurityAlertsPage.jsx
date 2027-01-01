@@ -61,14 +61,14 @@ export default function SecurityAlertsPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("alerts.title")}</h3>
-          <p className="mt-1 text-sm text-restro-gray">{t("alerts.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("alerts.title")}</h3>
+          <p className="mt-1 text-sm text-mealy-gray">{t("alerts.subtitle")}</p>
         </div>
         <button
           type="button"
           onClick={scan}
           disabled={busy}
-          className="rounded-lg border border-restro-border-green px-3 py-2 text-sm text-restro-text transition hover:bg-restro-button-hover disabled:opacity-60"
+          className="rounded-lg border border-mealy-border-green px-3 py-2 text-sm text-mealy-text transition hover:bg-mealy-button-hover disabled:opacity-60"
         >
           {t("alerts.scan")}
         </button>
@@ -77,9 +77,9 @@ export default function SecurityAlertsPage() {
       {!alerts.length ? (
         <EmptyState message={t("alerts.empty")} icon={IconShieldExclamation} />
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-2xl border border-restro-border-green">
+        <div className="mt-6 overflow-x-auto rounded-2xl border border-mealy-border-green">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-restro-border-green text-restro-gray">
+            <thead className="border-b border-mealy-border-green text-mealy-gray">
               <tr>
                 <th className="px-4 py-3 font-medium">{t("alerts.rule")}</th>
                 <th className="px-4 py-3 font-medium">{t("alerts.severity")}</th>
@@ -91,21 +91,21 @@ export default function SecurityAlertsPage() {
             </thead>
             <tbody>
               {alerts.map((alert) => (
-                <tr key={alert.id} className="border-b border-restro-border-green/40">
-                  <td className="px-4 py-2 text-restro-text">
+                <tr key={alert.id} className="border-b border-mealy-border-green/40">
+                  <td className="px-4 py-2 text-mealy-text">
                     {t(`alerts.rules.${alert.rule_code}`)}
                   </td>
-                  <td className="px-4 py-2 text-restro-gray">{alert.severity}</td>
-                  <td className="px-4 py-2 text-restro-gray">{alert.username || "-"}</td>
-                  <td className="px-4 py-2 text-restro-gray">{alert.summary}</td>
-                  <td className="px-4 py-2 text-restro-gray">{alert.status}</td>
+                  <td className="px-4 py-2 text-mealy-gray">{alert.severity}</td>
+                  <td className="px-4 py-2 text-mealy-gray">{alert.username || "-"}</td>
+                  <td className="px-4 py-2 text-mealy-gray">{alert.summary}</td>
+                  <td className="px-4 py-2 text-mealy-gray">{alert.status}</td>
                   <td className="px-4 py-2 text-right">
                     {alert.status === "open" ? (
                       <button
                         type="button"
                         onClick={() => changeStatus(alert.id, "acknowledged")}
                         disabled={busy}
-                        className="rounded-lg border border-restro-border-green px-3 py-1 text-xs text-restro-text transition hover:bg-restro-button-hover"
+                        className="rounded-lg border border-mealy-border-green px-3 py-1 text-xs text-mealy-text transition hover:bg-mealy-button-hover"
                       >
                         {t("alerts.acknowledged")}
                       </button>

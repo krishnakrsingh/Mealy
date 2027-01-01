@@ -62,22 +62,22 @@ export default function Drawer({
         aria-modal="true"
         aria-label={typeof title === "string" ? title : undefined}
         className={clsx(
-          "absolute inset-y-0 flex w-full flex-col border-restro-border-green bg-background shadow-2xl",
+          "absolute inset-y-0 flex w-full flex-col border-mealy-border-green bg-background shadow-2xl",
           side === "left" ? "left-0 border-r" : "right-0 border-l",
           side === "left" ? width : width,
           className
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-restro-border-green px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-mealy-border-green px-5 py-4">
           <div className="min-w-0">
             {title ? <h2 className="truncate text-lg font-bold text-foreground">{title}</h2> : null}
-            {description ? <p className="mt-1 text-sm text-restro-text">{description}</p> : null}
+            {description ? <p className="mt-1 text-sm text-mealy-text">{description}</p> : null}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close panel"
-            className="rounded-full p-1.5 text-restro-text transition hover:bg-restro-bg-gray focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+            className="rounded-full p-1.5 text-mealy-text transition hover:bg-mealy-bg-gray focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
           >
             <IconX size={20} stroke={iconStroke} />
           </button>
@@ -86,7 +86,7 @@ export default function Drawer({
         <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
 
         {footer ? (
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-restro-border-green bg-restro-bg-gray/30 px-5 py-3">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-mealy-border-green bg-mealy-bg-gray/30 px-5 py-3">
             {footer}
           </div>
         ) : null}

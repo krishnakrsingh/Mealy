@@ -87,7 +87,7 @@ import { TenantCurrencyProvider } from "./helpers/TenantCurrencyProvider";
 import { FEATURE_ROUTES } from "./config/featureRoutes";
 
 /* -------------------------------------------------------------------------
- * Feature areas â€” every screen is mounted from the index of its area.
+ * Feature areas — every screen is mounted from the index of its area.
  *
  * The screens are loaded on demand: the POS must start fast and none of the
  * feature screens is needed for the first paint.
@@ -270,10 +270,10 @@ const RouteFallback = () => (
   <div
     role="status"
     aria-live="polite"
-    className="flex min-h-[40vh] w-full flex-col items-center justify-center gap-3 text-restro-text"
+    className="flex min-h-[40vh] w-full flex-col items-center justify-center gap-3 text-mealy-text"
   >
-    <IconLoader2 className="animate-spin text-restro-green" size={36} stroke={1.5} />
-    <span className="text-sm">Loadingâ€¦</span>
+    <IconLoader2 className="animate-spin text-mealy-green" size={36} stroke={1.5} />
+    <span className="text-sm">Loading…</span>
   </div>
 );
 
@@ -349,7 +349,7 @@ export default function App() {
           <Route path="/dashboard/inactive-subscription" element={<InActiveSubscriptionPage />} />
 
           {/* ----------------------------------------------------------------
-           * Public â€” guest (QR) routes
+           * Public — guest (QR) routes
            * -------------------------------------------------------------- */}
           <Route path={FEATURE_ROUTES.public.menu} element={<QRMenuPage />} />
           <Route path={FEATURE_ROUTES.public.cart} element={<CartPage />} />

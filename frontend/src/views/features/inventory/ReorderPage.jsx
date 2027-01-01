@@ -70,7 +70,7 @@ export default function ReorderPage() {
     <Page>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-2xl text-restro-text">{t("reorder.title")}</h3>
+          <h3 className="text-2xl text-mealy-text">{t("reorder.title")}</h3>
           <p className="text-sm text-gray-500">{t("reorder.subtitle")}</p>
         </div>
         <div className="flex items-end gap-2">

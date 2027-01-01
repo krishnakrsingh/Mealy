@@ -94,8 +94,8 @@ export default function AiRecipeImportPage() {
   return (
     <Page className="px-8 py-6">
       <div>
-        <h3 className="text-3xl font-light text-restro-text">{t("ai.import.recipePhoto")}</h3>
-        <p className="mt-1 text-sm text-restro-gray">{t("ai.import.subtitle")}</p>
+        <h3 className="text-3xl font-light text-mealy-text">{t("ai.import.recipePhoto")}</h3>
+        <p className="mt-1 text-sm text-mealy-gray">{t("ai.import.subtitle")}</p>
       </div>
 
       <Card className="mt-6">
@@ -108,12 +108,12 @@ export default function AiRecipeImportPage() {
               onChange={(event) => setFile(event.target.files?.[0] || null)}
             />
           </Field>
-          <p className="text-xs text-restro-gray">{t("ai.import.imageNotice")}</p>
+          <p className="text-xs text-mealy-gray">{t("ai.import.imageNotice")}</p>
           <button
             type="button"
             disabled={!file || isLoading}
             onClick={handleExtract}
-            className="inline-flex w-fit items-center gap-2 rounded-lg bg-restro-green px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+            className="inline-flex w-fit items-center gap-2 rounded-lg bg-mealy-green px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
           >
             {isLoading ? (
               <IconLoader2 className="animate-spin" size={16} stroke={iconStroke} />
@@ -139,7 +139,7 @@ export default function AiRecipeImportPage() {
               type="button"
               disabled={isLoading}
               onClick={handleCommit}
-              className="inline-flex items-center gap-2 rounded-lg bg-restro-green px-3 py-2 text-sm font-bold text-white disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-mealy-green px-3 py-2 text-sm font-bold text-white disabled:opacity-50"
             >
               {isLoading ? (
                 <IconLoader2 className="animate-spin" size={16} stroke={iconStroke} />
@@ -166,7 +166,7 @@ export default function AiRecipeImportPage() {
                       <StatusBadge value={row.match_method} />
                     </span>
                   ) : (
-                    <span className="text-restro-text">{t("ai.import.noMatch")}</span>
+                    <span className="text-mealy-text">{t("ai.import.noMatch")}</span>
                   ),
               },
               {
@@ -198,7 +198,7 @@ export default function AiRecipeImportPage() {
 
       {!isLoading && !error && !proposals.length && <EmptyState message={t("ai.import.empty")} />}
 
-      <p className="mt-6 flex items-center gap-2 text-xs text-restro-gray">
+      <p className="mt-6 flex items-center gap-2 text-xs text-mealy-gray">
         <IconAlertTriangle size={14} stroke={iconStroke} />
         {t("ai.import.imageNotice")}
       </p>

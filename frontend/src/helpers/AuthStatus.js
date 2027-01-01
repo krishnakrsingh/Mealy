@@ -1,7 +1,7 @@
 import Cookie from "js-cookie";
 
 export function isRestroUserAuthenticated() {
-  const cookieVal = Cookie.get("restroprosaas__authenticated");
+  const cookieVal = Cookie.get("mealy__authenticated");
   return Boolean(
     cookieVal &&
     cookieVal !== "false" &&

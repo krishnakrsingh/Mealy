@@ -120,7 +120,7 @@ export default function EmailSettingsPage() {
   return (
     <Page>
       <div className="mb-6">
-        <h3 className="text-2xl text-restro-text">{t("email_settings.title")}</h3>
+        <h3 className="text-2xl text-mealy-text">{t("email_settings.title")}</h3>
         <p className="text-sm text-gray-500">{t("email_settings.subtitle")}</p>
       </div>
 
@@ -166,7 +166,7 @@ export default function EmailSettingsPage() {
           </Field>
 
           <div className="flex flex-wrap items-center gap-4 md:col-span-2">
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -175,7 +175,7 @@ export default function EmailSettingsPage() {
               />
               {t("email_settings.tls")}
             </label>
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -213,7 +213,7 @@ export default function EmailSettingsPage() {
       </Card>
 
       <Card title={t("common.source")}>
-        <ul className="list-disc pl-5 text-sm text-restro-text">
+        <ul className="list-disc pl-5 text-sm text-mealy-text">
           <li>
             {t("common.from")}: {fromName || "-"}
           </li>

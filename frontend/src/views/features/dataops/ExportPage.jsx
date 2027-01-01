@@ -96,7 +96,7 @@ export default function ExportPage() {
   return (
     <Page>
       <h1 className="text-xl font-bold text-foreground">{t("dataops.export.title")}</h1>
-      <p className="mt-1 text-sm text-restro-text">{t("dataops.export.subtitle")}</p>
+      <p className="mt-1 text-sm text-mealy-text">{t("dataops.export.subtitle")}</p>
 
       <Card className="mt-5">
         <div className="grid gap-4 md:grid-cols-2">
@@ -134,7 +134,7 @@ export default function ExportPage() {
               <button
                 type="button"
                 className={`btn join-item btn-sm flex-1 ${
-                  mode === "data" ? "bg-restro-green text-white" : ""
+                  mode === "data" ? "bg-mealy-green text-white" : ""
                 }`}
                 onClick={() => setMode("data")}
               >
@@ -143,7 +143,7 @@ export default function ExportPage() {
               <button
                 type="button"
                 className={`btn join-item btn-sm flex-1 ${
-                  mode === "report" ? "bg-restro-green text-white" : ""
+                  mode === "report" ? "bg-mealy-green text-white" : ""
                 }`}
                 onClick={() => setMode("report")}
               >
@@ -185,7 +185,7 @@ export default function ExportPage() {
         </div>
 
         {selected?.columns?.length ? (
-          <p className="mt-4 text-xs text-restro-text">
+          <p className="mt-4 text-xs text-mealy-text">
             {t("dataops.export.columns")}: {selected.columns.map((column) => column.label).join(", ")}
           </p>
         ) : null}
@@ -193,7 +193,7 @@ export default function ExportPage() {
         <div className="mt-5 flex justify-end">
           <button
             type="button"
-            className="btn btn-sm bg-restro-green text-white hover:bg-restro-green-dark"
+            className="btn btn-sm bg-mealy-green text-white hover:bg-mealy-green-dark"
             onClick={handleDownload}
             disabled={busy}
           >

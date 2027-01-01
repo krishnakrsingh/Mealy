@@ -111,7 +111,7 @@ test("print security: formatter KOT strips controls from station/items/notes", (
 test("print security: formatter keeps clean printable output unchanged", () => {
   const document = formatter.formatReceipt(
     {
-      store: { name: "RestroPro" },
+      store: { name: "Mealy" },
       order: { id: 1, token_no: 1, customer_name: "Ravi", table_title: "T-4" },
       items: [{ title: "Paneer Butter Masala", quantity: 1, price_minor: 25000 }],
       subtotal_minor: 25000,
@@ -119,7 +119,7 @@ test("print security: formatter keeps clean printable output unchanged", () => {
     },
     { width: 42 }
   );
-  assert.ok(document.lines.includes("RestroPro"));
+  assert.ok(document.lines.includes("Mealy"));
   assert.ok(document.lines.some((l) => l.includes("1 x Paneer Butter Masala")));
 });
 

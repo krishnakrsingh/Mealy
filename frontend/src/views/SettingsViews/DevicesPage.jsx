@@ -66,8 +66,8 @@ export default function DevicesPage() {
             isMyDevice,
            } = device;
 
-          return <div key={index} className={`border border-restro-green-light text-restro-text flex-1 rounded-2xl p-4 flex bg-white items-center gap-2 relative dark:bg-restro-card-bg ${isMyDevice ? 'bg-green-50' : 'bg-gray-50'}`}>
-            <div className='w-12 h-12 flex items-center justify-center text-restro-text bg-restro-bg-gray rounded-full border border-restro-green-light '>
+          return <div key={index} className={`border border-mealy-green-light text-mealy-text flex-1 rounded-2xl p-4 flex bg-white items-center gap-2 relative dark:bg-mealy-card-bg ${isMyDevice ? 'bg-green-50' : 'bg-gray-50'}`}>
+            <div className='w-12 h-12 flex items-center justify-center text-mealy-text bg-mealy-bg-gray rounded-full border border-mealy-green-light '>
               <IconDevices stroke={iconStroke} />
             </div>
 
@@ -77,7 +77,7 @@ export default function DevicesPage() {
               {isMyDevice && <div className='mt-2 rounded-full text-green-700 bg-green-100 font-bold px-2 py-1 text-xs w-fit'>{t("devices.this_device")}</div>}
             </div>
 
-            {isMyDevice?<></>:<button onClick={()=>{btnRemoveDevice(device_id)}} className='rounded-full w-8 h-8 flex items-center justify-center bg-restro-gray text-restro-red transition hover:bg-restro-red-hover active:scale-95'><IconTrash size={18} stroke={iconStroke} /></button>}
+            {isMyDevice?<></>:<button onClick={()=>{btnRemoveDevice(device_id)}} className='rounded-full w-8 h-8 flex items-center justify-center bg-mealy-gray text-mealy-red transition hover:bg-mealy-red-hover active:scale-95'><IconTrash size={18} stroke={iconStroke} /></button>}
           </div>
         })}
       </div>

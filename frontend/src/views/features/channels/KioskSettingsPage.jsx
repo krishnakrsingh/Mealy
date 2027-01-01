@@ -54,7 +54,7 @@ export default function KioskSettingsPage({ embedded = false }) {
         <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
           {t("channels.kiosk.title")}
         </h1>
-        <p className="mt-1 text-sm text-restro-text">{t("channels.kiosk.subtitle")}</p>
+        <p className="mt-1 text-sm text-mealy-text">{t("channels.kiosk.subtitle")}</p>
       </div>
 
       {isLoading || !form ? (
@@ -67,7 +67,7 @@ export default function KioskSettingsPage({ embedded = false }) {
         />
       ) : (
         <div className="flex max-w-2xl flex-col gap-5">
-          <div className="rounded-2xl border border-restro-border-green p-4">
+          <div className="rounded-2xl border border-mealy-border-green p-4">
             <Toggle
               id="kiosk-mode"
               checked={form.kiosk_mode}
@@ -84,9 +84,9 @@ export default function KioskSettingsPage({ embedded = false }) {
                     type="text"
                     value={form.kiosk_code}
                     onChange={(event) => setForm({ ...form, kiosk_code: event.target.value })}
-                    className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                    className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
                   />
-                  <span className="text-xs font-normal text-restro-text">
+                  <span className="text-xs font-normal text-mealy-text">
                     {t("channels.kiosk.code_hint")}
                   </span>
                 </label>
@@ -101,7 +101,7 @@ export default function KioskSettingsPage({ embedded = false }) {
                     onChange={(event) =>
                       setForm({ ...form, kiosk_session_ttl_minutes: Number(event.target.value) })
                     }
-                    className="w-40 rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                    className="w-40 rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
                   />
                 </label>
 
@@ -115,14 +115,14 @@ export default function KioskSettingsPage({ embedded = false }) {
                     onChange={(event) =>
                       setForm({ ...form, kiosk_idle_timeout_seconds: Number(event.target.value) })
                     }
-                    className="w-40 rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                    className="w-40 rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
                   />
                 </label>
               </div>
             ) : null}
           </div>
 
-          <div className="rounded-2xl border border-restro-border-green p-4">
+          <div className="rounded-2xl border border-mealy-border-green p-4">
             <Toggle
               id="waiter-mode"
               checked={form.waiter_mode}
@@ -132,7 +132,7 @@ export default function KioskSettingsPage({ embedded = false }) {
             />
           </div>
 
-          <div className="rounded-2xl border border-restro-border-green p-4">
+          <div className="rounded-2xl border border-mealy-border-green p-4">
             <Toggle
               id="touch-mode"
               checked={form.touch_mode}
@@ -147,7 +147,7 @@ export default function KioskSettingsPage({ embedded = false }) {
               type="button"
               onClick={save}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-xl bg-restro-green px-4 py-2 text-sm font-bold text-white transition hover:bg-restro-green-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-mealy-green px-4 py-2 text-sm font-bold text-white transition hover:bg-mealy-green-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green disabled:opacity-50"
             >
               <IconDeviceTabletBolt size={18} stroke={iconStroke} aria-hidden="true" />
               {t("channels.common.save")}

@@ -370,8 +370,8 @@ async function issueOneTimeCode(tenantId, accountId, purpose, options = {}) {
 async function deliverCode(tenantId, account, purpose, code) {
   const subject =
     purpose === "email_verification"
-      ? "Confirm your RestroPro account"
-      : "Reset your RestroPro password";
+      ? "Confirm your Mealy account"
+      : "Reset your Mealy password";
 
   const body =
     purpose === "email_verification"

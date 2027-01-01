@@ -82,8 +82,8 @@ export default function HolidaysPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("holidays.title")}</h3>
-          <p className="mt-1 text-sm text-restro-gray">{t("holidays.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("holidays.title")}</h3>
+          <p className="mt-1 text-sm text-mealy-gray">{t("holidays.subtitle")}</p>
         </div>
         <PrimaryButton
           onClick={() => {

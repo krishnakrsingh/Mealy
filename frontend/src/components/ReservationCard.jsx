@@ -29,12 +29,12 @@ export default function ReservationCard({
   return (
     <div
       key={unique_code}
-      className='border rounded-2xl p-4 flex gap-4 items-center text-foreground border-restro-border-green'>
-      <div className='w-20 h-full rounded-lg text-base py-2 font-bold text-center flex items-center justify-center text-restro-text bg-restro-gray'>
+      className='border rounded-2xl p-4 flex gap-4 items-center text-foreground border-mealy-border-green'>
+      <div className='w-20 h-full rounded-lg text-base py-2 font-bold text-center flex items-center justify-center text-mealy-text bg-mealy-gray'>
         {dateLocal}
       </div>
       <div className="flex-1">
-        <p className='text-sm text-restro-text'>{timeLocal}</p>
+        <p className='text-sm text-mealy-text'>{timeLocal}</p>
         <p className="font-bold text-xl">{customer_name}</p>
         <div className="flex items-center gap-4 text-sm">
           <div className="flex items-center gap-2">
@@ -61,14 +61,14 @@ export default function ReservationCard({
         <button
           aria-label="Edit the reservation"
           onClick={btnUpdate}
-          className='w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95 hover:bg-restro-button-hover text-restro-text focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green'
+          className='w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95 hover:bg-mealy-button-hover text-mealy-text focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green'
         >
           <IconPencil size={24} stroke={iconStroke} />
         </button>
         <button
           aria-label="Cancel the reservation"
           onClick={btnDelete}
-          className='w-8 h-8 rounded-full flex items-center justify-center text-restro-red hover:bg-restro-button-hover transition active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400'>
+          className='w-8 h-8 rounded-full flex items-center justify-center text-mealy-red hover:bg-mealy-button-hover transition active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400'>
           <IconCalendarX size={24} stroke={iconStroke} />
         </button>
       </div>

@@ -105,26 +105,26 @@ export default function TenantDataPage() {
   return (
     <Page>
       <h1 className="text-xl font-bold text-foreground">{t("dataops.tenant.title")}</h1>
-      <p className="mt-1 text-sm text-restro-text">{t("dataops.tenant.subtitle")}</p>
+      <p className="mt-1 text-sm text-mealy-text">{t("dataops.tenant.subtitle")}</p>
 
       <Card className="mt-5" title={t("dataops.tenant.status")}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <p className="text-xs text-restro-text">{t("dataops.common.name")}</p>
+            <p className="text-xs text-mealy-text">{t("dataops.common.name")}</p>
             <p className="font-semibold text-foreground">{tenantName || "—"}</p>
           </div>
           <div>
-            <p className="text-xs text-restro-text">{t("dataops.tenant.tables")}</p>
+            <p className="text-xs text-mealy-text">{t("dataops.tenant.tables")}</p>
             <p className="font-semibold text-foreground">{status?.tables ?? 0}</p>
           </div>
           <div>
-            <p className="text-xs text-restro-text">{t("dataops.files.usage")}</p>
+            <p className="text-xs text-mealy-text">{t("dataops.files.usage")}</p>
             <p className="font-semibold text-foreground">
               {formatBytes(status?.storage?.bytes || 0)}
             </p>
           </div>
           <div>
-            <p className="text-xs text-restro-text">{t("dataops.common.status")}</p>
+            <p className="text-xs text-mealy-text">{t("dataops.common.status")}</p>
             <StatusBadge
               value={status?.archived ? t("dataops.tenant.archivedBadge") : t("dataops.common.active")}
             />
@@ -135,7 +135,7 @@ export default function TenantDataPage() {
       <Card className="mt-4" title={t("dataops.tenant.export")} subtitle={t("dataops.tenant.exportHint")}>
         <button
           type="button"
-          className="btn btn-sm bg-restro-green text-white hover:bg-restro-green-dark"
+          className="btn btn-sm bg-mealy-green text-white hover:bg-mealy-green-dark"
           onClick={handleExport}
           disabled={busy}
         >

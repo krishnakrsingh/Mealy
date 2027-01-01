@@ -15,7 +15,7 @@ export default function ContactSupportPage() {
     <Page>
       <h3>{t("contact_support.title")}</h3>
 
-      <div className='mt-6 w-full lg:max-w-lg rounded-2xl px-4 py-3 flex items-center gap-8 justify-between border border-restro-border-green bg-restro-gray'>
+      <div className='mt-6 w-full lg:max-w-lg rounded-2xl px-4 py-3 flex items-center gap-8 justify-between border border-mealy-border-green bg-mealy-gray'>
         <p className='text-2xl'>
           {t("contact_support.need_help")}<br/>
           {/* The i18n string intentionally contains <b>/<u> markup around
@@ -26,11 +26,11 @@ export default function ContactSupportPage() {
 
         <button onClick={()=>{
           document.getElementById("mailto").showModal();
-        }} className='mailtoui flex items-center gap-2 justify-center rounded-full px-4 py-3 text-white bg-restro-green hover:bg-restro-green-button-hover'><IconMail stroke={iconStroke} /> {email}</button>
+        }} className='mailtoui flex items-center gap-2 justify-center rounded-full px-4 py-3 text-white bg-mealy-green hover:bg-mealy-green-button-hover'><IconMail stroke={iconStroke} /> {email}</button>
       </div>
 
       <dialog id="mailto" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-lg">{t("contact_support.send_mail")}</h3>
             <form method="dialog">

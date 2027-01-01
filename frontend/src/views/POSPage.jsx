@@ -229,8 +229,8 @@ export default function POSPage() {
   if(isLoading) {
     return <Page className='px-4 py-3 flex flex-col min-h-0'>
       <div className='mt-4 h-[calc(100vh-136px)] flex gap-4 skeleton'>
-        <div className='border border-restro-border-green-light rounded-2xl h-full w-[70%] overflow-y-auto'></div>
-        <div className='border border-restro-border-green-light rounded-2xl h-full w-[30%] relative flex flex-col'></div>
+        <div className='border border-mealy-border-green-light rounded-2xl h-full w-[70%] overflow-y-auto'></div>
+        <div className='border border-mealy-border-green-light rounded-2xl h-full w-[30%] relative flex flex-col'></div>
       </div>
     </Page>
   }

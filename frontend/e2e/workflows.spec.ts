@@ -136,7 +136,7 @@ test("tenant 2FA: a password challenge completes with a TOTP code", async ({ pag
   // The password alone must not create a session or cache a partial user.
   await expect(page.getByText("Two-factor authentication")).toBeVisible();
   expect(
-    await page.evaluate(() => window.localStorage.getItem("restroprosaas_user"))
+    await page.evaluate(() => window.localStorage.getItem("mealy_user"))
   ).toBeNull();
 
   const verified = page.waitForResponse(
@@ -151,7 +151,7 @@ test("tenant 2FA: a password challenge completes with a TOTP code", async ({ pag
   await expect(page).toHaveURL(/\/dashboard\/home/);
   await expect(page.getByText("Today's Revenue")).toBeVisible();
   const stored = await page.evaluate(() =>
-    JSON.parse(window.localStorage.getItem("restroprosaas_user") || "null")
+    JSON.parse(window.localStorage.getItem("mealy_user") || "null")
   );
   expect(stored?.username).toBe("2fa@demo.test");
   expect(stored?.permissions.length).toBeGreaterThan(0);
@@ -301,7 +301,7 @@ test("authorization is server-side: a forged localStorage permission cannot unlo
   // test proves a browser-editable localStorage blob grants no real access.
   await signIn(page, "cashier@demo.test");
   await page.evaluate(() => {
-    const key = "restroprosaas_user";
+    const key = "mealy_user";
     const user = JSON.parse(window.localStorage.getItem(key) || "{}");
     user.permissions = [
       "accounting.view",
@@ -324,7 +324,7 @@ test("authorization is server-side: a forged localStorage permission cannot unlo
   // already allowed the render, so assert the authoritative state and the
   // server's answer rather than expecting a client-side redirect.
   const permissions = await page.evaluate(
-    () => JSON.parse(window.localStorage.getItem("restroprosaas_user") || "{}").permissions || []
+    () => JSON.parse(window.localStorage.getItem("mealy_user") || "{}").permissions || []
   );
   expect(permissions).not.toContain("accounting.view");
 
@@ -338,7 +338,7 @@ test("authorization is server-side: a forged localStorage permission cannot unlo
 test("superadmin: mandatory 2FA sign-in reaches the platform dashboard", async ({ page }) => {
   await page.context().clearCookies();
   await page.goto("/superadmin/login");
-  await page.locator('form:not([id]) #username').last().fill("superadmin@restropro.example");
+  await page.locator('form:not([id]) #username').last().fill("superadmin@mealy.example");
   await page.locator('form:not([id]) #password').last().fill(PASSWORD);
   await page.locator('form:not([id]) button[type="submit"]').last().click();
 

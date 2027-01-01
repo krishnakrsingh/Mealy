@@ -77,7 +77,7 @@ function notConfigured(provider, eventType) {
     ok: false,
     status: "not_configured",
     code: "NOT_CONFIGURED",
-    message: `The ${provider} outbound API has no credentials â€” the ${eventType} call was not attempted`,
+    message: `The ${provider} outbound API has no credentials — the ${eventType} call was not attempted`,
   };
 }
 

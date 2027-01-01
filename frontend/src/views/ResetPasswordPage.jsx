@@ -45,17 +45,17 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="bg-restro-green-light relative overflow-x-hidden md:overflow-hidden">
+    <div className="bg-mealy-green-light relative overflow-x-hidden md:overflow-hidden">
       <img src="/assets/circle_illustration.svg" alt="illustration" className="absolute w-96 lg:w-[1024px] h-96 lg:h-[1024px]  lg:-bottom-96 lg:-right-52 -right-36 " />
 
       <div className="flex flex-col md:flex-row items-center justify-end md:justify-between gap-10 h-screen container mx-auto px-4 md:px-0 py-4 md:py-0 relative">
         <div>
-          <h3 className="text-2xl lg:text-6xl font-black text-restro-green-dark">{t("home.cafe_restaurant")}</h3>
-          <h3 className="text-2xl lg:text-6xl font-black text-restro-green-light outline-text">{t("home.hotel_bar")}</h3>
+          <h3 className="text-2xl lg:text-6xl font-black text-mealy-green-dark">{t("home.cafe_restaurant")}</h3>
+          <h3 className="text-2xl lg:text-6xl font-black text-mealy-green-light outline-text">{t("home.hotel_bar")}</h3>
         </div>
         <div className="bg-white rounded-2xl px-8 py-8 w-full sm:w-96 mx-8 sm:mx-0 shadow-2xl">
           <div className="flex items-center justify-between">
-            <div className="text-restro-green-dark text-xl font-medium">
+            <div className="text-mealy-green-dark text-xl font-medium">
               {t("reset_password.title")}
             </div>
             <div>
@@ -80,7 +80,7 @@ export default function ResetPasswordPage() {
 
             <button
               type="submit"
-              className="block w-full mt-6 bg-restro-green text-white rounded-xl px-4 py-3 transition hover:scale-105 active:scale-95 hover:shadow-xl hover:shadow-green-800/20"
+              className="block w-full mt-6 bg-mealy-green text-white rounded-xl px-4 py-3 transition hover:scale-105 active:scale-95 hover:shadow-xl hover:shadow-green-800/20"
             >
               {t("reset_password.reset_button")}
             </button>

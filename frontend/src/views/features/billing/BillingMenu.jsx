@@ -29,18 +29,18 @@ export default function BillingMenu({ className = "" }) {
       <div
         tabIndex={0}
         role="button"
-        className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+        className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
       >
         <IconCash size={18} stroke={iconStroke} /> Billing
         <IconChevronDown size={14} stroke={iconStroke} />
       </div>
       <ul
         tabIndex={0}
-        className="dropdown-content menu z-50 mt-2 w-56 rounded-2xl border border-restro-border-green bg-restro-card-bg p-2 shadow"
+        className="dropdown-content menu z-50 mt-2 w-56 rounded-2xl border border-mealy-border-green bg-mealy-card-bg p-2 shadow"
       >
         {LINKS.map((link) => (
           <li key={link.to}>
-            <Link to={link.to} className="text-sm text-restro-text">
+            <Link to={link.to} className="text-sm text-mealy-text">
               {link.label}
             </Link>
           </li>

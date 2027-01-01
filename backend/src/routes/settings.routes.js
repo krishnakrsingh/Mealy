@@ -52,7 +52,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   setStoreDetails
 );
 
@@ -61,7 +61,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   uploadStoreImage
 );
 
@@ -70,7 +70,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   deleteStoreImage
 );
 router.post(
@@ -78,7 +78,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   updateServiceCharge
 );
 router.get(
@@ -103,7 +103,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_PRINTING]),
   setPrintSettings
 );
 
@@ -120,7 +120,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_TAXES]),
   addTax
 );
 router.post(
@@ -128,7 +128,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_TAXES]),
   updateTax
 );
 router.get(
@@ -144,7 +144,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_TAXES]),
   deletTax
 );
 
@@ -153,7 +153,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_PAYMENT_TYPES]),
   addPaymentType
 );
 router.get(
@@ -169,7 +169,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_PAYMENT_TYPES]),
   updatePaymentType
 );
 router.post(
@@ -177,7 +177,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_PAYMENT_TYPES]),
   togglePaymentType
 );
 router.delete(
@@ -185,7 +185,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_PAYMENT_TYPES]),
   deletePaymentType
 );
 
@@ -194,7 +194,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE, PERMISSIONS.POS_TABLE_MANAGE]),
   addStoreTable
 );
 router.get(
@@ -210,7 +210,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE, PERMISSIONS.POS_TABLE_MANAGE]),
   updateStoreTable
 );
 router.delete(
@@ -218,7 +218,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE, PERMISSIONS.POS_TABLE_MANAGE]),
   deleteStoreTable
 );
 
@@ -227,7 +227,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   addCategory
 );
 router.get(
@@ -243,7 +243,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   updateCategory
 );
 router.delete(
@@ -251,7 +251,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   deleteCategory
 );
 router.patch(
@@ -259,7 +259,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   changeCategoryVisibilty
 );
 

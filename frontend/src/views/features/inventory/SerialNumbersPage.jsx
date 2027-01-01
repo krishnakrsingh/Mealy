@@ -242,7 +242,7 @@ export default function SerialNumbersPage() {
     <Page>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-2xl text-restro-text">Serial numbers</h3>
+          <h3 className="text-2xl text-mealy-text">Serial numbers</h3>
           <p className="text-sm text-gray-500">
             Track serialised stock, warranty windows and every status change.
           </p>
@@ -399,9 +399,9 @@ export default function SerialNumbersPage() {
             ) : (
               <ol className="space-y-3">
                 {history.movements.map((movement) => (
-                  <li key={movement.id} className="rounded-xl border border-restro-border-green p-3 text-sm">
+                  <li key={movement.id} className="rounded-xl border border-mealy-border-green p-3 text-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-medium text-restro-text">
+                      <span className="font-medium text-mealy-text">
                         {label(movement.from_status)} → {label(movement.to_status)}
                       </span>
                       <span className="text-xs text-gray-500">{shortDate(movement.created_at)}</span>

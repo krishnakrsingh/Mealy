@@ -111,7 +111,7 @@ async function issueAccountSession(req, res, { account, activeTenant, companies 
 
   res.cookie("accessToken", accessToken, cookieOptions);
   res.cookie("refreshToken", refreshToken, refreshCookieOptions);
-  res.cookie("restroprosaas__authenticated", true, {
+  res.cookie("mealy__authenticated", true, {
     ...clearCookieOptions(),
     httpOnly: false,
     expires: refreshTokenExpiry,
@@ -421,7 +421,7 @@ async function issueStaffSession(req, res, staffUsername, tenantId) {
   };
   res.cookie("accessToken", accessToken, cookieOptions);
   res.cookie("refreshToken", refreshToken, { ...cookieOptions, expires: refreshTokenExpiry });
-  res.cookie("restroprosaas__authenticated", true, {
+  res.cookie("mealy__authenticated", true, {
     ...clearCookieOptions(),
     httpOnly: false,
     expires: refreshTokenExpiry,

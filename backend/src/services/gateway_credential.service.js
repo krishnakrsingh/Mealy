@@ -3,7 +3,7 @@
  *
  * This module owns three things:
  *
- *   1. The catalogue of the payment gateways RestroPro can drive, the fields
+ *   1. The catalogue of the payment gateways Mealy can drive, the fields
  *      each gateway needs and the driver that implements it.
  *   2. The CRUD over `gateway_credentials` — the per tenant, per gateway,
  *      sandbox/live credential store. The secret material is encrypted with
@@ -587,7 +587,7 @@ async function createUpiQrCodeDB(tenantId, params = {}) {
 
   const payload = await provider.request("POST", "/v1/qr_codes", {
     type: "upi_qr",
-    name: description || "RestroPro payment",
+    name: description || "Mealy payment",
     usage: "single_use",
     fixed_amount: true,
     amount: quoted,

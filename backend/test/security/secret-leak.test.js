@@ -90,7 +90,7 @@ test("no controller returns decrypted credentials", () => {
         const keyRe = new RegExp(`[{,]\\s*"?${name}"?\\s*:`, "i");
         if (!keyRe.test(payload)) continue;
         if (SANITIZER.test(payload)) continue;
-        violations.push(`${key}:${index + 1} â€” ${line.trim()}`);
+        violations.push(`${key}:${index + 1} — ${line.trim()}`);
       }
     });
   }
@@ -170,12 +170,12 @@ test("no credential material is written to the log", () => {
       }
       const call = line.slice(start, end);
 
-      // Remove the string literals â€” only real values are interesting.
+      // Remove the string literals — only real values are interesting.
       const withoutStrings = call.replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)/g, '""');
 
       for (const name of SECRET_NAMES) {
         if (!new RegExp(`\\b${name}\\b`, "i").test(withoutStrings)) continue;
-        violations.push(`${key}:${index + 1} â€” ${line.trim()}`);
+        violations.push(`${key}:${index + 1} — ${line.trim()}`);
       }
 
       // Logging a whole row/object that carries credentials.
@@ -183,7 +183,7 @@ test("no credential material is written to the log", () => {
         /credential/i.test(call) &&
         /\b(existing|creds|credentials|record|row|payload|body|config)\b/i.test(withoutStrings)
       ) {
-        violations.push(`${key}:${index + 1} â€” ${line.trim()}`);
+        violations.push(`${key}:${index + 1} — ${line.trim()}`);
       }
     });
   }
@@ -233,7 +233,7 @@ test("no committed .env file contains a real-looking secret", () => {
       const match = line.match(REAL_SECRET);
       if (!match) return;
       if (PLACEHOLDER.test(line)) return;
-      violations.push(`${path.relative(BACKEND_ROOT, file)}:${index + 1} â€” ${line.trim()}`);
+      violations.push(`${path.relative(BACKEND_ROOT, file)}:${index + 1} — ${line.trim()}`);
     });
   }
 
@@ -300,7 +300,7 @@ test("no source file hard-codes an encryption key", () => {
       if (line.includes("`") || line.includes('"') || line.includes("'")) {
         // A literal value on the same line as the key name is suspicious.
         if (/=\s*["'][^"']{8,}["']/.test(line)) {
-          violations.push(`${key}:${index + 1} â€” ${line.trim()}`);
+          violations.push(`${key}:${index + 1} — ${line.trim()}`);
         }
       }
     });

@@ -217,7 +217,7 @@ export default function BarCountPage() {
     <Page>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-2xl text-restro-text">Bar count</h3>
+          <h3 className="text-2xl text-mealy-text">Bar count</h3>
           <p className="text-sm text-gray-500">
             Blind count the bar, reveal the system quantity after submission and approve the variance.
           </p>
@@ -262,7 +262,7 @@ export default function BarCountPage() {
             </Field>
           </div>
 
-          <div className="max-h-56 overflow-y-auto rounded-xl border border-restro-border-green p-2">
+          <div className="max-h-56 overflow-y-auto rounded-xl border border-mealy-border-green p-2">
             {filteredItems.length === 0 ? (
               <EmptyState label="No items found" />
             ) : (
@@ -270,7 +270,7 @@ export default function BarCountPage() {
                 {filteredItems.map((item) => (
                   <label
                     key={item.id}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-sm text-restro-text hover:bg-restro-button-hover"
+                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-sm text-mealy-text hover:bg-mealy-button-hover"
                   >
                     <input
                       type="checkbox"

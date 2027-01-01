@@ -27,7 +27,7 @@ const POSMenuItemCompactView = ({ menuItems, selectedCategory, categories, searc
       {filteredMenuItems.length === 0 ? (
         <div className="flex flex-col justify-center items-center w-full h-full rounded-2xl">
           <img src="/assets/illustrations/pos-not-found.webp" alt={t('pos.not_found_img_alt')} className="w-1/4 mb-4" />
-          <p className="text-lg text-restro-green font-bold">{t("pos_menu.not_found_title")}</p>
+          <p className="text-lg text-mealy-green font-bold">{t("pos_menu.not_found_title")}</p>
           <p className="text-gray-500">{t("pos_menu.not_found_message")}</p>
           <p className="text-gray-500">{t("pos_menu.not_found_carrot")}</p>
         </div>
@@ -60,7 +60,7 @@ const POSMenuItemCompactView = ({ menuItems, selectedCategory, categories, searc
           return (
             <div
              data-testid={`pos-item-${id}`}
-             className='flex flex-col gap-2 h-44 hover:cursor-pointer overflow-hidden border rounded-2xl border-restro-border-green' key={i}
+             className='flex flex-col gap-2 h-44 hover:cursor-pointer overflow-hidden border rounded-2xl border-mealy-border-green' key={i}
              onClick={() => {
               if (hasVariantOrAddon) {
                 btnOpenVariantAndAddonModal(id);
@@ -70,10 +70,10 @@ const POSMenuItemCompactView = ({ menuItems, selectedCategory, categories, searc
             }}
             >
               <div>
-                <div className='flex items-center justify-center relative w-full flex-shrink-0 h-28 rounded-t-2xl text-restro-text bg-restro-gray border-restro-green-light'>
+                <div className='flex items-center justify-center relative w-full flex-shrink-0 h-28 rounded-t-2xl text-mealy-text bg-mealy-gray border-mealy-green-light'>
                   {image ? <img src={imageURL} alt={title} className="w-full h-full absolute top-0 left-0 rounded-t-2xl object-cover" /> : <IconCarrot />}
                   {category_title && (
-                    <div className="absolute top-0 left-0 text-white bg-restro-green text-xs font-semibold px-2 py-1 rounded-tl-2xl rounded-br-xl">
+                    <div className="absolute top-0 left-0 text-white bg-mealy-green text-xs font-semibold px-2 py-1 rounded-tl-2xl rounded-br-xl">
                       {category_title}
                     </div>
                   )}
@@ -93,7 +93,7 @@ const POSMenuItemCompactView = ({ menuItems, selectedCategory, categories, searc
                   {/* <p className="text-[10px] text-gray-500">{variants?.length > 0 && <span>{variants?.length} {t("pos_menu.variants")}</span>} {addons?.length > 0 && <span>{addons?.length} {t("pos_menu.addons")}</span>}</p> */}
                 </div>
                 <div>
-                  <p className='text-left text-restro-green font-bold text-sm mt-1'>{currency}{price}</p>
+                  <p className='text-left text-mealy-green font-bold text-sm mt-1'>{currency}{price}</p>
                 </div>
               </div>
             </div>

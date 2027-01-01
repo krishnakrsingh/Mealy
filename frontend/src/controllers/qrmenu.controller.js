@@ -1,6 +1,6 @@
 import ApiClient from "../helpers/ApiClient";
 
-const CART_KEY = 'RESTROPROSAAS__CART';
+const CART_KEY = 'MEALYSAAS__CART';
 
 export async function getQRMenuInit(qrcode, tableId) {
     try {

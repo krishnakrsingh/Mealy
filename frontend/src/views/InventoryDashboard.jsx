@@ -95,7 +95,7 @@ export default function InventoryDashboardPage() {
         </div>
         <button
           onClick={() => document.getElementById("filter-dialog").showModal()}
-          className='btn btn-sm rounded-lg w-fit bg-restro-gray hover:bg-restro-button-hover text-restro-text border border-restro-border-green'
+          className='btn btn-sm rounded-lg w-fit bg-mealy-gray hover:bg-mealy-button-hover text-mealy-text border border-mealy-border-green'
         >
           <IconFilter stroke={iconStroke} /> {t("inventory.filters_button")}
         </button>
@@ -106,28 +106,28 @@ export default function InventoryDashboardPage() {
       </h3>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-        <div className="rounded-2xl border border-restro-border-green bg-restro-card-bg p-4">
+        <div className="rounded-2xl border border-mealy-border-green bg-mealy-card-bg p-4">
           <p className="text-xs uppercase tracking-wide text-gray-500">{tp("reorder.low_stock")}</p>
           <p className="mt-1 text-xl font-semibold text-red-600">{(lowStock || []).length}</p>
-          <Link to="/dashboard/inventory/reorder" className="text-xs text-restro-text underline-offset-2 hover:underline">
+          <Link to="/dashboard/inventory/reorder" className="text-xs text-mealy-text underline-offset-2 hover:underline">
             {tp("reorder.suggestions")}
           </Link>
         </div>
-        <div className="rounded-2xl border border-restro-border-green bg-restro-card-bg p-4">
+        <div className="rounded-2xl border border-mealy-border-green bg-mealy-card-bg p-4">
           <p className="text-xs uppercase tracking-wide text-gray-500">{tp("reorder.suggestions")}</p>
-          <p className="mt-1 text-xl font-semibold text-restro-text">
+          <p className="mt-1 text-xl font-semibold text-mealy-text">
             {reorder?.summary?.needs_reorder ?? 0}
           </p>
-          <Link to="/dashboard/inventory/reorder" className="text-xs text-restro-text underline-offset-2 hover:underline">
+          <Link to="/dashboard/inventory/reorder" className="text-xs text-mealy-text underline-offset-2 hover:underline">
             {tp("reorder.create_draft_po")}
           </Link>
         </div>
-        <div className="rounded-2xl border border-restro-border-green bg-restro-card-bg p-4">
+        <div className="rounded-2xl border border-mealy-border-green bg-mealy-card-bg p-4">
           <p className="text-xs uppercase tracking-wide text-gray-500">{tp("recipe_cost.valuation")}</p>
-          <p className="mt-1 text-xl font-semibold text-restro-text">
+          <p className="mt-1 text-xl font-semibold text-mealy-text">
             {valuation?.summary?.total_value_formatted ?? "-"}
           </p>
-          <Link to="/dashboard/inventory/recipe-cost" className="text-xs text-restro-text underline-offset-2 hover:underline">
+          <Link to="/dashboard/inventory/recipe-cost" className="text-xs text-mealy-text underline-offset-2 hover:underline">
             {tp("recipe_cost.title")}
           </Link>
         </div>
@@ -135,8 +135,8 @@ export default function InventoryDashboardPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-1 gap-4 mt-6">
         {/* Top Moving Inventory Items */}
-        <div className='h-[calc(100vh-220px)] rounded-3xl border border-restro-border-green text-restro-text'>
-          <div className='pt-5 px-4 backdrop-blur sticky top-0 z-10 font-bold pb-1 bg-restro-bg-gray rounded-t-3xl'>
+        <div className='h-[calc(100vh-220px)] rounded-3xl border border-mealy-border-green text-mealy-text'>
+          <div className='pt-5 px-4 backdrop-blur sticky top-0 z-10 font-bold pb-1 bg-mealy-bg-gray rounded-t-3xl'>
             {t("inventory.cummulative_inventory_movements")}
           </div>
 
@@ -148,7 +148,7 @@ export default function InventoryDashboardPage() {
               return new String(item.title).trim().toLowerCase().includes(state.search.trim().toLowerCase());
             })?.length > 0 ? (
               <table className="table table-sm w-full text-xs lg:text-sm">
-                <thead className='px-4 sticky top-0 z-10 bg-restro-bg-gray'>
+                <thead className='px-4 sticky top-0 z-10 bg-mealy-bg-gray'>
                   <tr>
                     <th>{t("inventory.table_header_number")}</th>
                     <th>{t("inventory.table_header_item")}</th>
@@ -203,8 +203,8 @@ export default function InventoryDashboardPage() {
         </div>
 
         {/* Usage vs Current Stock */}
-        <div className='h-[calc(100vh-220px)] border rounded-3xl border-restro-border-green'>
-          <div className='pt-5 px-4 sticky top-0 z-10 font-bold pb-1 rounded-t-3xl bg-restro-bg-gray border-t-restro-border-green'>
+        <div className='h-[calc(100vh-220px)] border rounded-3xl border-mealy-border-green'>
+          <div className='pt-5 px-4 sticky top-0 z-10 font-bold pb-1 rounded-t-3xl bg-mealy-bg-gray border-t-mealy-border-green'>
             {t("inventory.usage_vs_current_stock")}
           </div>
 
@@ -216,7 +216,7 @@ export default function InventoryDashboardPage() {
               return new String(item.title).trim().toLowerCase().includes(state.search.trim().toLowerCase());
             }).length > 0 ? (
               <table className="table table-sm w-full text-xs lg:text-sm">
-                <thead className='sticky top-0 z-10 bg-restro-bg-gray'>
+                <thead className='sticky top-0 z-10 bg-mealy-bg-gray'>
                   <tr>
                     <th>{t("inventory.table_header_number")}</th>
                     <th>{t("inventory.table_header_item")}</th>
@@ -237,19 +237,19 @@ export default function InventoryDashboardPage() {
                       <tr key={index}>
                         <td>{index + 1}</td>
                         <td>{item.title}</td>
-                        <td className="text-restro-red">
+                        <td className="text-mealy-red">
                           <div className="flex gap-1 items-center">
                             <IconCopyMinus stroke={iconStroke} size={18} />
                             {item.total_usage} {item.unit}
                           </div>
                         </td>
-                        <td className="text-restro-green">
+                        <td className="text-mealy-green">
                           <div className="flex gap-1 items-center">
                             <IconBox stroke={iconStroke} size={18} />
                             {item.current_stock} {item.unit}
                           </div>
                         </td>
-                        <td className="text-restro-yellow flex gap-1 items-center">
+                        <td className="text-mealy-yellow flex gap-1 items-center">
                           <IconAlertTriangle stroke={iconStroke} size={16} />
                           {Number(item.min_quantity_threshold).toFixed(2)} {item.unit}
                         </td>
@@ -288,7 +288,7 @@ export default function InventoryDashboardPage() {
 
       {/* filter dialog */}
       <dialog id="filter-dialog" className="modal">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg flex items-center">
             <IconFilter stroke={iconStroke} /> {t("inventory.filters_dialog_title")}
           </h3>
@@ -297,7 +297,7 @@ export default function InventoryDashboardPage() {
             <div>
               <label className=" block text-gray-500 text-sm">{t("inventory.filters_filter_label")}</label>
               <select
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 ref={filterTypeRef}
               >
                 {filters.map((filter, index) => (
@@ -320,7 +320,7 @@ export default function InventoryDashboardPage() {
                   defaultValue={defaultDateFrom}
                   type="date"
                   ref={fromDateRef}
-                  className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                  className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 />
               </div>
               <div className="flex-1">
@@ -334,7 +334,7 @@ export default function InventoryDashboardPage() {
                   defaultValue={defaultDateTo}
                   type="date"
                   ref={toDateRef}
-                  className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                  className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 />
               </div>
             </div>
@@ -343,7 +343,7 @@ export default function InventoryDashboardPage() {
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>{t("inventory.filters_close_button")}</button>
+              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>{t("inventory.filters_close_button")}</button>
               <button
                 onClick={() => {
                   setState({
@@ -353,7 +353,7 @@ export default function InventoryDashboardPage() {
                     toDate: toDateRef.current.value || null,
                   });
                 }}
-                className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'>{t("inventory.filters_apply_button")}
+                className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'>{t("inventory.filters_apply_button")}
               </button>
             </form>
           </div>

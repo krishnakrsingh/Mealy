@@ -216,7 +216,7 @@ exports.deleteSettings = async (req, res) => {
 exports.sendTest = async (req, res) => {
   try {
     const tenantId = req.user.tenant_id;
-    const { to, subject = "RestroPro test e-mail", body = "This is a test e-mail from RestroPro." } =
+    const { to, subject = "Mealy test e-mail", body = "This is a test e-mail from Mealy." } =
       req.body || {};
 
     const result = await emailService.sendRawEmail(tenantId, { to, subject, body, eventKey: "smtp.test" });

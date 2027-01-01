@@ -102,7 +102,7 @@ export default function PrintSettingsPage() {
               value=""
               className="sr-only peer"
             />
-            <div className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-restro-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-restro-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-restro-ring-light peer-checked:bg-restro-green peer-checked:after:border-restro-border-green`}></div>
+            <div className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-mealy-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-mealy-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-mealy-ring-light peer-checked:bg-mealy-green peer-checked:after:border-mealy-border-green`}></div>
           </label>
           {/* switch */}
         </div>
@@ -124,7 +124,7 @@ export default function PrintSettingsPage() {
               id="showStoreDetails"
               className="sr-only peer"
             />
-            <div className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-restro-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-restro-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-restro-ring-light peer-checked:bg-restro-green peer-checked:after:border-restro-border-green`}></div>
+            <div className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-mealy-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-mealy-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-mealy-ring-light peer-checked:bg-mealy-green peer-checked:after:border-mealy-border-green`}></div>
           </label>
           {/* switch */}
         </div>
@@ -149,7 +149,7 @@ export default function PrintSettingsPage() {
               id="showCustomerDetails"
               className="sr-only peer"
             />
-           <div className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-restro-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-restro-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-restro-ring-light peer-checked:bg-restro-green peer-checked:after:border-restro-border-green`}></div>
+           <div className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-mealy-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-mealy-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-mealy-ring-light peer-checked:bg-mealy-green peer-checked:after:border-mealy-border-green`}></div>
           </label>
           {/* switch */}
         </div>
@@ -163,7 +163,7 @@ export default function PrintSettingsPage() {
             defaultValue={pageFormat}
             name="pageSize"
             id="pageSize"
-            className='block w-full lg:min-w-96 rounded-lg px-4 py-2 text-restro-text bg-restro-gray border border-restro-border-green focus:outline-restro-button-hover'
+            className='block w-full lg:min-w-96 rounded-lg px-4 py-2 text-mealy-text bg-mealy-gray border border-mealy-border-green focus:outline-mealy-button-hover'
           >
             <option hidden value="">
               {t('print_settings.select_page_size')}
@@ -184,7 +184,7 @@ export default function PrintSettingsPage() {
             name="header"
             id="header"
             placeholder={t('print_settings.header_placeholder')}
-            className='block w-full h-20 lg:min-w-96 rounded-lg px-4 py-2 text-restro-text bg-restro-gray border border-restro-border-green focus:outline-restro-button-hover'
+            className='block w-full h-20 lg:min-w-96 rounded-lg px-4 py-2 text-mealy-text bg-mealy-gray border border-mealy-border-green focus:outline-mealy-button-hover'
           />
         </div>
 
@@ -199,7 +199,7 @@ export default function PrintSettingsPage() {
             name="footer"
             id="footer"
             placeholder={t('print_settings.footer_placeholder')}
-           className='block w-full h-20 lg:min-w-96 rounded-lg px-4 py-2 text-restro-text bg-restro-gray border border-restro-border-green focus:outline-restro-button-hover'
+           className='block w-full h-20 lg:min-w-96 rounded-lg px-4 py-2 text-mealy-text bg-mealy-gray border border-mealy-border-green focus:outline-mealy-button-hover'
           />
         </div>
 
@@ -220,7 +220,7 @@ export default function PrintSettingsPage() {
               id="showNotes"
               className="sr-only peer"
             />
-           <div className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-restro-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-restro-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-restro-ring-light peer-checked:bg-restro-green peer-checked:after:border-restro-border-green`}></div>
+           <div className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-mealy-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-mealy-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-mealy-ring-light peer-checked:bg-mealy-green peer-checked:after:border-mealy-border-green`}></div>
           </label>
           {/* switch */}
         </div>
@@ -242,14 +242,14 @@ export default function PrintSettingsPage() {
               id="printToken"
               className="sr-only peer"
             />
-            <div className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-restro-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-restro-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-restro-ring-light peer-checked:bg-restro-green peer-checked:after:border-restro-border-green`}></div>
+            <div className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-mealy-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-mealy-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-mealy-ring-light peer-checked:bg-mealy-green peer-checked:after:border-mealy-border-green`}></div>
           </label>
           {/* switch */}
         </div>
 
         <button
           onClick={btnSave}
-          className='text-white w-full lg:min-w-96 transition  active:scale-95 rounded-xl px-4 py-2 mt-6 bg-restro-green hover:bg-restro-green-button-hover '
+          className='text-white w-full lg:min-w-96 transition  active:scale-95 rounded-xl px-4 py-2 mt-6 bg-mealy-green hover:bg-mealy-green-button-hover '
         >
           {t('print_settings.save')}
         </button>

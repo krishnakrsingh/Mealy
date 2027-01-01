@@ -38,7 +38,7 @@ if (!DB_URL) {
 }
 
 const url = new URL(DB_URL);
-const DB_NAME = `restropro_parity_${process.pid}`;
+const DB_NAME = `mealy_parity_${process.pid}`;
 const scratchUrl = `mysql://${url.username}:${url.password}@${url.hostname}:${url.port || 3306}/${DB_NAME}`;
 
 /* Must be set before anything under src/ is required (they snapshot env). */

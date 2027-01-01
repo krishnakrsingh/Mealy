@@ -140,8 +140,8 @@ export default function SetupWizardPage() {
 
   return (
     <Page className="px-8 py-6">
-      <h3 className="text-3xl font-light text-restro-text">{t("wizard.title")}</h3>
-      <p className="mt-1 text-sm text-restro-gray">{t("wizard.subtitle")}</p>
+      <h3 className="text-3xl font-light text-mealy-text">{t("wizard.title")}</h3>
+      <p className="mt-1 text-sm text-mealy-gray">{t("wizard.subtitle")}</p>
 
       <div className="mt-6 flex flex-wrap gap-2">
         {steps.map((entry) => {
@@ -154,10 +154,10 @@ export default function SetupWizardPage() {
               onClick={() => jump(entry.key)}
               className={`rounded-lg border px-3 py-1.5 text-xs transition ${
                 active
-                  ? "border-restro-green bg-restro-green text-white"
+                  ? "border-mealy-green bg-mealy-green text-white"
                   : done
-                    ? "border-restro-border-green text-restro-green"
-                    : "border-restro-border-green text-restro-gray"
+                    ? "border-mealy-border-green text-mealy-green"
+                    : "border-mealy-border-green text-mealy-gray"
               }`}
             >
               {done ? <IconCheck size={12} className="mr-1 inline" /> : null}
@@ -170,8 +170,8 @@ export default function SetupWizardPage() {
       {!currentStep ? (
         <EmptyState message={t("common.empty")} />
       ) : (
-        <div className="mt-6 rounded-2xl border border-restro-border-green p-6">
-          <h4 className="text-lg font-medium text-restro-text">
+        <div className="mt-6 rounded-2xl border border-mealy-border-green p-6">
+          <h4 className="text-lg font-medium text-mealy-text">
             {t(`wizard.steps.${currentStep.key}`)}
           </h4>
 
@@ -221,7 +221,7 @@ export default function SetupWizardPage() {
                   value={payload.gstin || ""}
                   onChange={(value) => update("gstin", value.toUpperCase())}
                 />
-                <label className="flex items-center gap-2 text-sm text-restro-text">
+                <label className="flex items-center gap-2 text-sm text-mealy-text">
                   <input
                     type="checkbox"
                     className="checkbox"
@@ -336,7 +336,7 @@ export default function SetupWizardPage() {
             ) : null}
 
             {currentStep.key === "review" ? (
-              <pre className="max-h-96 overflow-auto rounded-xl bg-restro-card-bg p-4 text-xs text-restro-text">
+              <pre className="max-h-96 overflow-auto rounded-xl bg-mealy-card-bg p-4 text-xs text-mealy-text">
                 {JSON.stringify(state?.data || {}, null, 2)}
               </pre>
             ) : null}
@@ -347,7 +347,7 @@ export default function SetupWizardPage() {
               type="button"
               disabled={busy}
               onClick={save}
-              className="rounded-lg bg-restro-green px-4 py-2 text-sm font-medium text-white transition hover:bg-restro-green-button-hover disabled:opacity-60"
+              className="rounded-lg bg-mealy-green px-4 py-2 text-sm font-medium text-white transition hover:bg-mealy-green-button-hover disabled:opacity-60"
             >
               {t("common.save")}
             </button>
@@ -356,7 +356,7 @@ export default function SetupWizardPage() {
                 type="button"
                 disabled={busy}
                 onClick={finish}
-                className="rounded-lg border border-restro-border-green px-4 py-2 text-sm text-restro-text transition hover:bg-restro-button-hover disabled:opacity-60"
+                className="rounded-lg border border-mealy-border-green px-4 py-2 text-sm text-mealy-text transition hover:bg-mealy-button-hover disabled:opacity-60"
               >
                 {t("wizard.complete")}
               </button>
@@ -370,7 +370,7 @@ export default function SetupWizardPage() {
                   type="button"
                   disabled={busy}
                   onClick={() => jump(entry.key)}
-                  className="rounded-lg border border-restro-border-green px-4 py-2 text-sm text-restro-text transition hover:bg-restro-button-hover disabled:opacity-60"
+                  className="rounded-lg border border-mealy-border-green px-4 py-2 text-sm text-mealy-text transition hover:bg-mealy-button-hover disabled:opacity-60"
                 >
                   <IconArrowLeft size={14} className="mr-1 inline" />
                   {t("common.back")}
@@ -386,7 +386,7 @@ export default function SetupWizardPage() {
                   type="button"
                   disabled={busy}
                   onClick={() => jump(entry.key)}
-                  className="rounded-lg border border-restro-border-green px-4 py-2 text-sm text-restro-text transition hover:bg-restro-button-hover disabled:opacity-60"
+                  className="rounded-lg border border-mealy-border-green px-4 py-2 text-sm text-mealy-text transition hover:bg-mealy-button-hover disabled:opacity-60"
                 >
                   {t("common.next")}
                   <IconArrowRight size={14} className="ml-1 inline" />
@@ -404,12 +404,12 @@ export default function SetupWizardPage() {
 function TextField({ label, value, onChange, type = "text" }) {
   return (
     <label className="block">
-      <span className="text-sm text-restro-gray">{label}</span>
+      <span className="text-sm text-mealy-gray">{label}</span>
       <input
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-1 w-full rounded-lg border border-restro-border-green bg-transparent px-3 py-2 text-sm text-restro-text"
+        className="mt-1 w-full rounded-lg border border-mealy-border-green bg-transparent px-3 py-2 text-sm text-mealy-text"
       />
     </label>
   );
@@ -425,19 +425,19 @@ function RowsEditor({ collection, rows, fields, onAdd, onRemove, onChange }) {
         <div key={`${collection}-${index}`} className="flex flex-wrap items-end gap-2">
           {fields.map((field) => (
             <label key={field.key} className="block flex-1 min-w-[140px]">
-              <span className="text-xs text-restro-gray">{field.label}</span>
+              <span className="text-xs text-mealy-gray">{field.label}</span>
               <input
                 type={field.type || "text"}
                 value={row[field.key] ?? ""}
                 onChange={(event) => onChange(index, field.key, event.target.value)}
-                className="mt-1 w-full rounded-lg border border-restro-border-green bg-transparent px-3 py-2 text-sm text-restro-text"
+                className="mt-1 w-full rounded-lg border border-mealy-border-green bg-transparent px-3 py-2 text-sm text-mealy-text"
               />
             </label>
           ))}
           <button
             type="button"
             onClick={() => onRemove(index)}
-            className="rounded-lg border border-restro-border-green px-3 py-2 text-xs text-restro-red transition hover:bg-restro-bg-red"
+            className="rounded-lg border border-mealy-border-green px-3 py-2 text-xs text-mealy-red transition hover:bg-mealy-bg-red"
           >
             {t("wizard.removeRow")}
           </button>
@@ -447,7 +447,7 @@ function RowsEditor({ collection, rows, fields, onAdd, onRemove, onChange }) {
       <button
         type="button"
         onClick={onAdd}
-        className="rounded-lg border border-restro-border-green px-3 py-2 text-xs text-restro-text transition hover:bg-restro-button-hover"
+        className="rounded-lg border border-mealy-border-green px-3 py-2 text-xs text-mealy-text transition hover:bg-mealy-button-hover"
       >
         {t("wizard.addRow")}
       </button>

@@ -105,13 +105,13 @@ export default function ReportSubscriptionsPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("analytics.subscriptions.title")}</h3>
-          <p className="mt-1 text-sm text-restro-gray">{t("analytics.subscriptions.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("analytics.subscriptions.title")}</h3>
+          <p className="mt-1 text-sm text-mealy-gray">{t("analytics.subscriptions.subtitle")}</p>
         </div>
         <button
           type="button"
           onClick={mutate}
-          className="flex items-center gap-2 rounded-lg border border-restro-border-green bg-restro-bg-gray px-3 py-2 text-sm font-semibold text-restro-text"
+          className="flex items-center gap-2 rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-3 py-2 text-sm font-semibold text-mealy-text"
         >
           <IconRefresh size={16} stroke={iconStroke} /> {t("analytics.common.refresh")}
         </button>
@@ -189,7 +189,7 @@ export default function ReportSubscriptionsPage() {
             </Field>
           </div>
           <Field label={t("analytics.subscriptions.active")}>
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -204,14 +204,14 @@ export default function ReportSubscriptionsPage() {
               <button
                 type="button"
                 onClick={() => setForm(EMPTY_FORM)}
-                className="rounded-lg border border-restro-border-green bg-restro-bg-gray px-4 py-2 text-sm font-semibold text-restro-text"
+                className="rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-4 py-2 text-sm font-semibold text-mealy-text"
               >
                 {t("analytics.common.cancel")}
               </button>
             )}
             <button
               type="submit"
-              className="rounded-lg border border-restro-border-green bg-restro-green px-4 py-2 text-sm font-semibold text-white"
+              className="rounded-lg border border-mealy-border-green bg-mealy-green px-4 py-2 text-sm font-semibold text-white"
             >
               {t("analytics.common.save")}
             </button>
@@ -249,7 +249,7 @@ export default function ReportSubscriptionsPage() {
                 render: (row) => (
                   <StatusBadge
                     value={row.is_active ? t("analytics.common.active") : t("analytics.common.inactive")}
-                    tone={row.is_active ? "bg-emerald-50 text-emerald-700" : "bg-restro-bg-gray text-restro-text"}
+                    tone={row.is_active ? "bg-emerald-50 text-emerald-700" : "bg-mealy-bg-gray text-mealy-text"}
                   />
                 ),
               },
@@ -262,7 +262,7 @@ export default function ReportSubscriptionsPage() {
                     <button
                       type="button"
                       onClick={() => handleSendNow(row.id)}
-                      className="flex items-center gap-1 rounded-md border border-restro-border-green px-2 py-1 text-xs text-restro-text"
+                      className="flex items-center gap-1 rounded-md border border-mealy-border-green px-2 py-1 text-xs text-mealy-text"
                     >
                       <IconSend size={12} stroke={iconStroke} /> {t("analytics.subscriptions.sendNow")}
                     </button>
@@ -281,7 +281,7 @@ export default function ReportSubscriptionsPage() {
                           is_active: Number(row.is_active) === 1,
                         })
                       }
-                      className="rounded-md border border-restro-border-green px-2 py-1 text-xs text-restro-text"
+                      className="rounded-md border border-mealy-border-green px-2 py-1 text-xs text-mealy-text"
                     >
                       {t("analytics.common.edit")}
                     </button>

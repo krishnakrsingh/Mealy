@@ -3,7 +3,7 @@
  */
 
 process.env.DATABASE_URL =
-  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/restropro_test";
+  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/mealy_test";
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -105,7 +105,7 @@ test("the grant is written and audited", async () => {
                 {
                   id: nextId,
                   tenant_id: 7,
-                  support_username: "support@restropro.io",
+                  support_username: "support@mealy.io",
                   status: "active",
                   expires_at: new Date(Date.now() + 3600_000).toISOString(),
                   created_at: new Date().toISOString(),
@@ -124,7 +124,7 @@ test("the grant is written and audited", async () => {
   try {
     const grant = await supportAccess.grantAccess({
       tenantId: 7,
-      supportUsername: "support@restropro.io",
+      supportUsername: "support@mealy.io",
       grantedBy: "owner@example.com",
       hours: 2,
       reason: "Investigating a payment issue",
@@ -132,7 +132,7 @@ test("the grant is written and audited", async () => {
     });
 
     assert.ok(grant.id);
-    assert.equal(grant.support_username, "support@restropro.io");
+    assert.equal(grant.support_username, "support@mealy.io");
 
     // The grant is stored...
     assert.ok(statements.some((call) => call.sql.includes("INSERT INTO support_access_grants")));
@@ -176,7 +176,7 @@ test("every action taken under a grant is stamped with the grant id", async () =
   try {
     await supportAccess.recordAction({
       grant: { id: 55, tenant_id: 7 },
-      username: "support@restropro.io",
+      username: "support@mealy.io",
       action: "order.void",
       entity: "order",
       entityId: 123,
@@ -203,7 +203,7 @@ test("a grant refuses an expiry in the past", async () => {
     () =>
       supportAccess.grantAccess({
         tenantId: 7,
-        supportUsername: "support@restropro.io",
+        supportUsername: "support@mealy.io",
         expiresAt: new Date(Date.now() - 60_000),
       }),
     (error) => {
@@ -219,7 +219,7 @@ test("a grant refuses an unknown scope", async () => {
     () =>
       supportAccess.grantAccess({
         tenantId: 7,
-        supportUsername: "support@restropro.io",
+        supportUsername: "support@mealy.io",
         scope: "superuser",
       }),
     (error) => {

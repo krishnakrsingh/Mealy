@@ -104,12 +104,12 @@ export default function ConflictDialog({ open, onClose }) {
       size="lg"
     >
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-8 text-sm text-restro-text">
+        <div className="flex items-center justify-center gap-2 py-8 text-sm text-mealy-text">
           <IconLoader2 size={18} stroke={iconStroke} className="animate-spin" />
-          <span>â€¦</span>
+          <span>…</span>
         </div>
       ) : conflicts.length === 0 ? (
-        <div className="py-10 text-center text-sm text-restro-text">
+        <div className="py-10 text-center text-sm text-mealy-text">
           {t("offline.conflict.empty")}
         </div>
       ) : (
@@ -119,7 +119,7 @@ export default function ConflictDialog({ open, onClose }) {
             return (
               <li
                 key={conflict.operation_id}
-                className="rounded-xl border border-restro-border-green bg-background p-4"
+                className="rounded-xl border border-mealy-border-green bg-background p-4"
               >
                 <div className="flex items-start gap-3">
                   <span className="mt-0.5 text-amber-500">
@@ -130,9 +130,9 @@ export default function ConflictDialog({ open, onClose }) {
                     <p className="text-sm font-semibold text-foreground">
                       {t(conflictKey(conflict.code))}
                     </p>
-                    <p className="mt-1 text-xs text-restro-text">{conflict.message}</p>
+                    <p className="mt-1 text-xs text-mealy-text">{conflict.message}</p>
 
-                    <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-restro-text">
+                    <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-mealy-text">
                       <div>
                         <dt className="font-semibold">{t("offline.conflict.code")}</dt>
                         <dd>{conflict.code}</dd>
@@ -145,14 +145,14 @@ export default function ConflictDialog({ open, onClose }) {
                       ) : null}
                       <div>
                         <dt className="font-semibold">{t("offline.conflict.terminal")}</dt>
-                        <dd className="truncate">{conflict.terminal_id || "â€”"}</dd>
+                        <dd className="truncate">{conflict.terminal_id || "—"}</dd>
                       </div>
                       <div>
                         <dt className="font-semibold">{t("offline.conflict.raised")}</dt>
                         <dd>
                           {conflict.created_at
                             ? new Date(conflict.created_at).toLocaleString()
-                            : "â€”"}
+                            : "—"}
                         </dd>
                       </div>
                     </dl>
@@ -178,7 +178,7 @@ export default function ConflictDialog({ open, onClose }) {
                     disabled={working}
                     onClick={() => handleRetry(conflict.operation_id)}
                     className={clsx(
-                      "inline-flex items-center gap-1.5 rounded-lg bg-restro-green px-3 py-1.5",
+                      "inline-flex items-center gap-1.5 rounded-lg bg-mealy-green px-3 py-1.5",
                       "text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
                     )}
                   >

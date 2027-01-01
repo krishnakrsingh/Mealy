@@ -13,14 +13,14 @@
 "use strict";
 
 process.env.DATABASE_URL =
-  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/restropro_test";
+  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/mealy_test";
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const { buildPoolConfig, normaliseSslMode } = require("../../src/config/mysql.db");
 
-const URL_OK = "mysql://app:p%40ss@db.internal:3307/restropro";
+const URL_OK = "mysql://app:p%40ss@db.internal:3307/mealy";
 
 test("TLS verification is the default", () => {
   const config = buildPoolConfig(URL_OK, {});
@@ -62,7 +62,7 @@ test("credentials and the database name are URL-decoded", () => {
   assert.equal(config.port, 3307);
   assert.equal(config.user, "app");
   assert.equal(config.password, "p@ss");
-  assert.equal(config.database, "restropro");
+  assert.equal(config.database, "mealy");
 });
 
 test("a non-mysql URL is rejected", () => {

@@ -10,7 +10,7 @@
 
 const path = require("path");
 require("dotenv").config({ path: path.resolve(__dirname, "..", "..", ".env") });
-process.env.DATABASE_URL = process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/restropro_test";
+process.env.DATABASE_URL = process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/mealy_test";
 process.env.JWT_SECRET = process.env.JWT_SECRET || "test-secret";
 process.env.FRONTEND_DOMAIN_COOKIE = process.env.FRONTEND_DOMAIN_COOKIE || "localhost";
 process.env.COOKIE_EXPIRY = process.env.COOKIE_EXPIRY || "900000";

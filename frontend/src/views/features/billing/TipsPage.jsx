@@ -86,7 +86,7 @@ export default function TipsPage() {
   return (
     <Page>
       <div className="mb-6">
-        <h3 className="text-2xl text-restro-text">{t("tips.title")}</h3>
+        <h3 className="text-2xl text-mealy-text">{t("tips.title")}</h3>
         <p className="text-sm text-gray-500">{t("tips.subtitle")}</p>
       </div>
 
@@ -177,7 +177,7 @@ export default function TipsPage() {
             {distributions.map((distribution) => (
               <div
                 key={distribution.id}
-                className="rounded-xl border border-restro-border-green p-3"
+                className="rounded-xl border border-mealy-border-green p-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>

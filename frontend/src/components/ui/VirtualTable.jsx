@@ -189,7 +189,7 @@ export default function VirtualTable({
         aria-label={ariaLabel}
         aria-rowcount={0}
         className={clsx(
-          "flex items-center justify-center rounded-2xl border border-dashed border-restro-border-green p-10 text-sm text-restro-text",
+          "flex items-center justify-center rounded-2xl border border-dashed border-mealy-border-green p-10 text-sm text-mealy-text",
           className
         )}
       >
@@ -201,7 +201,7 @@ export default function VirtualTable({
   return (
     <div
       className={clsx(
-        "overflow-hidden rounded-2xl border border-restro-border-green bg-background",
+        "overflow-hidden rounded-2xl border border-mealy-border-green bg-background",
         className
       )}
     >
@@ -214,7 +214,7 @@ export default function VirtualTable({
       >
         <div
           role="row"
-          className="flex border-b border-restro-border-green bg-background text-xs font-semibold text-restro-text"
+          className="flex border-b border-mealy-border-green bg-background text-xs font-semibold text-mealy-text"
         >
           {columns.map((column, columnIndex) => (
             <div
@@ -265,10 +265,10 @@ export default function VirtualTable({
                     height: `${rowHeight}px`,
                   }}
                   className={clsx(
-                    "flex items-center border-b border-restro-border-green text-sm transition-colors",
-                    isActive ? "bg-restro-green-10" : "hover:bg-restro-bg-gray/40",
+                    "flex items-center border-b border-mealy-border-green text-sm transition-colors",
+                    isActive ? "bg-mealy-green-10" : "hover:bg-mealy-bg-gray/40",
                     onRowClick || onRowActivate ? "cursor-pointer" : "",
-                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-restro-green",
+                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mealy-green",
                     "motion-reduce:transition-none"
                   )}
                 >

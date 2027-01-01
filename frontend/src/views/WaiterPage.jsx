@@ -188,7 +188,7 @@ export default function WaiterPage({ embedded = false, onBack = null }) {
           <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
             {t("channels.waiter.title")}
           </h1>
-          <p className="mt-1 text-sm text-restro-text">{t("channels.waiter.subtitle")}</p>
+          <p className="mt-1 text-sm text-mealy-text">{t("channels.waiter.subtitle")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -205,7 +205,7 @@ export default function WaiterPage({ embedded = false, onBack = null }) {
             <button
               type="button"
               onClick={onBack}
-              className="rounded-xl border border-restro-border-green px-3 py-2 text-sm font-semibold text-restro-text transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+              className="rounded-xl border border-mealy-border-green px-3 py-2 text-sm font-semibold text-mealy-text transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
             >
               {t("channels.pos.back_to_register")}
             </button>
@@ -227,11 +227,11 @@ export default function WaiterPage({ embedded = false, onBack = null }) {
           <div className="flex min-h-0 flex-col gap-4 overflow-y-auto">
             <section
               aria-labelledby="waiter-tables"
-              className="rounded-2xl border border-restro-border-green p-3"
+              className="rounded-2xl border border-mealy-border-green p-3"
             >
               <h2
                 id="waiter-tables"
-                className="mb-2 text-sm font-bold uppercase tracking-wider text-restro-text"
+                className="mb-2 text-sm font-bold uppercase tracking-wider text-mealy-text"
               >
                 {t("channels.waiter.tables")}
               </h2>
@@ -248,17 +248,17 @@ export default function WaiterPage({ embedded = false, onBack = null }) {
                           type="button"
                           onClick={() => selectTable(table)}
                           aria-pressed={isSelected}
-                          className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-3 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green motion-reduce:transition-none ${
+                          className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-3 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green motion-reduce:transition-none ${
                             isSelected
-                              ? "border-restro-green bg-restro-green-10"
-                              : "border-restro-border-green bg-background hover:bg-restro-button-hover"
+                              ? "border-mealy-green bg-mealy-green-10"
+                              : "border-mealy-border-green bg-background hover:bg-mealy-button-hover"
                           } ${touch ? "py-4" : ""}`}
                         >
                           <span className="flex items-center gap-2">
                             <IconArmchair size={18} stroke={iconStroke} aria-hidden="true" />
                             <span className="font-semibold text-foreground">{table.table_title}</span>
                           </span>
-                          <span className="text-xs text-restro-text">
+                          <span className="text-xs text-mealy-text">
                             {table.floor || "—"}
                             {table.open_order_id ? ` · #${table.open_token_no}` : ""}
                           </span>
@@ -272,11 +272,11 @@ export default function WaiterPage({ embedded = false, onBack = null }) {
 
             <section
               aria-labelledby="waiter-checks"
-              className="rounded-2xl border border-restro-border-green p-3"
+              className="rounded-2xl border border-mealy-border-green p-3"
             >
               <h2
                 id="waiter-checks"
-                className="mb-2 text-sm font-bold uppercase tracking-wider text-restro-text"
+                className="mb-2 text-sm font-bold uppercase tracking-wider text-mealy-text"
               >
                 {t("channels.waiter.checks")}
               </h2>
@@ -297,16 +297,16 @@ export default function WaiterPage({ embedded = false, onBack = null }) {
                           setPending([]);
                         }}
                         aria-pressed={activeCheck?.id === entry.id}
-                        className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green ${
+                        className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green ${
                           activeCheck?.id === entry.id
-                            ? "border-restro-green bg-restro-green-10"
-                            : "border-restro-border-green bg-background hover:bg-restro-button-hover"
+                            ? "border-mealy-green bg-mealy-green-10"
+                            : "border-mealy-border-green bg-background hover:bg-mealy-button-hover"
                         }`}
                       >
                         <span className="font-semibold text-foreground">
                           {entry.table_title || `#${entry.token_no}`}
                         </span>
-                        <span className="text-xs text-restro-text">
+                        <span className="text-xs text-mealy-text">
                           {entry.item_count} {t("channels.waiter.items")}
                         </span>
                       </button>
@@ -320,17 +320,17 @@ export default function WaiterPage({ embedded = false, onBack = null }) {
           {/* --- the menu --- */}
           <section
             aria-labelledby="waiter-menu"
-            className="flex min-h-0 flex-col rounded-2xl border border-restro-border-green"
+            className="flex min-h-0 flex-col rounded-2xl border border-mealy-border-green"
           >
-            <div className="flex flex-wrap items-center gap-2 border-b border-restro-border-green p-3">
+            <div className="flex flex-wrap items-center gap-2 border-b border-mealy-border-green p-3">
               <h2
                 id="waiter-menu"
-                className="text-sm font-bold uppercase tracking-wider text-restro-text"
+                className="text-sm font-bold uppercase tracking-wider text-mealy-text"
               >
                 {t("channels.waiter.menu")}
               </h2>
 
-              <label className="ml-auto flex items-center gap-2 rounded-xl border border-restro-border-green bg-background px-3 py-2">
+              <label className="ml-auto flex items-center gap-2 rounded-xl border border-mealy-border-green bg-background px-3 py-2">
                 <IconSearch size={16} stroke={iconStroke} aria-hidden="true" />
                 <span className="sr-only">{t("channels.common.search")}</span>
                 <input
@@ -343,15 +343,15 @@ export default function WaiterPage({ embedded = false, onBack = null }) {
               </label>
             </div>
 
-            <div className="flex gap-2 overflow-x-auto border-b border-restro-border-green p-2">
+            <div className="flex gap-2 overflow-x-auto border-b border-mealy-border-green p-2">
               <button
                 type="button"
                 onClick={() => setCategory("all")}
                 aria-pressed={category === "all"}
-                className={`shrink-0 rounded-xl px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green ${
+                className={`shrink-0 rounded-xl px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green ${
                   category === "all"
-                    ? "bg-restro-green text-white"
-                    : "bg-restro-gray text-restro-text"
+                    ? "bg-mealy-green text-white"
+                    : "bg-mealy-gray text-mealy-text"
                 }`}
               >
                 {t("channels.common.all")}
@@ -362,10 +362,10 @@ export default function WaiterPage({ embedded = false, onBack = null }) {
                   type="button"
                   onClick={() => setCategory(entry.id)}
                   aria-pressed={Number(category) === Number(entry.id)}
-                  className={`shrink-0 rounded-xl px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green ${
+                  className={`shrink-0 rounded-xl px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green ${
                     Number(category) === Number(entry.id)
-                      ? "bg-restro-green text-white"
-                      : "bg-restro-gray text-restro-text"
+                      ? "bg-mealy-green text-white"
+                      : "bg-mealy-gray text-mealy-text"
                 }`}
                 >
                   {entry.title}
@@ -385,16 +385,16 @@ export default function WaiterPage({ embedded = false, onBack = null }) {
                     type="button"
                     onClick={() => addItem(item)}
                     disabled={busy}
-                    className={`flex flex-col items-start gap-1 rounded-2xl border border-restro-border-green bg-background p-3 text-left transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green active:scale-95 disabled:opacity-50 motion-reduce:transition-none ${
+                    className={`flex flex-col items-start gap-1 rounded-2xl border border-mealy-border-green bg-background p-3 text-left transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green active:scale-95 disabled:opacity-50 motion-reduce:transition-none ${
                       touch ? "min-h-[8rem] p-4" : ""
                     }`}
                   >
                     <span className="text-sm font-bold text-foreground">{item.title}</span>
-                    <span className="text-xs tabular-nums text-restro-text">
+                    <span className="text-xs tabular-nums text-mealy-text">
                       {Number(item.price || 0).toFixed(2)}
                     </span>
                     {item.variants?.length ? (
-                      <span className="text-[10px] uppercase tracking-wide text-restro-text">
+                      <span className="text-[10px] uppercase tracking-wide text-mealy-text">
                         {item.variants.length} {t("channels.waiter.variants")}
                       </span>
                     ) : null}
@@ -407,11 +407,11 @@ export default function WaiterPage({ embedded = false, onBack = null }) {
           {/* --- the order --- */}
           <aside
             aria-labelledby="waiter-order"
-            className="flex min-h-0 flex-col rounded-2xl border border-restro-border-green"
+            className="flex min-h-0 flex-col rounded-2xl border border-mealy-border-green"
           >
             <h2
               id="waiter-order"
-              className="border-b border-restro-border-green p-3 text-sm font-bold uppercase tracking-wider text-restro-text"
+              className="border-b border-mealy-border-green p-3 text-sm font-bold uppercase tracking-wider text-mealy-text"
             >
               {t("channels.waiter.order")}
               {selectedTable ? ` — ${selectedTable.table_title}` : ""}
@@ -423,12 +423,12 @@ export default function WaiterPage({ embedded = false, onBack = null }) {
                   {check.items.map((item) => (
                     <li
                       key={item.id}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-restro-border-green p-2 text-sm"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-mealy-border-green p-2 text-sm"
                     >
                       <span className="text-foreground">
                         {item.title} × {item.quantity}
                       </span>
-                      <span className="tabular-nums text-restro-text">
+                      <span className="tabular-nums text-mealy-text">
                         {(Number(item.price || 0) * Number(item.quantity || 0)).toFixed(2)}
                       </span>
                     </li>
@@ -438,14 +438,14 @@ export default function WaiterPage({ embedded = false, onBack = null }) {
 
               {pending.length === 0 ? (
                 !check?.items?.length ? (
-                  <p className="text-sm text-restro-text">{t("channels.common.empty")}</p>
+                  <p className="text-sm text-mealy-text">{t("channels.common.empty")}</p>
                 ) : null
               ) : (
                 <ul className="flex flex-col gap-2">
                   {pending.map((line, index) => (
                     <li
                       key={index}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-restro-border-green p-2"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-mealy-border-green p-2"
                     >
                       <span className="text-sm text-foreground">
                         {line.title} × {line.quantity}
@@ -483,12 +483,12 @@ export default function WaiterPage({ embedded = false, onBack = null }) {
               )}
             </div>
 
-            <div className="flex flex-col gap-2 border-t border-restro-border-green p-3">
+            <div className="flex flex-col gap-2 border-t border-mealy-border-green p-3">
               <button
                 type="button"
                 onClick={sendToKitchen}
                 disabled={!activeCheck || busy}
-                className={`flex items-center justify-center gap-2 rounded-xl border border-restro-border-green px-4 py-3 text-sm font-bold text-restro-text transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green disabled:opacity-50 ${
+                className={`flex items-center justify-center gap-2 rounded-xl border border-mealy-border-green px-4 py-3 text-sm font-bold text-mealy-text transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green disabled:opacity-50 ${
                   touch ? "py-4" : ""
                 }`}
               >
@@ -500,7 +500,7 @@ export default function WaiterPage({ embedded = false, onBack = null }) {
                 type="button"
                 onClick={askForPayment}
                 disabled={!activeCheck || busy}
-                className={`flex items-center justify-center gap-2 rounded-xl bg-restro-green px-4 py-3 text-sm font-bold text-white transition hover:bg-restro-green-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green disabled:opacity-50 ${
+                className={`flex items-center justify-center gap-2 rounded-xl bg-mealy-green px-4 py-3 text-sm font-bold text-white transition hover:bg-mealy-green-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green disabled:opacity-50 ${
                   touch ? "py-4" : ""
                 }`}
               >
@@ -508,7 +508,7 @@ export default function WaiterPage({ embedded = false, onBack = null }) {
                 {t("channels.waiter.request_payment")}
               </button>
 
-              <p className="text-xs text-restro-text">{t("channels.waiter.payment_at_counter")}</p>
+              <p className="text-xs text-mealy-text">{t("channels.waiter.payment_at_counter")}</p>
             </div>
           </aside>
         </div>
@@ -537,7 +537,7 @@ export default function WaiterPage({ embedded = false, onBack = null }) {
                       onChange={() => setModifier({ ...modifier, variantId: variant.id })}
                     />
                     <span className="text-foreground">{variant.title}</span>
-                    <span className="tabular-nums text-restro-text">
+                    <span className="tabular-nums text-mealy-text">
                       {Number(variant.price || 0).toFixed(2)}
                     </span>
                   </label>
@@ -566,7 +566,7 @@ export default function WaiterPage({ embedded = false, onBack = null }) {
                       }
                     />
                     <span className="text-foreground">{addon.title}</span>
-                    <span className="tabular-nums text-restro-text">
+                    <span className="tabular-nums text-mealy-text">
                       {Number(addon.price || 0).toFixed(2)}
                     </span>
                   </label>
@@ -580,7 +580,7 @@ export default function WaiterPage({ embedded = false, onBack = null }) {
           <button
             type="button"
             onClick={() => setModifier(null)}
-            className="rounded-xl border border-restro-border-green px-4 py-2 text-sm font-semibold text-restro-text transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+            className="rounded-xl border border-mealy-border-green px-4 py-2 text-sm font-semibold text-mealy-text transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
           >
             {t("channels.common.cancel")}
           </button>
@@ -591,7 +591,7 @@ export default function WaiterPage({ embedded = false, onBack = null }) {
               setModifier(null);
               pushLine(line);
             }}
-            className="inline-flex items-center gap-2 rounded-xl bg-restro-green px-4 py-2 text-sm font-bold text-white transition hover:bg-restro-green-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+            className="inline-flex items-center gap-2 rounded-xl bg-mealy-green px-4 py-2 text-sm font-bold text-white transition hover:bg-mealy-green-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
           >
             <IconPlus size={16} stroke={iconStroke} aria-hidden="true" />
             {t("channels.common.add")}

@@ -1,5 +1,5 @@
 /**
- * The shared UI system of RestroPro.
+ * The shared UI system of Mealy.
  *
  * Every new screen builds on these building blocks so that the whole
  * application looks and behaves the same way:

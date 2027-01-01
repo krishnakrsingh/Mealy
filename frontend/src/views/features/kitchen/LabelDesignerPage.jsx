@@ -280,7 +280,7 @@ export default function LabelDesignerPage({ embedded = false }) {
           <div>
             <p className="font-semibold text-foreground">{template.name}</p>
             {Number(template.is_default) === 1 ? (
-              <span className="rounded bg-restro-green-10 px-1 text-[10px] font-bold text-restro-green">
+              <span className="rounded bg-mealy-green-10 px-1 text-[10px] font-bold text-mealy-green">
                 Default
               </span>
             ) : null}
@@ -293,7 +293,7 @@ export default function LabelDesignerPage({ embedded = false }) {
       header: "Paper",
       sortable: false,
       render: (template) => (
-        <span className="text-sm tabular-nums text-restro-text">
+        <span className="text-sm tabular-nums text-mealy-text">
           {template.paper_width_mm} × {template.paper_height_mm} mm
         </span>
       ),
@@ -303,7 +303,7 @@ export default function LabelDesignerPage({ embedded = false }) {
       header: "DPI",
       sortable: false,
       render: (template) => (
-        <span className="text-sm tabular-nums text-restro-text">{template.dpi}</span>
+        <span className="text-sm tabular-nums text-mealy-text">{template.dpi}</span>
       ),
     },
     {
@@ -311,7 +311,7 @@ export default function LabelDesignerPage({ embedded = false }) {
       header: "Elements",
       sortable: false,
       render: (template) => (
-        <span className="text-sm tabular-nums text-restro-text">
+        <span className="text-sm tabular-nums text-mealy-text">
           {Array.isArray(template.layout) ? template.layout.length : 0}
         </span>
       ),
@@ -337,7 +337,7 @@ export default function LabelDesignerPage({ embedded = false }) {
             type="button"
             onClick={() => openEdit(template)}
             aria-label={`Edit ${template.name}`}
-            className="rounded-lg p-1.5 text-restro-text transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+            className="rounded-lg p-1.5 text-mealy-text transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
           >
             <IconPencil size={16} stroke={iconStroke} aria-hidden="true" />
           </button>
@@ -345,7 +345,7 @@ export default function LabelDesignerPage({ embedded = false }) {
             type="button"
             onClick={() => remove(template)}
             aria-label={`Delete ${template.name}`}
-            className="rounded-lg p-1.5 text-restro-red transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+            className="rounded-lg p-1.5 text-mealy-red transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
           >
             <IconTrash size={16} stroke={iconStroke} aria-hidden="true" />
           </button>
@@ -362,14 +362,14 @@ export default function LabelDesignerPage({ embedded = false }) {
             <IconBarcode size={24} stroke={iconStroke} aria-hidden="true" />
             Label designer
           </h1>
-          <p className="mt-1 text-sm text-restro-text">
+          <p className="mt-1 text-sm text-mealy-text">
             Design shelf tags and price labels with a live preview of the paper size.
           </p>
         </div>
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-xl border border-restro-border-green bg-restro-green px-4 py-2 text-sm font-bold text-white transition hover:bg-restro-green-button-hover"
+          className="inline-flex items-center gap-2 rounded-xl border border-mealy-border-green bg-mealy-green px-4 py-2 text-sm font-bold text-white transition hover:bg-mealy-green-button-hover"
         >
           <IconPlus size={18} stroke={iconStroke} aria-hidden="true" />
           New label template
@@ -392,7 +392,7 @@ export default function LabelDesignerPage({ embedded = false }) {
             <button
               type="button"
               onClick={openCreate}
-              className="rounded-xl bg-restro-green px-4 py-2 text-sm font-bold text-white"
+              className="rounded-xl bg-mealy-green px-4 py-2 text-sm font-bold text-white"
             >
               New label template
             </button>
@@ -425,7 +425,7 @@ export default function LabelDesignerPage({ embedded = false }) {
                   value={form.name}
                   onChange={(event) => setForm({ ...form, name: event.target.value })}
                   placeholder="Shelf tag 50 × 30"
-                  className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                  className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
                 />
               </label>
               <label className="flex flex-col gap-1 text-sm font-semibold text-foreground">
@@ -438,7 +438,7 @@ export default function LabelDesignerPage({ embedded = false }) {
                   onChange={(event) =>
                     setForm({ ...form, paper_width_mm: event.target.value })
                   }
-                  className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                  className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
                 />
               </label>
               <label className="flex flex-col gap-1 text-sm font-semibold text-foreground">
@@ -451,7 +451,7 @@ export default function LabelDesignerPage({ embedded = false }) {
                   onChange={(event) =>
                     setForm({ ...form, paper_height_mm: event.target.value })
                   }
-                  className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                  className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
                 />
               </label>
               <label className="flex flex-col gap-1 text-sm font-semibold text-foreground">
@@ -462,7 +462,7 @@ export default function LabelDesignerPage({ embedded = false }) {
                   max="600"
                   value={form.dpi}
                   onChange={(event) => setForm({ ...form, dpi: event.target.value })}
-                  className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                  className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
                 />
               </label>
               <label className="flex flex-col gap-1 text-sm font-semibold text-foreground">
@@ -472,7 +472,7 @@ export default function LabelDesignerPage({ embedded = false }) {
                   onChange={(event) =>
                     setForm({ ...form, printer_id: event.target.value })
                   }
-                  className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                  className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
                 >
                   <option value="">Browser / default queue</option>
                   {(Array.isArray(printers) ? printers : []).map((printer) => (
@@ -517,7 +517,7 @@ export default function LabelDesignerPage({ embedded = false }) {
                     key={entry.value}
                     type="button"
                     onClick={() => addElement(entry.value)}
-                    className="rounded-lg border border-restro-border-green px-2.5 py-1.5 text-xs font-semibold text-restro-text transition hover:bg-restro-button-hover"
+                    className="rounded-lg border border-mealy-border-green px-2.5 py-1.5 text-xs font-semibold text-mealy-text transition hover:bg-mealy-button-hover"
                   >
                     + {entry.label}
                   </button>
@@ -525,7 +525,7 @@ export default function LabelDesignerPage({ embedded = false }) {
               </div>
 
               {form.layout.length === 0 ? (
-                <p className="mt-3 rounded-xl border border-dashed border-restro-border-green px-3 py-6 text-center text-sm text-restro-text">
+                <p className="mt-3 rounded-xl border border-dashed border-mealy-border-green px-3 py-6 text-center text-sm text-mealy-text">
                   Add an element to start the layout.
                 </p>
               ) : (
@@ -533,12 +533,12 @@ export default function LabelDesignerPage({ embedded = false }) {
                   {form.layout.map((element, index) => (
                     <div
                       key={element.id || index}
-                      className="rounded-xl border border-restro-border-green p-3"
+                      className="rounded-xl border border-mealy-border-green p-3"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-sm font-bold text-foreground">
                           {elementName(element.type)}{" "}
-                          <span className="text-xs font-normal text-restro-text">
+                          <span className="text-xs font-normal text-mealy-text">
                             #{index + 1}
                           </span>
                         </p>
@@ -546,14 +546,14 @@ export default function LabelDesignerPage({ embedded = false }) {
                           type="button"
                           onClick={() => removeElement(index)}
                           aria-label="Remove element"
-                          className="rounded-lg p-1 text-restro-red transition hover:bg-restro-button-hover"
+                          className="rounded-lg p-1 text-mealy-red transition hover:bg-mealy-button-hover"
                         >
                           <IconTrash size={14} stroke={iconStroke} aria-hidden="true" />
                         </button>
                       </div>
 
                       <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                        <label className="flex flex-col gap-1 text-xs font-semibold text-restro-text">
+                        <label className="flex flex-col gap-1 text-xs font-semibold text-mealy-text">
                           X (mm)
                           <input
                             type="number"
@@ -561,10 +561,10 @@ export default function LabelDesignerPage({ embedded = false }) {
                             onChange={(event) =>
                               updateElement(index, { x: event.target.value })
                             }
-                            className="rounded-lg border border-restro-border-green bg-background px-2 py-1.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                            className="rounded-lg border border-mealy-border-green bg-background px-2 py-1.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
                           />
                         </label>
-                        <label className="flex flex-col gap-1 text-xs font-semibold text-restro-text">
+                        <label className="flex flex-col gap-1 text-xs font-semibold text-mealy-text">
                           Y (mm)
                           <input
                             type="number"
@@ -572,10 +572,10 @@ export default function LabelDesignerPage({ embedded = false }) {
                             onChange={(event) =>
                               updateElement(index, { y: event.target.value })
                             }
-                            className="rounded-lg border border-restro-border-green bg-background px-2 py-1.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                            className="rounded-lg border border-mealy-border-green bg-background px-2 py-1.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
                           />
                         </label>
-                        <label className="flex flex-col gap-1 text-xs font-semibold text-restro-text">
+                        <label className="flex flex-col gap-1 text-xs font-semibold text-mealy-text">
                           W (mm)
                           <input
                             type="number"
@@ -583,10 +583,10 @@ export default function LabelDesignerPage({ embedded = false }) {
                             onChange={(event) =>
                               updateElement(index, { w: event.target.value })
                             }
-                            className="rounded-lg border border-restro-border-green bg-background px-2 py-1.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                            className="rounded-lg border border-mealy-border-green bg-background px-2 py-1.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
                           />
                         </label>
-                        <label className="flex flex-col gap-1 text-xs font-semibold text-restro-text">
+                        <label className="flex flex-col gap-1 text-xs font-semibold text-mealy-text">
                           H (mm)
                           <input
                             type="number"
@@ -594,20 +594,20 @@ export default function LabelDesignerPage({ embedded = false }) {
                             onChange={(event) =>
                               updateElement(index, { h: event.target.value })
                             }
-                            className="rounded-lg border border-restro-border-green bg-background px-2 py-1.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                            className="rounded-lg border border-mealy-border-green bg-background px-2 py-1.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
                           />
                         </label>
                       </div>
 
                       <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                        <label className="flex flex-col gap-1 text-xs font-semibold text-restro-text">
+                        <label className="flex flex-col gap-1 text-xs font-semibold text-mealy-text">
                           Align
                           <select
                             value={element.align || "left"}
                             onChange={(event) =>
                               updateElement(index, { align: event.target.value })
                             }
-                            className="rounded-lg border border-restro-border-green bg-background px-2 py-1.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                            className="rounded-lg border border-mealy-border-green bg-background px-2 py-1.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
                           >
                             <option value="left">Left</option>
                             <option value="center">Center</option>
@@ -616,14 +616,14 @@ export default function LabelDesignerPage({ embedded = false }) {
                         </label>
 
                         {element.type === "barcode" || element.type === "qr" ? (
-                          <label className="flex flex-col gap-1 text-xs font-semibold text-restro-text">
+                          <label className="flex flex-col gap-1 text-xs font-semibold text-mealy-text">
                             Barcode format
                             <select
                               value={element.barcode_type || "CODE128"}
                               onChange={(event) =>
                                 updateElement(index, { barcode_type: event.target.value })
                               }
-                              className="rounded-lg border border-restro-border-green bg-background px-2 py-1.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                              className="rounded-lg border border-mealy-border-green bg-background px-2 py-1.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
                             >
                               {BARCODE_TYPES.map((format) => (
                                 <option key={format} value={format}>
@@ -648,7 +648,7 @@ export default function LabelDesignerPage({ embedded = false }) {
                       </div>
 
                       {element.type === "text" ? (
-                        <label className="mt-2 flex flex-col gap-1 text-xs font-semibold text-restro-text">
+                        <label className="mt-2 flex flex-col gap-1 text-xs font-semibold text-mealy-text">
                           Text
                           <input
                             type="text"
@@ -656,7 +656,7 @@ export default function LabelDesignerPage({ embedded = false }) {
                             onChange={(event) =>
                               updateElement(index, { text: event.target.value })
                             }
-                            className="rounded-lg border border-restro-border-green bg-background px-2 py-1.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                            className="rounded-lg border border-mealy-border-green bg-background px-2 py-1.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
                           />
                         </label>
                       ) : null}
@@ -669,10 +669,10 @@ export default function LabelDesignerPage({ embedded = false }) {
 
           <div>
             <p className="text-sm font-bold text-foreground">Live preview</p>
-            <p className="mt-1 text-xs text-restro-text">
+            <p className="mt-1 text-xs text-mealy-text">
               {previewWidth} × {previewHeight} mm · {form.dpi} dpi
             </p>
-            <div className="mt-3 flex justify-center rounded-xl bg-restro-bg-gray p-4">
+            <div className="mt-3 flex justify-center rounded-xl bg-mealy-bg-gray p-4">
               <div
                 className="relative overflow-hidden rounded bg-white shadow"
                 style={{
@@ -689,7 +689,7 @@ export default function LabelDesignerPage({ embedded = false }) {
                 )}
               </div>
             </div>
-            <p className="mt-3 text-xs text-restro-text">
+            <p className="mt-3 text-xs text-mealy-text">
               Positions and sizes are in millimetres. The backend converts them to
               printer dots at the selected DPI.
             </p>
@@ -700,7 +700,7 @@ export default function LabelDesignerPage({ embedded = false }) {
           <button
             type="button"
             onClick={() => setModal(null)}
-            className="rounded-xl border border-restro-border-green px-4 py-2 text-sm font-semibold text-restro-text transition hover:bg-restro-button-hover"
+            className="rounded-xl border border-mealy-border-green px-4 py-2 text-sm font-semibold text-mealy-text transition hover:bg-mealy-button-hover"
           >
             Cancel
           </button>
@@ -708,7 +708,7 @@ export default function LabelDesignerPage({ embedded = false }) {
             type="button"
             onClick={save}
             disabled={busy}
-            className="inline-flex items-center gap-2 rounded-xl bg-restro-green px-4 py-2 text-sm font-bold text-white transition hover:bg-restro-green-button-hover disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-mealy-green px-4 py-2 text-sm font-bold text-white transition hover:bg-mealy-green-button-hover disabled:opacity-50"
           >
             <IconDeviceFloppy size={16} stroke={iconStroke} aria-hidden="true" />
             Save template

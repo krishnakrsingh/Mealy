@@ -35,11 +35,11 @@ export default function TouchCartActions({
   className,
 }) {
   const buttonClass = clsx(
-    "flex items-center justify-center rounded-xl border border-restro-border-green bg-background font-bold text-foreground transition",
-    "focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green",
+    "flex items-center justify-center rounded-xl border border-mealy-border-green bg-background font-bold text-foreground transition",
+    "focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green",
     "motion-reduce:transition-none",
     size === "lg" ? "h-14 w-14 text-2xl" : "h-11 w-11 text-xl",
-    "hover:bg-restro-button-hover active:scale-95"
+    "hover:bg-mealy-button-hover active:scale-95"
   );
 
   return (
@@ -73,11 +73,11 @@ export default function TouchCartActions({
           onClick={onRemove}
           aria-label={removeLabel}
           className={clsx(
-            "flex items-center justify-center rounded-xl border border-restro-border-green bg-background text-restro-red transition",
-            "focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green",
+            "flex items-center justify-center rounded-xl border border-mealy-border-green bg-background text-mealy-red transition",
+            "focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green",
             "motion-reduce:transition-none",
             size === "lg" ? "h-14 w-14" : "h-11 w-11",
-            "hover:bg-restro-button-hover active:scale-95"
+            "hover:bg-mealy-button-hover active:scale-95"
           )}
         >
           <IconTrash size={size === "lg" ? 22 : 18} stroke={iconStroke} aria-hidden="true" />

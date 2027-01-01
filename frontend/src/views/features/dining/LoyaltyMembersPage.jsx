@@ -100,8 +100,8 @@ export default function LoyaltyMembersPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("dining.members.title")}</h3>
-          <p className="text-sm text-restro-gray mt-1">{t("dining.members.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("dining.members.title")}</h3>
+          <p className="text-sm text-mealy-gray mt-1">{t("dining.members.subtitle")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -110,11 +110,11 @@ export default function LoyaltyMembersPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t("dining.common.search_placeholder")}
-            className="text-sm rounded-lg px-3 py-2 border border-restro-border-green bg-transparent"
+            className="text-sm rounded-lg px-3 py-2 border border-mealy-border-green bg-transparent"
           />
           <button
             onClick={openCreate}
-            className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+            className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
           >
             <IconPlus size={22} stroke={iconStroke} /> {t("dining.members.join")}
           </button>
@@ -133,7 +133,7 @@ export default function LoyaltyMembersPage() {
         <div className="mt-8 overflow-x-auto">
           <table className="table">
             <thead>
-              <tr className="text-restro-text">
+              <tr className="text-mealy-text">
                 <th>{t("dining.common.name")}</th>
                 <th>{t("dining.common.phone")}</th>
                 <th>{t("dining.members.points")}</th>
@@ -145,7 +145,7 @@ export default function LoyaltyMembersPage() {
             </thead>
             <tbody>
               {members.map((member) => (
-                <tr key={member.id} className="text-restro-text">
+                <tr key={member.id} className="text-mealy-text">
                   <td>{member.name || "—"}</td>
                   <td>{member.phone}</td>
                   <td>{member.points_balance}</td>
@@ -157,21 +157,21 @@ export default function LoyaltyMembersPage() {
                       <button
                         title={t("dining.members.redeem")}
                         onClick={() => openRedeem(member)}
-                        className="w-8 h-8 rounded-full flex items-center justify-center text-restro-text hover:bg-restro-button-hover"
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-mealy-text hover:bg-mealy-button-hover"
                       >
                         <IconCoins size={18} stroke={iconStroke} />
                       </button>
                       <button
                         title={t("dining.members.adjust")}
                         onClick={() => openAdjust(member)}
-                        className="px-2 h-8 rounded-full text-xs flex items-center justify-center text-restro-text border border-restro-border-green hover:bg-restro-button-hover"
+                        className="px-2 h-8 rounded-full text-xs flex items-center justify-center text-mealy-text border border-mealy-border-green hover:bg-mealy-button-hover"
                       >
                         {t("dining.members.adjust")}
                       </button>
                       <button
                         title={t("dining.common.delete")}
                         onClick={() => remove(member)}
-                        className="w-8 h-8 rounded-full flex items-center justify-center text-restro-red hover:bg-restro-button-hover"
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-mealy-red hover:bg-mealy-button-hover"
                       >
                         <IconTrash size={18} stroke={iconStroke} />
                       </button>
@@ -199,7 +199,7 @@ export default function LoyaltyMembersPage() {
             <button
               type="button"
               onClick={() => setModal(null)}
-              className="rounded-xl transition active:scale-95 border px-4 py-3 text-restro-text border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover"
+              className="rounded-xl transition active:scale-95 border px-4 py-3 text-mealy-text border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover"
             >
               {t("dining.common.cancel")}
             </button>
@@ -207,7 +207,7 @@ export default function LoyaltyMembersPage() {
               type="button"
               disabled={busy}
               onClick={save}
-              className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover"
+              className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover"
             >
               {t("dining.common.save")}
             </button>
@@ -223,7 +223,7 @@ export default function LoyaltyMembersPage() {
               <input
                 id="member-phone"
                 type="text"
-                className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 placeholder={t("dining.members.phone_placeholder")}
@@ -236,7 +236,7 @@ export default function LoyaltyMembersPage() {
               <input
                 id="member-name"
                 type="text"
-                className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder={t("dining.members.name_placeholder")}
@@ -249,7 +249,7 @@ export default function LoyaltyMembersPage() {
               <input
                 id="member-email"
                 type="email"
-                className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
               />
@@ -261,7 +261,7 @@ export default function LoyaltyMembersPage() {
               <input
                 id="member-birthday"
                 type="date"
-                className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                 value={form.birth_date}
                 onChange={(e) => setForm({ ...form, birth_date: e.target.value })}
               />
@@ -273,7 +273,7 @@ export default function LoyaltyMembersPage() {
               <input
                 id="member-referral"
                 type="text"
-                className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                 value={form.referral_code}
                 onChange={(e) => setForm({ ...form, referral_code: e.target.value })}
               />
@@ -289,7 +289,7 @@ export default function LoyaltyMembersPage() {
             <input
               id="member-points"
               type="number"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={points}
               onChange={(e) => setPoints(e.target.value)}
             />

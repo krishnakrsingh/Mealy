@@ -36,11 +36,15 @@ router.use(legacyRouter);
 
 // --- v2 ---------------------------------------------------------------------
 const staff = [isLoggedIn, isAuthenticated, isSubscriptionActive];
-const manage = authorize([PERMISSIONS.RESERVATIONS_VIEW, PERMISSIONS.RESERVATIONS_MANAGE]);
+const manage = authorize([
+  PERMISSIONS.RESERVATIONS_MANAGE,
+  PERMISSIONS.RESERVATIONS_CREATE,
+  PERMISSIONS.RESERVATIONS_UPDATE,
+  PERMISSIONS.RESERVATIONS_CANCEL,
+]);
 const view = authorize([
   PERMISSIONS.RESERVATIONS_VIEW,
   PERMISSIONS.RESERVATIONS_MANAGE,
-  PERMISSIONS.RESERVATIONS_VIEW,
 ]);
 
 const bookingDate = body("booking_date").isISO8601();

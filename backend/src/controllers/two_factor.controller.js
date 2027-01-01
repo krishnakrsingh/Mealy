@@ -227,7 +227,7 @@ exports.verifyLogin = handle(async (req, res) => {
 
   res.cookie("accessToken", accessToken, cookieOptions);
   res.cookie("refreshToken", refreshToken, { ...cookieOptions, expires: refreshTokenExpiry });
-  res.cookie("restroprosaas__authenticated", true, {
+  res.cookie("mealy__authenticated", true, {
     ...clearCookieOptions(),
     httpOnly: false,
     expires: refreshTokenExpiry,

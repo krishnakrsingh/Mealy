@@ -69,7 +69,7 @@ const accountingExecutor = (conn) => ({
   query: (sql, params) => query(conn, sql, params),
 });
 
-/** Trial balance â€” the ledger must sum to zero. */
+/** Trial balance — the ledger must sum to zero. */
 const getTrialBalanceReport = async (conn, type, from, to, tenantId, currency, store) => {
   const range = getAccountingRange(type, from, to);
   const trial = await accountingLedger.getTrialBalance(accountingExecutor(conn), tenantId, {
@@ -288,7 +288,7 @@ const getCashFlowReport = async (conn, type, from, to, tenantId, currency, store
   });
 };
 
-/** Day book â€” every posting of the period, grouped by day. */
+/** Day book — every posting of the period, grouped by day. */
 const getDayBookReport = async (conn, type, from, to, tenantId, currency, store) => {
   const range = getAccountingRange(type, from, to);
   const days = await accountingLedger.getDayBook(accountingExecutor(conn), tenantId, range);
@@ -329,7 +329,7 @@ const getDayBookReport = async (conn, type, from, to, tenantId, currency, store)
   });
 };
 
-/** General ledger â€” every posting with the running balance of its account. */
+/** General ledger — every posting with the running balance of its account. */
 const getGeneralLedgerReport = async (conn, type, from, to, tenantId, currency, store) => {
   const range = getAccountingRange(type, from, to);
   const executor = accountingExecutor(conn);
@@ -532,7 +532,7 @@ const getExpenseReport = async (conn, type, from, to, tenantId, currency, store)
   });
 };
 
-/** Accounting audit â€” the integrity checks of the books. */
+/** Accounting audit — the integrity checks of the books. */
 const getAccountingAuditReport = async (conn, type, from, to, tenantId, currency, store) => {
   const range = getAccountingRange(type, from, to);
   const executor = accountingExecutor(conn);
@@ -568,7 +568,7 @@ const getAccountingAuditReport = async (conn, type, from, to, tenantId, currency
   });
 };
 
-/** Cash settlement audit â€” every cash session with its variance. */
+/** Cash settlement audit — every cash session with its variance. */
 const getCashSettlementAuditReport = async (conn, type, from, to, tenantId, currency, store) => {
   const range = getAccountingRange(type, from, to);
   const settlement = await accountingAuditService.getCashSettlementAudit(

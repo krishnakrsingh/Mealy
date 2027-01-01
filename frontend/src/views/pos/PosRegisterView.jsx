@@ -71,14 +71,14 @@ export function PosRegisterView({
       <div className="flex md:items-center justify-between flex-col md:flex-row gap-2">
         <h3>{t('pos.title')}</h3>
         <div className='flex flex-wrap items-center gap-4'>
-          <button onClick={btnInitNewOrder} className = "text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover">
+          <button onClick={btnInitNewOrder} className = "text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover">
             <IconPlus size={18} stroke={iconStroke}  /> {t('pos.new_order')}
           </button>
 
           {/* QR Menu Orders */}
           <button
           onClick={btnShowQROrdersModal}
-          className = "relative text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover">
+          className = "relative text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover">
             <IconQrcode size={18} stroke={iconStroke}  /> {t('pos.qr_menu_orders')}
 
             {state.qrOrdersCount > 0 && <div className='absolute -top-2 -right-2 w-4 h-4 rounded-full bg-red-500 text-white text-xs flex items-center justify-center'> {state.qrOrdersCount}
@@ -86,16 +86,16 @@ export function PosRegisterView({
           </button>
           {/* QR Menu Orders */}
 
-          <button onClick={btnOpenDraftsModal} className = "relative text-sm rounded-lg border transition active:scale-95 hover:shadow-lg text-gray-500 px-2 py-1 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover">
+          <button onClick={btnOpenDraftsModal} className = "relative text-sm rounded-lg border transition active:scale-95 hover:shadow-lg text-gray-500 px-2 py-1 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover">
             <IconNotes size={18} stroke={iconStroke}  /> {t('pos.drafts_list')}
           </button>
 
           {/* Combos (1.21) */}
-          <button onClick={btnOpenCombosModal} className = "relative text-sm rounded-lg border transition active:scale-95 hover:shadow-lg text-gray-500 px-2 py-1 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover">
+          <button onClick={btnOpenCombosModal} className = "relative text-sm rounded-lg border transition active:scale-95 hover:shadow-lg text-gray-500 px-2 py-1 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover">
             <IconCarrot size={18} stroke={iconStroke}  /> {t('pos.combos')}
           </button>
 
-          <Link to="/dashboard/orders" className = "relative text-sm rounded-lg border transition active:scale-95 hover:shadow-lg text-gray-500 px-2 py-1 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover">
+          <Link to="/dashboard/orders" className = "relative text-sm rounded-lg border transition active:scale-95 hover:shadow-lg text-gray-500 px-2 py-1 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover">
             <IconArmchair size={18} stroke={iconStroke} /> {t('pos.table_orders')}
           </Link>
 
@@ -115,10 +115,10 @@ export function PosRegisterView({
       <div className='mt-4 md:h-[calc(100vh-136px)] flex flex-col-reverse md:flex-row gap-4'>
 
         {/* pos items */}
-        <div className = "h-full md:w-[70%] overflow-y-auto scrollbar-none border rounded-2xl border-restro-border-green">
+        <div className = "h-full md:w-[70%] overflow-y-auto scrollbar-none border rounded-2xl border-mealy-border-green">
           {/* the menus that are served right now */}
           {allMenus.length ? (
-            <div className="border-b border-restro-border-green px-4 py-2">
+            <div className="border-b border-mealy-border-green px-4 py-2">
               <MenuPicker
                 menus={allMenus}
                 value={activeMenuId}
@@ -136,7 +136,7 @@ export function PosRegisterView({
                 }}
               />
               {activeMenuId && !activeMenus.some((menu) => Number(menu.id) === Number(activeMenuId)) ? (
-                <p className="mt-1 text-xs text-restro-text">
+                <p className="mt-1 text-xs text-mealy-text">
                   {tChannels('channels.menus.closed_now')}
                 </p>
               ) : null}
@@ -147,7 +147,7 @@ export function PosRegisterView({
             <div className="flex overflow-x-auto space-x-2 text-sm custom-scroll-wrapper scrollbar scrollbar-none custom-scroll-div-horizon-smooth">
               <div className="flex overflow-x-auto space-x-2 text-sm scrollbar scrollbar-none custom-scroll-div-horizon-smooth">
                 <button
-                  className={`min-w-28 px-4 py-2 rounded-xl ${selectedCategory === "all"  ? theme === 'dark' ? 'bg-restro-green-dark-mode text-white' : 'bg-restro-green text-white' : theme=== 'dark' ? 'bg-restro-bg-seconday-dark-mode' : 'bg-gray-100 text-gray-600'}`}
+                  className={`min-w-28 px-4 py-2 rounded-xl ${selectedCategory === "all"  ? theme === 'dark' ? 'bg-mealy-green-dark-mode text-white' : 'bg-mealy-green text-white' : theme=== 'dark' ? 'bg-mealy-bg-seconday-dark-mode' : 'bg-gray-100 text-gray-600'}`}
                   onClick={() => {
                     setState({
                       ...state,
@@ -160,7 +160,7 @@ export function PosRegisterView({
                 {categories.filter((category) => category.is_enabled).map((category, index) => (
                 <button
                     key={index}
-                    className={`min-w-fit px-4 py-2 rounded-xl ${selectedCategory === category.id  ? theme === 'dark' ? 'bg-restro-green-dark-mode text-white' : 'bg-restro-green text-white' : theme=== 'dark' ? 'bg-restro-bg-seconday-dark-mode' : 'bg-gray-100 text-gray-600'}`}
+                    className={`min-w-fit px-4 py-2 rounded-xl ${selectedCategory === category.id  ? theme === 'dark' ? 'bg-mealy-green-dark-mode text-white' : 'bg-mealy-green text-white' : theme=== 'dark' ? 'bg-mealy-bg-seconday-dark-mode' : 'bg-gray-100 text-gray-600'}`}
                     onClick={() => {
                       setState({
                         ...state,
@@ -174,13 +174,13 @@ export function PosRegisterView({
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <label className="flex items-center w-60 rounded-xl px-3 py-2 gap-2 bg-restro-gray border border-restro-border-green">
+              <label className="flex items-center w-60 rounded-xl px-3 py-2 gap-2 bg-mealy-gray border border-mealy-border-green">
                 <IconSearch size={18} stroke={iconStroke} /> 
                  <input value={searchQuery} onChange={e=>setState({...state, searchQuery: e.target.value})} type="search" placeholder={t('appbar.search_placeholder')} className='w-full bg-transparent outline-none' />
               </label>
               <button
               className={clsx(`px-3 py-2 rounded-xl`,
-                theme === "dark" ? state.view === "compact" ? "text-restro-green bg-restro-bg-seconday-dark-mode hover:bg-restro-bg-hover-dark-mode" : "text-gray-300 bg-restro-bg-seconday-dark-mode hover:bg-restro-bg-hover-dark-mode" : state.view === "compact" ? "text-restro-green bg-gray-100  hover:bg-gray-200" : "text-gray-400 bg-gray-100  hover:bg-gray-200"
+                theme === "dark" ? state.view === "compact" ? "text-mealy-green bg-mealy-bg-seconday-dark-mode hover:bg-mealy-bg-hover-dark-mode" : "text-gray-300 bg-mealy-bg-seconday-dark-mode hover:bg-mealy-bg-hover-dark-mode" : state.view === "compact" ? "text-mealy-green bg-gray-100  hover:bg-gray-200" : "text-gray-400 bg-gray-100  hover:bg-gray-200"
 )}
               onClick={() => {
                 const newView = state.view === 'detailed' ? 'compact' : 'detailed';
@@ -225,20 +225,20 @@ export function PosRegisterView({
         {/* pos items */}
 
         {/* cart */}
-        <div className = "flex flex-col h-full md:w-[30%] relative border rounded-2xl border-restro-border-green">
+        <div className = "flex flex-col h-full md:w-[30%] relative border rounded-2xl border-mealy-border-green">
 
-          <div className = "sticky w-full px-4 py-3 border-b rounded-t-2xl border-restro-border-green">
+          <div className = "sticky w-full px-4 py-3 border-b rounded-t-2xl border-mealy-border-green">
             {/* search customer */}
             <div onClick={btnOpenSearchCustomerModal} className="flex items-center gap-2">
-              <input value={customerType=="WALKIN"?t('pos.walkin_customer'):`${customer.name}`} type="text" placeholder={t('pos.search_customer')} className= "flex items-center gap-1 text-sm w-full px-4 py-2 transition active:scale-95 hover:shadow-lg border rounded-lg bg-restro-gray border-restro-border-green hover:bg-restro-button-hover outline-restro-border-green"/>
-              <button onClick={btnOpenSearchCustomerModal} className = "flex items-center justify-center w-9 h-9 transition active:scale-95 rounded-lg hover:shadow-lg bg-restro-gray border border-restro-border-green hover:bg-restro-button-hover">
+              <input value={customerType=="WALKIN"?t('pos.walkin_customer'):`${customer.name}`} type="text" placeholder={t('pos.search_customer')} className= "flex items-center gap-1 text-sm w-full px-4 py-2 transition active:scale-95 hover:shadow-lg border rounded-lg bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover outline-mealy-border-green"/>
+              <button onClick={btnOpenSearchCustomerModal} className = "flex items-center justify-center w-9 h-9 transition active:scale-95 rounded-lg hover:shadow-lg bg-mealy-gray border border-mealy-border-green hover:bg-mealy-button-hover">
                 <IconSearch size={18} stroke={iconStroke} />
               </button>
             </div>
             {/* search customer */}
 
             {/* delivery type */}
-            <select ref={diningOptionRef} data-testid="pos-delivery-type" className="mt-3 text-sm w-full border rounded-lg px-4 py-2 justify-center bg-restro-gray border-restro-border-green hover:bg-restro-button-hover focus:outline-restro-border-green">
+            <select ref={diningOptionRef} data-testid="pos-delivery-type" className="mt-3 text-sm w-full border rounded-lg px-4 py-2 justify-center bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover focus:outline-mealy-border-green">
               <option value="">{t('pos.select_dining_option')}</option>
               <option value="dinein">{t('pos.dinein')}</option>
               <option value="delivery">{t('pos.delivery')}</option>
@@ -247,7 +247,7 @@ export function PosRegisterView({
             {/* delivery type */}
 
             {/* table selection */}
-            <select ref={tableRef} data-testid="pos-table" className="mt-3 text-sm w-full border rounded-lg px-4 py-2 justify-center bg-restro-gray border-restro-border-green hover:bg-restro-button-hover focus:outline-restro-border-green">
+            <select ref={tableRef} data-testid="pos-table" className="mt-3 text-sm w-full border rounded-lg px-4 py-2 justify-center bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover focus:outline-mealy-border-green">
               <option value="">{t('pos.select_table')}</option>
               {
                 storeTables.map((table, index)=>{
@@ -264,7 +264,7 @@ export function PosRegisterView({
             {cartItems?.map((cartItem, i)=>{
               const {quantity, notes, title, price, variant, addons} = cartItem;
               const itemTotal = price * quantity;
-              return <div key={i} className="text-sm rounded-lg p-2 relative border border-restro-border-green">
+              return <div key={i} className="text-sm rounded-lg p-2 relative border border-mealy-border-green">
                 <p>#{i+1} {title} x {quantity}</p>
                 <p className='mt-1'>{currency}{Number(price).toFixed(2)} <span className='text-xs'>x {quantity}</span> <span className='font-bold'>= {currency}{itemTotal.toFixed(2)}</span></p>
                 {notes && <p className="mt-1 text-xs text-gray-400">
@@ -292,26 +292,26 @@ export function PosRegisterView({
                       <>
                         <button onClick={()=>{
                           minusCartItemQuantity(i, quantity);
-                        }} className="btn btn-square btn-xs rounded-md bg-restro-gray hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green">
+                        }} className="btn btn-square btn-xs rounded-md bg-mealy-gray hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green">
                           <IconMinus stroke={iconStroke} size={18} />
                         </button>
                         <button
                           onClick={() => setState({ ...state, keypadIndex: i })}
                           aria-label={`${tChannels('channels.pos.quantity')}: ${quantity}`}
-                          className="w-8 h-8 flex items-center justify-center font-semibold rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                          className="w-8 h-8 flex items-center justify-center font-semibold rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
                         >
                           {quantity}
                         </button>
                         <button onClick={()=>{
                           addCartItemQuantity(i, quantity);
-                        }} className = "btn btn-square btn-xs rounded-md bg-restro-gray hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green">
+                        }} className = "btn btn-square btn-xs rounded-md bg-mealy-gray hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green">
                           <IconPlus stroke={iconStroke} size={18} />
                         </button>
                       </>
                     )}
                   </div>
                   <div>
-                    <button onClick={()=>{btnOpenNotesModal(i, notes)}} className = "flex items-center text-sm transition active:scale-95 hover:shadow-lg  px-2 py-1 gap-1 rounded-lg border border-restro-border-green bg-restro-gray hover:bg-restro-button-hover">
+                    <button onClick={()=>{btnOpenNotesModal(i, notes)}} className = "flex items-center text-sm transition active:scale-95 hover:shadow-lg  px-2 py-1 gap-1 rounded-lg border border-mealy-border-green bg-mealy-gray hover:bg-mealy-button-hover">
                       <div><IconNote size={18} stroke={iconStroke}  /></div> <p>{t('pos.add_notes')}</p>
                     </button>
                   </div>
@@ -320,7 +320,7 @@ export function PosRegisterView({
                 {/* action btn delete */}
                 <button onClick={()=>{
                   removeItemFromCart(i);
-                }} className = "flex items-center justify-center absolute right-2 top-2 text-restro-red rounded-full w-6 h-6 transition bg-restro-gray hover:bg-restro-button-hover ">
+                }} className = "flex items-center justify-center absolute right-2 top-2 text-mealy-red rounded-full w-6 h-6 transition bg-mealy-gray hover:bg-mealy-button-hover ">
                   <IconTrash stroke={iconStroke} size={14} />
                 </button>
                 {/* action btn delete */}
@@ -330,18 +330,18 @@ export function PosRegisterView({
           {/* items */}
 
           {/* actions */}
-          <div className = "absolute w-full bottom-0 pb-4 rounded-b-2xl px-4 backdrop-blur border border-t border-b-0 border-l-0 border-r-0 border-restro-border-green">
+          <div className = "absolute w-full bottom-0 pb-4 rounded-b-2xl px-4 backdrop-blur border border-t border-b-0 border-l-0 border-r-0 border-mealy-border-green">
             <div className="flex items-center flex-col lg:flex-row gap-2 mt-4">
-              <button onClick={btnOpenSaveDraftModal} className = "flex items-center flex-1 lg:flex-none text-sm transition active:scale-95 hover:shadow-lg px-2 py-2 gap-1 text-restro-text border rounded-lg border-restro-border-green bg-restro-gray hover:bg-restro-button-hover">
+              <button onClick={btnOpenSaveDraftModal} className = "flex items-center flex-1 lg:flex-none text-sm transition active:scale-95 hover:shadow-lg px-2 py-2 gap-1 text-mealy-text border rounded-lg border-mealy-border-green bg-mealy-gray hover:bg-mealy-button-hover">
                 <IconDeviceFloppy size={18} stroke={iconStroke}  /> {t('pos.draft')}
               </button>
 
-              <button onClick={btnShowSendToKitchenModal} className = "flex-1 flex justify-center items-center text-sm transition active:scale-95 hover:shadow-lg px-2 py-2  gap-1 text-restro-text border rounded-lg border-restro-border-green bg-restro-gray hover:bg-restro-button-hover">
+              <button onClick={btnShowSendToKitchenModal} className = "flex-1 flex justify-center items-center text-sm transition active:scale-95 hover:shadow-lg px-2 py-2  gap-1 text-mealy-text border rounded-lg border-mealy-border-green bg-mealy-gray hover:bg-mealy-button-hover">
                 <div><IconChefHat size={18} stroke={iconStroke}  /></div> <p>{t('pos.send_to_kitchen')}</p>
               </button>
             </div>
             <div className="mt-2">
-              <button onClick={btnShowPayAndSendToKitchenModal} data-testid="pos-pay" className="flex items-center justify-center text-sm transition active:scale-95 hover:shadow-lg px-2 py-2 w-full gap-1 text-white border rounded-lg border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover">
+              <button onClick={btnShowPayAndSendToKitchenModal} data-testid="pos-pay" className="flex items-center justify-center text-sm transition active:scale-95 hover:shadow-lg px-2 py-2 w-full gap-1 text-white border rounded-lg border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover">
                 <div><IconCash size={18} stroke={iconStroke}  /></div> <p>{t('pos.create_receipt_pay')}</p>
               </button>
             </div>
@@ -355,13 +355,13 @@ export function PosRegisterView({
       {/* dialog: the virtual keypad (the quantity of a line) */}
       {state.keypadIndex !== null ? (
         <div className="fixed inset-0 z-[10000] flex items-end justify-center bg-black/50 p-4 sm:items-center">
-          <div className="w-full max-w-sm rounded-2xl border border-restro-border-green bg-background p-4">
+          <div className="w-full max-w-sm rounded-2xl border border-mealy-border-green bg-background p-4">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="font-bold text-lg">{tChannels('channels.pos.quantity')}</h3>
               <button
                 onClick={() => setState({ ...state, keypadIndex: null })}
                 aria-label={tChannels('channels.common.close')}
-                className="rounded-full p-2 text-restro-red transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                className="rounded-full p-2 text-mealy-red transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
               >
                 <IconX size={18} stroke={iconStroke} />
               </button>

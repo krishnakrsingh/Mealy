@@ -124,7 +124,7 @@ export default function ContractsPage() {
   return (
     <Page>
       <div className="mb-6">
-        <h3 className="text-2xl text-restro-text">{t("contracts.title")}</h3>
+        <h3 className="text-2xl text-mealy-text">{t("contracts.title")}</h3>
         <p className="text-sm text-gray-500">{t("contracts.subtitle")}</p>
       </div>
 
@@ -209,7 +209,7 @@ export default function ContractsPage() {
                           href={`/api/v1/contracts/${contract.id}/print?raw=1`}
                           target="_blank"
                           rel="noreferrer"
-                          className="rounded-xl border border-restro-border-green bg-restro-card-bg px-2 py-1 text-xs text-restro-text hover:bg-restro-button-hover"
+                          className="rounded-xl border border-mealy-border-green bg-mealy-card-bg px-2 py-1 text-xs text-mealy-text hover:bg-mealy-button-hover"
                         >
                           {t("contracts.print_new_tab")}
                         </a>
@@ -230,7 +230,7 @@ export default function ContractsPage() {
               <GhostButton type="button" onClick={() => activate(detailData)}>
                 {detailData.status === "active" ? t("contracts.expire") : t("common.apply")}
               </GhostButton>
-              <label className="rounded-xl border border-restro-border-green bg-restro-card-bg px-3 py-2 text-sm text-restro-text hover:bg-restro-button-hover cursor-pointer">
+              <label className="rounded-xl border border-mealy-border-green bg-mealy-card-bg px-3 py-2 text-sm text-mealy-text hover:bg-mealy-button-hover cursor-pointer">
                 {busyUpload ? t("common.loading") : t("contracts.upload")}
                 <input type="file" accept="application/pdf" hidden onChange={uploadDocument} disabled={busyUpload} />
               </label>
@@ -277,7 +277,7 @@ export default function ContractsPage() {
                   <li key={document.id} className="flex items-center gap-2 text-sm">
                     <a
                       href={`/api/v1/contracts/${selected}/documents/${document.id}/download`}
-                      className="link link-hover text-restro-text"
+                      className="link link-hover text-mealy-text"
                     >
                       {document.file_name}
                     </a>

@@ -55,6 +55,7 @@ router.get(
 router.post(
   "/assistant/chat",
   ...guards,
+  // RBAC-READ-ONLY-POST: queries AI read-only tool registry
   authorize([PERMISSIONS.REPORTS_VIEW]),
   validate([
     body("question").isString().trim().isLength({ min: 1, max: 2000 }),
@@ -82,7 +83,7 @@ router.get(
 router.delete(
   "/assistant/conversations/:id",
   ...guards,
-  authorize([PERMISSIONS.REPORTS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_GENERAL, PERMISSIONS.REPORTS_EXPORT]),
   validate([param("id").isInt({ min: 1 })]),
   controller.deleteConversation
 );
@@ -94,6 +95,7 @@ router.delete(
 router.post(
   "/report",
   ...guards,
+  // RBAC-READ-ONLY-POST: generates read-only analytical report
   authorize([PERMISSIONS.REPORTS_VIEW]),
   validate([
     body("question").isString().trim().isLength({ min: 1, max: 2000 }),
@@ -111,7 +113,7 @@ router.post(
 router.post(
   "/import/menu-photo",
   ...guards,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   validate([
     body("mime_type").optional({ values: "falsy" }).isString().isLength({ max: 120 }),
     body("filename").optional({ values: "falsy" }).isString().isLength({ max: 255 }),
@@ -123,7 +125,7 @@ router.post(
 router.post(
   "/import/recipe-photo",
   ...guards,
-  authorize([PERMISSIONS.INVENTORY_VIEW]),
+  authorize([PERMISSIONS.INVENTORY_RECIPES_MANAGE]),
   validate([
     body("mime_type").optional({ values: "falsy" }).isString().isLength({ max: 120 }),
     body("filename").optional({ values: "falsy" }).isString().isLength({ max: 255 }),
@@ -135,7 +137,8 @@ router.post(
 router.post(
   "/import/columns",
   ...guards,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  // RBAC-READ-ONLY-POST: suggests column mapping without writing records
+  authorize([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.SETTINGS_STORE]),
   validate([
     body("headers").isArray({ min: 1, max: 100 }),
     body("kind").optional({ values: "falsy" }).isIn(["menu", "recipe"]),
@@ -146,7 +149,7 @@ router.post(
 router.post(
   "/import/pipeline",
   ...guards,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   validate([
     body("kind").optional({ values: "falsy" }).isIn(["menu", "recipe"]),
     body("source_kind").optional({ values: "falsy" }).isIn(["csv", "excel", "pdf", "image", "text", "clipboard"]),
@@ -165,7 +168,7 @@ router.get(
 router.post(
   "/import/commit",
   ...guards,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   validate([
     body("records").isArray({ min: 1, max: 2000 }),
     body("kind").optional({ values: "falsy" }).isIn(["menu", "recipe"]),
@@ -195,7 +198,7 @@ router.get(
 router.post(
   "/warnings/evaluate",
   ...guards,
-  authorize([PERMISSIONS.REPORTS_VIEW]),
+  authorize([PERMISSIONS.REPORTS_FINANCE, PERMISSIONS.SETTINGS_GENERAL]),
   validate([body("event").optional({ values: "falsy" }).isString().isLength({ max: 64 })]),
   controller.evaluateWarnings
 );
@@ -203,7 +206,7 @@ router.post(
 router.post(
   "/warnings/:id/acknowledge",
   ...guards,
-  authorize([PERMISSIONS.REPORTS_VIEW]),
+  authorize([PERMISSIONS.REPORTS_FINANCE, PERMISSIONS.SETTINGS_GENERAL]),
   validate([param("id").isInt({ min: 1 })]),
   controller.acknowledgeWarning
 );
@@ -228,7 +231,7 @@ router.get(
 router.post(
   "/anomalies/scan",
   ...guards,
-  authorize([PERMISSIONS.REPORTS_VIEW]),
+  authorize([PERMISSIONS.REPORTS_FINANCE, PERMISSIONS.SETTINGS_GENERAL]),
   validate([
     body("hours").optional({ values: "falsy" }).isInt({ min: 1, max: 720 }),
     body("notify").optional({ values: "falsy" }).isBoolean(),
@@ -239,7 +242,7 @@ router.post(
 router.post(
   "/anomalies/:id/acknowledge",
   ...guards,
-  authorize([PERMISSIONS.REPORTS_VIEW]),
+  authorize([PERMISSIONS.REPORTS_FINANCE, PERMISSIONS.SETTINGS_GENERAL]),
   validate([param("id").isInt({ min: 1 })]),
   controller.acknowledgeAnomaly
 );
@@ -271,7 +274,7 @@ router.get(
 router.post(
   "/proposals",
   ...guards,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_GENERAL]),
   validate([
     body("operation").isString().trim().isLength({ min: 1, max: 64 }),
     body("payload").isObject(),
@@ -283,7 +286,7 @@ router.post(
 router.post(
   "/proposals/:id/approve",
   ...guards,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_GENERAL]),
   validate([param("id").isInt({ min: 1 })]),
   controller.approveProposal
 );
@@ -291,7 +294,7 @@ router.post(
 router.post(
   "/proposals/:id/reject",
   ...guards,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_GENERAL]),
   validate([param("id").isInt({ min: 1 })]),
   controller.rejectProposal
 );
@@ -318,7 +321,7 @@ router.get(
 router.put(
   "/settings",
   ...guards,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_GENERAL]),
   validate([
     body("is_enabled").optional({ values: "falsy" }).isBoolean(),
     body("daily_call_limit").optional({ values: "falsy" }).isInt({ min: 0, max: 1000000 }),

@@ -200,7 +200,7 @@ export default function TaxSetupPage() {
     <Page className="px-8 py-6">
       <div className="flex items-center gap-6">
         <h3 className="text-3xl font-light">{t('tax_setup.title')}</h3>
-        <button onClick={()=>document.getElementById('modal-add').showModal()} className = "text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover">
+        <button onClick={()=>document.getElementById('modal-add').showModal()} className = "text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover">
           <IconPlus size={22} stroke={iconStroke} /> {t('tax_setup.new')}
         </button>
       </div>
@@ -216,33 +216,33 @@ export default function TaxSetupPage() {
             name="servicecharge"
             id="servicecharge"
             placeholder={t('tax_setup.service_charge_placeholder')}
-            className='w-full block lg:min-w-96 rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+            className='w-full block lg:min-w-96 rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
             max={100}
             min={0}
           />
-          <button className='rounded-lg text-white font-semibold px-2 py-2 bg-restro-green hover:bg-restro-green-button-hover' onClick={() => btnUpdateServiceCharge()}><IconDeviceFloppy/></button>
+          <button className='rounded-lg text-white font-semibold px-2 py-2 bg-mealy-green hover:bg-mealy-green-button-hover' onClick={() => btnUpdateServiceCharge()}><IconDeviceFloppy/></button>
         </div>
       </div>
 
       <div className="mt-8 w-full">
-        <table className='w-full overflow-x-auto border border-restro-border-green'>
+        <table className='w-full overflow-x-auto border border-mealy-border-green'>
           <thead>
             <tr>
-              <th className='px-3 py-2 font-medium md:w-20 text-start bg-restro-card-bg'>
+              <th className='px-3 py-2 font-medium md:w-20 text-start bg-mealy-card-bg'>
                 #
               </th>
-              <th className='px-3 py-2 font-medium md:w-96 text-start bg-restro-card-bg'>
+              <th className='px-3 py-2 font-medium md:w-96 text-start bg-mealy-card-bg'>
                 {t('tax_setup.tax_title_label')}
               </th>
 
-              <th className='px-3 py-2 font-medium md:w-20 text-start bg-restro-card-bg'>
+              <th className='px-3 py-2 font-medium md:w-20 text-start bg-mealy-card-bg'>
                 {t('tax_setup.tax_rate_label')}
               </th>
 
-              <th className='px-3 py-2 font-medium md:w-28 text-start bg-restro-card-bg'>
+              <th className='px-3 py-2 font-medium md:w-28 text-start bg-mealy-card-bg'>
                 {t('tax_setup.tax_type_label')}
               </th>
-              <th className='px-3 py-2 font-medium md:w-28 text-start bg-restro-card-bg'>
+              <th className='px-3 py-2 font-medium md:w-28 text-start bg-mealy-card-bg'>
                 {t('tax_setup.actions')}
               </th>
             </tr>
@@ -262,7 +262,7 @@ export default function TaxSetupPage() {
                       onClick={() => {
                         btnShowUpdate(id, title, rate, type);
                       }}
-                      className='w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95 text-restro-text hover:bg-restro-button-hover'
+                      className='w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95 text-mealy-text hover:bg-mealy-button-hover'
                     >
                       <IconPencil stroke={iconStroke} />
                     </button>
@@ -270,7 +270,7 @@ export default function TaxSetupPage() {
                       onClick={()=>{
                         btnDelete(id);
                       }}
-                      className='w-8 h-8 rounded-full flex items-center justify-center text-restro-red transition active:scale-95 hover:bg-restro-button-hover'
+                      className='w-8 h-8 rounded-full flex items-center justify-center text-mealy-red transition active:scale-95 hover:bg-mealy-button-hover'
                     >
                       <IconTrash stroke={iconStroke} />
                     </button>
@@ -283,12 +283,12 @@ export default function TaxSetupPage() {
       </div>
 
       <dialog id="modal-add" className={`modal modal-bottom sm:modal-middle `}>
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t('tax_setup.add_new_tax')}</h3>
 
           <div className="mt-4">
             <label htmlFor="title" className={`mb-1 block text-gray-500 text-sm font-medium`}>{t('tax_setup.tax_title_label')}</label>
-            <input ref={taxTitleAddRef} type="text" name="title" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray' placeholder={t('tax_setup.tax_title_placeholder')} />
+            <input ref={taxTitleAddRef} type="text" name="title" className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray' placeholder={t('tax_setup.tax_title_placeholder')} />
           </div>
 
           <div className="flex gap-4 w-full my-4">
@@ -296,11 +296,11 @@ export default function TaxSetupPage() {
               <label htmlFor="rate" 
               className="mb-1 block text-gray-500 text-sm font-medium">{t('tax_setup.tax_title_label')} {t('tax_setup.tax_rate_label')}</label>
               <input ref={taxRateAddRef} type="number" name="rate" 
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-bg-gray' placeholder={t('tax_setup.tax_rate_placeholder')} />
+              className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-bg-gray' placeholder={t('tax_setup.tax_rate_placeholder')} />
             </div>
             <div className="flex-1">
               <label htmlFor="type" className="mb-1 block text-gray-500 text-sm font-medium">{t('tax_setup.tax_type_label')}</label>
-              <select ref={taxTypeAddRef} name="type" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray'>
+              <select ref={taxTypeAddRef} name="type" className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray'>
                 <option value="" hidden>{t('tax_setup.tax_type_placeholder')}</option>
                 <option value="exclusive">{t('tax_setup.exclusive')}</option>
                 <option value="inclusive">{t('tax_setup.inclusive')}</option>
@@ -310,32 +310,32 @@ export default function TaxSetupPage() {
 
           <div className="modal-action">
             <form method="dialog">
-              <button className='transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>{t('tax_setup.close')}</button>
-              <button onClick={()=>{btnAdd();}} className = 'rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'>{t('tax_setup.save')}</button>
+              <button className='transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>{t('tax_setup.close')}</button>
+              <button onClick={()=>{btnAdd();}} className = 'rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'>{t('tax_setup.save')}</button>
             </form>
           </div>
         </div>
       </dialog>
 
       <dialog id="modal-update" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t('tax_setup.update_tax')}</h3>
           <div className="mt-4">
             <input type="hidden" ref={taxIdUpdateRef} />
             <label htmlFor="title" className="mb-1 block text-gray-500 text-sm font-medium">{t('tax_setup.tax_title_label')}</label>
             <input ref={taxTitleUpdateRef} type="text" name="title"
-            className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+            className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
             placeholder={t('tax_setup.tax_title_placeholder')} />
           </div>
 
           <div className="flex gap-4 w-full my-4">
             <div className="flex-1">
               <label htmlFor="rate" className="mb-1 block text-gray-500 text-sm font-medium">{t('tax_setup.tax_rate_label')}</label>
-              <input ref={taxRateUpdateRef} type="number" name="rate" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green' placeholder={t('tax_setup.tax_rate_placeholder')} />
+              <input ref={taxRateUpdateRef} type="number" name="rate" className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green' placeholder={t('tax_setup.tax_rate_placeholder')} />
             </div>
             <div className="flex-1">
               <label htmlFor="type" className="mb-1 block text-gray-500 text-sm font-medium">{t('tax_setup.tax_type_label')}</label>
-              <select ref={taxTypeUpdateRef} name="type" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green' placeholder={t('tax_setup.tax_type_placeholder')} >
+              <select ref={taxTypeUpdateRef} name="type" className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green' placeholder={t('tax_setup.tax_type_placeholder')} >
                 <option value="" hidden>{t('tax_setup.tax_type_placeholder')}</option>
                 <option value="exclusive">{t('tax_setup.exclusive')}</option>
                 <option value="inclusive">{t('tax_setup.inclusive')}</option>
@@ -345,8 +345,8 @@ export default function TaxSetupPage() {
 
           <div className="modal-action">
             <form method="dialog">
-              <button className='transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>{t('tax_setup.close')}</button>
-              <button onClick={()=>{btnUpdate();}} className = 'rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'>{t('tax_setup.save')}</button>
+              <button className='transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>{t('tax_setup.close')}</button>
+              <button onClick={()=>{btnUpdate();}} className = 'rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'>{t('tax_setup.save')}</button>
             </form>
           </div>
         </div>

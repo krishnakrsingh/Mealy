@@ -171,7 +171,7 @@ export default function WastagePage() {
   return (
     <Page>
       <div className="mb-6">
-        <h3 className="text-2xl text-restro-text">{t("wastage.title")}</h3>
+        <h3 className="text-2xl text-mealy-text">{t("wastage.title")}</h3>
         <p className="text-sm text-gray-500">{t("wastage.subtitle")}</p>
       </div>
 
@@ -280,7 +280,7 @@ export default function WastagePage() {
             </select>
           </Field>
           <div className="flex items-end gap-4">
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -289,7 +289,7 @@ export default function WastagePage() {
               />
               {t("wastage.requires_note")}
             </label>
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -433,7 +433,7 @@ export default function WastagePage() {
         ) : (
           <div className="grid gap-6 md:grid-cols-3">
             <div>
-              <h4 className="mb-2 text-sm font-semibold text-restro-text">
+              <h4 className="mb-2 text-sm font-semibold text-mealy-text">
                 {t("wastage.by_reason")}
               </h4>
               <table className="table table-sm w-full">
@@ -448,7 +448,7 @@ export default function WastagePage() {
               </table>
             </div>
             <div>
-              <h4 className="mb-2 text-sm font-semibold text-restro-text">
+              <h4 className="mb-2 text-sm font-semibold text-mealy-text">
                 {t("wastage.by_category")}
               </h4>
               <table className="table table-sm w-full">
@@ -463,7 +463,7 @@ export default function WastagePage() {
               </table>
             </div>
             <div>
-              <h4 className="mb-2 text-sm font-semibold text-restro-text">
+              <h4 className="mb-2 text-sm font-semibold text-mealy-text">
                 {t("wastage.by_item")}
               </h4>
               <table className="table table-sm w-full">

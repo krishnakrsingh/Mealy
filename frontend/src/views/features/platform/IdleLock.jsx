@@ -82,25 +82,25 @@ export default function IdleLock({ locked, onUnlock, children }) {
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-6">
       <form
         onSubmit={unlock}
-        className="w-full max-w-sm rounded-2xl border border-restro-border-green bg-restro-card-bg p-6"
+        className="w-full max-w-sm rounded-2xl border border-mealy-border-green bg-mealy-card-bg p-6"
       >
-        <h2 className="text-lg font-semibold text-restro-text">{t("idle.title")}</h2>
-        <p className="mt-1 text-sm text-restro-gray">{t("idle.mode")}</p>
+        <h2 className="text-lg font-semibold text-mealy-text">{t("idle.title")}</h2>
+        <p className="mt-1 text-sm text-mealy-gray">{t("idle.mode")}</p>
 
         <input
           type="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           placeholder="••••••••"
-          className="mt-4 w-full rounded-lg border border-restro-border-green bg-transparent px-3 py-2 text-sm text-restro-text"
+          className="mt-4 w-full rounded-lg border border-mealy-border-green bg-transparent px-3 py-2 text-sm text-mealy-text"
         />
 
-        {error ? <p className="mt-2 text-xs text-restro-red">{error}</p> : null}
+        {error ? <p className="mt-2 text-xs text-mealy-red">{error}</p> : null}
 
         <button
           type="submit"
           disabled={busy}
-          className="mt-4 w-full rounded-lg bg-restro-green px-4 py-2 text-sm font-medium text-white transition hover:bg-restro-green-button-hover disabled:opacity-60"
+          className="mt-4 w-full rounded-lg bg-mealy-green px-4 py-2 text-sm font-medium text-white transition hover:bg-mealy-green-button-hover disabled:opacity-60"
         >
           {busy ? t("common.pleaseWait") : t("common.next")}
         </button>

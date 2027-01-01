@@ -220,7 +220,7 @@ export default function KitchenPage() {
   const borderClass = (level) => {
     if (level === "critical") return "border-red-500";
     if (level === "warn") return "border-amber-500";
-    return "border-restro-border-green";
+    return "border-mealy-border-green";
   };
 
   const renderTicket = (ticket) => {
@@ -238,7 +238,7 @@ export default function KitchenPage() {
       >
         <div className="flex items-center flex-col md:flex-row md:justify-between text-center gap-2">
           <div className="flex items-center gap-2">
-            <div className="flex w-12 h-12 rounded-full items-center justify-center bg-restro-gray text-restro-text">
+            <div className="flex w-12 h-12 rounded-full items-center justify-center bg-mealy-gray text-mealy-text">
               {ticket.delivery_type === "dinein" ? (
                 <IconArmchair size={24} stroke={iconStroke} />
               ) : (
@@ -274,7 +274,7 @@ export default function KitchenPage() {
           </div>
         </div>
 
-        <div className="mt-4 flex flex-col divide-y dark:divide-restro-gray">
+        <div className="mt-4 flex flex-col divide-y dark:divide-mealy-gray">
           {(ticket.items || []).map((item, index) => (
             <div key={item.id || index} className="flex items-center gap-2 py-2">
               {item.status === "preparing" && <IconClock stroke={iconStroke} className="text-amber-500" />}
@@ -304,7 +304,7 @@ export default function KitchenPage() {
                     <button
                       disabled={pending.has(`${ticket.id}:preparing`)}
                       onClick={() => onStatus(ticket, "preparing")}
-                      className="btn btn-sm border transition active:scale-95 hover:shadow-lg rounded-lg border-restro-border-green text-restro-text hover:bg-restro-button-hover disabled:opacity-50"
+                      className="btn btn-sm border transition active:scale-95 hover:shadow-lg rounded-lg border-mealy-border-green text-mealy-text hover:bg-mealy-button-hover disabled:opacity-50"
                     >
                       {t("kitchen.kds.start_preparing")}
                     </button>
@@ -313,7 +313,7 @@ export default function KitchenPage() {
                     <button
                       disabled={pending.has(`${ticket.id}:ready`)}
                       onClick={() => onStatus(ticket, "ready")}
-                      className="btn btn-sm border transition active:scale-95 hover:shadow-lg rounded-lg border-restro-border-green text-restro-text hover:bg-restro-button-hover disabled:opacity-50"
+                      className="btn btn-sm border transition active:scale-95 hover:shadow-lg rounded-lg border-mealy-border-green text-mealy-text hover:bg-mealy-button-hover disabled:opacity-50"
                     >
                       {t("kitchen.kds.mark_ready")}
                     </button>
@@ -322,7 +322,7 @@ export default function KitchenPage() {
                     <button
                       disabled={pending.has(`${ticket.id}:served`)}
                       onClick={() => onStatus(ticket, "served")}
-                      className="btn btn-sm border transition active:scale-95 hover:shadow-lg rounded-lg border-restro-border-green text-restro-text hover:bg-restro-button-hover disabled:opacity-50"
+                      className="btn btn-sm border transition active:scale-95 hover:shadow-lg rounded-lg border-mealy-border-green text-mealy-text hover:bg-mealy-button-hover disabled:opacity-50"
                     >
                       {t("kitchen.kds.mark_served")}
                     </button>
@@ -356,7 +356,7 @@ export default function KitchenPage() {
         <button
           onClick={() => setStationId(null)}
           className={`btn btn-sm ${
-            stationId === null ? "btn-primary" : "border border-restro-border-green bg-transparent"
+            stationId === null ? "btn-primary" : "border border-mealy-border-green bg-transparent"
           }`}
         >
           {t("kitchen.kds.all_stations")}
@@ -368,7 +368,7 @@ export default function KitchenPage() {
             className={`btn btn-sm ${
               Number(stationId) === Number(station.id)
                 ? "btn-primary"
-                : "border border-restro-border-green bg-transparent"
+                : "border border-mealy-border-green bg-transparent"
             }`}
             style={station.color ? { borderColor: station.color } : undefined}
           >
@@ -393,14 +393,14 @@ export default function KitchenPage() {
           <button
             disabled={pending.has("bulk:complete")}
             onClick={() => onBulk("complete")}
-            className="btn btn-sm border border-restro-border-green bg-transparent disabled:opacity-50"
+            className="btn btn-sm border border-mealy-border-green bg-transparent disabled:opacity-50"
           >
             <IconListCheck size={16} stroke={iconStroke} /> {t("kitchen.kds.complete_all")}
           </button>
           <button
             disabled={pending.has("bulk:serve")}
             onClick={() => onBulk("serve")}
-            className="btn btn-sm border border-restro-border-green bg-transparent disabled:opacity-50"
+            className="btn btn-sm border border-mealy-border-green bg-transparent disabled:opacity-50"
           >
             <IconChecks size={16} stroke={iconStroke} /> {t("kitchen.kds.serve_all")}
           </button>
@@ -469,7 +469,7 @@ export default function KitchenPage() {
             onClick={() => mutate()}
             className={`dark:rounded-lg border-none b shadow-none transition active:scale-95 text-gray-500 px-2 py-1 flex items-center gap-1 ${
               theme === "dark"
-                ? "bg-restro-bg-seconday-dark-mode hover:bg-restro-bg-hover-dark-mode text-white"
+                ? "bg-mealy-bg-seconday-dark-mode hover:bg-mealy-bg-hover-dark-mode text-white"
                 : "bg-gray-50 hover:bg-gray-100 rounded-lg"
             }`}
           >
@@ -478,13 +478,13 @@ export default function KitchenPage() {
         )}
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2 border-b border-restro-border-green pb-3">
+      <div className="mt-4 flex flex-wrap gap-2 border-b border-mealy-border-green pb-3">
         {TABS.map((entry) => (
           <button
             key={entry.key}
             onClick={() => setTab(entry.key)}
             className={`btn btn-xs ${
-              tab === entry.key ? "btn-primary" : "border border-restro-border-green bg-transparent"
+              tab === entry.key ? "btn-primary" : "border border-mealy-border-green bg-transparent"
             }`}
           >
             {t(entry.label)}

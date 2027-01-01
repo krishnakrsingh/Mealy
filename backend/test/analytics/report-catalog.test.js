@@ -5,12 +5,12 @@
  *
  * The frontend catalogue is a plain ES module that imports the icon set, so it
  * cannot be `require()`d from the backend test runner. The ids are extracted
- * from the source text instead â€” that is exactly the contract we want to
+ * from the source text instead — that is exactly the contract we want to
  * assert (the literal id strings of the catalogue).
  */
 
 process.env.DATABASE_URL =
-  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/restropro_test";
+  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/mealy_test";
 
 const test = require("node:test");
 const assert = require("node:assert/strict");

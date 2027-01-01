@@ -73,12 +73,12 @@ export default function DeliveryBoardPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("dining.delivery.title")}</h3>
-          <p className="text-sm text-restro-gray mt-1">{t("dining.delivery.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("dining.delivery.title")}</h3>
+          <p className="text-sm text-mealy-gray mt-1">{t("dining.delivery.subtitle")}</p>
         </div>
         <button
           onClick={() => mutate()}
-          className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+          className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
         >
           <IconRefresh size={18} stroke={iconStroke} /> {t("dining.common.refresh")}
         </button>
@@ -101,7 +101,7 @@ export default function DeliveryBoardPage() {
             return (
               <div
                 key={status}
-                className="px-3 py-3 border rounded-2xl text-restro-text border-restro-border-green bg-restro-card-bg"
+                className="px-3 py-3 border rounded-2xl text-mealy-text border-mealy-border-green bg-mealy-card-bg"
               >
                 <div className="flex items-center justify-between">
                   <h4 className="text-sm font-medium">
@@ -114,18 +114,18 @@ export default function DeliveryBoardPage() {
                   {list.map((order) => (
                     <div
                       key={order.id}
-                      className="px-3 py-2 border rounded-xl border-restro-border-green"
+                      className="px-3 py-2 border rounded-xl border-mealy-border-green"
                     >
                       <p className="text-sm font-medium">{order.customer_name}</p>
-                      <p className="text-xs text-restro-gray">
+                      <p className="text-xs text-mealy-gray">
                         {order.customer_phone}
                       </p>
-                      <p className="text-xs text-restro-gray mt-1">
+                      <p className="text-xs text-mealy-gray mt-1">
                         {[order.address_line1, order.city, order.pincode]
                           .filter(Boolean)
                           .join(", ") || "—"}
                       </p>
-                      <p className="text-xs text-restro-gray mt-1">
+                      <p className="text-xs text-mealy-gray mt-1">
                         {t("dining.delivery.fee")}: {order.delivery_fee}
                       </p>
 
@@ -134,7 +134,7 @@ export default function DeliveryBoardPage() {
                           <button
                             disabled={busyId === order.id}
                             onClick={() => change(order, NEXT_STATUS[order.status])}
-                            className="px-2 h-7 rounded-full text-[11px] text-white bg-restro-green border border-restro-border-green disabled:opacity-40"
+                            className="px-2 h-7 rounded-full text-[11px] text-white bg-mealy-green border border-mealy-border-green disabled:opacity-40"
                           >
                             {t(`dining.delivery.status_${NEXT_STATUS[order.status]}`)}
                           </button>

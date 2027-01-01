@@ -29,7 +29,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_OUTLETS, PERMISSIONS.SETTINGS_GENERAL]),
   validate([
     body("branch_id").isInt({ min: 1 }),
     body("changes").isArray({ min: 1, max: 500 }),

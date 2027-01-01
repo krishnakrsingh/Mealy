@@ -11,7 +11,7 @@ import { iconStroke } from "../../config/config";
  *
  * ```jsx
  * <FormField label="Name" required error={errors.name}>
- *   <input className="input input-bordered" value={name} onChange={â€¦} />
+ *   <input className="input input-bordered" value={name} onChange={…} />
  * </FormField>
  * ```
  */
@@ -63,7 +63,7 @@ export function FormField({
       ) : null}
 
       {hint && !error ? (
-        <p id={hintId} className="mt-1.5 text-xs text-restro-text">
+        <p id={hintId} className="mt-1.5 text-xs text-mealy-text">
           {hint}
         </p>
       ) : null}
@@ -76,8 +76,8 @@ export function FormField({
  *
  * ```jsx
  * <Form onSubmit={save} columns={2}>
- *   <FormField label="Name">â€¦</FormField>
- *   <FormField label="Email">â€¦</FormField>
+ *   <FormField label="Name">…</FormField>
+ *   <FormField label="Email">…</FormField>
  *   <FormActions />
  * </Form>
  * ```
@@ -128,7 +128,7 @@ export function PrimaryButton({ children, className, type = "button", ...rest })
       type={type}
       {...rest}
       className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-xl bg-restro-green px-4 py-2 text-sm font-semibold text-white transition hover:bg-restro-green-button-hover active:scale-95 motion-reduce:active:scale-100 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green focus-visible:ring-offset-1",
+        "inline-flex items-center justify-center gap-2 rounded-xl bg-mealy-green px-4 py-2 text-sm font-semibold text-white transition hover:bg-mealy-green-button-hover active:scale-95 motion-reduce:active:scale-100 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green focus-visible:ring-offset-1",
         className
       )}
     >
@@ -146,7 +146,7 @@ export function SecondaryButton({ children, className, type = "button", ...rest 
       type={type}
       {...rest}
       className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-xl border border-restro-border-green bg-background px-4 py-2 text-sm font-semibold text-restro-text transition hover:bg-restro-button-hover active:scale-95 motion-reduce:active:scale-100 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green focus-visible:ring-offset-1",
+        "inline-flex items-center justify-center gap-2 rounded-xl border border-mealy-border-green bg-background px-4 py-2 text-sm font-semibold text-mealy-text transition hover:bg-mealy-button-hover active:scale-95 motion-reduce:active:scale-100 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green focus-visible:ring-offset-1",
         className
       )}
     >
@@ -164,7 +164,7 @@ export function DangerButton({ children, className, type = "button", ...rest }) 
       type={type}
       {...rest}
       className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-xl bg-restro-bg-red px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-600 active:scale-95 motion-reduce:active:scale-100 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-1",
+        "inline-flex items-center justify-center gap-2 rounded-xl bg-mealy-bg-red px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-600 active:scale-95 motion-reduce:active:scale-100 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-1",
         className
       )}
     >

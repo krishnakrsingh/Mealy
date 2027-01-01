@@ -284,7 +284,7 @@ jobs:
 
       - name: Validate migration order
         env:
-          RESTROPRO_APPLIED_MIGRATIONS: ${{ vars.RESTROPRO_APPLIED_MIGRATIONS }}
+          MEALY_APPLIED_MIGRATIONS: ${{ vars.MEALY_APPLIED_MIGRATIONS }}
         run: npm run migrate:check
 
   # ---------------------------------------------------------------------------
@@ -433,13 +433,13 @@ jobs:
         run: docker compose config --quiet
 
       - name: Build backend image
-        run: docker build -t restropro-backend:ci ./backend
+        run: docker build -t mealy-backend:ci ./backend
 
       - name: Build frontend image
         # The frontend Dockerfile requires VITE_BACKEND (no prod defaults);
         # pass explicit localhost values for this smoke build.
         run: >-
-          docker build -t restropro-frontend:ci ./frontend
+          docker build -t mealy-frontend:ci ./frontend
           --build-arg VITE_BACKEND=http://localhost:3000/api/v1
           --build-arg VITE_BACKEND_SOCKET_IO=http://localhost:3000
           --build-arg VITE_BACKEND_IMAGES_BASE_URL=http://localhost:3000

@@ -108,8 +108,8 @@ CREATE TABLE IF NOT EXISTS schema_migration_statements (
 
 /* Advisory locks are global in MySQL (max 64 chars) and session-bound: GET_LOCK
  * and RELEASE_LOCK must run on the SAME connection held for the whole run. */
-const MIGRATION_LOCK = "restropro_migrate";
-const MIGRATION_SCHEMA_LOCK = "restropro_schema_migrations";
+const MIGRATION_LOCK = "mealy_migrate";
+const MIGRATION_SCHEMA_LOCK = "mealy_schema_migrations";
 
 /* Statements that implicitly commit in MySQL — their file cannot be rolled back. */
 const DDL_RE = /\b(ALTER|CREATE|DROP|RENAME|TRUNCATE)\b/i;

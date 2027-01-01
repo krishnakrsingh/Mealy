@@ -52,8 +52,8 @@ export default function OpsHealthPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("analytics.ops.title")}</h3>
-          <p className="mt-1 text-sm text-restro-gray">{t("analytics.ops.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("analytics.ops.title")}</h3>
+          <p className="mt-1 text-sm text-mealy-gray">{t("analytics.ops.subtitle")}</p>
         </div>
         <div className="flex items-center gap-3">
           <StatusBadge
@@ -67,7 +67,7 @@ export default function OpsHealthPage() {
           <button
             type="button"
             onClick={refreshAll}
-            className="flex items-center gap-2 rounded-lg border border-restro-border-green bg-restro-bg-gray px-3 py-2 text-sm font-semibold text-restro-text"
+            className="flex items-center gap-2 rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-3 py-2 text-sm font-semibold text-mealy-text"
           >
             <IconRefresh size={16} stroke={iconStroke} /> {t("analytics.common.refresh")}
           </button>
@@ -108,7 +108,7 @@ export default function OpsHealthPage() {
               .map(([key, value]) => ({ label: key, value: value ?? 0 }))}
           />
           {!Object.keys(checks.queues || {}).length && (
-            <p className="text-sm text-restro-text">{t("analytics.ops.noData")}</p>
+            <p className="text-sm text-mealy-text">{t("analytics.ops.noData")}</p>
           )}
         </Card>
 
@@ -142,7 +142,7 @@ export default function OpsHealthPage() {
           <KeyValueTable
             rows={[{ label: "events", value: checks.events?.eventCount ?? 0 }]}
           />
-          <div className="mt-3 max-h-48 overflow-y-auto text-xs text-restro-text">
+          <div className="mt-3 max-h-48 overflow-y-auto text-xs text-mealy-text">
             {Object.entries(checks.events?.registrations || {}).map(([event, handlers]) => (
               <p key={event}>
                 <span className="font-semibold">{event}</span> — {(handlers || []).join(", ")}
@@ -190,7 +190,7 @@ export default function OpsHealthPage() {
               render: (row) => (
                 <StatusBadge
                   value={row.enabled ? t("analytics.common.active") : t("analytics.common.inactive")}
-                  tone={row.enabled ? "bg-emerald-50 text-emerald-700" : "bg-restro-bg-gray text-restro-text"}
+                  tone={row.enabled ? "bg-emerald-50 text-emerald-700" : "bg-mealy-bg-gray text-mealy-text"}
                 />
               ),
             },
@@ -207,7 +207,7 @@ export default function OpsHealthPage() {
                 <button
                   type="button"
                   onClick={() => handleRun(row.name)}
-                  className="flex items-center gap-1 rounded-md border border-restro-border-green px-2 py-1 text-xs text-restro-text"
+                  className="flex items-center gap-1 rounded-md border border-mealy-border-green px-2 py-1 text-xs text-mealy-text"
                 >
                   <IconActivity size={12} stroke={iconStroke} /> {t("analytics.ops.runNow")}
                 </button>
@@ -248,7 +248,7 @@ export default function OpsHealthPage() {
             rows={usage.tenants}
           />
           {usage.storage?.totalBytes !== null && usage.storage?.totalBytes !== undefined ? (
-            <p className="mt-3 flex items-center gap-2 text-xs text-restro-gray">
+            <p className="mt-3 flex items-center gap-2 text-xs text-mealy-gray">
               <IconServer size={14} stroke={iconStroke} />
               {t("analytics.ops.storage")}: {Math.round(usage.storage.totalBytes / 1024 / 1024)} MB
             </p>

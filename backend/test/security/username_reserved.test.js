@@ -29,9 +29,9 @@ function installFactory(queries) {
 test.afterEach(() => setConnectionFactory(null));
 
 test("tenant username matching a superadmin email is refused", async () => {
-  installFactory({ superadmins: [{ email: "boss@restropro.example" }] });
+  installFactory({ superadmins: [{ email: "boss@mealy.example" }] });
   await assert.rejects(
-    () => userService.addUserDB(7, "boss@restropro.example", "hashed", "Boss", "admin", null, null, null, null, null),
+    () => userService.addUserDB(7, "boss@mealy.example", "hashed", "Boss", "admin", null, null, null, null, null),
     (error) => {
       assert.equal(error.code, "USERNAME_RESERVED");
       assert.equal(error.status, 409);

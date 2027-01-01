@@ -26,7 +26,7 @@ const pathSafety = require("../utils/pathSafety");
 
 /** The root of the file storage. */
 const STORAGE_ROOT = path.resolve(
-  process.env.RESTROPRO_STORAGE_ROOT || path.join(__dirname, "..", "..", "storage")
+  process.env.MEALY_STORAGE_ROOT || path.join(__dirname, "..", "..", "storage")
 );
 
 /** The maximum size of a single upload (25 MB). */
@@ -44,7 +44,7 @@ const DEFAULT_FOLDERS = ["", "staff-contracts", "purchase-invoices", "receipts",
  * @returns {string}
  */
 function storageRoot() {
-  return path.resolve(process.env.RESTROPRO_STORAGE_ROOT || STORAGE_ROOT);
+  return path.resolve(process.env.MEALY_STORAGE_ROOT || STORAGE_ROOT);
 }
 
 /**

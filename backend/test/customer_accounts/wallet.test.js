@@ -8,7 +8,7 @@
 
 require("dotenv").config({ path: require("path").join(__dirname, "..", "..", ".env") });
 process.env.DATABASE_URL =
-  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/restropro_test";
+  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/mealy_test";
 
 const crypto = require("crypto");
 const { test } = require("node:test");
@@ -98,7 +98,7 @@ function derBitString(content) {
 function buildSelfSignedCertificate(privateKey, publicKey) {
   const spki = publicKey.export({ type: "spki", format: "der" });
   const name = derSeq(
-    derSet(derSeq(derOid("2.5.4.3"), derUtf8("RestroPro Test CA")))
+    derSet(derSeq(derOid("2.5.4.3"), derUtf8("Mealy Test CA")))
   );
 
   const tbs = derSeq(
@@ -158,9 +158,9 @@ test("a pass is never produced when the material is missing", () => {
 test("the pass description carries the serial, the barcode and the tag", () => {
   const pass = passkit.buildPassJson({
     serialNumber: "rp-1-2-abcdef",
-    passTypeId: "pass.com.restropro.loyalty",
+    passTypeId: "pass.com.mealy.loyalty",
     teamId: "TEAM123456",
-    organizationName: "RestroPro Test Kitchen",
+    organizationName: "Mealy Test Kitchen",
     memberName: "Alice",
     points: 120,
     stamps: 2,
@@ -172,7 +172,7 @@ test("the pass description carries the serial, the barcode and the tag", () => {
   });
 
   assert.equal(pass.serialNumber, "rp-1-2-abcdef");
-  assert.equal(pass.passTypeIdentifier, "pass.com.restropro.loyalty");
+  assert.equal(pass.passTypeIdentifier, "pass.com.mealy.loyalty");
   assert.equal(pass.teamIdentifier, "TEAM123456");
   assert.equal(pass.loyaltyBalance.primary, 120);
   assert.equal(pass.loyaltyBalance.secondary, 2);
@@ -235,7 +235,7 @@ test("the CMS signature carries the certificate chain", () => {
   // Node must be able to read the certificate back — the pass service does
   // the same.
   const certificate = new crypto.X509Certificate(certificatePem);
-  assert.match(certificate.subject, /RestroPro Test CA/);
+  assert.match(certificate.subject, /Mealy Test CA/);
 
   const signature = passkit.buildCmsSignature({
     manifest: Buffer.from(JSON.stringify({ "pass.json": "abc" }), "utf8"),
@@ -258,35 +258,35 @@ test("the CMS signature carries the certificate chain", () => {
 
 test("the Google Wallet save URL points at the object", () => {
   assert.equal(
-    google.buildSaveUrl("restropro.member.7"),
-    "https://pay.google.com/gp/v/save/restropro.member.7"
+    google.buildSaveUrl("mealy.member.7"),
+    "https://pay.google.com/gp/v/save/mealy.member.7"
   );
 });
 
 test("the Google loyalty object carries the balance", () => {
   const object = google.buildLoyaltyObject({
-    objectId: "restropro.member.7",
-    classId: "restropro.loyalty.1",
+    objectId: "mealy.member.7",
+    classId: "mealy.loyalty.1",
     accountName: "Alice",
     points: 250,
   });
 
-  assert.equal(object.id, "restropro.member.7");
-  assert.equal(object.classId, "restropro.loyalty.1");
+  assert.equal(object.id, "mealy.member.7");
+  assert.equal(object.classId, "mealy.loyalty.1");
   assert.equal(object.state, "ACTIVE");
   assert.equal(object.loyaltyPoints.balance, 250);
 });
 
 test("the Google loyalty class carries the programme", () => {
   const klass = google.buildLoyaltyClass({
-    classId: "restropro.loyalty.1",
-    issuerName: "RestroPro",
+    classId: "mealy.loyalty.1",
+    issuerName: "Mealy",
     programName: "Gold Card",
   });
 
-  assert.equal(klass.id, "restropro.loyalty.1");
+  assert.equal(klass.id, "mealy.loyalty.1");
   assert.equal(klass.programName, "Gold Card");
-  assert.equal(klass.issuerName, "RestroPro");
+  assert.equal(klass.issuerName, "Mealy");
 });
 
 test("the Google API is not called without an access token", () => {
@@ -325,7 +325,7 @@ test("the PassKit web service call reports the HTTP status", async () => {
   };
 
   const result = await wallet.callPassKitWebService({
-    passTypeId: "pass.com.restropro.loyalty",
+    passTypeId: "pass.com.mealy.loyalty",
     serialNumber: "rp-1-2-abcdef",
     authenticationToken: "token",
     tag: "120-1",

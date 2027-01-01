@@ -75,40 +75,40 @@ export default function SupportAccessPage() {
 
   return (
     <Page className="px-8 py-6">
-      <h3 className="text-3xl font-light text-restro-text">{t("support.grantAccess")}</h3>
-      <p className="mt-1 text-sm text-restro-gray">{t("support.grantAccessHint")}</p>
+      <h3 className="text-3xl font-light text-mealy-text">{t("support.grantAccess")}</h3>
+      <p className="mt-1 text-sm text-mealy-gray">{t("support.grantAccessHint")}</p>
 
-      <div className="mt-6 rounded-2xl border border-restro-border-green p-6">
+      <div className="mt-6 rounded-2xl border border-mealy-border-green p-6">
         <div className="grid gap-3 md:grid-cols-3">
           <label className="block">
-            <span className="text-xs text-restro-gray">{t("support.supportUser")}</span>
+            <span className="text-xs text-mealy-gray">{t("support.supportUser")}</span>
             <input
               type="text"
               value={form.supportUsername}
               onChange={(event) =>
                 setForm((current) => ({ ...current, supportUsername: event.target.value }))
               }
-              className="mt-1 w-full rounded-lg border border-restro-border-green bg-transparent px-3 py-2 text-sm text-restro-text"
+              className="mt-1 w-full rounded-lg border border-mealy-border-green bg-transparent px-3 py-2 text-sm text-mealy-text"
             />
           </label>
           <label className="block">
-            <span className="text-xs text-restro-gray">{t("support.hours")}</span>
+            <span className="text-xs text-mealy-gray">{t("support.hours")}</span>
             <input
               type="number"
               min={1}
               max={720}
               value={form.hours}
               onChange={(event) => setForm((current) => ({ ...current, hours: event.target.value }))}
-              className="mt-1 w-full rounded-lg border border-restro-border-green bg-transparent px-3 py-2 text-sm text-restro-text"
+              className="mt-1 w-full rounded-lg border border-mealy-border-green bg-transparent px-3 py-2 text-sm text-mealy-text"
             />
           </label>
           <label className="block">
-            <span className="text-xs text-restro-gray">{t("support.reason")}</span>
+            <span className="text-xs text-mealy-gray">{t("support.reason")}</span>
             <input
               type="text"
               value={form.reason}
               onChange={(event) => setForm((current) => ({ ...current, reason: event.target.value }))}
-              className="mt-1 w-full rounded-lg border border-restro-border-green bg-transparent px-3 py-2 text-sm text-restro-text"
+              className="mt-1 w-full rounded-lg border border-mealy-border-green bg-transparent px-3 py-2 text-sm text-mealy-text"
             />
           </label>
         </div>
@@ -117,20 +117,20 @@ export default function SupportAccessPage() {
           type="button"
           onClick={submit}
           disabled={busy}
-          className="mt-4 rounded-lg bg-restro-green px-4 py-2 text-sm font-medium text-white transition hover:bg-restro-green-button-hover disabled:opacity-60"
+          className="mt-4 rounded-lg bg-mealy-green px-4 py-2 text-sm font-medium text-white transition hover:bg-mealy-green-button-hover disabled:opacity-60"
         >
           {t("support.grantAccess")}
         </button>
       </div>
 
-      <h4 className="mt-8 text-lg font-medium text-restro-text">{t("support.grants")}</h4>
+      <h4 className="mt-8 text-lg font-medium text-mealy-text">{t("support.grants")}</h4>
 
       {!grants.length ? (
         <EmptyState message={t("support.noGrants")} icon={IconKey} />
       ) : (
-        <div className="mt-4 overflow-x-auto rounded-2xl border border-restro-border-green">
+        <div className="mt-4 overflow-x-auto rounded-2xl border border-mealy-border-green">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-restro-border-green text-restro-gray">
+            <thead className="border-b border-mealy-border-green text-mealy-gray">
               <tr>
                 <th className="px-4 py-3 font-medium">{t("support.supportUser")}</th>
                 <th className="px-4 py-3 font-medium">{t("support.grantedBy")}</th>
@@ -141,13 +141,13 @@ export default function SupportAccessPage() {
             </thead>
             <tbody>
               {grants.map((grant) => (
-                <tr key={grant.id} className="border-b border-restro-border-green/40">
-                  <td className="px-4 py-2 text-restro-text">{grant.support_username}</td>
-                  <td className="px-4 py-2 text-restro-gray">{grant.granted_by}</td>
-                  <td className="px-4 py-2 text-restro-gray">
+                <tr key={grant.id} className="border-b border-mealy-border-green/40">
+                  <td className="px-4 py-2 text-mealy-text">{grant.support_username}</td>
+                  <td className="px-4 py-2 text-mealy-gray">{grant.granted_by}</td>
+                  <td className="px-4 py-2 text-mealy-gray">
                     {grant.expires_at ? new Date(grant.expires_at).toLocaleString() : "-"}
                   </td>
-                  <td className="px-4 py-2 text-restro-gray">
+                  <td className="px-4 py-2 text-mealy-gray">
                     {grant.status === "active" ? t("support.grantActive") : grant.status}
                   </td>
                   <td className="px-4 py-2 text-right">
@@ -156,7 +156,7 @@ export default function SupportAccessPage() {
                         type="button"
                         onClick={() => revoke(grant.id)}
                         disabled={busy}
-                        className="rounded-lg border border-restro-border-green px-3 py-1 text-xs text-restro-red transition hover:bg-restro-bg-red"
+                        className="rounded-lg border border-mealy-border-green px-3 py-1 text-xs text-mealy-red transition hover:bg-mealy-bg-red"
                       >
                         {t("support.revoke")}
                       </button>

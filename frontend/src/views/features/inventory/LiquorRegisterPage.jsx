@@ -210,7 +210,7 @@ export default function LiquorRegisterPage() {
     <Page>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-2xl text-restro-text">Liquor register</h3>
+          <h3 className="text-2xl text-mealy-text">Liquor register</h3>
           <p className="text-sm text-gray-500">
             Every bottle movement, in and out, with a running balance and exportable history.
           </p>

@@ -63,8 +63,8 @@ export default function AgencyPage() {
 
   return (
     <Page className="px-8 py-6">
-      <h3 className="text-3xl font-light text-restro-text">{t("agency.title")}</h3>
-      <p className="mt-1 text-sm text-restro-gray">{t("agency.subtitle")}</p>
+      <h3 className="text-3xl font-light text-mealy-text">{t("agency.title")}</h3>
+      <p className="mt-1 text-sm text-mealy-gray">{t("agency.subtitle")}</p>
 
       {revenue ? (
         <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -75,22 +75,22 @@ export default function AgencyPage() {
         </div>
       ) : null}
 
-      <div className="mt-8 rounded-2xl border border-restro-border-green p-6">
-        <h4 className="text-lg font-medium text-restro-text">{t("agency.create")}</h4>
+      <div className="mt-8 rounded-2xl border border-mealy-border-green p-6">
+        <h4 className="text-lg font-medium text-mealy-text">{t("agency.create")}</h4>
         <div className="mt-3 grid gap-3 md:grid-cols-3">
           <input
             type="text"
             value={form.name}
             onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
             placeholder={t("agency.name")}
-            className="rounded-lg border border-restro-border-green bg-transparent px-3 py-2 text-sm text-restro-text"
+            className="rounded-lg border border-mealy-border-green bg-transparent px-3 py-2 text-sm text-mealy-text"
           />
           <input
             type="email"
             value={form.email}
             onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
             placeholder={t("agency.email")}
-            className="rounded-lg border border-restro-border-green bg-transparent px-3 py-2 text-sm text-restro-text"
+            className="rounded-lg border border-mealy-border-green bg-transparent px-3 py-2 text-sm text-mealy-text"
           />
           <input
             type="number"
@@ -101,27 +101,27 @@ export default function AgencyPage() {
               setForm((current) => ({ ...current, commissionPercent: event.target.value }))
             }
             placeholder={t("agency.commission")}
-            className="rounded-lg border border-restro-border-green bg-transparent px-3 py-2 text-sm text-restro-text"
+            className="rounded-lg border border-mealy-border-green bg-transparent px-3 py-2 text-sm text-mealy-text"
           />
         </div>
         <button
           type="button"
           onClick={submit}
           disabled={busy}
-          className="mt-4 rounded-lg bg-restro-green px-4 py-2 text-sm font-medium text-white transition hover:bg-restro-green-button-hover disabled:opacity-60"
+          className="mt-4 rounded-lg bg-mealy-green px-4 py-2 text-sm font-medium text-white transition hover:bg-mealy-green-button-hover disabled:opacity-60"
         >
           {t("agency.create")}
         </button>
       </div>
 
-      <h4 className="mt-8 text-lg font-medium text-restro-text">{t("agency.tenants")}</h4>
+      <h4 className="mt-8 text-lg font-medium text-mealy-text">{t("agency.tenants")}</h4>
 
       {!agents.length ? (
         <EmptyState message={t("agency.empty")} icon={IconBriefcase} />
       ) : (
-        <div className="mt-4 overflow-x-auto rounded-2xl border border-restro-border-green">
+        <div className="mt-4 overflow-x-auto rounded-2xl border border-mealy-border-green">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-restro-border-green text-restro-gray">
+            <thead className="border-b border-mealy-border-green text-mealy-gray">
               <tr>
                 <th className="px-4 py-3 font-medium">{t("agency.name")}</th>
                 <th className="px-4 py-3 font-medium">{t("agency.email")}</th>
@@ -135,15 +135,15 @@ export default function AgencyPage() {
                 <tr
                   key={agent.id}
                   onClick={() => setSelected(agent.id)}
-                  className={`cursor-pointer border-b border-restro-border-green/40 ${
-                    selected === agent.id ? "bg-restro-button-hover" : ""
+                  className={`cursor-pointer border-b border-mealy-border-green/40 ${
+                    selected === agent.id ? "bg-mealy-button-hover" : ""
                   }`}
                 >
-                  <td className="px-4 py-2 text-restro-text">{agent.name}</td>
-                  <td className="px-4 py-2 text-restro-gray">{agent.email}</td>
-                  <td className="px-4 py-2 text-restro-gray">{agent.tenant_count}</td>
-                  <td className="px-4 py-2 text-restro-gray">{agent.commission_percent}%</td>
-                  <td className="px-4 py-2 text-restro-gray">
+                  <td className="px-4 py-2 text-mealy-text">{agent.name}</td>
+                  <td className="px-4 py-2 text-mealy-gray">{agent.email}</td>
+                  <td className="px-4 py-2 text-mealy-gray">{agent.tenant_count}</td>
+                  <td className="px-4 py-2 text-mealy-gray">{agent.commission_percent}%</td>
+                  <td className="px-4 py-2 text-mealy-gray">
                     {agent.status === "active" ? t("agency.active") : t("agency.inactive")}
                   </td>
                 </tr>

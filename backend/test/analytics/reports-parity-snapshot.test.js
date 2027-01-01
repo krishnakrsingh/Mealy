@@ -10,7 +10,7 @@
  * so any future logic drift fails the suite instead of the split.
  */
 process.env.DATABASE_URL =
-  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/restropro_test";
+  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/mealy_test";
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -21,7 +21,7 @@ const {
   REPORT_TITLES,
 } = require("../../src/services/reports.service");
 
-const STORE = { name: "RestroPro Test", address: "", phone: "", email: "", image: null };
+const STORE = { name: "Mealy Test", address: "", phone: "", email: "", image: null };
 
 function fakeConn() {
   const statements = [];

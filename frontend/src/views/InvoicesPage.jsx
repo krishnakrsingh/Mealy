@@ -291,7 +291,7 @@ export default function InvoicesPage() {
         <div className="flex flex-wrap gap-2">
           {/* Billing: split bills, refunds, tips, day close */}
           <BillingMenu />
-          <div className='px-2 py-1 rounded-lg flex items-center bg-restro-gray border border-restro-border-green'>
+          <div className='px-2 py-1 rounded-lg flex items-center bg-mealy-gray border border-mealy-border-green'>
             <input
               ref={searchRef}
               defaultValue={state.search}
@@ -307,12 +307,12 @@ export default function InvoicesPage() {
           </div>
           <button
             onClick={btnSearch}
-            className='rounded-lg transition active:scale-95 hover:shadow-lg px-3 py-1 text-white ml-2 bg-restro-green hover:bg-restro-green-button-hover'>
+            className='rounded-lg transition active:scale-95 hover:shadow-lg px-3 py-1 text-white ml-2 bg-mealy-green hover:bg-mealy-green-button-hover'>
             {t('invoices.search')}
           </button>
           <button
             onClick={() => document.getElementById("filter-dialog").showModal()}
-            className='w-8 h-8 flex items-center justify-center text-gray-400 rounded-full active:scale-95 transition hover:bg-restro-button-hover'
+            className='w-8 h-8 flex items-center justify-center text-gray-400 rounded-full active:scale-95 transition hover:bg-mealy-button-hover'
           >
             <IconFilter />
           </button>
@@ -323,7 +323,7 @@ export default function InvoicesPage() {
       {state.searchResults.length > 0 && <div className="mt-6">
         <h3>{t('invoices.showing_search_result', { search: state.search })}</h3>
         <div className="overflow-x-auto w-full">
-          <table className="table table-sm table-zebra border border-restro-bg-gray w-full">
+          <table className="table table-sm table-zebra border border-mealy-bg-gray w-full">
             <thead>
               <tr>
                 <th>{t('invoices.invoice_id')}</th>
@@ -381,10 +381,10 @@ export default function InvoicesPage() {
                   <td>{table_id ? <b>{table_title}-{floor}</b>:"N/A"}</td>
 
                   <td className="flex items-center gap-2">
-                    <button onClick={()=>{btnViewReceipt(invoice_id, orderIdsArr, tokens, payment_type_id)}} className="btn btn-sm btn-circle text-restro-text">
+                    <button onClick={()=>{btnViewReceipt(invoice_id, orderIdsArr, tokens, payment_type_id)}} className="btn btn-sm btn-circle text-mealy-text">
                       <IconReceipt stroke={iconStroke} />
                     </button>
-                    <button onClick={()=>{btnPrintReceipt(invoice_id, orderIdsArr, tokens, payment_type_id)}} className="btn btn-sm btn-circle text-restro-text">
+                    <button onClick={()=>{btnPrintReceipt(invoice_id, orderIdsArr, tokens, payment_type_id)}} className="btn btn-sm btn-circle text-mealy-text">
                       <IconPrinter stroke={iconStroke} />
                     </button>
                   </td>
@@ -409,7 +409,7 @@ export default function InvoicesPage() {
         </div>
       ) : (
         <div className="overflow-x-auto w-full">
-          <table className='table table-sm table-zebra border w-full border-restro-border-green'>
+          <table className='table table-sm table-zebra border w-full border-mealy-border-green'>
             <thead>
               <tr>
                 <th>{t('invoices.invoice_id')}</th>
@@ -467,10 +467,10 @@ export default function InvoicesPage() {
                   <td>{table_id ? <b>{table_title}-{floor}</b>:"N/A"}</td>
 
                   <td className="flex items-center gap-2">
-                    <button onClick={()=>{btnViewReceipt(invoice_id, orderIdsArr, tokens, payment_type_id)}} className='btn btn-sm btn-circle text-restro-text hover:bg-restro-button-hover'>
+                    <button onClick={()=>{btnViewReceipt(invoice_id, orderIdsArr, tokens, payment_type_id)}} className='btn btn-sm btn-circle text-mealy-text hover:bg-mealy-button-hover'>
                       <IconReceipt stroke={iconStroke} />
                     </button>
-                    <button onClick={()=>{btnPrintReceipt(invoice_id, orderIdsArr, tokens, payment_type_id)}} className='btn btn-sm btn-circle text-restro-text hover:bg-restro-button-hover'>
+                    <button onClick={()=>{btnPrintReceipt(invoice_id, orderIdsArr, tokens, payment_type_id)}} className='btn btn-sm btn-circle text-mealy-text hover:bg-mealy-button-hover'>
                       <IconPrinter stroke={iconStroke} />
                     </button>
                   </td>
@@ -484,7 +484,7 @@ export default function InvoicesPage() {
 
       {/* filter dialog */}
       <dialog id="filter-dialog" className="modal">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg flex items-center">
             <IconFilter stroke={iconStroke} /> {t('invoices.filter')}
           </h3>
@@ -493,7 +493,7 @@ export default function InvoicesPage() {
             <div>
               <label className=" block text-gray-500 text-sm">{t('invoices.filter')}</label>
               <select
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 ref={filterTypeRef}
               >
                 {filters.map((filter, index) => (
@@ -516,7 +516,7 @@ export default function InvoicesPage() {
                   defaultValue={defaultDateFrom}
                   type="date"
                   ref={fromDateRef}
-                  className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                  className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 />
               </div>
               <div className="flex-1">
@@ -530,7 +530,7 @@ export default function InvoicesPage() {
                   defaultValue={defaultDateTo}
                   type="date"
                   ref={toDateRef}
-                  className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                  className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 />
               </div>
             </div>
@@ -539,7 +539,7 @@ export default function InvoicesPage() {
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>{t('invoices.close')}</button>
+              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>{t('invoices.close')}</button>
               <button onClick={()=>{
                 setState({
                   ...state,
@@ -547,7 +547,7 @@ export default function InvoicesPage() {
                   fromDate: fromDateRef.current.value || null,
                   toDate: toDateRef.current.value || null,
                 });
-              }}  className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'>{t('invoices.apply')}</button>
+              }}  className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'>{t('invoices.apply')}</button>
             </form>
           </div>
         </div>

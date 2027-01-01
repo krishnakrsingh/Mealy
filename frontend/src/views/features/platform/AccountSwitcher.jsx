@@ -73,16 +73,16 @@ export default function AccountSwitcher({ className = "" }) {
         type="button"
         onClick={() => setOpen((current) => !current)}
         disabled={busy}
-        className="flex w-full items-center gap-2 rounded-lg border border-restro-border-green px-3 py-2 text-sm text-restro-text transition hover:bg-restro-button-hover disabled:opacity-60"
+        className="flex w-full items-center gap-2 rounded-lg border border-mealy-border-green px-3 py-2 text-sm text-mealy-text transition hover:bg-mealy-button-hover disabled:opacity-60"
       >
-        <IconBuildingStore size={16} className="shrink-0 text-restro-green" />
+        <IconBuildingStore size={16} className="shrink-0 text-mealy-green" />
         <span className="truncate">{active?.name || t("account.current")}</span>
         <IconChevronDown size={14} className="ml-auto shrink-0" />
       </button>
 
       {open ? (
-        <div className="absolute z-50 mt-1 w-full overflow-hidden rounded-lg border border-restro-border-green bg-restro-card-bg shadow-lg">
-          <p className="px-3 py-2 text-xs uppercase tracking-wide text-restro-gray">
+        <div className="absolute z-50 mt-1 w-full overflow-hidden rounded-lg border border-mealy-border-green bg-mealy-card-bg shadow-lg">
+          <p className="px-3 py-2 text-xs uppercase tracking-wide text-mealy-gray">
             {t("account.myCompanies")}
           </p>
           <ul>
@@ -91,12 +91,12 @@ export default function AccountSwitcher({ className = "" }) {
                 <button
                   type="button"
                   onClick={() => choose(company.tenantId)}
-                  className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition hover:bg-restro-button-hover ${
-                    company.tenantId === activeTenantId ? "text-restro-green" : "text-restro-text"
+                  className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition hover:bg-mealy-button-hover ${
+                    company.tenantId === activeTenantId ? "text-mealy-green" : "text-mealy-text"
                   }`}
                 >
                   <span className="truncate">{company.name}</span>
-                  <span className="shrink-0 text-xs text-restro-gray">
+                  <span className="shrink-0 text-xs text-mealy-gray">
                     {company.isOwner
                       ? t("account.owner")
                       : company.role === "admin"

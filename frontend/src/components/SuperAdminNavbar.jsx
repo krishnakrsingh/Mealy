@@ -81,7 +81,7 @@ export default function SuperAdminNavbar() {
   };
   if (isNavbarCollapsed) {
     return (
-      <div className ="hidden md:flex flex-col items-start gap-4 h-screen px-5 py-6 overflow-y-auto fixed left-0 top-0 bg-restro-green-light">
+      <div className ="hidden md:flex flex-col items-start gap-4 h-screen px-5 py-6 overflow-y-auto fixed left-0 top-0 bg-mealy-green-light">
         <img src={theme === "dark" ? LogoDark : Logo} alt="logo" className="w-12 block mb-6" />
         {navbarItems.map((item, index) => {
           if (item.type == "text") {
@@ -94,10 +94,10 @@ export default function SuperAdminNavbar() {
               className={clsx(
                               `w-12 h-12 flex items-center justify-center rounded-full transition`,
                               {
-                                "bg-restro-bg-hover-dark-mode font-medium text-restro-green": theme === 'dark' && pathname.includes(item.path),
-                                "bg-restro-border-green-light font-medium text-restro-green": theme !== 'black' && pathname.includes(item.path),
-                                "hover:bg-restro-bg-hover-dark-mode": theme === 'dark' && !pathname.includes(item.path),
-                                "hover:bg-restro-border-green-light": theme !== 'black' && !pathname.includes(item.path),
+                                "bg-mealy-bg-hover-dark-mode font-medium text-mealy-green": theme === 'dark' && pathname.includes(item.path),
+                                "bg-mealy-border-green-light font-medium text-mealy-green": theme !== 'black' && pathname.includes(item.path),
+                                "hover:bg-mealy-bg-hover-dark-mode": theme === 'dark' && !pathname.includes(item.path),
+                                "hover:bg-mealy-border-green-light": theme !== 'black' && !pathname.includes(item.path),
                               }
                             )}
               to={item.path}
@@ -110,7 +110,7 @@ export default function SuperAdminNavbar() {
         <button
           onClick={btnToggleNavbar}
           aria-label="Expand the navigation"
-          className="w-12 h-12 flex items-center justify-center rounded-full transitionborder border-restro-green-light hover:bg-restro-border-green text-restro-text focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+          className="w-12 h-12 flex items-center justify-center rounded-full transitionborder border-mealy-green-light hover:bg-mealy-border-green text-mealy-text focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
         >
           <IconChevronRight stroke={iconStroke} />
         </button>
@@ -120,7 +120,7 @@ export default function SuperAdminNavbar() {
 
   return (
     <div className="relative h-screen">
-      <div className='hidden md:flex md:w-72 flex-col items-start gap-2 md:gap-3 h-screen px-5 py-6 overflow-y-auto fixed left-0 top-0 border-r border-restro-border-green bg-restro-card-bg'>
+      <div className='hidden md:flex md:w-72 flex-col items-start gap-2 md:gap-3 h-screen px-5 py-6 overflow-y-auto fixed left-0 top-0 border-r border-mealy-border-green bg-mealy-card-bg'>
         <img src={theme === "dark" ? LogoDark : Logo} alt="logo" className="w-12 md:w-auto md:h-14 block mb-2 md:mb-6 " />
 
         <div className="hidden md:flex items-center gap-2 w-full md:mb-6">
@@ -153,10 +153,10 @@ export default function SuperAdminNavbar() {
               className={clsx(
                 "w-12 h-12 md:w-full flex justify-center md:justify-normal items-center md:gap-1 md:px-4 md:py-3 rounded-full transition",
                 {
-                                "bg-restro-bg-hover-dark-mode font-medium text-restro-green": theme === 'dark' && pathname.includes(item.path),
-                                "bg-restro-border-green-light font-medium text-restro-green": theme !== 'black' && pathname.includes(item.path),
-                                "hover:bg-restro-bg-hover-dark-mode": theme === 'dark' && !pathname.includes(item.path),
-                                "hover:bg-restro-border-green-light": theme !== 'black' && !pathname.includes(item.path),
+                                "bg-mealy-bg-hover-dark-mode font-medium text-mealy-green": theme === 'dark' && pathname.includes(item.path),
+                                "bg-mealy-border-green-light font-medium text-mealy-green": theme !== 'black' && pathname.includes(item.path),
+                                "hover:bg-mealy-bg-hover-dark-mode": theme === 'dark' && !pathname.includes(item.path),
+                                "hover:bg-mealy-border-green-light": theme !== 'black' && !pathname.includes(item.path),
                               }
               )}
               to={item.path}
@@ -170,7 +170,7 @@ export default function SuperAdminNavbar() {
       <button
               onClick={btnToggleNavbar}
               aria-label="Collapse the navigation"
-              className="w-9 h-9 hidden md:flex items-center justify-center rounded-full border transition bg-restro-green-light dark:bg-restro-gray hover:bg-gray-200 dark:hover:bg-restro-button-hover text-gray-500 fixed bottom-4 left-[17.5rem] -translate-x-1/2 dark:border-restro-border-green focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+              className="w-9 h-9 hidden md:flex items-center justify-center rounded-full border transition bg-mealy-green-light dark:bg-mealy-gray hover:bg-gray-200 dark:hover:bg-mealy-button-hover text-gray-500 fixed bottom-4 left-[17.5rem] -translate-x-1/2 dark:border-mealy-border-green focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
             >
               <IconChevronLeft stroke={iconStroke} size={18} />
             </button>

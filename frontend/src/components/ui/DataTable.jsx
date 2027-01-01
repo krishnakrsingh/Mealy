@@ -246,7 +246,7 @@ export default function DataTable({
   const renderCell = (row, column) => {
     if (column.render) return column.render(row, currentPage - 1);
     const value = row?.[column.key];
-    if (value === null || value === undefined) return <span className="text-restro-text">—</span>;
+    if (value === null || value === undefined) return <span className="text-mealy-text">—</span>;
     if (typeof value === "boolean") return value ? "Yes" : "No";
     if (typeof value === "object") return JSON.stringify(value);
     return String(value);
@@ -259,7 +259,7 @@ export default function DataTable({
           {searchable ? (
             <div className="relative flex-1 md:max-w-xs">
               <IconSearch
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-restro-text"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mealy-text"
                 size={18}
                 stroke={iconStroke}
                 aria-hidden="true"
@@ -271,7 +271,7 @@ export default function DataTable({
                 placeholder={searchPlaceholder}
                 value={query}
                 onChange={(event) => handleSearch(event.target.value)}
-                className="w-full rounded-xl border border-restro-border-green bg-background py-2 pl-10 pr-3 text-sm text-foreground outline-none transition placeholder:text-restro-text focus:border-restro-green focus:ring-2 focus:ring-restro-green/30"
+                className="w-full rounded-xl border border-mealy-border-green bg-background py-2 pl-10 pr-3 text-sm text-foreground outline-none transition placeholder:text-mealy-text focus:border-mealy-green focus:ring-2 focus:ring-mealy-green/30"
               />
             </div>
           ) : (
@@ -287,7 +287,7 @@ export default function DataTable({
                   onClick={() => setShowColumnPicker((open) => !open)}
                   aria-expanded={showColumnPicker}
                   aria-label="Configure columns"
-                  className="inline-flex items-center gap-2 rounded-lg border border-restro-border-green bg-background px-3 py-2 text-sm font-semibold text-restro-text transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                  className="inline-flex items-center gap-2 rounded-lg border border-mealy-border-green bg-background px-3 py-2 text-sm font-semibold text-mealy-text transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
                 >
                   <IconColumns3 size={16} stroke={iconStroke} />
                   <span className="hidden sm:inline">Columns</span>
@@ -300,8 +300,8 @@ export default function DataTable({
                       className="fixed inset-0 z-10 cursor-default"
                       onClick={() => setShowColumnPicker(false)}
                     />
-                    <div className="absolute right-0 z-20 mt-2 w-56 rounded-xl border border-restro-border-green bg-background p-3 shadow-xl">
-                      <p className="mb-2 text-xs font-bold uppercase tracking-wider text-restro-text">
+                    <div className="absolute right-0 z-20 mt-2 w-56 rounded-xl border border-mealy-border-green bg-background p-3 shadow-xl">
+                      <p className="mb-2 text-xs font-bold uppercase tracking-wider text-mealy-text">
                         Visible columns
                       </p>
                       <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto">
@@ -311,7 +311,7 @@ export default function DataTable({
                             const checked = !hiddenColumns.includes(column.key);
                             return (
                               <li key={column.key}>
-                                <label className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-foreground hover:bg-restro-bg-gray">
+                                <label className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-foreground hover:bg-mealy-bg-gray">
                                   <input
                                     type="checkbox"
                                     className="checkbox checkbox-sm checkbox-success"
@@ -339,12 +339,12 @@ export default function DataTable({
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-restro-border-green bg-background">
+      <div className="overflow-hidden rounded-2xl border border-mealy-border-green bg-background">
         <div className="overflow-x-auto">
           <table className={clsx("w-full text-left text-sm", tableClassName)}>
             {caption ? <caption className="sr-only">{caption}</caption> : null}
             <thead className={clsx("bg-background", stickyHeader && "sticky top-0 z-10")}>
-              <tr className="border-b border-restro-border-green text-restro-text">
+              <tr className="border-b border-mealy-border-green text-mealy-text">
                 {selectable ? (
                   <th scope="col" className="w-10 px-4 py-3">
                     <input
@@ -378,7 +378,7 @@ export default function DataTable({
                         <button
                           type="button"
                           onClick={() => changeSort(column.key)}
-                          className="inline-flex items-center gap-1 rounded transition hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                          className="inline-flex items-center gap-1 rounded transition hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
                         >
                           {column.header || column.key}
                           {isSorted ? (
@@ -398,7 +398,7 @@ export default function DataTable({
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-restro-border-green">
+            <tbody className="divide-y divide-mealy-border-green">
               {loading ? (
                 <tr>
                   <td colSpan={visibleColumns.length + (selectable ? 1 : 0)} className="p-0">
@@ -439,9 +439,9 @@ export default function DataTable({
                       key={String(key)}
                       onClick={onRowClick ? () => onRowClick(row) : undefined}
                       className={clsx(
-                        "transition-colors hover:bg-restro-bg-gray/30",
+                        "transition-colors hover:bg-mealy-bg-gray/30",
                         onRowClick && "cursor-pointer",
-                        selected && "bg-restro-green-10",
+                        selected && "bg-mealy-green-10",
                         typeof rowClassName === "function" ? rowClassName(row) : rowClassName
                       )}
                     >
@@ -481,12 +481,12 @@ export default function DataTable({
           </table>
         </div>
 
-        {footer ? <div className="border-t border-restro-border-green px-4 py-3">{footer}</div> : null}
+        {footer ? <div className="border-t border-mealy-border-green px-4 py-3">{footer}</div> : null}
       </div>
 
       {!loading && !error && (totalRows > 0 || pageCount > 1) ? (
         <div className="mt-3 flex flex-col items-center justify-between gap-3 md:flex-row">
-          <p className="text-xs text-restro-text">
+          <p className="text-xs text-mealy-text">
             Showing{" "}
             <span className="font-semibold text-foreground">
               {totalRows === 0 ? 0 : (currentPage - 1) * activeSize + 1}
@@ -500,7 +500,7 @@ export default function DataTable({
 
           <div className="flex flex-wrap items-center gap-2">
             {showPageSize ? (
-              <label className="flex items-center gap-2 text-xs text-restro-text">
+              <label className="flex items-center gap-2 text-xs text-mealy-text">
                 Rows
                 <select
                   aria-label="Rows per page"
@@ -511,7 +511,7 @@ export default function DataTable({
                     if (typeof onPageChange === "function") onPageChange(1);
                     else setInternalPage(1);
                   }}
-                  className="rounded-lg border border-restro-border-green bg-background px-2 py-1 text-xs text-foreground outline-none focus:border-restro-green"
+                  className="rounded-lg border border-mealy-border-green bg-background px-2 py-1 text-xs text-foreground outline-none focus:border-mealy-green"
                 >
                   {pageSizeOptions.map((option) => (
                     <option key={option} value={option}>
@@ -528,11 +528,11 @@ export default function DataTable({
                 aria-label="Previous page"
                 disabled={currentPage <= 1}
                 onClick={() => changePage(currentPage - 1)}
-                className="join-item inline-flex h-9 w-9 items-center justify-center rounded-l-lg border border-restro-border-green bg-background text-restro-text transition hover:bg-restro-button-hover disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                className="join-item inline-flex h-9 w-9 items-center justify-center rounded-l-lg border border-mealy-border-green bg-background text-mealy-text transition hover:bg-mealy-button-hover disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
               >
                 <IconChevronLeft size={16} stroke={iconStroke} />
               </button>
-              <span className="join-item inline-flex h-9 items-center border-y border-restro-border-green bg-background px-3 text-xs font-semibold text-foreground">
+              <span className="join-item inline-flex h-9 items-center border-y border-mealy-border-green bg-background px-3 text-xs font-semibold text-foreground">
                 {currentPage} / {pageCount}
               </span>
               <button
@@ -540,7 +540,7 @@ export default function DataTable({
                 aria-label="Next page"
                 disabled={currentPage >= pageCount}
                 onClick={() => changePage(currentPage + 1)}
-                className="join-item inline-flex h-9 w-9 items-center justify-center rounded-r-lg border border-restro-border-green bg-background text-restro-text transition hover:bg-restro-button-hover disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                className="join-item inline-flex h-9 w-9 items-center justify-center rounded-r-lg border border-mealy-border-green bg-background text-mealy-text transition hover:bg-mealy-button-hover disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
               >
                 <IconChevronRight size={16} stroke={iconStroke} />
               </button>

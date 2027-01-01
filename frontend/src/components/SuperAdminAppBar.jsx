@@ -45,7 +45,7 @@ export default function SuperAdminAppBar() {
   };
 
   return (
-    <div className='flex items-center justify-between px-4 py-3 border-b w-full backdrop-blur sticky top-0 z-[9999] border-restro-border-green'>
+    <div className='flex items-center justify-between px-4 py-3 border-b w-full backdrop-blur sticky top-0 z-[9999] border-mealy-border-green'>
       <div></div>
 
       {/* profile */}
@@ -55,8 +55,8 @@ export default function SuperAdminAppBar() {
             className={clsx(
                         "text-sm transition rounded-full flex items-center gap-0 md:gap-2",
                         theme === "dark"
-                          ? "bg-restro-gray-dark-mode hover:bg-[#353535] text-white"
-                          : "bg-restro-green-light hover:bg-restro-green/30 text-restro-green-dark"
+                          ? "bg-mealy-gray-dark-mode hover:bg-[#353535] text-white"
+                          : "bg-mealy-green-light hover:bg-mealy-green/30 text-mealy-green-dark"
                       )}
             >
             <img
@@ -77,7 +77,7 @@ export default function SuperAdminAppBar() {
           leaveFrom="transform opacity-100 scale-100"
           leaveTo="transform opacity-0 scale-95"
         >
-          <Menu.Items className= 'absolute right-0 mt-2 w-56 origin-top-right divide-y divide-gray-100 dark:divide-gray-600 rounded-2xl shadow-lg ring-1 ring-black/5 focus:outline-none bg-restro-gray'>
+          <Menu.Items className= 'absolute right-0 mt-2 w-56 origin-top-right divide-y divide-gray-100 dark:divide-gray-600 rounded-2xl shadow-lg ring-1 ring-black/5 focus:outline-none bg-mealy-gray'>
             <div className="px-1 py-1 ">
               <Menu.Item>
                 {({ active }) => (
@@ -89,8 +89,8 @@ export default function SuperAdminAppBar() {
                           ? "bg-[#353535] text-white"
                           : "text-white"
                         : active
-                        ? "bg-restro-green-light text-restro-green-dark"
-                        : "text-restro-green-dark"
+                        ? "bg-mealy-green-light text-mealy-green-dark"
+                        : "text-mealy-green-dark"
                     } group flex gap-2 w-full items-center rounded-2xl px-3 py-2 text-sm`}
                   >
                     <IconLifebuoy stroke={iconStroke} />
@@ -109,8 +109,8 @@ export default function SuperAdminAppBar() {
                           ? "bg-[#353535] text-white"
                           : "text-white"
                         : active
-                        ? "bg-restro-green-light text-restro-green-dark"
-                        : "text-restro-green-dark"
+                        ? "bg-mealy-green-light text-mealy-green-dark"
+                        : "text-mealy-green-dark"
                     } group flex gap-2 w-full items-center rounded-2xl px-3 py-2 text-sm`}
                   >
                     <IconLanguage stroke={iconStroke} />
@@ -129,8 +129,8 @@ export default function SuperAdminAppBar() {
                           ? "bg-[#353535] text-white"
                           : "text-white"
                         : active
-                        ? "bg-restro-green-light text-restro-green-dark"
-                        : "text-restro-green-dark"
+                        ? "bg-mealy-green-light text-mealy-green-dark"
+                        : "text-mealy-green-dark"
                     } group flex gap-2 w-full items-center rounded-2xl px-3 py-2 text-sm`}>
                   {theme === "light" ? <IconMoon /> : <IconSun />}
                   {theme === "light" ? t("appbar.dark_mode") : t("appbar.light_mode")}

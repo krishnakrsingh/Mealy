@@ -200,7 +200,7 @@ export default function TableSettingsPage() {
         <h3 className="text-3xl font-light">{t('table_settings.store_tables')}</h3>
         <button
           onClick={() => document.getElementById("modal-add").showModal()}
-          className='border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 w-fit text-restro-text rounded-lg bg-restro-card-bg border-restro-border-green hover:bg-restro-button-hover'
+          className='border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 w-fit text-mealy-text rounded-lg bg-mealy-card-bg border-mealy-border-green hover:bg-mealy-button-hover'
         >
           <IconPlus size={22} stroke={iconStroke} /> {t('table_settings.new')}
         </button>
@@ -213,10 +213,10 @@ export default function TableSettingsPage() {
           return (
             <div
               key={id}
-              className='flex flex-wrap flex-col px-4 py-5 rounded-2xl gap-4 text-sm border border-restro-border-green'
+              className='flex flex-wrap flex-col px-4 py-5 rounded-2xl gap-4 text-sm border border-mealy-border-green'
             >
               <div className="flex items-center gap-2">
-                <div className='w-12 h-11 rounded-full flex items-center justify-center text-gray-500 dark:text-white bg-restro-bg-gray border-restro-border-green'>
+                <div className='w-12 h-11 rounded-full flex items-center justify-center text-gray-500 dark:text-white bg-mealy-bg-gray border-mealy-border-green'>
                   <IconArmchair2 />
                 </div>
                 <div>
@@ -232,13 +232,13 @@ export default function TableSettingsPage() {
                     onClick={() => {
                       btnShowUpdate(id, table_title, floor, seating_capacity);
                     }}
-                    className='w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95 text-restro-text hover:bg-restro-button-hover'
+                    className='w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95 text-mealy-text hover:bg-mealy-button-hover'
                   >
                     <IconPencil stroke={iconStroke} />
                   </button>
                   <button
                     onClick={() => {btnDelete(id);}}
-                    className='w-8 h-8 rounded-full flex items-center justify-center text-restro-red transition active:scale-95 hover:bg-restro-button-hover'
+                    className='w-8 h-8 rounded-full flex items-center justify-center text-mealy-red transition active:scale-95 hover:bg-mealy-button-hover'
                   >
                     <IconTrash stroke={iconStroke} />
                   </button>
@@ -247,68 +247,68 @@ export default function TableSettingsPage() {
 
               <button onClick={()=>{
                 btnDownloadTableMenuQR(encrypted_id, table_title);
-              }} className='btn btn-xs transition active:scale-95 hover:shadow-lg rounded-lg border border-restro-border-green bg-restro-bg-gray hover:bg-restro-button-hover'><IconQrcode size={18} stroke={iconStroke} /> {t('table_settings.download_table_qr')}</button>
+              }} className='btn btn-xs transition active:scale-95 hover:shadow-lg rounded-lg border border-mealy-border-green bg-mealy-bg-gray hover:bg-mealy-button-hover'><IconQrcode size={18} stroke={iconStroke} /> {t('table_settings.download_table_qr')}</button>
             </div>
           );
         })}
       </div>
 
       <dialog id="modal-add" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t('table_settings.add_new_table')}</h3>
           
           <div className="mt-4">
             <label htmlFor="title" className="mb-1 block text-gray-500 text-sm">{t('table_settings.title')}</label>
-            <input ref={tableTitleRef} type="text" name="title" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green' placeholder={t('table_settings.enter_table_title')} />
+            <input ref={tableTitleRef} type="text" name="title" className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-mealy-gray dark:bg-black focus:outline-mealy-border-green' placeholder={t('table_settings.enter_table_title')} />
           </div>
 
           <div className="flex gap-4 w-full my-4">
             <div className="flex-1">
               <label htmlFor="floor" className="mb-1 block text-gray-500 text-sm">{t('table_settings.floor')}</label>
-              <input ref={tableFloorRef} type="text" name="floor" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green' placeholder={t('table_settings.enter_floor_title')} />
+              <input ref={tableFloorRef} type="text" name="floor" className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-mealy-gray dark:bg-black focus:outline-mealy-border-green' placeholder={t('table_settings.enter_floor_title')} />
             </div>
             <div className="flex-1">
               <label htmlFor="capacity" className="mb-1 block text-gray-500 text-sm">{t('table_settings.seating_capacity')}</label>
-              <input ref={tableSeatingCapacityRef} type="number" min={0} name="capacity" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green' placeholder={t('table_settings.enter_seating_capacity')} />
+              <input ref={tableSeatingCapacityRef} type="number" min={0} name="capacity" className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-mealy-gray dark:bg-black focus:outline-mealy-border-green' placeholder={t('table_settings.enter_seating_capacity')} />
             </div>
           </div>
 
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>{t('table_settings.close')}</button>
-              <button onClick={()=>{btnAdd();}} className = 'btn rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'>{t('table_settings.save')}</button>
+              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>{t('table_settings.close')}</button>
+              <button onClick={()=>{btnAdd();}} className = 'btn rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'>{t('table_settings.save')}</button>
             </form>
           </div>
         </div>
       </dialog>
 
       <dialog id="modal-update" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t('table_settings.update_table')}</h3>
           
           <div className="mt-4">
             <input type="hidden" ref={tableIdRef} />
             <label htmlFor="title" className="mb-1 block text-gray-500 text-sm">{t('table_settings.title')}</label>
-            <input ref={tableTitleUpdateRef} type="text" name="title" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray' placeholder={t('table_settings.enter_table_title')} />
+            <input ref={tableTitleUpdateRef} type="text" name="title" className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray' placeholder={t('table_settings.enter_table_title')} />
           </div>
 
           <div className="flex gap-4 w-full my-4">
             <div className="flex-1">
               <label htmlFor="floor" className="mb-1 block text-gray-500 text-sm">{t('table_settings.floor')}</label>
-              <input ref={tableFloorUpdateRef} type="text" name="floor" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray' placeholder={t('table_settings.enter_floor_title')} />
+              <input ref={tableFloorUpdateRef} type="text" name="floor" className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray' placeholder={t('table_settings.enter_floor_title')} />
             </div>
             <div className="flex-1">
               <label htmlFor="capacity" className="mb-1 block text-gray-500 text-sm">{t('table_settings.seating_capacity')}</label>
-              <input ref={tableSeatingCapacityUpdateRef} type="number" name="capacity" min={0} className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black bg-restro-gray focus:outline-restro-border-green' placeholder={t('table_settings.enter_seating_capacity')} />
+              <input ref={tableSeatingCapacityUpdateRef} type="number" name="capacity" min={0} className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black bg-mealy-gray focus:outline-mealy-border-green' placeholder={t('table_settings.enter_seating_capacity')} />
             </div>
           </div>
 
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>{t('table_settings.close')}</button>
-              <button onClick={()=>{btnUpdate();}} className = 'btn rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'>{t('table_settings.save')}</button>
+              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>{t('table_settings.close')}</button>
+              <button onClick={()=>{btnUpdate();}} className = 'btn rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'>{t('table_settings.save')}</button>
             </form>
           </div>
         </div>

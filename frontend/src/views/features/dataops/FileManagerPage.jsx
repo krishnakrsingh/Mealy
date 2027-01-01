@@ -264,11 +264,11 @@ export default function FileManagerPage() {
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-xl font-bold text-foreground">{t("dataops.files.title")}</h1>
-          <p className="mt-1 text-sm text-restro-text">{t("dataops.files.subtitle")}</p>
+          <p className="mt-1 text-sm text-mealy-text">{t("dataops.files.subtitle")}</p>
         </div>
         <div className="flex items-center gap-2">
           {usage ? (
-            <span className="text-xs text-restro-text">
+            <span className="text-xs text-mealy-text">
               {t("dataops.files.usageOf")}: {formatBytes(usage.bytes)}
             </span>
           ) : null}
@@ -281,7 +281,7 @@ export default function FileManagerPage() {
           />
           <button
             type="button"
-            className="btn btn-sm bg-restro-green text-white hover:bg-restro-green-dark"
+            className="btn btn-sm bg-mealy-green text-white hover:bg-mealy-green-dark"
             onClick={() => inputRef.current?.click()}
             disabled={busy}
           >

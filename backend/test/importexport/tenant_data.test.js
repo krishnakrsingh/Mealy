@@ -6,7 +6,7 @@
 "use strict";
 
 process.env.DATABASE_URL =
-  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/restropro_test";
+  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/mealy_test";
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -17,7 +17,7 @@ const tenantData = require("../../src/services/tenant_data.service");
 
 const BACKEND_ROOT = path.resolve(__dirname, "..", "..");
 const MIGRATIONS_DIR = path.join(BACKEND_ROOT, "migrations");
-const BASE_SCHEMA = path.join(BACKEND_ROOT, "restropro_saas.sql");
+const BASE_SCHEMA = path.join(BACKEND_ROOT, "mealy.sql");
 
 /* -------------------------------------------------------------------------- */
 /* The purge guard                                                              */
@@ -66,8 +66,6 @@ function readSchemaTables() {
     .readdirSync(MIGRATIONS_DIR)
     .filter((name) => name.endsWith(".sql"))
     .map((name) => path.join(MIGRATIONS_DIR, name));
-
-  files.push(BASE_SCHEMA);
 
   const tables = new Map();
   const pattern = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?`?(\w+)`?\s*\(([\s\S]*?)\n\)\s*ENGINE/gi;

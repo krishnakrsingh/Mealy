@@ -7,7 +7,7 @@
 
 require("dotenv").config({ path: require("path").join(__dirname, "..", "..", ".env") });
 process.env.DATABASE_URL =
-  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/restropro_test";
+  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/mealy_test";
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
@@ -152,7 +152,10 @@ test("the mounted public routes are strictly read-only", () => {
     path.join(__dirname, "..", "..", "src", "routes", "public-menu.routes.js"),
     "utf8"
   );
-  const section = source.slice(0, source.indexOf("/* ---"));
+  // Staff /settings routes intentionally precede /:tenantRef so Express matches
+  // /settings before the wildcard param. Inspect the public /:tenantRef block only.
+  const publicIdx = source.indexOf('router.get(\n  "/:tenantRef"');
+  const section = source.slice(publicIdx >= 0 ? publicIdx : source.indexOf('"/:tenantRef"'));
 
   const publicRoutes = [];
   const pattern = /router\.(get|post|put|patch|delete)\(\s*\n?\s*"(\/[^"]*)"/g;

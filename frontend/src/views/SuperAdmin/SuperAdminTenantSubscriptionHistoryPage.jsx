@@ -69,15 +69,15 @@ export default function SuperAdminTenantSubscriptionHistoryPage() {
       {/* breadcrumbs */}
 
       <div className="flex flex-col lg:flex-row gap-4 mt-6">
-        <div className='w-full lg:w-4/12 border rounded-3xl px-5 py-6 border-restro-border-green '>
+        <div className='w-full lg:w-4/12 border rounded-3xl px-5 py-6 border-mealy-border-green '>
           <p className='text-xl font-bold'>{t("superadmin_tenant_subscription_history.tenant_details")}</p>
 
-          <p className='mt-4 text-sm text-restro-text'>{t("superadmin_tenant_subscription_history.tenant_name")}</p>
+          <p className='mt-4 text-sm text-mealy-text'>{t("superadmin_tenant_subscription_history.tenant_name")}</p>
           <p>{tenantInfo.name}</p>
 
-          <p className='mt-4 text-sm text-restro-text'>{t("superadmin_tenant_subscription_history.status")}</p>
-          {tenantInfo.is_active == 1 && <div className='w-fit flex items-center justify-center text-sm rounded-full  text-restro-green-dark'><IconCheck className='text-restro-green' stroke={iconStroke} /> {t("superadmin_tenant_subscription_history.active")}</div>}
-          {tenantInfo.is_active == 0 && <div className='w-fit flex items-center justify-center text-sm rounded-full  text-restro-green-dark'><IconX className='text-red-500' stroke={iconStroke} /> {t("superadmin_tenant_subscription_history.inactive")}</div>}
+          <p className='mt-4 text-sm text-mealy-text'>{t("superadmin_tenant_subscription_history.status")}</p>
+          {tenantInfo.is_active == 1 && <div className='w-fit flex items-center justify-center text-sm rounded-full  text-mealy-green-dark'><IconCheck className='text-mealy-green' stroke={iconStroke} /> {t("superadmin_tenant_subscription_history.active")}</div>}
+          {tenantInfo.is_active == 0 && <div className='w-fit flex items-center justify-center text-sm rounded-full  text-mealy-green-dark'><IconX className='text-red-500' stroke={iconStroke} /> {t("superadmin_tenant_subscription_history.inactive")}</div>}
 
           <p className='mt-4 text-sm text-gray-500'>{t("superadmin_tenant_subscription_history.users")}</p>
           <p>{totalUsers} {t("superadmin_tenant_subscription_history.users")}</p>
@@ -110,7 +110,7 @@ export default function SuperAdminTenantSubscriptionHistoryPage() {
           </div>
         </div>
 
-        <div className='w-full lg:w-8/12 border rounded-3xl px-5 py-6 border-restro-green'>
+        <div className='w-full lg:w-8/12 border rounded-3xl px-5 py-6 border-mealy-green'>
           <p className='text-xl font-bold'>{t("superadmin_tenant_subscription_history.payment_history")}</p>
 
           <div className="flex flex-col gap-4 mt-4">

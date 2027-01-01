@@ -42,8 +42,8 @@ export default defineConfig({
       ],
       manifest: {
         id: "/",
-        name: "RestroPro — Restaurant POS",
-        short_name: "RestroPro",
+        name: "Mealy — Restaurant POS",
+        short_name: "Mealy",
         description:
           "Manage Your Restaurant, Cafe, Hotel, Bar, Food Truck, Stall, any food store.",
         lang: "en",
@@ -154,7 +154,7 @@ export default defineConfig({
               (url.pathname.startsWith("/api/v1/sync") ||
                 url.pathname.startsWith("/api/v1/branch-sync")),
             handler: "NetworkOnly",
-            options: { cacheName: "restropro-sync-protocol" },
+            options: { cacheName: "mealy-sync-protocol" },
           },
           {
             // N1 / FE-04: everything under /api/v1/ is NetworkOnly. All of
@@ -167,7 +167,7 @@ export default defineConfig({
             urlPattern: ({ url, request }) =>
               request.method === "GET" && url.pathname.startsWith("/api/v1/"),
             handler: "NetworkOnly",
-            options: { cacheName: "restropro-api-networkonly" },
+            options: { cacheName: "mealy-api-networkonly" },
           },
           {
             // The writes are never cached: they are authenticated and they
@@ -175,14 +175,14 @@ export default defineConfig({
             urlPattern: ({ url, request }) =>
               url.pathname.startsWith("/api/") && request.method !== "GET",
             handler: "NetworkOnly",
-            options: { cacheName: "restropro-api-writes" },
+            options: { cacheName: "mealy-api-writes" },
           },
           {
             // The translations of the interface.
             urlPattern: ({ url }) => url.pathname.startsWith("/locales/"),
             handler: "StaleWhileRevalidate",
             options: {
-              cacheName: "restropro-locales",
+              cacheName: "mealy-locales",
               expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 30 },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -193,7 +193,7 @@ export default defineConfig({
               request.destination === "image" || request.destination === "font",
             handler: "CacheFirst",
             options: {
-              cacheName: "restropro-assets",
+              cacheName: "mealy-assets",
               expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 30 },
               cacheableResponse: { statuses: [0, 200] },
             },

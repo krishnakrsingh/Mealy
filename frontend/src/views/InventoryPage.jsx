@@ -378,15 +378,15 @@ export default function InventoryPage() {
           <h3 className="text-2xl">{t('inventory.title')}</h3>
           <Link
             to="dashboard"
-            className='rounded-lg border-none b shadow-none transition active:scale-95 text-restro-text px-2 py-1 flex items-center gap-1 bg-restro-bg-gray hover:bg-restro-button-hover'
+            className='rounded-lg border-none b shadow-none transition active:scale-95 text-mealy-text px-2 py-1 flex items-center gap-1 bg-mealy-bg-gray hover:bg-mealy-button-hover'
           >
             <IconCategory2 stroke={iconStroke} size={18} /> {t('inventory.dashboard')}
           </Link>
           <div className="dropdown">
-            <div tabIndex={0} role="button" className='rounded-lg border-none b shadow-none transition active:scale-95 text-restro-text px-2 py-1 flex items-center gap-1 bg-restro-bg-gray hover:bg-restro-button-hover'>
+            <div tabIndex={0} role="button" className='rounded-lg border-none b shadow-none transition active:scale-95 text-mealy-text px-2 py-1 flex items-center gap-1 bg-mealy-bg-gray hover:bg-mealy-button-hover'>
               <IconCategory2 stroke={iconStroke} size={18} /> {tp("procurement.label")}
             </div>
-            <ul tabIndex={0} className="dropdown-content menu menu-sm bg-base-100 rounded-xl border w-56 z-[1] p-2 text-restro-text bg-restro-gray border-restro-border-green">
+            <ul tabIndex={0} className="dropdown-content menu menu-sm bg-base-100 rounded-xl border w-56 z-[1] p-2 text-mealy-text bg-mealy-gray border-mealy-border-green">
               <li><Link to="suppliers">{tp("suppliers.title")}</Link></li>
               <li><Link to="purchase-orders">{tp("purchase_orders.title")}</Link></li>
               <li><Link to="locations">{tp("locations.title")}</Link></li>
@@ -420,25 +420,25 @@ export default function InventoryPage() {
           </div>
           <button onClick={()=>{
               document.getElementById('modal-add-inventory-item').showModal();
-          }}  className = "text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover">
+          }}  className = "text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover">
             <IconPlus size={18} stroke={iconStroke}/>
             {t('inventory.add_stock_item')}
           </button>
           <button
             onClick={() => openBulk("price")}
-            className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+            className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
           >
             <IconPencil size={18} stroke={iconStroke} /> {tp("items.bulk_price_update")}
           </button>
           <button
             onClick={() => openBulk("stock")}
-            className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+            className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
           >
             <IconBox size={18} stroke={iconStroke} /> {tp("items.bulk_stock_adjustment")}
           </button>
           <Link
             to="stock-movements"
-            className='rounded-lg border-none b shadow-none transition active:scale-95 text-restro-text px-2 py-1 flex items-center gap-1 bg-restro-bg-gray hover:bg-restro-button-hover'
+            className='rounded-lg border-none b shadow-none transition active:scale-95 text-mealy-text px-2 py-1 flex items-center gap-1 bg-mealy-bg-gray hover:bg-mealy-button-hover'
           >
             <IconLogs stroke={iconStroke} size={18} /> {t('inventory.stock_movements')}
           </Link>
@@ -460,8 +460,8 @@ export default function InventoryPage() {
             icon: <IconCarrot stroke={1.5} className="text-green-600" />,
             status: "in",
             count: state.statusCounts?.in,
-            border: "border-l-restro-green",
-            countColor: "text-restro-green",
+            border: "border-l-mealy-green",
+            countColor: "text-mealy-green",
           },
           {
             label: t('inventory.status_low'),
@@ -490,14 +490,14 @@ export default function InventoryPage() {
                 border,
                 isSelected
                   ? theme === 'dark'
-                    ? "bg-restro-card-iconbg/80 border-restro-border-dark-mode"
-                    : "border-restro-green-light bg-gray-50"
+                    ? "bg-mealy-card-iconbg/80 border-mealy-border-dark-mode"
+                    : "border-mealy-green-light bg-gray-50"
                   : theme === 'dark'
-                    ? " border-restro-border-dark-mode"
-                    : "border-restro-green-light"
+                    ? " border-mealy-border-dark-mode"
+                    : "border-mealy-green-light"
               )}
             >
-              <div className='p-3 rounded-lg  shadow-inner bg-restro-card-bg'>{icon}</div>
+              <div className='p-3 rounded-lg  shadow-inner bg-mealy-card-bg'>{icon}</div>
               <div>
                 <div className={`text-sm font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-600'} `}>{label}</div>
                 <div className={`text-lg font-bold ${countColor}`}>{count}</div>
@@ -519,11 +519,11 @@ export default function InventoryPage() {
               alt={t('inventory.no_items_image_alt')}
               className="w-1/2 md:w-60"
             />
-            <p className='text-md text-restro-text'>{t('inventory.no_items_message')}</p>
+            <p className='text-md text-mealy-text'>{t('inventory.no_items_message')}</p>
           </div>
         ) :
         (<table className="table table-sm">
-          <thead className='border sticky top-0 z-10 bg-restro-bg-gray border-restro-border-green'>
+          <thead className='border sticky top-0 z-10 bg-mealy-bg-gray border-mealy-border-green'>
             <tr>
               <th className="text-start p-2.5">#</th>
               <th className="text-start">{t('inventory.table_item')}</th>
@@ -590,10 +590,10 @@ export default function InventoryPage() {
                     </td>
                     <td>
                       <div className="dropdown dropdown-end">
-                        <div tabIndex={0} role="button" className='m-1 text-restro-text hover:bg-restro-button-hover p-2 rounded-full'>
+                        <div tabIndex={0} role="button" className='m-1 text-mealy-text hover:bg-mealy-button-hover p-2 rounded-full'>
                           <IconDotsVertical size={18} stroke={iconStroke} />
                         </div>
-                        <ul tabIndex={0} className='dropdown-content menu menu-sm bg-base-100 rounded-xl border w-56 z-[1] p-2 text-restro-text bg-restro-gray border-restro-border-green'>
+                        <ul tabIndex={0} className='dropdown-content menu menu-sm bg-base-100 rounded-xl border w-56 z-[1] p-2 text-mealy-text bg-mealy-gray border-mealy-border-green'>
                           <li>
                             <button
                               onClick={()=>{

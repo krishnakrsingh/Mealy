@@ -122,7 +122,7 @@ export default function LocationsPage() {
   return (
     <Page>
       <div className="mb-6">
-        <h3 className="text-2xl text-restro-text">{t("locations.title")}</h3>
+        <h3 className="text-2xl text-mealy-text">{t("locations.title")}</h3>
         <p className="text-sm text-gray-500">{t("locations.subtitle")}</p>
       </div>
 
@@ -161,7 +161,7 @@ export default function LocationsPage() {
             </select>
           </Field>
           <div className="flex items-end gap-4">
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -170,7 +170,7 @@ export default function LocationsPage() {
               />
               {t("locations.active")}
             </label>
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -222,7 +222,7 @@ export default function LocationsPage() {
                     <td>
                       <button
                         type="button"
-                        className="text-left font-medium text-restro-text underline-offset-2 hover:underline"
+                        className="text-left font-medium text-mealy-text underline-offset-2 hover:underline"
                         onClick={() => setSelectedId(location.id)}
                       >
                         {location.name}

@@ -28,10 +28,10 @@ export default function AddStockMovementDialog({
 }) {
   return (
     <dialog id="modal-add-inventory-stock-movement" className="modal modal-bottom sm:modal-middle">
-      <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+      <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
         <div className='flex justify-between items-center'>
           <h3 className="font-bold text-lg">{t('inventory.modal_add_stock_movement_title')}</h3>
-          <button className='text-red-600 p-2 rounded-full hover:bg-restro-button-hover' onClick={() => document.getElementById('modal-add-inventory-stock-movement').close()}><IconX size={18} stroke={iconStroke}/></button>
+          <button className='text-red-600 p-2 rounded-full hover:bg-mealy-button-hover' onClick={() => document.getElementById('modal-add-inventory-stock-movement').close()}><IconX size={18} stroke={iconStroke}/></button>
         </div>
 
         <div className="mt-4">
@@ -41,7 +41,7 @@ export default function AddStockMovementDialog({
           <select
             ref={addStockMovementTypeRef}
             name="movement_type"
-            className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+            className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
             defaultValue="IN"
           >
             <option value="IN">{t('inventory.movement_type_in')}</option>
@@ -57,7 +57,7 @@ export default function AddStockMovementDialog({
             ref={addStockMovementQuantityRef}
             type="number"
             name="add_quantity"
-            className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+            className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
             placeholder={t('inventory.form_add_stock_qty_placeholder')}
           />
         </div>
@@ -68,7 +68,7 @@ export default function AddStockMovementDialog({
             ref={addStockMovementNoteRef}
             name="add_notes"
             rows={4}
-            className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green resize-none'
+            className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green resize-none'
             placeholder={t('inventory.form_add_stock_notes_placeholder')}
           />
         </div>
@@ -78,7 +78,7 @@ export default function AddStockMovementDialog({
             <button
               type="button"
               onClick={onConfirm}
-              className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white w-full border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'
+              className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white w-full border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'
             >
               {t('inventory.form_save_button')}
             </button>

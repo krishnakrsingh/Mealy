@@ -37,7 +37,7 @@ import {
 import "../i18n/features/guest";
 
 /* Phase 1: cart scoped to this QR code — no mixing across restaurants. */
-const CART_KEY_PREFIX = "RESTROPROSAAS__CART__";
+const CART_KEY_PREFIX = "MEALYSAAS__CART__";
 
 function cartKey(qrcode) {
   return `${CART_KEY_PREFIX}${qrcode || "default"}`;
@@ -318,8 +318,8 @@ const CartPage = () => {
   if (placedOrder) {
     return (
       <div className="w-full min-h-screen flex items-center justify-center bg-gray-100 dark:bg-black p-4">
-        <div className="bg-white dark:bg-restro-card-bg rounded-2xl p-6 text-center max-w-sm w-full border border-restro-border-green">
-          <IconCheck size={54} className="text-restro-green mx-auto" />
+        <div className="bg-white dark:bg-mealy-card-bg rounded-2xl p-6 text-center max-w-sm w-full border border-mealy-border-green">
+          <IconCheck size={54} className="text-mealy-green mx-auto" />
           <p className="mt-3 font-semibold">{t("cart.order_success")}</p>
           {placedOrder.order?.id && (
             <p className="text-sm text-gray-500 mt-1">
@@ -332,7 +332,7 @@ const CartPage = () => {
           <div className="flex flex-col gap-2 mt-4">
             <button
               onClick={() => navigate(menuBackPath)}
-              className="bg-restro-green text-white px-5 py-2 rounded-lg"
+              className="bg-mealy-green text-white px-5 py-2 rounded-lg"
             >
               {t("common.back")}
             </button>
@@ -345,7 +345,7 @@ const CartPage = () => {
   return (
     <div className="w-full">
       <div className="container w-full max-w-5xl mx-auto flex justify-center items-center">
-        <div className="w-full mx-auto max-w-5xl bg-gray-50 dark:bg-black rounded-xl p-4 min-h-screen border border-restro-green-light">
+        <div className="w-full mx-auto max-w-5xl bg-gray-50 dark:bg-black rounded-xl p-4 min-h-screen border border-mealy-green-light">
           <div className="relative flex items-center justify-between p-4 shadow-md">
             <button
               className="absolute left-0 p-2"
@@ -358,7 +358,7 @@ const CartPage = () => {
           </div>
 
           {isTakeaway && (
-            <div className="mt-4 rounded-xl border border-restro-border-green bg-white dark:bg-black p-4">
+            <div className="mt-4 rounded-xl border border-mealy-border-green bg-white dark:bg-black p-4">
               <h4 className="text-sm font-bold">{t("takeaway.checkout_title")}</h4>
               <p className="text-xs text-gray-500 mt-1">{t("takeaway.subtitle")}</p>
               <div className="grid gap-3 mt-3">
@@ -371,7 +371,7 @@ const CartPage = () => {
                     type="text"
                     value={takeawayName}
                     onChange={(e) => setTakeawayName(e.target.value)}
-                    className="mt-1 text-sm w-full rounded-lg px-4 py-2 border border-restro-green dark:bg-black focus:outline-restro-border-green"
+                    className="mt-1 text-sm w-full rounded-lg px-4 py-2 border border-mealy-green dark:bg-black focus:outline-mealy-border-green"
                     placeholder={t("cart.name_placeholder")}
                     autoComplete="name"
                   />
@@ -386,7 +386,7 @@ const CartPage = () => {
                     inputMode="numeric"
                     value={takeawayPhone}
                     onChange={(e) => setTakeawayPhone(e.target.value)}
-                    className="mt-1 text-sm w-full rounded-lg px-4 py-2 border border-restro-green dark:bg-black focus:outline-restro-border-green"
+                    className="mt-1 text-sm w-full rounded-lg px-4 py-2 border border-mealy-green dark:bg-black focus:outline-mealy-border-green"
                     placeholder={t("cart.phone_placeholder")}
                     autoComplete="tel"
                   />
@@ -400,7 +400,7 @@ const CartPage = () => {
                     id="takeaway-pickup"
                     value={pickupTime}
                     onChange={(e) => setPickupTime(e.target.value)}
-                    className="mt-1 text-sm w-full rounded-lg px-4 py-2 border border-restro-green dark:bg-black focus:outline-restro-border-green"
+                    className="mt-1 text-sm w-full rounded-lg px-4 py-2 border border-mealy-green dark:bg-black focus:outline-mealy-border-green"
                   >
                     {(pickupSlots || []).map((slot) => (
                       <option key={slot.value} value={slot.value}>
@@ -494,7 +494,7 @@ const CartPage = () => {
                         </button>
                         <button
                           onClick={() => removeItemFromCart(i)}
-                          className="text-restro-red hover:text-red-700 transition ml-4 w-4 h-4 md:w-8 md:h-8"
+                          className="text-mealy-red hover:text-red-700 transition ml-4 w-4 h-4 md:w-8 md:h-8"
                           aria-label={t("common.cancel")}
                         >
                           <IconTrash stroke={iconStroke} className="w-full h-full" />
@@ -503,7 +503,7 @@ const CartPage = () => {
 
                       <button
                         onClick={() => btnOpenNotesModal(i, notes)}
-                        className="text-sm transition active:scale-95 px-2 py-1 flex items-center gap-1 mt-4 ml-auto rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover"
+                        className="text-sm transition active:scale-95 px-2 py-1 flex items-center gap-1 mt-4 ml-auto rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover"
                       >
                         <IconNote size={18} stroke={iconStroke} />
                         <p className="text-sm">{t("cart.add_notes")}</p>
@@ -519,7 +519,7 @@ const CartPage = () => {
                 <p className="text-sm">{t("cart.empty_hint")}</p>
                 <button
                   onClick={() => navigate(menuBackPath)}
-                  className="bg-restro-green text-white px-5 py-2 rounded-lg"
+                  className="bg-mealy-green text-white px-5 py-2 rounded-lg"
                 >
                   {t("menu.add")}
                 </button>
@@ -534,7 +534,7 @@ const CartPage = () => {
                 <input type="checkbox" className="peer" />
                 <div className="collapse-title text-lg md:text-xl font-bold flex justify-between">
                   <span>{t("cart.payable_total")}</span>
-                  <span className="text-restro-green font-bold">{payableFormatted}</span>
+                  <span className="text-mealy-green font-bold">{payableFormatted}</span>
                 </div>
                 <div className="collapse-content space-y-2 text-sm md:text-md">
                   <div className="flex justify-between">
@@ -561,7 +561,7 @@ const CartPage = () => {
           )}
 
           {quoteError && (
-            <p className="text-xs text-restro-red mt-2">{t("cart.something_went_wrong")}</p>
+            <p className="text-xs text-mealy-red mt-2">{t("cart.something_went_wrong")}</p>
           )}
 
           {rejected.length > 0 && (
@@ -576,7 +576,7 @@ const CartPage = () => {
               <button
                 onClick={isTakeaway ? btnPlaceOrder : () => document.getElementById("modal-place-order")?.showModal()}
                 disabled={placing}
-                className="bg-restro-green text-white py-4 px-6 rounded-xl flex justify-between w-full items-center"
+                className="bg-mealy-green text-white py-4 px-6 rounded-xl flex justify-between w-full items-center"
               >
                 <p className="text-md font-bold md:text-lg">
                   {t("cart.total")} {payableFormatted}
@@ -591,7 +591,7 @@ const CartPage = () => {
 
         {/* place order dialog */}
         <dialog id="modal-place-order" className="modal modal-bottom sm:modal-middle w-full mx-auto max-w-5xl">
-          <div className="modal-box border border-restro-border-green dark:rounded-2xl">
+          <div className="modal-box border border-mealy-border-green dark:rounded-2xl">
             <div className="my-2 mx-auto w-full relative">
               <h3 className="text-center text-xl font-semibold">{t("cart.continue_as")}</h3>
 
@@ -605,7 +605,7 @@ const CartPage = () => {
                 <button
                   className={`rounded-lg transition px-4 py-3 text-lg font-semibold border-2 ${
                     !showPhoneFields
-                      ? "bg-white dark:bg-black border-restro-green text-restro-green shadow-sm"
+                      ? "bg-white dark:bg-black border-mealy-green text-mealy-green shadow-sm"
                       : "bg-gray-100 dark:bg-black text-gray-600 hover:bg-gray-200"
                   }`}
                   onClick={() => setShowPhoneFields(false)}
@@ -614,7 +614,7 @@ const CartPage = () => {
                 </button>
 
                 <div className="relative flex items-center justify-center my-6">
-                  <div className="border-t border-restro-green w-full" />
+                  <div className="border-t border-mealy-green w-full" />
                   <span className="absolute bg-white dark:bg-black px-4 text-gray-500 text-sm">
                     {t("cart.or")}
                   </span>
@@ -623,8 +623,8 @@ const CartPage = () => {
                 <button
                   className={`rounded-lg transition px-4 py-3 text-lg font-semibold border-2 ${
                     showPhoneFields
-                      ? "bg-white dark:bg-black border-restro-green text-restro-green shadow-sm"
-                      : "bg-gray-100 dark:bg-black text-restro-text hover:bg-gray-200 border-restro-green"
+                      ? "bg-white dark:bg-black border-mealy-green text-mealy-green shadow-sm"
+                      : "bg-gray-100 dark:bg-black text-mealy-text hover:bg-gray-200 border-mealy-green"
                   }`}
                   onClick={() => setShowPhoneFields(true)}
                 >
@@ -640,7 +640,7 @@ const CartPage = () => {
                   <input
                     type="text"
                     ref={nameRef}
-                    className="text-sm w-full rounded-lg px-4 py-2 border border-restro-green dark:bg-black focus:outline-restro-border-green"
+                    className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-green dark:bg-black focus:outline-mealy-border-green"
                     placeholder={t("cart.name_placeholder")}
                   />
                   <label className="block text-sm font-medium text-gray-700 mt-4">
@@ -649,7 +649,7 @@ const CartPage = () => {
                   <input
                     type="tel"
                     ref={phoneRef}
-                    className="text-sm w-full rounded-lg px-4 py-2 border border-restro-green dark:bg-black focus:outline-restro-border-green"
+                    className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-green dark:bg-black focus:outline-mealy-border-green"
                     placeholder={t("cart.phone_placeholder")}
                   />
                 </div>
@@ -660,7 +660,7 @@ const CartPage = () => {
               <button
                 onClick={btnPlaceOrder}
                 disabled={placing}
-                className="rounded-lg transition active:scale-95 px-4 py-4 bg-restro-green text-white w-full text-xl font-semibold"
+                className="rounded-lg transition active:scale-95 px-4 py-4 bg-mealy-green text-white w-full text-xl font-semibold"
               >
                 {placing ? t("cart.please_wait") : t("cart.place_order")}
               </button>
@@ -670,7 +670,7 @@ const CartPage = () => {
 
         {/* notes dialog */}
         <dialog id="modal-notes" className="modal modal-bottom sm:modal-middle">
-          <div className="modal-box border border-restro-border-green dark:rounded-2xl">
+          <div className="modal-box border border-mealy-border-green dark:rounded-2xl">
             <h3 className="font-bold text-lg">{t("cart.add_notes")}</h3>
 
             <div className="my-4">
@@ -684,7 +684,7 @@ const CartPage = () => {
                 name="dialogNotesText"
                 id="dialogNotesText"
                 maxLength={250}
-                className="text-sm w-full rounded-lg px-4 py-2 border border-restro-green dark:bg-black focus:outline-restro-border-green"
+                className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-green dark:bg-black focus:outline-mealy-border-green"
                 placeholder={t("cart.notes_placeholder")}
               />
             </div>
@@ -692,13 +692,13 @@ const CartPage = () => {
             <div className="modal-action">
               <button
                 onClick={() => document.getElementById("modal-notes")?.close()}
-                className="rounded-lg transition active:scale-95 px-4 py-3 bg-restro-gray hover:bg-restro-button-hover"
+                className="rounded-lg transition active:scale-95 px-4 py-3 bg-mealy-gray hover:bg-mealy-button-hover"
               >
                 {t("common.close")}
               </button>
               <button
                 onClick={btnAddNotes}
-                className="rounded-lg transition active:scale-95 px-4 py-3 bg-restro-green text-white ml-3"
+                className="rounded-lg transition active:scale-95 px-4 py-3 bg-mealy-green text-white ml-3"
               >
                 {t("common.save")}
               </button>

@@ -303,7 +303,7 @@ export default function BuffetPage() {
     <Page>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-2xl text-restro-text">Buffet</h3>
+          <h3 className="text-2xl text-mealy-text">Buffet</h3>
           <p className="text-sm text-gray-500">
             Manage buffet menus and reconcile each service against its expected stock.
           </p>
@@ -510,7 +510,7 @@ export default function BuffetPage() {
         {menuDetail ? (
           <div className="space-y-3">
             <p className="text-sm text-gray-500">
-              Price per cover: <span className="font-semibold text-restro-text">{number(menuDetail.price_per_cover)}</span>
+              Price per cover: <span className="font-semibold text-mealy-text">{number(menuDetail.price_per_cover)}</span>
             </p>
             {(menuDetail.items || []).length === 0 ? (
               <EmptyState label="No items on this menu" />
@@ -650,7 +650,7 @@ export default function BuffetPage() {
             )}
 
             {sessionDetail.status === "open" ? (
-              <div className="rounded-xl border border-restro-border-green p-3">
+              <div className="rounded-xl border border-mealy-border-green p-3">
                 <div className="grid gap-3 sm:grid-cols-3">
                   <Field label="Covers so far">
                     <input

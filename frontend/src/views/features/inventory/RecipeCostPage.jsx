@@ -47,7 +47,7 @@ export default function RecipeCostPage() {
     <Page>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-2xl text-restro-text">{t("recipe_cost.title")}</h3>
+          <h3 className="text-2xl text-mealy-text">{t("recipe_cost.title")}</h3>
           <p className="text-sm text-gray-500">{t("recipe_cost.subtitle")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -58,7 +58,7 @@ export default function RecipeCostPage() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
-          <label className="flex items-center gap-2 text-sm text-restro-text">
+          <label className="flex items-center gap-2 text-sm text-mealy-text">
             <input
               type="checkbox"
               className="checkbox checkbox-sm"

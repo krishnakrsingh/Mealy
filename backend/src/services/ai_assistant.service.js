@@ -174,7 +174,7 @@ function validateAnswerFigures(answer, toolResults = [], options = {}) {
  */
 function buildSystemPrompt(options = {}) {
   const lines = [
-    "You are the RestroPro business assistant for a restaurant POS.",
+    "You are the Mealy business assistant for a restaurant POS.",
     "You answer questions about the business data by calling the provided tools.",
     "",
     "ABSOLUTE RULES",

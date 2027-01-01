@@ -65,14 +65,14 @@ export default function WalletButtons() {
 
   return (
     <div>
-      <h2 className="text-lg text-restro-text">{t("customer.wallet.title")}</h2>
+      <h2 className="text-lg text-mealy-text">{t("customer.wallet.title")}</h2>
 
       <div className="mt-3 flex flex-wrap gap-3">
         <button
           type="button"
           onClick={addToApple}
           disabled={!appleConfigured || busy === "apple"}
-          className="rounded-xl px-4 py-3 text-sm text-restro-text border border-restro-border-green bg-restro-gray hover:bg-restro-button-hover disabled:opacity-50"
+          className="rounded-xl px-4 py-3 text-sm text-mealy-text border border-mealy-border-green bg-mealy-gray hover:bg-mealy-button-hover disabled:opacity-50"
         >
           {busy === "apple" ? t("customer.wallet.apple_busy") : t("customer.wallet.apple")}
         </button>
@@ -81,7 +81,7 @@ export default function WalletButtons() {
           type="button"
           onClick={addToGoogle}
           disabled={!googleConfigured || busy === "google"}
-          className="rounded-xl px-4 py-3 text-sm text-restro-text border border-restro-border-green bg-restro-gray hover:bg-restro-button-hover disabled:opacity-50"
+          className="rounded-xl px-4 py-3 text-sm text-mealy-text border border-mealy-border-green bg-mealy-gray hover:bg-mealy-button-hover disabled:opacity-50"
         >
           {busy === "google" ? t("customer.wallet.google_busy") : t("customer.wallet.google")}
         </button>
@@ -90,7 +90,7 @@ export default function WalletButtons() {
           <a
             href={`data:application/vnd.apple.pkpass,${applePass.pass_base64}`}
             download={`${applePass.serial_number}.pkpass`}
-            className="rounded-xl px-4 py-3 text-sm text-restro-text border border-restro-border-green bg-restro-gray hover:bg-restro-button-hover"
+            className="rounded-xl px-4 py-3 text-sm text-mealy-text border border-mealy-border-green bg-mealy-gray hover:bg-mealy-button-hover"
           >
             {t("customer.wallet.download")}
           </a>
@@ -98,10 +98,10 @@ export default function WalletButtons() {
       </div>
 
       {status && !appleConfigured ? (
-        <p className="mt-2 text-xs text-restro-gray">{t("customer.wallet.apple_missing")}</p>
+        <p className="mt-2 text-xs text-mealy-gray">{t("customer.wallet.apple_missing")}</p>
       ) : null}
       {status && !googleConfigured ? (
-        <p className="mt-2 text-xs text-restro-gray">{t("customer.wallet.google_missing")}</p>
+        <p className="mt-2 text-xs text-mealy-gray">{t("customer.wallet.google_missing")}</p>
       ) : null}
     </div>
   );

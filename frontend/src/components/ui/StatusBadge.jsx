@@ -43,7 +43,7 @@ export default function StatusBadge({
           : tone === "info"
             ? "bg-sky-500"
             : tone === "accent"
-              ? "bg-restro-green"
+              ? "bg-mealy-green"
               : "bg-gray-400";
 
   return (
@@ -53,7 +53,7 @@ export default function StatusBadge({
         "inline-flex items-center gap-1.5 rounded-full font-semibold whitespace-nowrap",
         sizeClass,
         meta.tone === "neutral"
-          ? "bg-restro-bg-gray text-restro-text"
+          ? "bg-mealy-bg-gray text-mealy-text"
           : meta.tone === "success"
             ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
             : meta.tone === "error"
@@ -63,8 +63,8 @@ export default function StatusBadge({
                 : meta.tone === "info"
                   ? "bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300"
                   : meta.tone === "accent"
-                    ? "bg-restro-green-10 text-restro-green"
-                    : "bg-restro-bg-gray text-restro-text",
+                    ? "bg-mealy-green-10 text-mealy-green"
+                    : "bg-mealy-bg-gray text-mealy-text",
         className
       )}
     >

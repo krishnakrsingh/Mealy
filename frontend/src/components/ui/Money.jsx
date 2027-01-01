@@ -31,7 +31,7 @@ export default function Money({
     <span className={clsx("tabular-nums whitespace-nowrap", className)} title={title}>
       {formatMoney(value, code, options)}
       {showCurrency ? (
-        <span className="ml-1 text-[10px] uppercase text-restro-text">{code}</span>
+        <span className="ml-1 text-[10px] uppercase text-mealy-text">{code}</span>
       ) : null}
     </span>
   );

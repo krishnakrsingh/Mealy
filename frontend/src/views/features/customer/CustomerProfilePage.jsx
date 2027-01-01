@@ -85,8 +85,8 @@ export default function CustomerProfilePage() {
 
   return (
     <div className="px-4 py-6 sm:px-8">
-      <h1 className="text-2xl font-light text-restro-text">{t("customer.profile.title")}</h1>
-      <p className="mt-1 text-sm text-restro-gray">{t("customer.profile.subtitle")}</p>
+      <h1 className="text-2xl font-light text-mealy-text">{t("customer.profile.title")}</h1>
+      <p className="mt-1 text-sm text-mealy-gray">{t("customer.profile.subtitle")}</p>
 
       <StateBlock
         isLoading={isLoading}
@@ -109,13 +109,13 @@ export default function CustomerProfilePage() {
           <button
             type="submit"
             disabled={busy}
-            className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover"
+            className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover"
           >
             {t("customer.profile.save")}
           </button>
         </form>
 
-        <h2 className="mt-10 text-lg text-restro-text">{t("customer.profile.password_title")}</h2>
+        <h2 className="mt-10 text-lg text-mealy-text">{t("customer.profile.password_title")}</h2>
         <form className="mt-3 max-w-lg grid gap-4" onSubmit={change}>
           <Field
             id="profile-current-password"
@@ -134,7 +134,7 @@ export default function CustomerProfilePage() {
           <button
             type="submit"
             disabled={busy}
-            className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover"
+            className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover"
           >
             {t("customer.profile.change")}
           </button>
@@ -144,14 +144,14 @@ export default function CustomerProfilePage() {
           <button
             type="button"
             onClick={signOut}
-            className="rounded-xl px-4 py-3 text-sm text-restro-text border border-restro-border-green bg-restro-gray hover:bg-restro-button-hover"
+            className="rounded-xl px-4 py-3 text-sm text-mealy-text border border-mealy-border-green bg-mealy-gray hover:bg-mealy-button-hover"
           >
             {t("customer.common.sign_out")}
           </button>
           <button
             type="button"
             onClick={remove}
-            className="rounded-xl px-4 py-3 text-sm text-restro-red border border-restro-border-green bg-restro-gray hover:bg-restro-button-hover"
+            className="rounded-xl px-4 py-3 text-sm text-mealy-red border border-mealy-border-green bg-mealy-gray hover:bg-mealy-button-hover"
           >
             {t("customer.profile.delete")}
           </button>

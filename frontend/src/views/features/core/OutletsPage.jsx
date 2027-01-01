@@ -163,12 +163,12 @@ export default function OutletsPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("core.outlets.title")}</h3>
-          <p className="text-sm text-restro-gray mt-1">{t("core.outlets.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("core.outlets.title")}</h3>
+          <p className="text-sm text-mealy-gray mt-1">{t("core.outlets.subtitle")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-restro-text">
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-mealy-text">
             <input
               type="checkbox"
               className="checkbox checkbox-sm"
@@ -180,14 +180,14 @@ export default function OutletsPage() {
 
           <button
             onClick={handleSeed}
-            className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+            className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
           >
             <IconRefresh stroke={iconStroke} /> {t("core.outlets.seed")}
           </button>
 
           <button
             onClick={openCreate}
-            className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+            className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
           >
             <IconPlus size={22} stroke={iconStroke} /> {t("core.outlets.add")}
           </button>
@@ -195,28 +195,28 @@ export default function OutletsPage() {
       </div>
 
       {isLoading ? (
-        <div className="mt-10 flex items-center justify-center gap-3 text-restro-text">
+        <div className="mt-10 flex items-center justify-center gap-3 text-mealy-text">
           <span className="loading loading-spinner loading-md" />
           <span>{t("core.common.loading")}</span>
         </div>
       ) : error ? (
-        <div className="mt-10 rounded-2xl border border-restro-border-green p-8 text-center">
-          <p className="text-restro-text">{t("core.outlets.error")}</p>
-          <p className="text-xs text-restro-gray mt-2">{error?.message}</p>
+        <div className="mt-10 rounded-2xl border border-mealy-border-green p-8 text-center">
+          <p className="text-mealy-text">{t("core.outlets.error")}</p>
+          <p className="text-xs text-mealy-gray mt-2">{error?.message}</p>
           <button
             onClick={() => mutate()}
-            className="mt-4 text-sm rounded-lg border px-3 py-2 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+            className="mt-4 text-sm rounded-lg border px-3 py-2 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
           >
             {t("core.common.reset")}
           </button>
         </div>
       ) : !hasOutlets ? (
-        <div className="mt-10 rounded-2xl border border-dashed border-restro-border-green p-12 text-center">
-          <IconBuildingStore size={42} stroke={iconStroke} className="mx-auto text-restro-gray" />
-          <p className="mt-4 text-restro-text">{t("core.outlets.empty")}</p>
+        <div className="mt-10 rounded-2xl border border-dashed border-mealy-border-green p-12 text-center">
+          <IconBuildingStore size={42} stroke={iconStroke} className="mx-auto text-mealy-gray" />
+          <p className="mt-4 text-mealy-text">{t("core.outlets.empty")}</p>
           <button
             onClick={openCreate}
-            className="mt-4 text-sm rounded-lg border px-3 py-2 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+            className="mt-4 text-sm rounded-lg border px-3 py-2 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
           >
             {t("core.outlets.add")}
           </button>
@@ -226,13 +226,13 @@ export default function OutletsPage() {
           {outlets.map((outlet) => (
             <div
               key={outlet.id}
-              className="flex flex-col justify-between gap-4 px-4 py-4 border rounded-2xl text-restro-text border-restro-border-green bg-restro-card-bg"
+              className="flex flex-col justify-between gap-4 px-4 py-4 border rounded-2xl text-mealy-text border-mealy-border-green bg-mealy-card-bg"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-lg font-medium">{outlet.name}</p>
-                    <p className="text-xs text-restro-gray">
+                    <p className="text-xs text-mealy-gray">
                       {outlet.code || "—"} · {outlet.currency} · {outlet.timezone}
                     </p>
                   </div>
@@ -243,21 +243,21 @@ export default function OutletsPage() {
                   ) : null}
                 </div>
 
-                <p className="mt-2 text-xs text-restro-gray">
+                <p className="mt-2 text-xs text-mealy-gray">
                   {[outlet.address, outlet.city, outlet.state, outlet.pincode]
                     .filter(Boolean)
                     .join(", ") || "—"}
                 </p>
 
                 <div className="mt-4 grid grid-cols-2 gap-3">
-                  <div className="rounded-xl bg-restro-bg-gray px-3 py-2">
-                    <p className="text-[11px] uppercase text-restro-gray">
+                  <div className="rounded-xl bg-mealy-bg-gray px-3 py-2">
+                    <p className="text-[11px] uppercase text-mealy-gray">
                       {t("core.outlets.todayOrders")}
                     </p>
                     <p className="text-lg">{outlet.today_orders ?? 0}</p>
                   </div>
-                  <div className="rounded-xl bg-restro-bg-gray px-3 py-2">
-                    <p className="text-[11px] uppercase text-restro-gray">
+                  <div className="rounded-xl bg-mealy-bg-gray px-3 py-2">
+                    <p className="text-[11px] uppercase text-mealy-gray">
                       {t("core.outlets.todayRevenue")}
                     </p>
                     <p className="text-lg">
@@ -274,14 +274,14 @@ export default function OutletsPage() {
                   <button
                     title={t("core.common.edit")}
                     onClick={() => openEdit(outlet)}
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-restro-text hover:bg-restro-button-hover"
+                    className="w-8 h-8 rounded-full flex items-center justify-center text-mealy-text hover:bg-mealy-button-hover"
                   >
                     <IconPencil stroke={iconStroke} />
                   </button>
                   <button
                     title={t("core.common.delete")}
                     onClick={() => handleDelete(outlet)}
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-restro-red transition active:scale-95 hover:bg-restro-button-hover"
+                    className="w-8 h-8 rounded-full flex items-center justify-center text-mealy-red transition active:scale-95 hover:bg-mealy-button-hover"
                   >
                     <IconTrash stroke={iconStroke} />
                   </button>
@@ -289,7 +289,7 @@ export default function OutletsPage() {
                     <button
                       title={t("core.outlets.setDefault")}
                       onClick={() => handleSetDefault(outlet)}
-                      className="px-2 h-8 rounded-full text-xs flex items-center justify-center text-restro-text border border-restro-border-green hover:bg-restro-button-hover"
+                      className="px-2 h-8 rounded-full text-xs flex items-center justify-center text-mealy-text border border-mealy-border-green hover:bg-mealy-button-hover"
                     >
                       {t("core.outlets.setDefault")}
                     </button>
@@ -303,7 +303,7 @@ export default function OutletsPage() {
                     checked={!!outlet.is_active}
                     onChange={(e) => handleToggle(outlet, e.target.checked)}
                   />
-                  <div className="w-11 h-6 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-restro-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-restro-checkbox peer-checked:bg-restro-green" />
+                  <div className="w-11 h-6 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-mealy-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-mealy-checkbox peer-checked:bg-mealy-green" />
                 </label>
               </div>
             </div>
@@ -313,8 +313,8 @@ export default function OutletsPage() {
 
       {modal ? (
         <dialog className="modal modal-open" open>
-          <div className="modal-box overflow-y-visible border border-restro-border-green">
-            <h3 className="font-bold text-lg text-restro-text">
+          <div className="modal-box overflow-y-visible border border-mealy-border-green">
+            <h3 className="font-bold text-lg text-mealy-text">
               {modal.mode === "create" ? t("core.outlets.new") : t("core.outlets.edit")}
             </h3>
 
@@ -326,7 +326,7 @@ export default function OutletsPage() {
                 <input
                   id="outlet-name"
                   type="text"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.name}
                   onChange={setField("name")}
                 />
@@ -339,7 +339,7 @@ export default function OutletsPage() {
                 <input
                   id="outlet-code"
                   type="text"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.code}
                   onChange={setField("code")}
                 />
@@ -352,7 +352,7 @@ export default function OutletsPage() {
                 <input
                   id="outlet-phone"
                   type="text"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.phone}
                   onChange={setField("phone")}
                 />
@@ -365,7 +365,7 @@ export default function OutletsPage() {
                 <input
                   id="outlet-address"
                   type="text"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.address}
                   onChange={setField("address")}
                 />
@@ -378,7 +378,7 @@ export default function OutletsPage() {
                 <input
                   id="outlet-city"
                   type="text"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.city}
                   onChange={setField("city")}
                 />
@@ -391,7 +391,7 @@ export default function OutletsPage() {
                 <input
                   id="outlet-state"
                   type="text"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.state}
                   onChange={setField("state")}
                 />
@@ -404,7 +404,7 @@ export default function OutletsPage() {
                 <input
                   id="outlet-country"
                   type="text"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.country}
                   onChange={setField("country")}
                 />
@@ -417,7 +417,7 @@ export default function OutletsPage() {
                 <input
                   id="outlet-pincode"
                   type="text"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.pincode}
                   onChange={setField("pincode")}
                 />
@@ -430,7 +430,7 @@ export default function OutletsPage() {
                 <input
                   id="outlet-currency"
                   type="text"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.currency}
                   onChange={setField("currency")}
                 />
@@ -443,7 +443,7 @@ export default function OutletsPage() {
                 <input
                   id="outlet-timezone"
                   type="text"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.timezone}
                   onChange={setField("timezone")}
                 />
@@ -461,7 +461,7 @@ export default function OutletsPage() {
                   type="number"
                   min={0}
                   max={23}
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.business_day_start_hour}
                   onChange={setField("business_day_start_hour")}
                 />
@@ -474,7 +474,7 @@ export default function OutletsPage() {
                 <input
                   id="outlet-gstin"
                   type="text"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.gstin}
                   onChange={setField("gstin")}
                 />
@@ -487,7 +487,7 @@ export default function OutletsPage() {
                 <input
                   id="outlet-fssai"
                   type="text"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.fssai_license}
                   onChange={setField("fssai_license")}
                 />
@@ -500,7 +500,7 @@ export default function OutletsPage() {
                 <input
                   id="outlet-invoice-prefix"
                   type="text"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.invoice_prefix}
                   onChange={setField("invoice_prefix")}
                 />
@@ -513,7 +513,7 @@ export default function OutletsPage() {
                 <input
                   id="outlet-token-prefix"
                   type="text"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.token_prefix}
                   onChange={setField("token_prefix")}
                 />
@@ -524,7 +524,7 @@ export default function OutletsPage() {
               <button
                 type="button"
                 onClick={() => setModal(null)}
-                className="rounded-xl transition active:scale-95 border hover:shadow-lg px-4 py-3 text-gray-500 border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text"
+                className="rounded-xl transition active:scale-95 border hover:shadow-lg px-4 py-3 text-gray-500 border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text"
               >
                 {t("core.common.cancel")}
               </button>
@@ -532,7 +532,7 @@ export default function OutletsPage() {
                 type="button"
                 disabled={busy}
                 onClick={handleSave}
-                className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover"
+                className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover"
               >
                 {t("core.common.save")}
               </button>

@@ -420,7 +420,7 @@ export default function SuperAdminTenantsPage() {
         <h1 className="text-2xl font-semibold">{t('superadmin_tenants.title')}</h1>
         <button
           onClick={() => document.getElementById("modal-add").showModal()}
-          className="bg-restro-green text-white text-sm px-6 py-2 rounded-[42px] hover:bg-restro-green/80"
+          className="bg-mealy-green text-white text-sm px-6 py-2 rounded-[42px] hover:bg-mealy-green/80"
         >
           {t('superadmin_tenants.add_tenant')}
         </button>
@@ -429,28 +429,28 @@ export default function SuperAdminTenantsPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 mb-6">
         <button
           className={clsx(
-            'flex flex-col p-6 gap-1 rounded-3xl border border-restro-border-green bg-[url(/assets/wave-bg.svg)] bg-cover bg-right cursor-pointer',
+            'flex flex-col p-6 gap-1 rounded-3xl border border-mealy-border-green bg-[url(/assets/wave-bg.svg)] bg-cover bg-right cursor-pointer',
             {
-              'border-2 border-restro-green': state.status === 'active',
+              'border-2 border-mealy-green': state.status === 'active',
             }
           )}
           onClick={() => handleTabChange("active")}
         >
-          <span className="text-base lg:text-lg font-bold text-restro-text">
+          <span className="text-base lg:text-lg font-bold text-mealy-text">
             {t('superadmin_tenants.active')}
           </span>
-          <span className="text-4xl lg:text-5xl font-black text-restro-green">
+          <span className="text-4xl lg:text-5xl font-black text-mealy-green">
             {state.activeTenants}
           </span>
         </button>
 
         <button
-          className={`flex flex-col p-6 gap-1 rounded-3xl border border-restro-border-green cursor-pointer ${
-            state.status === "inactive" ? "border-2 border-restro-green" : ""
+          className={`flex flex-col p-6 gap-1 rounded-3xl border border-mealy-border-green cursor-pointer ${
+            state.status === "inactive" ? "border-2 border-mealy-green" : ""
           }`}
           onClick={() => handleTabChange("inactive")}
         >
-          <span className="text-base lg:text-lg font-medium text-restro-text">
+          <span className="text-base lg:text-lg font-medium text-mealy-text">
             {t('superadmin_tenants.inactive')}
           </span>
           <span className="text-4xl lg:text-5xl font-black text-gray-800 dark:text-gray-200">
@@ -459,12 +459,12 @@ export default function SuperAdminTenantsPage() {
         </button>
 
         <button
-          className={`flex flex-col p-6 gap-1 rounded-3xl border border-restro-border-green cursor-pointer ${
-            state.status === "" ? "border-2 border-restro-green" : ""
+          className={`flex flex-col p-6 gap-1 rounded-3xl border border-mealy-border-green cursor-pointer ${
+            state.status === "" ? "border-2 border-mealy-green" : ""
           }`}
           onClick={() => handleTabChange("")}
         >
-          <span className="text-base lg:text-lg font-medium text-restro-text">
+          <span className="text-base lg:text-lg font-medium text-mealy-text">
             {t('superadmin_tenants.all')}
           </span>
           <span className="text-4xl lg:text-5xl font-black text-gray-800 dark:text-gray-200">
@@ -473,10 +473,10 @@ export default function SuperAdminTenantsPage() {
         </button>
       </div>
 
-      <div className="flex flex-col px-6 py-6 border border-restro-border-green rounded-3xl">
+      <div className="flex flex-col px-6 py-6 border border-mealy-border-green rounded-3xl">
         <div className="flex flex-col sm:flex-row justify-between items-center mb-4 gap-2">
           <div className="flex items-center backdrop-blur sticky top-0 z-10 rounded-t-2xl w-full sm:w-auto gap-2">
-            <label className="flex-grow bg-restro-gray rounded-[42px] px-3 py-2 text-gray-500 flex items-center gap-2 w-full">
+            <label className="flex-grow bg-mealy-gray rounded-[42px] px-3 py-2 text-gray-500 flex items-center gap-2 w-full">
               <IconSearch size={16} stroke={iconStroke} />
               <input
                 type="search"
@@ -490,14 +490,14 @@ export default function SuperAdminTenantsPage() {
               onClick={() =>
                 document.getElementById("filter-dialog").showModal()
               }
-              className="btn btn-circle btn-sm bg-restro-gray hover:bg-restro-button-hover m-1"
+              className="btn btn-circle btn-sm bg-mealy-gray hover:bg-mealy-button-hover m-1"
             >
               <IconFilter size={16} stroke={iconStroke} />
             </button>
           </div>
           <button
             onClick={handleExportCSV}
-            className="mt-2 sm:mt-0 bg-restro-green text-white text-sm px-4 sm:px-6 py-2 rounded-[42px] hover:bg-restro-green-button-hover whitespace-nowrap w-full sm:w-auto"
+            className="mt-2 sm:mt-0 bg-mealy-green text-white text-sm px-4 sm:px-6 py-2 rounded-[42px] hover:bg-mealy-green-button-hover whitespace-nowrap w-full sm:w-auto"
           >
             {state.status !== ""
               ? t('superadmin_tenants.export_active_tenants')
@@ -540,9 +540,9 @@ export default function SuperAdminTenantsPage() {
                 {state.tenants.map((tenant, index) => (
                   <tr key={index}>
                     <td className="py-1">
-                      <div className=" bg-gray-100 dark:bg-restro-card-bg rounded-[42px] px-3 flex items-center justify-between">
+                      <div className=" bg-gray-100 dark:bg-mealy-card-bg rounded-[42px] px-3 flex items-center justify-between">
                         <div className="flex items-center py-2 w-1/4 min-w-[250px] max-w-[300px] ">
-                          <div className="bg-gray-50 dark:bg-restro-bg-gray rounded-[42px] p-6 mr-4">
+                          <div className="bg-gray-50 dark:bg-mealy-bg-gray rounded-[42px] p-6 mr-4">
                             <IconBuildingStore size={18} stroke={iconStroke} />
                           </div>
                           <div>
@@ -556,7 +556,7 @@ export default function SuperAdminTenantsPage() {
                         </div>
                         <div className="w-1/4 min-w-[80px] max-w-[120px] flex items-center justify-center">
                           <span
-                            className={`px-4 py-2 text-sm rounded-[42px] bg-white dark:bg-restro-gray flex items-center gap-2 ${
+                            className={`px-4 py-2 text-sm rounded-[42px] bg-white dark:bg-mealy-gray flex items-center gap-2 ${
                               tenant.is_active == 1
                                 ? "text-green-600"
                                 : "text-red-700"
@@ -596,13 +596,13 @@ export default function SuperAdminTenantsPage() {
                                   tenant.id
                                 );
                               }}
-                              className="rounded-[42px] bg-white dark:bg-restro-bg-gray p-3 text-restro-text"
+                              className="rounded-[42px] bg-white dark:bg-mealy-bg-gray p-3 text-mealy-text"
                             >
                               <IconPencil size={24} stroke={iconStroke} />
                             </button>
                             <Link
                               to={`/superadmin/dashboard/tenants/${tenant.id}/subscription-history`}
-                              className="rounded-[42px] flex items-center justify-center bg-white dark:bg-restro-bg-gray p-3 text-restro-text"
+                              className="rounded-[42px] flex items-center justify-center bg-white dark:bg-mealy-bg-gray p-3 text-mealy-text"
                             >
                               <IconCalendarEvent
                                 size={24}
@@ -611,7 +611,7 @@ export default function SuperAdminTenantsPage() {
                             </Link>
                             <button
                               onClick={() => btnShowDelete(tenant.id)}
-                              className="rounded-[42px] bg-white p-3 text-red-500 dark:bg-restro-gray"
+                              className="rounded-[42px] bg-white p-3 text-red-500 dark:bg-mealy-gray"
                             >
                               <IconTrash size={24} stroke={iconStroke} />
                             </button>
@@ -635,11 +635,11 @@ export default function SuperAdminTenantsPage() {
                                           "join-item btn btn-sm",
                                         {
                                           // Normal state (not disabled)
-                                          "bg-restro-bg-card-dark-mode text-gray-200": theme === "dark" && state.page !== state.totalPages,
+                                          "bg-mealy-bg-card-dark-mode text-gray-200": theme === "dark" && state.page !== state.totalPages,
                                           "bg-white text-gray-800": theme !== "black" && state.page !== state.totalPages,
                           
                                           // Disabled state
-                                          "bg-restro-bg-card-dark-mode text-gray-400 cursor-not-allowed": theme === "dark" && state.page === state.totalPages,
+                                          "bg-mealy-bg-card-dark-mode text-gray-400 cursor-not-allowed": theme === "dark" && state.page === state.totalPages,
                                           "bg-gray-100 text-gray-400 cursor-not-allowed": theme !== "black" && state.page === state.totalPages,
                                         }
                                         )}
@@ -652,11 +652,11 @@ export default function SuperAdminTenantsPage() {
                                           "join-item btn btn-sm",
                                         {
                                           // Normal state (not disabled)
-                                          "bg-restro-bg-card-dark-mode text-gray-200": theme === "dark" && state.page !== state.totalPages,
+                                          "bg-mealy-bg-card-dark-mode text-gray-200": theme === "dark" && state.page !== state.totalPages,
                                           "bg-white text-gray-800": theme !== "black" && state.page !== state.totalPages,
                           
                                           // Disabled state
-                                          "bg-restro-bg-card-dark-mode text-gray-400 cursor-not-allowed": theme === "dark" && state.page === state.totalPages,
+                                          "bg-mealy-bg-card-dark-mode text-gray-400 cursor-not-allowed": theme === "dark" && state.page === state.totalPages,
                                           "bg-gray-100 text-gray-400 cursor-not-allowed": theme !== "black" && state.page === state.totalPages,
                                         }
                                         )}
@@ -667,11 +667,11 @@ export default function SuperAdminTenantsPage() {
                             "join-item btn btn-sm",
                               {
                                 // Normal state (not disabled)
-                                "bg-restro-bg-card-dark-mode text-gray-200": theme === "dark" && state.page !== state.totalPages,
+                                "bg-mealy-bg-card-dark-mode text-gray-200": theme === "dark" && state.page !== state.totalPages,
                                 "bg-white text-gray-800": theme !== "black" && state.page !== state.totalPages,
             
                                 // Disabled state
-                                "bg-restro-bg-card-dark-mode text-gray-400 cursor-not-allowed": theme === "dark" && state.page === state.totalPages,
+                                "bg-mealy-bg-card-dark-mode text-gray-400 cursor-not-allowed": theme === "dark" && state.page === state.totalPages,
                                 "bg-white text-gray-400 cursor-not-allowed": theme !== "black" && state.page === state.totalPages,
                               }
                             )}
@@ -684,11 +684,11 @@ export default function SuperAdminTenantsPage() {
                                           "join-item btn btn-sm",
                                         {
                                           // Normal state (not disabled)
-                                          "bg-restro-bg-card-dark-mode text-gray-200": theme === "dark" && state.page !== state.totalPages,
+                                          "bg-mealy-bg-card-dark-mode text-gray-200": theme === "dark" && state.page !== state.totalPages,
                                           "bg-white text-gray-800": theme !== "black" && state.page !== state.totalPages,
                           
                                           // Disabled state
-                                          "bg-restro-bg-card-dark-mode text-gray-400 cursor-not-allowed": theme === "dark" && state.page === state.totalPages,
+                                          "bg-mealy-bg-card-dark-mode text-gray-400 cursor-not-allowed": theme === "dark" && state.page === state.totalPages,
                                           "bg-gray-100 text-gray-400 cursor-not-allowed": theme !== "black" && state.page === state.totalPages,
                                         }
                                         )}
@@ -701,11 +701,11 @@ export default function SuperAdminTenantsPage() {
                                           "join-item btn btn-sm",
                                         {
                                           // Normal state (not disabled)
-                                          "bg-restro-bg-card-dark-mode text-gray-200": theme === "dark" && state.page !== state.totalPages,
+                                          "bg-mealy-bg-card-dark-mode text-gray-200": theme === "dark" && state.page !== state.totalPages,
                                           "bg-white text-gray-800": theme !== "black" && state.page !== state.totalPages,
                           
                                           // Disabled state
-                                          "bg-restro-bg-card-dark-mode text-gray-400 cursor-not-allowed": theme === "dark" && state.page === state.totalPages,
+                                          "bg-mealy-bg-card-dark-mode text-gray-400 cursor-not-allowed": theme === "dark" && state.page === state.totalPages,
                                           "bg-gray-100 text-gray-400 cursor-not-allowed": theme !== "black" && state.page === state.totalPages,
                                         }
                                         )}
@@ -724,7 +724,7 @@ export default function SuperAdminTenantsPage() {
 
       {/* filter dialog */}
       <dialog id="filter-dialog" className="modal">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg flex items-center">
             <IconFilter stroke={iconStroke} /> {t('superadmin_tenants.filter')}
           </h3>
@@ -733,7 +733,7 @@ export default function SuperAdminTenantsPage() {
             <div>
               <label className="block text-gray-500 text-sm">{t('superadmin_tenants.filter')}</label>
               <select
-                className="select select-sm w-full border border-restro-border-green rounded-lg focus:outline-none focus:ring-2 focus:ring-restro-gray dark:bg-black dark:text-white"
+                className="select select-sm w-full border border-mealy-border-green rounded-lg focus:outline-none focus:ring-2 focus:ring-mealy-gray dark:bg-black dark:text-white"
                 ref={filterTypeRef}
               >
                 {filters.map((filter, index) => (
@@ -756,7 +756,7 @@ export default function SuperAdminTenantsPage() {
                   defaultValue={defaultDateFrom}
                   type="date"
                   ref={fromDateRef}
-                  className="text-sm w-full border rounded-lg px-4 py-1 dark:bg-black border-restro-border-green outline-restro-border-green-light"
+                  className="text-sm w-full border rounded-lg px-4 py-1 dark:bg-black border-mealy-border-green outline-mealy-border-green-light"
                 />
               </div>
               <div className="flex-1">
@@ -770,7 +770,7 @@ export default function SuperAdminTenantsPage() {
                   defaultValue={defaultDateTo}
                   type="date"
                   ref={toDateRef}
-                  className="text-sm w-full border rounded-lg px-4 py-1 border-restro-border-green dark:bg-black outline-restro-border-green-light"
+                  className="text-sm w-full border rounded-lg px-4 py-1 border-mealy-border-green dark:bg-black outline-mealy-border-green-light"
                 />
               </div>
             </div>
@@ -779,7 +779,7 @@ export default function SuperAdminTenantsPage() {
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className="btn transition active:scale-95 hover:shadow-lg px-4 py-3 rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text">{t('superadmin_tenants.close')}</button>
+              <button className="btn transition active:scale-95 hover:shadow-lg px-4 py-3 rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text">{t('superadmin_tenants.close')}</button>
               <button
                 onClick={() => {
                   setState({
@@ -789,7 +789,7 @@ export default function SuperAdminTenantsPage() {
                     toDate: toDateRef.current.value || null,
                   });
                 }}
-                className='btn ml-2 rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'
+                className='btn ml-2 rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'
               >
                 {t('superadmin_tenants.apply')}
               </button>
@@ -801,7 +801,7 @@ export default function SuperAdminTenantsPage() {
 
       {/* modal add */}
       <dialog id="modal-add" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t('superadmin_tenants.add_new_tenant')}</h3>
 
           <div className="mt-4">
@@ -813,7 +813,7 @@ export default function SuperAdminTenantsPage() {
               ref={nameRef}
               type="text"
               name="name"
-               className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+               className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
               placeholder={t('superadmin_tenants.enter_tenant_name')}
             />
           </div>
@@ -831,7 +831,7 @@ export default function SuperAdminTenantsPage() {
                 ref={usernameRef}
                 type="email"
                 name="username"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t('superadmin_tenants.enter_email')}
               />
             </div>
@@ -847,7 +847,7 @@ export default function SuperAdminTenantsPage() {
                 ref={passwordRef}
                 type="password"
                 name="password"
-                 className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                 className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t('superadmin_tenants.enter_password')}
               />
             </div>
@@ -864,21 +864,21 @@ export default function SuperAdminTenantsPage() {
                 value=""
                 className="sr-only peer"
               />
-              <div className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-restro-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-restro-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-restro-ring-light peer-checked:bg-restro-green peer-checked:after:border-restro-border-green`}></div>
+              <div className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-mealy-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-mealy-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-mealy-ring-light peer-checked:bg-mealy-green peer-checked:after:border-mealy-border-green`}></div>
             </label>
           </div>
 
           <div className="modal-action mt-4">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className="btn transition active:scale-95 hover:shadow-lg px-4 py-3 rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text">
+              <button className="btn transition active:scale-95 hover:shadow-lg px-4 py-3 rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text">
                 {t('superadmin_tenants.close')}
               </button>
               <button
                 onClick={() => {
                   btnAdd();
                 }}
-                className='btn ml-2 rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'
+                className='btn ml-2 rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'
               >
                 {t('superadmin_tenants.save')}
               </button>
@@ -893,7 +893,7 @@ export default function SuperAdminTenantsPage() {
         id="modal-update-tenant"
         className="modal modal-bottom sm:modal-middle"
       >
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t('superadmin_tenants.update_tenant')}</h3>
 
           <div className="mt-4">
@@ -905,7 +905,7 @@ export default function SuperAdminTenantsPage() {
               ref={updatenameRef}
               type="text"
               name="name"
-              className="text-sm w-full border rounded-lg px-4 py-1 border-restro-border-green dark:bg-black outline-restro-border-green"
+              className="text-sm w-full border rounded-lg px-4 py-1 border-mealy-border-green dark:bg-black outline-mealy-border-green"
               placeholder={t('superadmin_tenants.enter_tenant_name')}
             />
           </div>
@@ -918,7 +918,7 @@ export default function SuperAdminTenantsPage() {
               ref={updateusernameRef}
               type="email"
               name="email"
-              className="text-sm w-full border rounded-lg px-4 py-1 border-restro-border-green dark:bg-black outline-restro-border-green"
+              className="text-sm w-full border rounded-lg px-4 py-1 border-mealy-border-green dark:bg-black outline-mealy-border-green"
               placeholder={t('superadmin_tenants.enter_email')}
             />
           </div>
@@ -934,21 +934,21 @@ export default function SuperAdminTenantsPage() {
                 value=""
                 className="sr-only peer"
               />
-              <div className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-restro-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-restro-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-restro-ring-light peer-checked:bg-restro-green peer-checked:after:border-restro-border-green`}></div>
+              <div className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-mealy-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-mealy-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-mealy-ring-light peer-checked:bg-mealy-green peer-checked:after:border-mealy-border-green`}></div>
             </label>
           </div>
 
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className="btn transition active:scale-95 hover:shadow-lg px-4 py-3 rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text">
+              <button className="btn transition active:scale-95 hover:shadow-lg px-4 py-3 rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text">
                 {t('superadmin_tenants.close')}
               </button>
               <button
                 onClick={() => {
                   btnUpdate();
                 }}
-                className='btn ml-2 rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'
+                className='btn ml-2 rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'
               >
                 {t('superadmin_tenants.save')}
               </button>

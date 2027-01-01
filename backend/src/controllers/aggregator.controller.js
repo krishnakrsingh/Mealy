@@ -180,7 +180,7 @@ exports.ingestWebhook = async (req, res) => {
     const signature =
       req.get("x-webhook-signature") ||
       req.get("x-signature") ||
-      req.get("x-restropro-signature") ||
+      req.get("x-mealy-signature") ||
       req.body?.signature ||
       null;
 

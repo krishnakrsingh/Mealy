@@ -97,6 +97,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
+  // RBAC-READ-ONLY-POST: users dismiss their own announcement banner
   authorize([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.REPORTS_VIEW, PERMISSIONS.DASHBOARD_VIEW]),
   validate([param("id").isInt({ min: 1 }).withMessage("must be an announcement id")]),
   controller.dismiss

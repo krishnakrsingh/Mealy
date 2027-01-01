@@ -51,7 +51,7 @@ const REPORT_TITLES = {
   "feedback-summary": "Feedback Summary",
   "negative-feedback": "Negative Feedback",
   "recommendation-score": "Recommendation Score",
-  // --- A8 â€” analytics workstream -----------------------------------------
+  // --- A8 — analytics workstream -----------------------------------------
   "discount-audit": "Discount Audit",
   "void-audit": "Void Audit",
   "refund-report": "Refund Report",
@@ -74,7 +74,7 @@ const REPORT_TITLES = {
   "gst-summary": "GST Summary",
   // --- B12 — delivery & guest completion -----------------------------------
   "delivery-density": "Delivery Density",
-  // --- B1 â€” accounting & finance ------------------------------------------
+  // --- B1 — accounting & finance ------------------------------------------
   "trial-balance": "Trial Balance",
   "profit-loss": "Profit & Loss",
   "balance-sheet": "Balance Sheet",
@@ -87,7 +87,7 @@ const REPORT_TITLES = {
   "accounting-audit": "Accounting Audit",
   "cash-settlement-audit": "Cash Settlement Audit",
   "budget-vs-actual": "Budget vs Actual",
-  // --- B10 â€” inventory deep-dive ---------------------------------------------
+  // --- B10 — inventory deep-dive ---------------------------------------------
   "kitchen-reconciliation": "Kitchen Reconciliation",
   // --- 17.5 — demand forecasting ---------------------------------------------
   "demand-forecast": "Demand Forecast",

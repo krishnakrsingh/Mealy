@@ -43,51 +43,51 @@ export default function FeatureFlagsPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("core.flags.title")}</h3>
-          <p className="text-sm text-restro-gray mt-1">{t("core.flags.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("core.flags.title")}</h3>
+          <p className="text-sm text-mealy-gray mt-1">{t("core.flags.subtitle")}</p>
         </div>
         <button
           onClick={() => mutate()}
-          className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+          className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
         >
           <IconRefresh stroke={iconStroke} /> {t("core.common.reset")}
         </button>
       </div>
 
       {isLoading ? (
-        <div className="mt-10 flex items-center justify-center gap-3 text-restro-text">
+        <div className="mt-10 flex items-center justify-center gap-3 text-mealy-text">
           <span className="loading loading-spinner loading-md" />
           <span>{t("core.common.loading")}</span>
         </div>
       ) : error ? (
-        <div className="mt-10 rounded-2xl border border-restro-border-green p-8 text-center">
-          <p className="text-restro-text">{t("core.flags.error")}</p>
+        <div className="mt-10 rounded-2xl border border-mealy-border-green p-8 text-center">
+          <p className="text-mealy-text">{t("core.flags.error")}</p>
           <button
             onClick={() => mutate()}
-            className="mt-4 text-sm rounded-lg border px-3 py-2 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+            className="mt-4 text-sm rounded-lg border px-3 py-2 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
           >
             {t("core.common.reset")}
           </button>
         </div>
       ) : !flags.length ? (
-        <div className="mt-10 rounded-2xl border border-dashed border-restro-border-green p-12 text-center">
-          <IconFlag size={42} stroke={iconStroke} className="mx-auto text-restro-gray" />
-          <p className="mt-4 text-restro-text">{t("core.flags.empty")}</p>
+        <div className="mt-10 rounded-2xl border border-dashed border-mealy-border-green p-12 text-center">
+          <IconFlag size={42} stroke={iconStroke} className="mx-auto text-mealy-gray" />
+          <p className="mt-4 text-mealy-text">{t("core.flags.empty")}</p>
         </div>
       ) : (
         <div className="mt-8 flex flex-col gap-8">
           {Object.entries(grouped).map(([module, moduleFlags]) => (
             <div key={module}>
-              <p className="text-xs uppercase tracking-wide text-restro-gray mb-3">{module}</p>
+              <p className="text-xs uppercase tracking-wide text-mealy-gray mb-3">{module}</p>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {moduleFlags.map((flag) => (
                   <div
                     key={flag.code}
-                    className="px-4 py-3 border rounded-2xl text-restro-text border-restro-border-green bg-restro-card-bg flex items-start justify-between gap-3"
+                    className="px-4 py-3 border rounded-2xl text-mealy-text border-mealy-border-green bg-mealy-card-bg flex items-start justify-between gap-3"
                   >
                     <div>
                       <p className="font-medium">{flag.name}</p>
-                      <p className="text-xs text-restro-gray mt-1">{flag.description}</p>
+                      <p className="text-xs text-mealy-gray mt-1">{flag.description}</p>
                       <div className="flex flex-wrap items-center gap-2 mt-2">
                         <span className="badge badge-sm badge-outline">{flag.code}</span>
                         {flag.overridden ? (
@@ -111,7 +111,7 @@ export default function FeatureFlagsPage() {
                         disabled={busy === flag.code}
                         onChange={(e) => handleToggle(flag, e.target.checked)}
                       />
-                      <div className="w-11 h-6 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-restro-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-restro-checkbox peer-checked:bg-restro-green" />
+                      <div className="w-11 h-6 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-mealy-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-mealy-checkbox peer-checked:bg-mealy-green" />
                     </label>
                   </div>
                 ))}
@@ -122,16 +122,16 @@ export default function FeatureFlagsPage() {
           <div>
             <div className="flex items-center gap-2 mb-3">
               <IconHistory size={18} stroke={iconStroke} />
-              <p className="text-xs uppercase tracking-wide text-restro-gray">
+              <p className="text-xs uppercase tracking-wide text-mealy-gray">
                 {t("core.flags.audit")}
               </p>
             </div>
 
             {!auditRows?.length ? (
-              <p className="text-sm text-restro-gray">{t("core.flags.auditEmpty")}</p>
+              <p className="text-sm text-mealy-gray">{t("core.flags.auditEmpty")}</p>
             ) : (
               <div className="overflow-x-auto w-full">
-                <table className="table table-sm table-zebra border w-full border-restro-border-green">
+                <table className="table table-sm table-zebra border w-full border-mealy-border-green">
                   <thead>
                     <tr>
                       <th>{t("core.flags.module")}</th>

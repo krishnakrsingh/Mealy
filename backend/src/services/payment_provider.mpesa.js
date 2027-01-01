@@ -185,7 +185,7 @@ class MpesaProvider {
       PhoneNumber: msisdn,
       CallBackURL: this.callbackUrl || "",
       AccountReference: accountReference || reference || `INV-${Date.now()}`,
-      TransactionDesc: description || "RestroPro order",
+      TransactionDesc: description || "Mealy order",
     });
 
     return {

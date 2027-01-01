@@ -10,7 +10,7 @@ const path = require("path");
 // DATABASE_URL has to be in the environment before anything under `src/` loads.
 // No connection is ever opened — the stub replaces the pool.
 process.env.DATABASE_URL =
-  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/restropro_test";
+  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/mealy_test";
 
 const { createDbStub, installStub, uninstallStub } = require("../integration/_db-stub");
 

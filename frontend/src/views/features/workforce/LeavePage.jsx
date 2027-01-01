@@ -103,8 +103,8 @@ export default function LeavePage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("leave.title")}</h3>
-          <p className="mt-1 text-sm text-restro-gray">{t("leave.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("leave.title")}</h3>
+          <p className="mt-1 text-sm text-mealy-gray">{t("leave.subtitle")}</p>
         </div>
         <PrimaryButton
           onClick={() => {

@@ -414,7 +414,7 @@ export default function PrepStagesPage({ embedded = false }) {
           <IconStack2 size={16} stroke={iconStroke} aria-hidden="true" />
           <div>
             <p className="font-semibold text-foreground">{template.name}</p>
-            <p className="text-xs text-restro-text">{template.code}</p>
+            <p className="text-xs text-mealy-text">{template.code}</p>
           </div>
         </div>
       ),
@@ -424,7 +424,7 @@ export default function PrepStagesPage({ embedded = false }) {
       header: "Description",
       sortable: false,
       render: (template) => (
-        <span className="text-sm text-restro-text">{template.description || "—"}</span>
+        <span className="text-sm text-mealy-text">{template.description || "—"}</span>
       ),
     },
     {
@@ -457,7 +457,7 @@ export default function PrepStagesPage({ embedded = false }) {
           <button
             type="button"
             onClick={() => openStageEditor(template)}
-            className="rounded-lg border border-restro-border-green px-2 py-1 text-xs font-semibold text-restro-text transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+            className="rounded-lg border border-mealy-border-green px-2 py-1 text-xs font-semibold text-mealy-text transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
           >
             Edit stages
           </button>
@@ -465,7 +465,7 @@ export default function PrepStagesPage({ embedded = false }) {
             type="button"
             onClick={() => openEditTemplate(template)}
             aria-label={`Edit ${template.name}`}
-            className="rounded-lg p-1.5 text-restro-text transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+            className="rounded-lg p-1.5 text-mealy-text transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
           >
             <IconPencil size={16} stroke={iconStroke} aria-hidden="true" />
           </button>
@@ -484,7 +484,7 @@ export default function PrepStagesPage({ embedded = false }) {
           <p className="font-semibold text-foreground">
             {group.dish || "Every dish (tenant route)"}
           </p>
-          <p className="text-xs text-restro-text">
+          <p className="text-xs text-mealy-text">
             {group.station_name || "Any station"}
           </p>
         </div>
@@ -495,7 +495,7 @@ export default function PrepStagesPage({ embedded = false }) {
       header: "Template",
       sortable: false,
       render: (group) => (
-        <span className="text-sm text-restro-text">
+        <span className="text-sm text-mealy-text">
           {templateForStages(group) || "Custom stage sequence"}
         </span>
       ),
@@ -508,8 +508,8 @@ export default function PrepStagesPage({ embedded = false }) {
         <div className="flex flex-wrap items-center gap-1">
           {group.stages.map((stage, index) => (
             <React.Fragment key={stage.id}>
-              {index > 0 ? <span className="text-restro-text">→</span> : null}
-              <span className="rounded-md bg-restro-gray px-1.5 py-0.5 text-xs text-restro-text">
+              {index > 0 ? <span className="text-mealy-text">→</span> : null}
+              <span className="rounded-md bg-mealy-gray px-1.5 py-0.5 text-xs text-mealy-text">
                 {stage.stage_name}
               </span>
             </React.Fragment>
@@ -526,7 +526,7 @@ export default function PrepStagesPage({ embedded = false }) {
           type="button"
           onClick={() => clearRoute(group)}
           aria-label="Remove stage route"
-          className="rounded-lg p-1.5 text-restro-red transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+          className="rounded-lg p-1.5 text-mealy-red transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
         >
           <IconTrash size={16} stroke={iconStroke} aria-hidden="true" />
         </button>
@@ -541,14 +541,14 @@ export default function PrepStagesPage({ embedded = false }) {
           <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
             Prep stages
           </h1>
-          <p className="mt-1 text-sm text-restro-text">
+          <p className="mt-1 text-sm text-mealy-text">
             Build stage templates and route each dish through the right preparation order.
           </p>
         </div>
         <button
           type="button"
           onClick={openCreateTemplate}
-          className="inline-flex items-center gap-2 rounded-xl border border-restro-border-green bg-restro-green px-4 py-2 text-sm font-bold text-white transition hover:bg-restro-green-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+          className="inline-flex items-center gap-2 rounded-xl border border-mealy-border-green bg-mealy-green px-4 py-2 text-sm font-bold text-white transition hover:bg-mealy-green-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
         >
           <IconPlus size={18} stroke={iconStroke} aria-hidden="true" />
           New template
@@ -578,7 +578,7 @@ export default function PrepStagesPage({ embedded = false }) {
               <button
                 type="button"
                 onClick={openCreateTemplate}
-                className="rounded-xl bg-restro-green px-4 py-2 text-sm font-bold text-white"
+                className="rounded-xl bg-mealy-green px-4 py-2 text-sm font-bold text-white"
               >
                 New template
               </button>
@@ -588,9 +588,9 @@ export default function PrepStagesPage({ embedded = false }) {
       </section>
 
       <section className="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-restro-border-green p-4">
+        <div className="rounded-2xl border border-mealy-border-green p-4">
           <h2 className="text-lg font-bold text-foreground">Dish stage routes</h2>
-          <p className="mt-1 text-sm text-restro-text">
+          <p className="mt-1 text-sm text-mealy-text">
             Apply a template to a dish at a station. The stages are copied into the
             route in their template order.
           </p>
@@ -602,7 +602,7 @@ export default function PrepStagesPage({ embedded = false }) {
                 onChange={(event) =>
                   setRouteForm({ ...routeForm, station_id: event.target.value })
                 }
-                className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
               >
                 <option value="">Pick a station</option>
                 {(Array.isArray(stations) ? stations : []).map((station) => (
@@ -620,7 +620,7 @@ export default function PrepStagesPage({ embedded = false }) {
                   setRouteForm({ ...routeForm, menu_item_id: event.target.value })
                 }
                 disabled={dishesLoading}
-                className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
               >
                 <option value="">{dishesLoading ? "Loading dishes…" : "Pick a dish"}</option>
                 {dishCatalogue.map((dish) => (
@@ -637,7 +637,7 @@ export default function PrepStagesPage({ embedded = false }) {
                 onChange={(event) =>
                   setRouteForm({ ...routeForm, template_id: event.target.value })
                 }
-                className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
               >
                 <option value="">Pick a template</option>
                 {templates.map((template) => (
@@ -653,22 +653,22 @@ export default function PrepStagesPage({ embedded = false }) {
             type="button"
             onClick={assignRoute}
             disabled={routeBusy}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-restro-green px-4 py-2 text-sm font-bold text-white transition hover:bg-restro-green-button-hover disabled:opacity-50"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-mealy-green px-4 py-2 text-sm font-bold text-white transition hover:bg-mealy-green-button-hover disabled:opacity-50"
           >
             <IconDeviceFloppy size={16} stroke={iconStroke} aria-hidden="true" />
             Save route
           </button>
         </div>
 
-        <div className="rounded-2xl border border-restro-border-green p-4">
+        <div className="rounded-2xl border border-mealy-border-green p-4">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-lg font-bold text-foreground">Active KOT item stages</h2>
-              <p className="mt-1 text-sm text-restro-text">
+              <p className="mt-1 text-sm text-mealy-text">
                 Load a batch to advance or skip the stage of each ticket item.
               </p>
             </div>
-            <IconTicket size={20} stroke={iconStroke} className="text-restro-text" aria-hidden="true" />
+            <IconTicket size={20} stroke={iconStroke} className="text-mealy-text" aria-hidden="true" />
           </div>
           <div className="mt-3 flex items-center gap-2">
             <input
@@ -677,12 +677,12 @@ export default function PrepStagesPage({ embedded = false }) {
               value={batchInput}
               onChange={(event) => setBatchInput(event.target.value)}
               placeholder="KOT batch number"
-              className="w-full rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+              className="w-full rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
             />
             <button
               type="button"
               onClick={loadTicket}
-              className="inline-flex items-center gap-2 rounded-xl border border-restro-border-green px-4 py-2 text-sm font-semibold text-restro-text transition hover:bg-restro-button-hover"
+              className="inline-flex items-center gap-2 rounded-xl border border-mealy-border-green px-4 py-2 text-sm font-semibold text-mealy-text transition hover:bg-mealy-button-hover"
             >
               <IconRefresh size={16} stroke={iconStroke} aria-hidden="true" />
               Load
@@ -713,7 +713,7 @@ export default function PrepStagesPage({ embedded = false }) {
                 {ticketItems.map((item) => (
                   <div
                     key={item.batch_item_id}
-                    className="rounded-xl border border-restro-border-green px-3 py-2"
+                    className="rounded-xl border border-mealy-border-green px-3 py-2"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-sm font-semibold text-foreground">
@@ -725,7 +725,7 @@ export default function PrepStagesPage({ embedded = false }) {
                           type="button"
                           onClick={() => runTicketAction(item, false)}
                           disabled={!item.active || ticketBusy === item.batch_item_id}
-                          className="rounded-lg border border-restro-border-green px-2 py-1 text-xs font-semibold text-restro-text transition hover:bg-restro-button-hover disabled:opacity-40"
+                          className="rounded-lg border border-mealy-border-green px-2 py-1 text-xs font-semibold text-mealy-text transition hover:bg-mealy-button-hover disabled:opacity-40"
                         >
                           Advance
                         </button>
@@ -798,7 +798,7 @@ export default function PrepStagesPage({ embedded = false }) {
                 setTemplateForm({ ...templateForm, name: event.target.value })
               }
               placeholder="Bar service"
-              className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+              className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
             />
           </label>
           <label className="flex flex-col gap-1 text-sm font-semibold text-foreground">
@@ -811,7 +811,7 @@ export default function PrepStagesPage({ embedded = false }) {
               }
               disabled={templateModal?.mode === "edit"}
               placeholder="BAR_SERVICE"
-              className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green disabled:opacity-60"
+              className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green disabled:opacity-60"
             />
           </label>
           <label className="flex flex-col gap-1 text-sm font-semibold text-foreground">
@@ -823,7 +823,7 @@ export default function PrepStagesPage({ embedded = false }) {
                 setTemplateForm({ ...templateForm, description: event.target.value })
               }
               placeholder="Pour, garnish, serve"
-              className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+              className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
             />
           </label>
           <label className="flex items-center gap-2 text-sm text-foreground">
@@ -842,7 +842,7 @@ export default function PrepStagesPage({ embedded = false }) {
           <button
             type="button"
             onClick={() => setTemplateModal(null)}
-            className="rounded-xl border border-restro-border-green px-4 py-2 text-sm font-semibold text-restro-text transition hover:bg-restro-button-hover"
+            className="rounded-xl border border-mealy-border-green px-4 py-2 text-sm font-semibold text-mealy-text transition hover:bg-mealy-button-hover"
           >
             Cancel
           </button>
@@ -850,7 +850,7 @@ export default function PrepStagesPage({ embedded = false }) {
             type="button"
             onClick={saveTemplate}
             disabled={templateBusy}
-            className="rounded-xl bg-restro-green px-4 py-2 text-sm font-bold text-white transition hover:bg-restro-green-button-hover disabled:opacity-50"
+            className="rounded-xl bg-mealy-green px-4 py-2 text-sm font-bold text-white transition hover:bg-mealy-green-button-hover disabled:opacity-50"
           >
             Save template
           </button>
@@ -881,11 +881,11 @@ export default function PrepStagesPage({ embedded = false }) {
             {stageList.map((stage, index) => (
               <div
                 key={stage.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-restro-border-green px-3 py-2"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-mealy-border-green px-3 py-2"
               >
                 <div>
                   <p className="font-semibold text-foreground">{stage.name}</p>
-                  <p className="text-xs text-restro-text">
+                  <p className="text-xs text-mealy-text">
                     {stage.code}
                     {stage.warn_minutes ? ` · ${stage.warn_minutes} min` : ""}
                     {stage.color ? ` · ${stage.color}` : ""}
@@ -897,7 +897,7 @@ export default function PrepStagesPage({ embedded = false }) {
                     onClick={() => moveStage(stage, -1)}
                     disabled={index === 0 || stageBusy}
                     aria-label={`Move ${stage.name} up`}
-                    className="rounded-lg p-1.5 text-restro-text transition hover:bg-restro-button-hover disabled:opacity-30"
+                    className="rounded-lg p-1.5 text-mealy-text transition hover:bg-mealy-button-hover disabled:opacity-30"
                   >
                     <IconArrowUp size={16} stroke={iconStroke} aria-hidden="true" />
                   </button>
@@ -906,7 +906,7 @@ export default function PrepStagesPage({ embedded = false }) {
                     onClick={() => moveStage(stage, 1)}
                     disabled={index === stageList.length - 1 || stageBusy}
                     aria-label={`Move ${stage.name} down`}
-                    className="rounded-lg p-1.5 text-restro-text transition hover:bg-restro-button-hover disabled:opacity-30"
+                    className="rounded-lg p-1.5 text-mealy-text transition hover:bg-mealy-button-hover disabled:opacity-30"
                   >
                     <IconArrowDown size={16} stroke={iconStroke} aria-hidden="true" />
                   </button>
@@ -923,7 +923,7 @@ export default function PrepStagesPage({ embedded = false }) {
                       })
                     }
                     aria-label={`Edit ${stage.name}`}
-                    className="rounded-lg p-1.5 text-restro-text transition hover:bg-restro-button-hover"
+                    className="rounded-lg p-1.5 text-mealy-text transition hover:bg-mealy-button-hover"
                   >
                     <IconPencil size={16} stroke={iconStroke} aria-hidden="true" />
                   </button>
@@ -931,7 +931,7 @@ export default function PrepStagesPage({ embedded = false }) {
                     type="button"
                     onClick={() => removeStage(stage)}
                     aria-label={`Remove ${stage.name}`}
-                    className="rounded-lg p-1.5 text-restro-red transition hover:bg-restro-button-hover"
+                    className="rounded-lg p-1.5 text-mealy-red transition hover:bg-mealy-button-hover"
                   >
                     <IconTrash size={16} stroke={iconStroke} aria-hidden="true" />
                   </button>
@@ -941,7 +941,7 @@ export default function PrepStagesPage({ embedded = false }) {
           </div>
         )}
 
-        <div className="mt-5 rounded-2xl border border-restro-border-green p-3">
+        <div className="mt-5 rounded-2xl border border-mealy-border-green p-3">
           <p className="text-sm font-bold text-foreground">
             {stageForm.id ? "Edit stage" : "Add a stage"}
           </p>
@@ -955,7 +955,7 @@ export default function PrepStagesPage({ embedded = false }) {
                   setStageForm({ ...stageForm, name: event.target.value })
                 }
                 placeholder="Grill"
-                className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
               />
             </label>
             <label className="flex flex-col gap-1 text-sm font-semibold text-foreground">
@@ -967,7 +967,7 @@ export default function PrepStagesPage({ embedded = false }) {
                   setStageForm({ ...stageForm, code: event.target.value })
                 }
                 placeholder="GRILL"
-                className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
               />
             </label>
             <label className="flex flex-col gap-1 text-sm font-semibold text-foreground">
@@ -980,7 +980,7 @@ export default function PrepStagesPage({ embedded = false }) {
                 onChange={(event) =>
                   setStageForm({ ...stageForm, warn_minutes: event.target.value })
                 }
-                className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
               />
             </label>
             <label className="flex flex-col gap-1 text-sm font-semibold text-foreground">
@@ -992,7 +992,7 @@ export default function PrepStagesPage({ embedded = false }) {
                   setStageForm({ ...stageForm, color: event.target.value })
                 }
                 placeholder="#F59E0B"
-                className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
               />
             </label>
           </div>
@@ -1001,7 +1001,7 @@ export default function PrepStagesPage({ embedded = false }) {
               type="button"
               onClick={saveStage}
               disabled={stageBusy}
-              className="inline-flex items-center gap-2 rounded-xl bg-restro-green px-4 py-2 text-sm font-bold text-white transition hover:bg-restro-green-button-hover disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-mealy-green px-4 py-2 text-sm font-bold text-white transition hover:bg-mealy-green-button-hover disabled:opacity-50"
             >
               <IconDeviceFloppy size={16} stroke={iconStroke} aria-hidden="true" />
               {stageForm.id ? "Save stage" : "Add stage"}
@@ -1010,7 +1010,7 @@ export default function PrepStagesPage({ embedded = false }) {
               <button
                 type="button"
                 onClick={() => setStageForm(EMPTY_STAGE)}
-                className="rounded-xl border border-restro-border-green px-4 py-2 text-sm font-semibold text-restro-text transition hover:bg-restro-button-hover"
+                className="rounded-xl border border-mealy-border-green px-4 py-2 text-sm font-semibold text-mealy-text transition hover:bg-mealy-button-hover"
               >
                 Cancel edit
               </button>

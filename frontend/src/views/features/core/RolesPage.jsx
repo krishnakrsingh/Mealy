@@ -196,12 +196,12 @@ export default function RolesPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("core.roles.title")}</h3>
-          <p className="text-sm text-restro-gray mt-1">{t("core.roles.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("core.roles.title")}</h3>
+          <p className="text-sm text-mealy-gray mt-1">{t("core.roles.subtitle")}</p>
         </div>
         <button
           onClick={openCreate}
-          className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+          className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
         >
           <IconPlus size={22} stroke={iconStroke} /> {t("core.roles.add")}
         </button>
@@ -210,31 +210,31 @@ export default function RolesPage() {
       <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
           {isLoading ? (
-            <div className="flex items-center justify-center gap-3 py-10 text-restro-text">
+            <div className="flex items-center justify-center gap-3 py-10 text-mealy-text">
               <span className="loading loading-spinner loading-md" />
               <span>{t("core.common.loading")}</span>
             </div>
           ) : error ? (
-            <div className="rounded-2xl border border-restro-border-green p-8 text-center">
-              <p className="text-restro-text">{t("core.roles.error")}</p>
+            <div className="rounded-2xl border border-mealy-border-green p-8 text-center">
+              <p className="text-mealy-text">{t("core.roles.error")}</p>
               <button
                 onClick={() => mutate()}
-                className="mt-4 text-sm rounded-lg border px-3 py-2 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+                className="mt-4 text-sm rounded-lg border px-3 py-2 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
               >
                 {t("core.common.reset")}
               </button>
             </div>
           ) : !roles.length ? (
-            <div className="rounded-2xl border border-dashed border-restro-border-green p-12 text-center">
-              <IconShieldCheck size={42} stroke={iconStroke} className="mx-auto text-restro-gray" />
-              <p className="mt-4 text-restro-text">{t("core.roles.empty")}</p>
+            <div className="rounded-2xl border border-dashed border-mealy-border-green p-12 text-center">
+              <IconShieldCheck size={42} stroke={iconStroke} className="mx-auto text-mealy-gray" />
+              <p className="mt-4 text-mealy-text">{t("core.roles.empty")}</p>
             </div>
           ) : (
             <div className="flex flex-col gap-3">
               {roles.map((role) => (
                 <div
                   key={role.id}
-                  className="px-4 py-3 border rounded-2xl text-restro-text border-restro-border-green bg-restro-card-bg"
+                  className="px-4 py-3 border rounded-2xl text-mealy-text border-mealy-border-green bg-mealy-card-bg"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
@@ -244,12 +244,12 @@ export default function RolesPage() {
                           {role.is_system ? t("core.roles.system") : t("core.roles.custom")}
                         </span>
                       </div>
-                      <p className="text-xs text-restro-gray mt-1">
+                      <p className="text-xs text-mealy-gray mt-1">
                         {role.slug} · {t("core.roles.level")} {role.level} ·{" "}
                         {t("core.roles.permissionCount", { count: role.permission_count || 0 })}
                       </p>
                       {role.description ? (
-                        <p className="text-xs text-restro-gray mt-1">{role.description}</p>
+                        <p className="text-xs text-mealy-gray mt-1">{role.description}</p>
                       ) : null}
                     </div>
 
@@ -257,14 +257,14 @@ export default function RolesPage() {
                       <button
                         title={t("core.roles.permissions")}
                         onClick={() => openPermissions(role)}
-                        className="w-8 h-8 rounded-full flex items-center justify-center text-restro-text hover:bg-restro-button-hover"
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-mealy-text hover:bg-mealy-button-hover"
                       >
                         <IconKey stroke={iconStroke} />
                       </button>
                       <button
                         title={t("core.common.edit")}
                         onClick={() => openEdit(role)}
-                        className="w-8 h-8 rounded-full flex items-center justify-center text-restro-text hover:bg-restro-button-hover"
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-mealy-text hover:bg-mealy-button-hover"
                       >
                         <IconPencil stroke={iconStroke} />
                       </button>
@@ -272,7 +272,7 @@ export default function RolesPage() {
                         <button
                           title={t("core.common.delete")}
                           onClick={() => handleDeleteRole(role)}
-                          className="w-8 h-8 rounded-full flex items-center justify-center text-restro-red hover:bg-restro-button-hover"
+                          className="w-8 h-8 rounded-full flex items-center justify-center text-mealy-red hover:bg-mealy-button-hover"
                         >
                           <IconTrash stroke={iconStroke} />
                         </button>
@@ -286,7 +286,7 @@ export default function RolesPage() {
         </div>
 
         <div className="flex flex-col gap-4">
-          <div className="px-4 py-4 border rounded-2xl text-restro-text border-restro-border-green bg-restro-card-bg">
+          <div className="px-4 py-4 border rounded-2xl text-mealy-text border-mealy-border-green bg-mealy-card-bg">
             <div className="flex items-center gap-2">
               <IconUserCheck size={20} stroke={iconStroke} />
               <p className="font-medium">{t("core.roles.assignToUser")}</p>
@@ -321,13 +321,13 @@ export default function RolesPage() {
 
               <button
                 onClick={handleAssignRole}
-                className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+                className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
               >
                 {t("core.roles.assign")}
               </button>
             </div>
 
-            <div className="mt-4 border-t border-restro-border-green pt-3">
+            <div className="mt-4 border-t border-mealy-border-green pt-3">
               <label className="mb-1 block text-gray-500 text-sm" htmlFor="role-inspect-user">
                 {t("core.roles.heldRoles")}
               </label>
@@ -346,11 +346,11 @@ export default function RolesPage() {
               </select>
 
               {userRolesLoading ? (
-                <p className="mt-3 text-xs text-restro-gray">{t("core.common.loading")}</p>
+                <p className="mt-3 text-xs text-mealy-gray">{t("core.common.loading")}</p>
               ) : userRoles ? (
                 <div className="mt-3 flex flex-col gap-2">
                   {!userRoles.roles?.length ? (
-                    <p className="text-xs text-restro-gray">{t("core.roles.noRoles")}</p>
+                    <p className="text-xs text-mealy-gray">{t("core.roles.noRoles")}</p>
                   ) : (
                     userRoles.roles.map((role) => (
                       <div
@@ -360,7 +360,7 @@ export default function RolesPage() {
                         <span>{role.name}</span>
                         <button
                           onClick={() => handleRemoveRole(userRoles.username, role.id)}
-                          className="text-restro-red"
+                          className="text-mealy-red"
                         >
                           {t("core.roles.revoke")}
                         </button>
@@ -369,7 +369,7 @@ export default function RolesPage() {
                   )}
 
                   <div>
-                    <p className="text-xs uppercase text-restro-gray mt-3">
+                    <p className="text-xs uppercase text-mealy-gray mt-3">
                       {t("core.roles.effectivePermissions")}
                     </p>
                     <div className="flex flex-wrap gap-1 mt-1">
@@ -389,8 +389,8 @@ export default function RolesPage() {
 
       {roleModal ? (
         <dialog className="modal modal-open" open>
-          <div className="modal-box border border-restro-border-green">
-            <h3 className="font-bold text-lg text-restro-text">
+          <div className="modal-box border border-mealy-border-green">
+            <h3 className="font-bold text-lg text-mealy-text">
               {roleModal.mode === "create" ? t("core.roles.new") : t("core.roles.edit")}
             </h3>
 
@@ -402,7 +402,7 @@ export default function RolesPage() {
                 <input
                   id="role-name"
                   type="text"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.name}
                   onChange={setField("name")}
                 />
@@ -416,7 +416,7 @@ export default function RolesPage() {
                   <input
                     id="role-slug"
                     type="text"
-                    className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                    className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                     value={form.slug}
                     onChange={setField("slug")}
                   />
@@ -430,7 +430,7 @@ export default function RolesPage() {
                 <input
                   id="role-description"
                   type="text"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.description}
                   onChange={setField("description")}
                 />
@@ -445,7 +445,7 @@ export default function RolesPage() {
                   type="number"
                   min={0}
                   max={1000}
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.level}
                   onChange={setField("level")}
                 />
@@ -456,7 +456,7 @@ export default function RolesPage() {
               <button
                 type="button"
                 onClick={() => setRoleModal(null)}
-                className="rounded-xl transition active:scale-95 border hover:shadow-lg px-4 py-3 text-gray-500 border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text"
+                className="rounded-xl transition active:scale-95 border hover:shadow-lg px-4 py-3 text-gray-500 border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text"
               >
                 {t("core.common.cancel")}
               </button>
@@ -464,7 +464,7 @@ export default function RolesPage() {
                 type="button"
                 disabled={busy}
                 onClick={handleSaveRole}
-                className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover"
+                className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover"
               >
                 {t("core.common.save")}
               </button>
@@ -475,15 +475,15 @@ export default function RolesPage() {
 
       {permissionModal ? (
         <dialog className="modal modal-open" open>
-          <div className="modal-box max-w-3xl border border-restro-border-green">
-            <h3 className="font-bold text-lg text-restro-text">
+          <div className="modal-box max-w-3xl border border-mealy-border-green">
+            <h3 className="font-bold text-lg text-mealy-text">
               {t("core.roles.choosePermissions")} — {permissionModal.name}
             </h3>
 
             <div className="mt-4 max-h-[50vh] overflow-y-auto flex flex-col gap-4">
               {(modules.length ? modules : Object.keys(permissionsByModule)).map((module) => (
                 <div key={module}>
-                  <p className="text-xs uppercase text-restro-gray mb-2">{module}</p>
+                  <p className="text-xs uppercase text-mealy-gray mb-2">{module}</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                     {(permissionsByModule[module] || []).map((permission) => (
                       <label
@@ -498,7 +498,7 @@ export default function RolesPage() {
                         />
                         <span>
                           {permission.code}
-                          <span className="block text-[10px] text-restro-gray">
+                          <span className="block text-[10px] text-mealy-gray">
                             {permission.description}
                           </span>
                         </span>
@@ -513,7 +513,7 @@ export default function RolesPage() {
               <button
                 type="button"
                 onClick={() => setPermissionModal(null)}
-                className="rounded-xl transition active:scale-95 border hover:shadow-lg px-4 py-3 text-gray-500 border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text"
+                className="rounded-xl transition active:scale-95 border hover:shadow-lg px-4 py-3 text-gray-500 border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text"
               >
                 {t("core.common.cancel")}
               </button>
@@ -521,7 +521,7 @@ export default function RolesPage() {
                 type="button"
                 disabled={busy}
                 onClick={handleSavePermissions}
-                className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover"
+                className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover"
               >
                 {t("core.common.save")}
               </button>

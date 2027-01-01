@@ -177,10 +177,10 @@ export default function FloorPlanPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">
+          <h3 className="text-3xl font-light text-mealy-text">
             {t("dining.floor_plan.title")}
           </h3>
-          <p className="text-sm text-restro-gray mt-1">{t("dining.floor_plan.subtitle")}</p>
+          <p className="text-sm text-mealy-gray mt-1">{t("dining.floor_plan.subtitle")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -199,21 +199,21 @@ export default function FloorPlanPage() {
           <button
             onClick={save}
             disabled={!dirty || busy}
-            className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-white bg-restro-green border-restro-border-green hover:bg-restro-green-button-hover disabled:opacity-40"
+            className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-white bg-mealy-green border-mealy-border-green hover:bg-mealy-green-button-hover disabled:opacity-40"
           >
             <IconDeviceFloppy size={18} stroke={iconStroke} /> {t("dining.floor_plan.save_layout")}
           </button>
 
           <button
             onClick={() => mutate()}
-            className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+            className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
           >
             <IconRefresh size={18} stroke={iconStroke} /> {t("dining.floor_plan.reset_layout")}
           </button>
         </div>
       </div>
 
-      <p className="text-xs text-restro-gray mt-3">{t("dining.floor_plan.hint")}</p>
+      <p className="text-xs text-mealy-gray mt-3">{t("dining.floor_plan.hint")}</p>
 
       {sections.length ? (
         <div className="mt-3 flex flex-wrap gap-2">
@@ -235,7 +235,7 @@ export default function FloorPlanPage() {
         emptyText={t("dining.floor_plan.empty")}
       >
         <div
-          className="mt-6 relative w-full overflow-auto border rounded-2xl border-restro-border-green bg-restro-card-bg"
+          className="mt-6 relative w-full overflow-auto border rounded-2xl border-mealy-border-green bg-mealy-card-bg"
           style={{ minHeight: 320 }}
         >
           <div
@@ -252,7 +252,7 @@ export default function FloorPlanPage() {
               <div
                 key={table.id}
                 onMouseDown={(event) => onPointerDown(event, table, "move")}
-                className={`absolute flex flex-col items-center justify-center cursor-move select-none text-restro-text border-2 border-restro-border-green bg-restro-bg-gray text-xs ${
+                className={`absolute flex flex-col items-center justify-center cursor-move select-none text-mealy-text border-2 border-mealy-border-green bg-mealy-bg-gray text-xs ${
                   SHAPES[table.shape] || SHAPES.rect
                 }`}
                 style={{
@@ -264,7 +264,7 @@ export default function FloorPlanPage() {
                 }}
               >
                 <span className="font-medium">{table.table_title}</span>
-                <span className="text-[10px] text-restro-gray">
+                <span className="text-[10px] text-mealy-gray">
                   {table.seating_capacity ?? "—"}
                 </span>
                 <span className="mt-1">
@@ -273,7 +273,7 @@ export default function FloorPlanPage() {
 
                 <span
                   onMouseDown={(event) => onPointerDown(event, table, "resize")}
-                  className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-restro-green cursor-nwse-resize"
+                  className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-mealy-green cursor-nwse-resize"
                 />
               </div>
             ))}

@@ -38,7 +38,7 @@ function events() {
 
 const MAX_DRAFTS = 200;
 
-/** MySQL may hand a JSON column back as a string â€” always return an object. */
+/** MySQL may hand a JSON column back as a string — always return an object. */
 function parseJson(value, fallback = null) {
   if (value === null || value === undefined) return fallback;
   if (typeof value === "object") return value;

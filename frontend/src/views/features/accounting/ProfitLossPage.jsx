@@ -31,7 +31,7 @@ export default function ProfitLossPage() {
           <button
             type="button"
             onClick={() => mutate()}
-            className="flex items-center gap-2 rounded-lg border border-restro-border-green bg-restro-bg-gray px-3 py-2 text-sm font-semibold text-restro-text"
+            className="flex items-center gap-2 rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-3 py-2 text-sm font-semibold text-mealy-text"
           >
             <IconRefresh size={16} stroke={iconStroke} /> {t("accounting.common.refresh")}
           </button>
@@ -78,7 +78,7 @@ export default function ProfitLossPage() {
       {reconciliation && (
         <Card className="mt-6" title={t("accounting.reports.profitLoss")}>
           <div className="flex flex-wrap items-center gap-4 text-sm">
-            <span className="text-restro-text">
+            <span className="text-mealy-text">
               {t("accounting.reports.income")}: {formatMoney(reconciliation.ledger_revenue)}
             </span>
             <StatusBadge

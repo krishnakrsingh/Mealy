@@ -88,10 +88,10 @@ export default function PayrollRunDetailPage() {
             <IconArrowLeft size={16} /> {t("common.back")}
           </GhostButton>
           <div>
-            <h3 className="text-2xl font-light text-restro-text">
+            <h3 className="text-2xl font-light text-mealy-text">
               {t("payroll.run_title")} — {run.period_start} → {run.period_end}
             </h3>
-            <p className="text-sm text-restro-gray">
+            <p className="text-sm text-mealy-gray">
               {t(`payroll.status_${run.status}`)} · {run.employee_count}{" "}
               {t("labour_cost.employees").toLowerCase()}
             </p>

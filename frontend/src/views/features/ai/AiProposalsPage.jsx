@@ -48,8 +48,8 @@ export default function AiProposalsPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("ai.proposals.title")}</h3>
-          <p className="mt-1 text-sm text-restro-gray">{t("ai.proposals.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("ai.proposals.title")}</h3>
+          <p className="mt-1 text-sm text-mealy-gray">{t("ai.proposals.subtitle")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <select
@@ -66,7 +66,7 @@ export default function AiProposalsPage() {
           <button
             type="button"
             onClick={() => mutate()}
-            className="flex items-center gap-2 rounded-lg border border-restro-border-green bg-restro-bg-gray px-3 py-2 text-sm font-semibold text-restro-text"
+            className="flex items-center gap-2 rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-3 py-2 text-sm font-semibold text-mealy-text"
           >
             <IconRefresh size={16} stroke={iconStroke} />
             {t("ai.common.refresh")}
@@ -104,7 +104,7 @@ export default function AiProposalsPage() {
                         disabled={busyId === row.id}
                         onClick={() => handleApprove(row)}
                         title={t("ai.proposals.approve")}
-                        className="rounded-md border border-restro-border-green p-1 text-restro-green disabled:opacity-40"
+                        className="rounded-md border border-mealy-border-green p-1 text-mealy-green disabled:opacity-40"
                       >
                         {busyId === row.id ? (
                           <IconLoader2 className="animate-spin" size={14} stroke={iconStroke} />
@@ -123,7 +123,7 @@ export default function AiProposalsPage() {
                       </button>
                     </div>
                   ) : (
-                    <span className="text-xs text-restro-gray">—</span>
+                    <span className="text-xs text-mealy-gray">—</span>
                   ),
               },
             ]}
@@ -133,7 +133,7 @@ export default function AiProposalsPage() {
         </Card>
       )}
 
-      <p className="mt-6 flex items-center gap-2 text-xs text-restro-gray">
+      <p className="mt-6 flex items-center gap-2 text-xs text-mealy-gray">
         <IconRobot size={14} stroke={iconStroke} />
         {t("ai.proposals.subtitle")}
       </p>

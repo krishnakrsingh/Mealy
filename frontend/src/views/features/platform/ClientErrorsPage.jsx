@@ -63,17 +63,17 @@ export default function ClientErrorsPage() {
 
   return (
     <Page className="px-8 py-6">
-      <h3 className="text-3xl font-light text-restro-text">{t("clientErrors.title")}</h3>
-      <p className="mt-1 text-sm text-restro-gray">{t("clientErrors.subtitle")}</p>
+      <h3 className="text-3xl font-light text-mealy-text">{t("clientErrors.title")}</h3>
+      <p className="mt-1 text-sm text-mealy-gray">{t("clientErrors.subtitle")}</p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
         <div>
           {!errors.length ? (
             <EmptyState message={t("clientErrors.empty")} icon={IconBug} />
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-restro-border-green">
+            <div className="overflow-x-auto rounded-2xl border border-mealy-border-green">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-restro-border-green text-restro-gray">
+                <thead className="border-b border-mealy-border-green text-mealy-gray">
                   <tr>
                     <th className="px-4 py-3 font-medium">{t("clientErrors.message")}</th>
                     <th className="px-4 py-3 font-medium">{t("clientErrors.route")}</th>
@@ -83,11 +83,11 @@ export default function ClientErrorsPage() {
                 </thead>
                 <tbody>
                   {errors.map((row) => (
-                    <tr key={row.id} className="border-b border-restro-border-green/40">
-                      <td className="px-4 py-2 text-restro-text">{row.message}</td>
-                      <td className="px-4 py-2 text-restro-gray">{row.route || "-"}</td>
-                      <td className="px-4 py-2 text-restro-gray">{row.username || "-"}</td>
-                      <td className="px-4 py-2 text-restro-gray">{row.occurrence_count}</td>
+                    <tr key={row.id} className="border-b border-mealy-border-green/40">
+                      <td className="px-4 py-2 text-mealy-text">{row.message}</td>
+                      <td className="px-4 py-2 text-mealy-gray">{row.route || "-"}</td>
+                      <td className="px-4 py-2 text-mealy-gray">{row.username || "-"}</td>
+                      <td className="px-4 py-2 text-mealy-gray">{row.occurrence_count}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -97,10 +97,10 @@ export default function ClientErrorsPage() {
 
           {routes.length ? (
             <div className="mt-6">
-              <h4 className="text-lg font-medium text-restro-text">
+              <h4 className="text-lg font-medium text-mealy-text">
                 {t("clientErrors.byRoute")}
               </h4>
-              <ul className="mt-3 space-y-1 text-sm text-restro-gray">
+              <ul className="mt-3 space-y-1 text-sm text-mealy-gray">
                 {routes.map((row) => (
                   <li key={row.route}>
                     {row.route} — {row.occurrences} ({row.errors})
@@ -111,15 +111,15 @@ export default function ClientErrorsPage() {
           ) : null}
         </div>
 
-        <div className="rounded-2xl border border-restro-border-green p-5">
-          <h4 className="text-lg font-medium text-restro-text">{t("clientErrors.reportBug")}</h4>
+        <div className="rounded-2xl border border-mealy-border-green p-5">
+          <h4 className="text-lg font-medium text-mealy-text">{t("clientErrors.reportBug")}</h4>
 
           <input
             type="text"
             value={form.title}
             onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))}
             placeholder={t("clientErrors.bugTitle")}
-            className="mt-3 w-full rounded-lg border border-restro-border-green bg-transparent px-3 py-2 text-sm text-restro-text"
+            className="mt-3 w-full rounded-lg border border-mealy-border-green bg-transparent px-3 py-2 text-sm text-mealy-text"
           />
 
           <textarea
@@ -129,10 +129,10 @@ export default function ClientErrorsPage() {
               setForm((current) => ({ ...current, description: event.target.value }))
             }
             placeholder={t("clientErrors.bugDescription")}
-            className="mt-2 w-full rounded-lg border border-restro-border-green bg-transparent px-3 py-2 text-sm text-restro-text"
+            className="mt-2 w-full rounded-lg border border-mealy-border-green bg-transparent px-3 py-2 text-sm text-mealy-text"
           />
 
-          <label className="mt-2 flex items-center gap-2 text-sm text-restro-text">
+          <label className="mt-2 flex items-center gap-2 text-sm text-mealy-text">
             <input
               type="checkbox"
               className="checkbox"
@@ -144,7 +144,7 @@ export default function ClientErrorsPage() {
             {t("clientErrors.useAI")}
           </label>
 
-          <label className="mt-2 block text-sm text-restro-gray">
+          <label className="mt-2 block text-sm text-mealy-gray">
             {t("clientErrors.screenshot")}
             <input
               type="file"
@@ -160,7 +160,7 @@ export default function ClientErrorsPage() {
             type="button"
             onClick={submit}
             disabled={busy}
-            className="mt-4 w-full rounded-lg bg-restro-green px-4 py-2 text-sm font-medium text-white transition hover:bg-restro-green-button-hover disabled:opacity-60"
+            className="mt-4 w-full rounded-lg bg-mealy-green px-4 py-2 text-sm font-medium text-white transition hover:bg-mealy-green-button-hover disabled:opacity-60"
           >
             {t("clientErrors.submit")}
           </button>
@@ -170,9 +170,9 @@ export default function ClientErrorsPage() {
               {reports.map((report) => (
                 <li
                   key={report.id}
-                  className="rounded-xl border border-restro-border-green p-3 text-xs text-restro-gray"
+                  className="rounded-xl border border-mealy-border-green p-3 text-xs text-mealy-gray"
                 >
-                  <p className="text-restro-text">{report.title}</p>
+                  <p className="text-mealy-text">{report.title}</p>
                   <p className="mt-1">{report.status}</p>
                 </li>
               ))}

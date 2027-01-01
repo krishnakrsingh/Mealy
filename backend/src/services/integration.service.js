@@ -538,10 +538,10 @@ async function runWebhook(tenantId, providerId, action, payload) {
 
   const headers = {
     "Content-Type": "application/json",
-    "X-RestroPro-Event": event,
-    "X-RestroPro-Timestamp": String(timestamp),
+    "X-Mealy-Event": event,
+    "X-Mealy-Timestamp": String(timestamp),
   };
-  if (signature) headers["X-RestroPro-Signature"] = signature;
+  if (signature) headers["X-Mealy-Signature"] = signature;
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), Number(config.timeout_ms) || 5000);

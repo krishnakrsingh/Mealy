@@ -130,7 +130,7 @@ export default function PurchaseOrdersPage() {
     <Page>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-2xl text-restro-text">{t("purchase_orders.title")}</h3>
+          <h3 className="text-2xl text-mealy-text">{t("purchase_orders.title")}</h3>
           <p className="text-sm text-gray-500">{t("purchase_orders.subtitle")}</p>
         </div>
         <select
@@ -287,7 +287,7 @@ export default function PurchaseOrdersPage() {
                     <td>
                       <Link
                         to={`/dashboard/inventory/purchase-orders/${order.id}`}
-                        className="font-medium text-restro-text underline-offset-2 hover:underline"
+                        className="font-medium text-mealy-text underline-offset-2 hover:underline"
                       >
                         {order.po_number || `#${order.id}`}
                       </Link>
@@ -304,7 +304,7 @@ export default function PurchaseOrdersPage() {
                     <td className="flex gap-2">
                       <Link
                         to={`/dashboard/inventory/purchase-orders/${order.id}`}
-                        className="rounded-xl border border-restro-border-green bg-restro-card-bg px-3 py-1 text-sm text-restro-text hover:bg-restro-button-hover"
+                        className="rounded-xl border border-mealy-border-green bg-mealy-card-bg px-3 py-1 text-sm text-mealy-text hover:bg-mealy-button-hover"
                       >
                         {t("common.edit")}
                       </Link>

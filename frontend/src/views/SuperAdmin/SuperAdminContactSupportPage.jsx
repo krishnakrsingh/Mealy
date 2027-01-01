@@ -13,22 +13,22 @@ export default function SuperAdminContactSupportPage() {
     <Page>
       <h3>{t("superadmin_contact_support.title")}</h3>
 
-      <div className="mt-6 w-full lg:max-w-lg rounded-2xl px-4 py-3 border border-restro-bg-gray flex items-center gap-8 justify-between">
+      <div className="mt-6 w-full lg:max-w-lg rounded-2xl px-4 py-3 border border-mealy-bg-gray flex items-center gap-8 justify-between">
         <p className='text-2xl'>
           {t("superadmin_contact_support.need_help")}<br/>
           {/* The i18n string intentionally contains <b>/<u> markup around
               the email. It is rendered as a plain text node with tags
               stripped, so no HTML is ever interpreted. */}
-          <span className="text-base text-restro-text font-normal">{String(t("superadmin_contact_support.description", { email })).replace(/<[^>]*>/g, "")}</span>
+          <span className="text-base text-mealy-text font-normal">{String(t("superadmin_contact_support.description", { email })).replace(/<[^>]*>/g, "")}</span>
         </p>
 
         <button onClick={()=>{
           document.getElementById("mailto").showModal();
-        }} className='mailtoui flex items-center gap-2 justify-center rounded-full text-white bg-restro-green px-4 py-3'><IconMail stroke={iconStroke} /> {email}</button>
+        }} className='mailtoui flex items-center gap-2 justify-center rounded-full text-white bg-mealy-green px-4 py-3'><IconMail stroke={iconStroke} /> {email}</button>
       </div>
 
       <dialog id="mailto" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-lg">{t("superadmin_contact_support.send_mail")}</h3>
             <form method="dialog">
@@ -46,16 +46,16 @@ export default function SuperAdminContactSupportPage() {
 
               navigator.clipboard.writeText(mailElem.value);
               toast.success(t("superadmin_contact_support.copied_to_clipboard"));
-            }} className='btn bg-gray-500 dark:bg-restro-gray hover:bg-gray-600 dark:hover:bg-restro-button-hover text-white rounded-xl'><IconCopy stroke={iconStroke} />{t("superadmin_contact_support.copy")}</button>
+            }} className='btn bg-gray-500 dark:bg-mealy-gray hover:bg-gray-600 dark:hover:bg-mealy-button-hover text-white rounded-xl'><IconCopy stroke={iconStroke} />{t("superadmin_contact_support.copy")}</button>
           </div>
 
           <div className="border-b my-6"></div>
 
           <p className='text-center mb-2'>{t("superadmin_contact_support.or_open_with")}</p>
 
-          <a href={`mailto:${email}`} className='flex items-center gap-2 transition active:scale-95 bg-gray-100 hover:bg-gray-200 px-4 rounded-full py-3 text-restro-text dark:bg-restro-gray dark:hover:bg-restro-button-hover'><IconMail stroke={iconStroke} />{t("superadmin_contact_support.default_mail_app")}</a>
+          <a href={`mailto:${email}`} className='flex items-center gap-2 transition active:scale-95 bg-gray-100 hover:bg-gray-200 px-4 rounded-full py-3 text-mealy-text dark:bg-mealy-gray dark:hover:bg-mealy-button-hover'><IconMail stroke={iconStroke} />{t("superadmin_contact_support.default_mail_app")}</a>
 
-          <a target='_blank' href={`https://mail.google.com/mail/?view=cm&fs=1&to=${email}&su=&cc=&bcc=&body=`} className='flex items-center gap-2 transition active:scale-95 bg-gray-100 hover:bg-gray-200 dark:bg-restro-gray dark:hover:bg-restro-button-hover px-4 rounded-full py-3 text-restro-text mt-2'><IconBrandGmail stroke={iconStroke} />{t("superadmin_contact_support.gmail_in_browser")}</a>
+          <a target='_blank' href={`https://mail.google.com/mail/?view=cm&fs=1&to=${email}&su=&cc=&bcc=&body=`} className='flex items-center gap-2 transition active:scale-95 bg-gray-100 hover:bg-gray-200 dark:bg-mealy-gray dark:hover:bg-mealy-button-hover px-4 rounded-full py-3 text-mealy-text mt-2'><IconBrandGmail stroke={iconStroke} />{t("superadmin_contact_support.gmail_in_browser")}</a>
         </div>
       </dialog>
     </Page>

@@ -129,7 +129,7 @@ export default function DayCloseSettingsPage() {
   return (
     <Page>
       <div className="mb-6">
-        <h3 className="text-2xl text-restro-text">{t("day_close_settings.title")}</h3>
+        <h3 className="text-2xl text-mealy-text">{t("day_close_settings.title")}</h3>
         <p className="text-sm text-gray-500">{t("day_close_settings.subtitle")}</p>
       </div>
 
@@ -208,7 +208,7 @@ export default function DayCloseSettingsPage() {
             {t("day_close_settings.complete_close")}
           </PrimaryButton>
         </div>
-        <p className="mt-3 text-sm text-restro-text">
+        <p className="mt-3 text-sm text-mealy-text">
           {previewData
             ? previewData.count > 0
               ? t("day_close_settings.preview_count", {
@@ -247,8 +247,8 @@ export default function DayCloseSettingsPage() {
 
 function Check({ label, checked, onChange, hint = null }) {
   return (
-    <label className="block rounded-xl border border-restro-border-green p-3">
-      <span className="flex items-center gap-2 text-sm text-restro-text">
+    <label className="block rounded-xl border border-mealy-border-green p-3">
+      <span className="flex items-center gap-2 text-sm text-mealy-text">
         <input
           type="checkbox"
           className="toggle toggle-sm"
@@ -264,9 +264,9 @@ function Check({ label, checked, onChange, hint = null }) {
 
 function Stat({ label, value }) {
   return (
-    <div className="rounded-xl border border-restro-border-green p-3">
+    <div className="rounded-xl border border-mealy-border-green p-3">
       <p className="text-xs text-gray-500">{label}</p>
-      <p className="text-lg font-semibold text-restro-text">{value}</p>
+      <p className="text-lg font-semibold text-mealy-text">{value}</p>
     </div>
   );
 }

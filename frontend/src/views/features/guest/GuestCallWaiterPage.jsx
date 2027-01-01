@@ -109,11 +109,11 @@ export default function GuestCallWaiterPage({ qrcode: qrcodeProp, tableId: table
   if (error) {
     return (
       <div className="w-full min-h-screen flex items-center justify-center bg-gray-100 dark:bg-black p-4">
-        <div className="bg-white dark:bg-restro-card-bg rounded-2xl p-6 text-center max-w-sm w-full border border-restro-border-green">
+        <div className="bg-white dark:bg-mealy-card-bg rounded-2xl p-6 text-center max-w-sm w-full border border-mealy-border-green">
           <p className="text-sm text-gray-500">{t("waiter.load_error")}</p>
           <button
             onClick={() => mutate()}
-            className="mt-4 bg-restro-green text-white px-5 py-2 rounded-lg"
+            className="mt-4 bg-mealy-green text-white px-5 py-2 rounded-lg"
           >
             {t("common.retry")}
           </button>
@@ -141,7 +141,7 @@ export default function GuestCallWaiterPage({ qrcode: qrcodeProp, tableId: table
         <h1 className="text-2xl font-bold">{t("waiter.title")}</h1>
 
         {table && (
-          <div className="bg-white dark:bg-restro-card-bg rounded-2xl border border-restro-border-green p-4 mt-4 flex items-center justify-between">
+          <div className="bg-white dark:bg-mealy-card-bg rounded-2xl border border-mealy-border-green p-4 mt-4 flex items-center justify-between">
             <div>
               <p className="text-xs text-gray-500">{t("waiter.table")}</p>
               <p className="font-bold text-lg">{table.table_title || "—"}</p>
@@ -159,7 +159,7 @@ export default function GuestCallWaiterPage({ qrcode: qrcodeProp, tableId: table
         )}
 
         {needsPin && (
-          <div className="bg-white dark:bg-restro-card-bg rounded-2xl border border-restro-border-green p-4 mt-4">
+          <div className="bg-white dark:bg-mealy-card-bg rounded-2xl border border-mealy-border-green p-4 mt-4">
             <p className="text-sm font-semibold flex items-center gap-2">
               <IconLock size={16} stroke={iconStroke} />
               {t("waiter.pin_label")}
@@ -177,22 +177,22 @@ export default function GuestCallWaiterPage({ qrcode: qrcodeProp, tableId: table
               <button
                 onClick={handleVerifyPin}
                 disabled={verifying}
-                className="btn bg-restro-green text-white"
+                className="btn bg-mealy-green text-white"
               >
                 {t("waiter.pin_verify")}
               </button>
             </div>
-            {pinError && <p className="text-xs text-restro-red mt-2">{pinError}</p>}
+            {pinError && <p className="text-xs text-mealy-red mt-2">{pinError}</p>}
           </div>
         )}
 
         {called ? (
-          <div className="bg-white dark:bg-restro-card-bg rounded-2xl border border-restro-border-green p-6 mt-4 text-center">
-            <IconCircleCheckFilled size={54} className="text-restro-green mx-auto" />
+          <div className="bg-white dark:bg-mealy-card-bg rounded-2xl border border-mealy-border-green p-6 mt-4 text-center">
+            <IconCircleCheckFilled size={54} className="text-mealy-green mx-auto" />
             <p className="mt-3 font-semibold">{t("waiter.called")}</p>
           </div>
         ) : (
-          <div className="bg-white dark:bg-restro-card-bg rounded-2xl border border-restro-border-green p-4 mt-4">
+          <div className="bg-white dark:bg-mealy-card-bg rounded-2xl border border-mealy-border-green p-4 mt-4">
             <label className="text-sm font-semibold" htmlFor="waiter-note">
               {t("waiter.note_label")}
             </label>
@@ -207,7 +207,7 @@ export default function GuestCallWaiterPage({ qrcode: qrcodeProp, tableId: table
             <button
               onClick={handleCall}
               disabled={calling || needsPin}
-              className="btn bg-restro-green text-white w-full mt-3"
+              className="btn bg-mealy-green text-white w-full mt-3"
             >
               <IconBellRinging size={18} stroke={iconStroke} />
               {calling ? t("common.loading") : t("waiter.call")}

@@ -46,28 +46,8 @@ const tenantRefParam = param("tenantRef")
   .isLength({ min: 1, max: 255 })
   .withMessage("the tenant reference is the store unique_id or the store QR code");
 
-router.get(
-  "/:tenantRef",
-  publicLimiter,
-  validate([
-    tenantRefParam,
-    query("lang").optional().isIn(["en", "hi", "ar", "fr"]),
-  ]),
-  controller.menu
-);
-
-router.get(
-  "/:tenantRef/embed",
-  publicLimiter,
-  validate([
-    tenantRefParam,
-    query("lang").optional().isIn(["en", "hi", "ar", "fr"]),
-  ]),
-  controller.embed
-);
-
 /* -------------------------------------------------------------------------- */
-/* Staff: the visibility flag                                                  */
+/* Staff: the visibility flag (declared before /:tenantRef so /settings wins)  */
 /* -------------------------------------------------------------------------- */
 
 const staff = [isLoggedIn, isAuthenticated, isSubscriptionActive];
@@ -84,7 +64,7 @@ router.get("/settings", ...staff, authorize([PERMISSIONS.SETTINGS_VIEW]), async 
 router.put(
   "/settings",
   ...staff,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE, PERMISSIONS.SETTINGS_GENERAL]),
   validate([
     body("is_enabled").optional().isBoolean(),
     body("cache_seconds").optional().isInt({ min: 30, max: 3600 }),
@@ -107,6 +87,26 @@ router.put(
       return next(error.status ? error : AppError.internal("INTERNAL_ERROR", "Something went wrong"));
     }
   }
+);
+
+router.get(
+  "/:tenantRef",
+  publicLimiter,
+  validate([
+    tenantRefParam,
+    query("lang").optional().isIn(["en", "hi", "ar", "fr"]),
+  ]),
+  controller.menu
+);
+
+router.get(
+  "/:tenantRef/embed",
+  publicLimiter,
+  validate([
+    tenantRefParam,
+    query("lang").optional().isIn(["en", "hi", "ar", "fr"]),
+  ]),
+  controller.embed
 );
 
 module.exports = router;

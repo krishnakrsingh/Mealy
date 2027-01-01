@@ -1,4 +1,5 @@
 import pkg from "../../package.json";
+import { BRAND } from "./brand";
 
 export const API = import.meta.env.VITE_BACKEND
 export const VITE_BACKEND_SOCKET_IO = import.meta.env.VITE_BACKEND_SOCKET_IO
@@ -7,7 +8,8 @@ export const FRONTEND_DOMAIN = import.meta.env.VITE_FRONTEND_DOMAIN
 
 export const iconStroke = 1.5;
 
-export const supportEmail = "hi@uiflow.in";
+export const supportEmail = BRAND.supportEmail;
+export const appName = BRAND.name;
 // Single-sourced from frontend/package.json so a version bump cannot drift.
 export const appVersion = pkg.version;
 

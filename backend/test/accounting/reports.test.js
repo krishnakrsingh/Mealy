@@ -6,7 +6,7 @@
  */
 
 process.env.DATABASE_URL =
-  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/restropro_test";
+  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/mealy_test";
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -29,7 +29,7 @@ const ACCOUNTING_REPORTS = [
 ];
 
 const STORE = {
-  name: "RestroPro Test",
+  name: "Mealy Test",
   address: "",
   phone: "",
   email: "",

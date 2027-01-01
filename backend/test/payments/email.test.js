@@ -196,7 +196,7 @@ test("the from name is the tenant name, then the business name, then the platfor
   installStub(platformStub);
   try {
     const from = await settingsService.resolveFromName(TENANT_ID);
-    assert.equal(from.name, "RestroPro");
+    assert.equal(from.name, "Mealy");
     assert.equal(from.source, "platform");
   } finally {
     uninstallStub();

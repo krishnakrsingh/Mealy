@@ -163,7 +163,7 @@ export default function KitchenStationsPage() {
   };
 
   const fieldClass =
-    "block w-full lg:min-w-96 rounded-lg px-4 py-2 text-restro-text bg-restro-gray border border-restro-border-green focus:outline-restro-button-hover";
+    "block w-full lg:min-w-96 rounded-lg px-4 py-2 text-mealy-text bg-mealy-gray border border-mealy-border-green focus:outline-mealy-button-hover";
 
   return (
     <Page className="px-8 py-6">
@@ -180,7 +180,7 @@ export default function KitchenStationsPage() {
             {list.map((station) => (
               <div
                 key={station.id}
-                className="border border-restro-border-green rounded-2xl px-4 py-3 flex items-center justify-between"
+                className="border border-mealy-border-green rounded-2xl px-4 py-3 flex items-center justify-between"
               >
                 <div className="flex items-center gap-3">
                   <span
@@ -215,7 +215,7 @@ export default function KitchenStationsPage() {
                   {!station.is_default && (
                     <button
                       onClick={() => onMakeDefault(station)}
-                      className="btn btn-sm border border-restro-border-green bg-transparent"
+                      className="btn btn-sm border border-mealy-border-green bg-transparent"
                       title={t("kitchen.stations_page.is_default")}
                     >
                       <IconStar size={16} stroke={iconStroke} />
@@ -223,7 +223,7 @@ export default function KitchenStationsPage() {
                   )}
                   <button
                     onClick={() => onEdit(station)}
-                    className="btn btn-sm border border-restro-border-green bg-transparent"
+                    className="btn btn-sm border border-mealy-border-green bg-transparent"
                   >
                     <IconPencil size={16} stroke={iconStroke} />
                   </button>
@@ -346,7 +346,7 @@ export default function KitchenStationsPage() {
           <button
             onClick={onSave}
             disabled={saving}
-            className="text-white w-full lg:min-w-96 transition active:scale-95 rounded-xl px-4 py-2 mt-6 bg-restro-green hover:bg-restro-green-button-hover"
+            className="text-white w-full lg:min-w-96 transition active:scale-95 rounded-xl px-4 py-2 mt-6 bg-mealy-green hover:bg-mealy-green-button-hover"
           >
             <IconDeviceFloppy size={18} stroke={iconStroke} /> {form.id ? t("kitchen.stations_page.edit") : t("kitchen.stations_page.add")}
           </button>
@@ -399,7 +399,7 @@ export default function KitchenStationsPage() {
 
           <button
             onClick={onSaveRoutes}
-            className="text-white transition active:scale-95 rounded-xl px-4 py-2 bg-restro-green hover:bg-restro-green-button-hover"
+            className="text-white transition active:scale-95 rounded-xl px-4 py-2 bg-mealy-green hover:bg-mealy-green-button-hover"
           >
             {t("kitchen.stations_page.assign")}
           </button>
@@ -409,7 +409,7 @@ export default function KitchenStationsPage() {
           {(routes || []).map((route) => (
             <div
               key={route.id}
-              className="border border-restro-border-green rounded-xl px-4 py-2 flex items-center justify-between text-sm"
+              className="border border-mealy-border-green rounded-xl px-4 py-2 flex items-center justify-between text-sm"
             >
               <span>
                 {route.item_title || `#${route.menu_item_id}`} → {route.station_name} ({route.station_code})

@@ -84,7 +84,7 @@ export default function BankReconciliationPage() {
             <button
               type="button"
               onClick={() => mutate()}
-              className="flex items-center gap-2 rounded-lg border border-restro-border-green bg-restro-bg-gray px-3 py-2 text-sm font-semibold text-restro-text"
+              className="flex items-center gap-2 rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-3 py-2 text-sm font-semibold text-mealy-text"
             >
               <IconRefresh size={16} stroke={iconStroke} /> {t("accounting.common.refresh")}
             </button>
@@ -106,7 +106,7 @@ export default function BankReconciliationPage() {
             </Field>
             <button
               type="submit"
-              className="mt-3 flex items-center gap-2 rounded-lg bg-restro-green px-3 py-2 text-sm font-semibold text-white"
+              className="mt-3 flex items-center gap-2 rounded-lg bg-mealy-green px-3 py-2 text-sm font-semibold text-white"
             >
               <IconUpload size={16} stroke={iconStroke} /> {t("accounting.bank.import")}
             </button>
@@ -131,7 +131,7 @@ export default function BankReconciliationPage() {
                   <button
                     type="button"
                     onClick={() => handleUnreconcile(row.id)}
-                    className="rounded-md border border-restro-border-green px-2 py-1 text-xs text-restro-text"
+                    className="rounded-md border border-mealy-border-green px-2 py-1 text-xs text-mealy-text"
                   >
                     {t("accounting.bank.unreconcile")}
                   </button>
@@ -142,7 +142,7 @@ export default function BankReconciliationPage() {
                       const suggestion = (suggestions || []).find((item) => item.transaction_id === row.id);
                       handleReconcile(row.id, suggestion?.candidate_id);
                     }}
-                    className="flex items-center gap-1 rounded-md border border-restro-border-green px-2 py-1 text-xs text-restro-text"
+                    className="flex items-center gap-1 rounded-md border border-mealy-border-green px-2 py-1 text-xs text-mealy-text"
                   >
                     <IconCheck size={12} stroke={iconStroke} /> {t("accounting.bank.reconcile")}
                   </button>

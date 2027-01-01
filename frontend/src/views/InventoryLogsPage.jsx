@@ -129,12 +129,12 @@ export default function InventoryLogsPage() {
         </div>
         <button
           onClick={() => document.getElementById("filter-dialog").showModal()}
-          className='btn btn-sm transition active:scale-95 hover:shadow-lg px-4 py-1 border bg-restro-gray hover:bg-restro-button-hover rounded-lg'>
+          className='btn btn-sm transition active:scale-95 hover:shadow-lg px-4 py-1 border bg-mealy-gray hover:bg-mealy-button-hover rounded-lg'>
           <IconFilter stroke={iconStroke} /> {t("inventory.filters_button")}
         </button>
         <button
           onClick={handleExportData}
-          className='btn btn-sm transitiontransition active:scale-95 hover:shadow-lg px-4 py-1 border bg-restro-bg-gray hover:bg-restro-button-hover rounded-lg w-fit`'>
+          className='btn btn-sm transitiontransition active:scale-95 hover:shadow-lg px-4 py-1 border bg-mealy-bg-gray hover:bg-mealy-button-hover rounded-lg w-fit`'>
           <IconDownload stroke={iconStroke} size={20} />
         </button>
       </div>
@@ -143,7 +143,7 @@ export default function InventoryLogsPage() {
         {t("inventory.showing_data_for")} {filters.find((f) => f.key == state.filter).value}
       </h3>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6 text-restro-text">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6 text-mealy-text">
         {[
           {
             label: t("inventory.stock_movements_all"),
@@ -156,8 +156,8 @@ export default function InventoryLogsPage() {
             label: t("inventory.stock_movements_in"),
             icon: <IconCircleArrowDownLeft stroke={1.5} className="text-green-600" />,
             type: "IN",
-            border: "border-l-restro-green",
-            countColor: "text-restro-green",
+            border: "border-l-mealy-green",
+            countColor: "text-mealy-green",
           },
           {
             label: t("inventory.stock_movements_out"),
@@ -185,15 +185,15 @@ export default function InventoryLogsPage() {
                 border,
                 isSelected
                   ? theme === "dark"
-                    ? "bg-restro-card-bg text-white border-restro-border-dark-mode"
-                    : "bg-gray-100 text-gray-900 border-restro-green-light"
+                    ? "bg-mealy-card-bg text-white border-mealy-border-dark-mode"
+                    : "bg-gray-100 text-gray-900 border-mealy-green-light"
                   : theme === "dark"
-                    ? "text-white border-restro-border-dark-mode"
-                    : "text-gray-700 border-restro-green-light"
+                    ? "text-white border-mealy-border-dark-mode"
+                    : "text-gray-700 border-mealy-green-light"
 
               )}
             >
-              <div className='p-3 rounded-lg shadow-inner bg-restro-bg-gray'>{icon}</div>
+              <div className='p-3 rounded-lg shadow-inner bg-mealy-bg-gray'>{icon}</div>
               <div>
                 <div className="text-sm font-medium text-gray-600">{label}</div>
               </div>
@@ -216,11 +216,11 @@ export default function InventoryLogsPage() {
               alt={t("inventory.no_stock_movements_image_alt")}
               className="w-1/2 md:w-60"
             />
-            <p className='text-md text-restro-text'>{t("inventory.no_stock_movements_message")}</p>
+            <p className='text-md text-mealy-text'>{t("inventory.no_stock_movements_message")}</p>
           </div>
         ) : (
           <table className="table table-sm">
-            <thead className='border sticky top-0 z-10 bg-restro-bg-gray border-restro-border-green'>
+            <thead className='border sticky top-0 z-10 bg-mealy-bg-gray border-mealy-border-green'>
               <tr>
                 <th className="text-start p-2.5">#</th>
                 <th className="text-start">{t("inventory.table_header_item")}</th>
@@ -293,7 +293,7 @@ export default function InventoryLogsPage() {
 
       {/* filter dialog */}
       <dialog id="filter-dialog" className="modal">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg flex items-center">
             <IconFilter stroke={iconStroke} /> {t("inventory.filters_dialog_title")}
           </h3>
@@ -302,7 +302,7 @@ export default function InventoryLogsPage() {
             <div>
               <label className = "block text-gray-500 text-sm">{t("inventory.filters_filter_label")}</label>
               <select
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 ref={filterTypeRef}
               >
                 {filters.map((filter, index) => (
@@ -325,7 +325,7 @@ export default function InventoryLogsPage() {
                   defaultValue={defaultDateFrom}
                   type="date"
                   ref={fromDateRef}
-                  className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                  className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 />
               </div>
               <div className="flex-1">
@@ -339,7 +339,7 @@ export default function InventoryLogsPage() {
                   defaultValue={defaultDateTo}
                   type="date"
                   ref={toDateRef}
-                  className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                  className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 />
               </div>
             </div>
@@ -348,7 +348,7 @@ export default function InventoryLogsPage() {
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className='px-4 py-3 rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>{t("inventory.filters_close_button")}</button>
+              <button className='px-4 py-3 rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>{t("inventory.filters_close_button")}</button>
               <button
                 onClick={() => {
                   setState({
@@ -358,7 +358,7 @@ export default function InventoryLogsPage() {
                     toDate: toDateRef.current.value || null,
                   });
                 }}
-               className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'
+               className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'
               >
                 {t("inventory.filters_apply_button")}
               </button>

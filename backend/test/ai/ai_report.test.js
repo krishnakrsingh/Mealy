@@ -23,7 +23,7 @@ const ENVELOPE = {
   reportId: "sales-summary",
   title: "Sales Summary",
   currency: "INR",
-  store: { name: "RestroPro" },
+  store: { name: "Mealy" },
   dateRange: { type: "today" },
   summary: [
     { label: "Orders", value: 12, type: "number" },

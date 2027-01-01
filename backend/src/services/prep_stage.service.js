@@ -466,7 +466,7 @@ async function listBatchStages(tenantId, batchId) {
 
 /**
  * Attach per-item stage state to KDS batches (mutates + returns the batches).
- * Batches without stage rows are left untouched â€” plain-flow tenants see no
+ * Batches without stage rows are left untouched — plain-flow tenants see no
  * difference.
  *
  * @param {number} tenantId

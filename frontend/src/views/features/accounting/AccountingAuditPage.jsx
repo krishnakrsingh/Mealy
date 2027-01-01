@@ -36,7 +36,7 @@ export default function AccountingAuditPage() {
           <button
             type="button"
             onClick={refresh}
-            className="flex items-center gap-2 rounded-lg border border-restro-border-green bg-restro-bg-gray px-3 py-2 text-sm font-semibold text-restro-text"
+            className="flex items-center gap-2 rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-3 py-2 text-sm font-semibold text-mealy-text"
           >
             <IconRefresh size={16} stroke={iconStroke} /> {t("accounting.audit.run")}
           </button>
@@ -55,8 +55,8 @@ export default function AccountingAuditPage() {
 
       <Card className="mt-6" title={t("accounting.audit.findings")}>
         <div className="mb-3 flex items-center gap-2 text-sm">
-          <IconShieldCheck size={16} stroke={iconStroke} className="text-restro-green" />
-          <span className="text-restro-text">
+          <IconShieldCheck size={16} stroke={iconStroke} className="text-mealy-green" />
+          <span className="text-mealy-text">
             {summary.passed ? t("accounting.audit.passed") : t("accounting.audit.failed")}
           </span>
           <StatusBadge

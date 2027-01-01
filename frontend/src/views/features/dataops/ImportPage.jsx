@@ -139,12 +139,12 @@ export default function ImportPage() {
           <IconDownload stroke={iconStroke} size={18} /> {t("dataops.import.template")}
         </button>
       </div>
-      <p className="mt-1 text-sm text-restro-text">{t("dataops.import.subtitle")}</p>
+      <p className="mt-1 text-sm text-mealy-text">{t("dataops.import.subtitle")}</p>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         <Card title={t("dataops.import.chooseEntity")}>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-restro-text">
+            <span className="mb-1 block text-xs font-semibold text-mealy-text">
               {t("dataops.import.entities")}
             </span>
             <select
@@ -162,11 +162,11 @@ export default function ImportPage() {
           </label>
 
           {selected?.description && (
-            <p className="mt-2 text-xs text-restro-text">{selected.description}</p>
+            <p className="mt-2 text-xs text-mealy-text">{selected.description}</p>
           )}
 
           <label className="mt-4 block">
-            <span className="mb-1 block text-xs font-semibold text-restro-text">
+            <span className="mb-1 block text-xs font-semibold text-mealy-text">
               {t("dataops.import.mode")}
             </span>
             <select
@@ -182,10 +182,10 @@ export default function ImportPage() {
         </Card>
 
         <Card title={t("dataops.import.selectFile")}>
-          <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-restro-border-green px-4 py-8 text-center">
-            <IconTableImport stroke={iconStroke} size={44} className="text-restro-green" />
+          <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-mealy-border-green px-4 py-8 text-center">
+            <IconTableImport stroke={iconStroke} size={44} className="text-mealy-green" />
             <p className="text-sm font-semibold text-foreground">{file?.name || t("dataops.import.selectFile")}</p>
-            <p className="text-xs text-restro-text">{t("dataops.import.fileNote")}</p>
+            <p className="text-xs text-mealy-text">{t("dataops.import.fileNote")}</p>
             <input
               ref={inputRef}
               type="file"
@@ -195,7 +195,7 @@ export default function ImportPage() {
             />
             <button
               type="button"
-              className="btn btn-sm bg-restro-green text-white hover:bg-restro-green-dark"
+              className="btn btn-sm bg-mealy-green text-white hover:bg-mealy-green-dark"
               onClick={() => inputRef.current?.click()}
               disabled={parsing}
             >
@@ -205,7 +205,7 @@ export default function ImportPage() {
           </div>
 
           {table && (
-            <p className="mt-3 text-xs text-restro-text">
+            <p className="mt-3 text-xs text-mealy-text">
               {table.headers.length} {t("dataops.common.column").toLowerCase()} · {table.rows.length}{" "}
               {t("dataops.common.rows").toLowerCase()}
             </p>
@@ -216,7 +216,7 @@ export default function ImportPage() {
       <div className="mt-6 flex justify-end gap-2">
         <button
           type="button"
-          className="btn btn-sm bg-restro-green text-white hover:bg-restro-green-dark"
+          className="btn btn-sm bg-mealy-green text-white hover:bg-mealy-green-dark"
           onClick={handleContinue}
         >
           {t("dataops.common.next")} <IconChevronRight stroke={iconStroke} size={16} />

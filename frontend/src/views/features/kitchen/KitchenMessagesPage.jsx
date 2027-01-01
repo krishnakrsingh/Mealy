@@ -146,7 +146,7 @@ export default function KitchenMessagesPage({ embedded = false }) {
               {message.severity || "info"}
             </span>
             {Number(message.is_broadcast) === 1 ? (
-              <span className="inline-flex items-center gap-1 text-[11px] text-restro-text">
+              <span className="inline-flex items-center gap-1 text-[11px] text-mealy-text">
                 <IconBroadcast size={12} stroke={iconStroke} aria-hidden="true" />
                 Broadcast
               </span>
@@ -161,7 +161,7 @@ export default function KitchenMessagesPage({ embedded = false }) {
       header: "Order",
       sortable: false,
       render: (message) => (
-        <span className="text-sm text-restro-text">
+        <span className="text-sm text-mealy-text">
           {message.token_no
             ? `#${message.token_no}`
             : message.order_id
@@ -183,7 +183,7 @@ export default function KitchenMessagesPage({ embedded = false }) {
       header: "To",
       sortable: false,
       render: (message) => (
-        <span className="text-sm text-restro-text">
+        <span className="text-sm text-mealy-text">
           {Number(message.is_broadcast) === 1
             ? "Whole floor"
             : message.to_username || "Waiter"}
@@ -195,7 +195,7 @@ export default function KitchenMessagesPage({ embedded = false }) {
       header: "Age",
       sortable: false,
       render: (message) => (
-        <span className="text-sm text-restro-text" title={message.created_at || undefined}>
+        <span className="text-sm text-mealy-text" title={message.created_at || undefined}>
           {ageLabel(message.created_at)}
         </span>
       ),
@@ -222,13 +222,13 @@ export default function KitchenMessagesPage({ embedded = false }) {
             type="button"
             onClick={() => resolve(message)}
             disabled={resolving === message.id}
-            className="inline-flex items-center gap-1 rounded-lg border border-restro-border-green px-2 py-1 text-xs font-semibold text-restro-text transition hover:bg-restro-button-hover disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-lg border border-mealy-border-green px-2 py-1 text-xs font-semibold text-mealy-text transition hover:bg-mealy-button-hover disabled:opacity-40"
           >
             <IconCheck size={14} stroke={iconStroke} aria-hidden="true" />
             Resolve
           </button>
         ) : (
-          <span className="text-xs text-restro-text">
+          <span className="text-xs text-mealy-text">
             {message.resolved_by ? `by ${message.resolved_by}` : "—"}
           </span>
         ),
@@ -244,12 +244,12 @@ export default function KitchenMessagesPage({ embedded = false }) {
           <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-foreground">
             Kitchen messages
             {openCount > 0 ? (
-              <span className="rounded-full bg-restro-green-10 px-2 py-0.5 text-xs font-bold text-restro-green">
+              <span className="rounded-full bg-mealy-green-10 px-2 py-0.5 text-xs font-bold text-mealy-green">
                 {openCount} open
               </span>
             ) : null}
           </h1>
-          <p className="mt-1 text-sm text-restro-text">
+          <p className="mt-1 text-sm text-mealy-text">
             Keep the floor informed about delays, stock issues and ready orders.
           </p>
         </div>
@@ -257,7 +257,7 @@ export default function KitchenMessagesPage({ embedded = false }) {
           <button
             type="button"
             onClick={() => Promise.all([mutate(), mutateBadge()])}
-            className="inline-flex items-center gap-2 rounded-xl border border-restro-border-green px-3 py-2 text-sm font-semibold text-restro-text transition hover:bg-restro-button-hover"
+            className="inline-flex items-center gap-2 rounded-xl border border-mealy-border-green px-3 py-2 text-sm font-semibold text-mealy-text transition hover:bg-mealy-button-hover"
           >
             <IconRefresh size={16} stroke={iconStroke} aria-hidden="true" />
             Refresh
@@ -265,7 +265,7 @@ export default function KitchenMessagesPage({ embedded = false }) {
           <button
             type="button"
             onClick={openCompose}
-            className="inline-flex items-center gap-2 rounded-xl border border-restro-border-green bg-restro-green px-4 py-2 text-sm font-bold text-white transition hover:bg-restro-green-button-hover"
+            className="inline-flex items-center gap-2 rounded-xl border border-mealy-border-green bg-mealy-green px-4 py-2 text-sm font-bold text-white transition hover:bg-mealy-green-button-hover"
           >
             <IconPlus size={18} stroke={iconStroke} aria-hidden="true" />
             Send message
@@ -280,10 +280,10 @@ export default function KitchenMessagesPage({ embedded = false }) {
             type="button"
             onClick={() => setFilter(entry.value)}
             aria-pressed={filter === entry.value}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green ${
+            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green ${
               filter === entry.value
-                ? "border-restro-green bg-restro-green text-white"
-                : "border-restro-border-green bg-background text-restro-text"
+                ? "border-mealy-green bg-mealy-green text-white"
+                : "border-mealy-border-green bg-background text-mealy-text"
             }`}
           >
             {entry.label}
@@ -301,14 +301,14 @@ export default function KitchenMessagesPage({ embedded = false }) {
         />
       ) : messages.length === 0 ? (
         <EmptyState
-          icon={<IconMessageCircle size={40} stroke={iconStroke} className="text-restro-text opacity-50" />}
+          icon={<IconMessageCircle size={40} stroke={iconStroke} className="text-mealy-text opacity-50" />}
           title={filter === "open" ? "No open messages" : "No messages in this filter"}
           description="Messages the kitchen sends to the floor show up here."
           action={
             <button
               type="button"
               onClick={openCompose}
-              className="rounded-xl bg-restro-green px-4 py-2 text-sm font-bold text-white"
+              className="rounded-xl bg-mealy-green px-4 py-2 text-sm font-bold text-white"
             >
               Send message
             </button>
@@ -343,7 +343,7 @@ export default function KitchenMessagesPage({ embedded = false }) {
                   setForm({ ...form, order_id: event.target.value })
                 }
                 placeholder="Optional order id"
-                className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
               />
             </label>
             <label className="flex flex-col gap-1 text-sm font-semibold text-foreground">
@@ -353,7 +353,7 @@ export default function KitchenMessagesPage({ embedded = false }) {
                 onChange={(event) =>
                   setForm({ ...form, severity: event.target.value })
                 }
-                className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
               >
                 <option value="info">Info</option>
                 <option value="warning">Warning</option>
@@ -384,7 +384,7 @@ export default function KitchenMessagesPage({ embedded = false }) {
               }
               disabled={form.broadcast}
               placeholder="Waiter username (optional)"
-              className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green disabled:opacity-50"
+              className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green disabled:opacity-50"
             />
           </label>
 
@@ -396,7 +396,7 @@ export default function KitchenMessagesPage({ embedded = false }) {
                 onClick={() =>
                   setForm({ ...form, message: reason.text, severity: reason.severity })
                 }
-                className="rounded-lg border border-restro-border-green px-3 py-1.5 text-xs font-semibold text-restro-text transition hover:bg-restro-button-hover"
+                className="rounded-lg border border-mealy-border-green px-3 py-1.5 text-xs font-semibold text-mealy-text transition hover:bg-mealy-button-hover"
               >
                 {reason.label}
               </button>
@@ -411,11 +411,11 @@ export default function KitchenMessagesPage({ embedded = false }) {
               value={form.message}
               onChange={(event) => setForm({ ...form, message: event.target.value })}
               placeholder="Delayed 15 min — the grill is backed up"
-              className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+              className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
             />
           </label>
 
-          <p className="text-xs text-restro-text">
+          <p className="text-xs text-mealy-text">
             Sender is recorded automatically. The message stays open until a waiter
             resolves it.
           </p>
@@ -425,7 +425,7 @@ export default function KitchenMessagesPage({ embedded = false }) {
           <button
             type="button"
             onClick={() => setComposeOpen(false)}
-            className="rounded-xl border border-restro-border-green px-4 py-2 text-sm font-semibold text-restro-text transition hover:bg-restro-button-hover"
+            className="rounded-xl border border-mealy-border-green px-4 py-2 text-sm font-semibold text-mealy-text transition hover:bg-mealy-button-hover"
           >
             Cancel
           </button>
@@ -433,7 +433,7 @@ export default function KitchenMessagesPage({ embedded = false }) {
             type="button"
             onClick={send}
             disabled={busy}
-            className="inline-flex items-center gap-2 rounded-xl bg-restro-green px-4 py-2 text-sm font-bold text-white transition hover:bg-restro-green-button-hover disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-mealy-green px-4 py-2 text-sm font-bold text-white transition hover:bg-mealy-green-button-hover disabled:opacity-50"
           >
             <IconSend size={16} stroke={iconStroke} aria-hidden="true" />
             Send

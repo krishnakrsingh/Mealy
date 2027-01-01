@@ -28,7 +28,7 @@ if (!DB_URL) {
 } else {
   test("stock IN and checkout recipe consumption persist and log correctly", async () => {
     const url = new URL(DB_URL);
-    const DB_NAME = `restropro_stock_${process.pid}`;
+    const DB_NAME = `mealy_stock_${process.pid}`;
     const scratchUrl = `mysql://${url.username}:${url.password}@${url.hostname}:${url.port || 3306}/${DB_NAME}`;
     process.env.DATABASE_URL = scratchUrl;
     process.env.DB_SSL_MODE = "require";

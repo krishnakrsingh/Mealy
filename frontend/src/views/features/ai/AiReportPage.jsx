@@ -53,9 +53,9 @@ function SummaryGrid({ summary = [], currency }) {
       {summary.map((entry, index) => (
         <div
           key={`${entry.label}-${index}`}
-          className="rounded-xl border border-restro-border-green bg-background px-4 py-3 shadow-sm"
+          className="rounded-xl border border-mealy-border-green bg-background px-4 py-3 shadow-sm"
         >
-          <p className="text-xs font-medium text-restro-text">{entry.label}</p>
+          <p className="text-xs font-medium text-mealy-text">{entry.label}</p>
           <p className="mt-1 text-lg font-bold text-foreground">
             {formatValue(entry.value, entry.type, currency)}
           </p>
@@ -73,7 +73,7 @@ function DataTable({ table, currency }) {
 
   return (
     <div className="overflow-x-auto">
-      <table className="table table-sm table-zebra w-full border border-restro-border-green">
+      <table className="table table-sm table-zebra w-full border border-mealy-border-green">
         <thead>
           <tr>
             {columns.map((column) => (
@@ -132,7 +132,7 @@ function ReportCharts({ charts = [], tables = [], currency }) {
       {chartData.map((chart, index) => (
         <div
           key={`${chart.title}-${index}`}
-          className="rounded-xl border border-restro-border-green bg-background px-5 py-4 shadow-sm"
+          className="rounded-xl border border-mealy-border-green bg-background px-5 py-4 shadow-sm"
         >
           <h3 className="mb-3 font-bold text-foreground">{chart.title}</h3>
           <ReactApexChart
@@ -188,15 +188,15 @@ export default function AiReportPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("ai.report.title")}</h3>
-          <p className="mt-1 text-sm text-restro-gray">{t("ai.report.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("ai.report.title")}</h3>
+          <p className="mt-1 text-sm text-mealy-gray">{t("ai.report.subtitle")}</p>
         </div>
       </div>
 
       <Card className="mt-6">
         <form onSubmit={handleAsk} className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="flex flex-1 items-center gap-2">
-            <IconRobot size={20} stroke={iconStroke} className="text-restro-green" />
+            <IconRobot size={20} stroke={iconStroke} className="text-mealy-green" />
             <input
               className="input input-bordered input-sm w-full bg-transparent"
               placeholder={t("ai.report.placeholder")}
@@ -218,7 +218,7 @@ export default function AiReportPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="inline-flex items-center gap-2 rounded-lg bg-restro-green px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-mealy-green px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
           >
             {isLoading ? (
               <IconLoader2 className="animate-spin" size={16} stroke={iconStroke} />

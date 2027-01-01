@@ -24,14 +24,14 @@ export default function RatingComponent({
           <div className={
             `w-full h-full flex flex-col items-center justify-center border-2 rounded-2xl p-2
             ${theme === "dark"
-              ? "border-restro-border-dark-mode bg-restro-card-iconbg peer-checked:border-restro-green peer-checked:bg-[#1a2b1a]"
-              : "border-white bg-gray-100 peer-checked:border-restro-green peer-checked:bg-[#F3FFF2]"
+              ? "border-mealy-border-dark-mode bg-mealy-card-iconbg peer-checked:border-mealy-green peer-checked:bg-[#1a2b1a]"
+              : "border-white bg-gray-100 peer-checked:border-mealy-green peer-checked:bg-[#F3FFF2]"
             }`
           }>
             <p className={`text-xl ${theme === "dark" ? "text-white" : "text-black"}`}>{ratingItem.icon}</p>
             <p className={`${theme === "dark" ? "text-white" : "text-black"}`}>{ratingItem.text}</p>
           </div>
-          <div className={`absolute hidden peer-checked:flex w-5 h-5 rounded-full transition active:scale-95 hover:shadow-lg border text-white items-center justify-center -top-1 -right-1 ${theme === 'dark' ? 'bg-restro-bg-button-dark-mode hover:bg-restro-bg-button-dark-mode/70' : 'bg-restro-green hover:bg-restro-green-light'}`}><IconCheck size={12} /></div>
+          <div className={`absolute hidden peer-checked:flex w-5 h-5 rounded-full transition active:scale-95 hover:shadow-lg border text-white items-center justify-center -top-1 -right-1 ${theme === 'dark' ? 'bg-mealy-bg-button-dark-mode hover:bg-mealy-bg-button-dark-mode/70' : 'bg-mealy-green hover:bg-mealy-green-light'}`}><IconCheck size={12} /></div>
         </label>
       })}
     </div>

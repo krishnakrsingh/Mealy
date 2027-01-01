@@ -108,14 +108,14 @@ export default function ChartOfAccountsPage() {
             <button
               type="button"
               onClick={handleSeed}
-              className="flex items-center gap-2 rounded-lg border border-restro-border-green bg-restro-bg-gray px-3 py-2 text-sm font-semibold text-restro-text"
+              className="flex items-center gap-2 rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-3 py-2 text-sm font-semibold text-mealy-text"
             >
               <IconSitemap size={16} stroke={iconStroke} /> {t("accounting.accounts.seed")}
             </button>
             <button
               type="button"
               onClick={() => setShowForm((value) => !value)}
-              className="flex items-center gap-2 rounded-lg bg-restro-green px-3 py-2 text-sm font-semibold text-white"
+              className="flex items-center gap-2 rounded-lg bg-mealy-green px-3 py-2 text-sm font-semibold text-white"
             >
               <IconPlus size={16} stroke={iconStroke} /> {t("accounting.accounts.add")}
             </button>
@@ -177,7 +177,7 @@ export default function ChartOfAccountsPage() {
             <div className="md:col-span-4">
               <button
                 type="submit"
-                className="flex items-center gap-2 rounded-lg bg-restro-green px-3 py-2 text-sm font-semibold text-white"
+                className="flex items-center gap-2 rounded-lg bg-mealy-green px-3 py-2 text-sm font-semibold text-white"
               >
                 <IconDeviceFloppy size={16} stroke={iconStroke} /> {t("accounting.common.save")}
               </button>
@@ -201,7 +201,7 @@ export default function ChartOfAccountsPage() {
                 render: (row) => (
                   <StatusBadge
                     value={row.is_postable ? t("accounting.common.yes") : t("accounting.common.no")}
-                    tone={row.is_postable ? "bg-emerald-50 text-emerald-700" : "bg-restro-bg-gray text-restro-text"}
+                    tone={row.is_postable ? "bg-emerald-50 text-emerald-700" : "bg-mealy-bg-gray text-mealy-text"}
                   />
                 ),
               },
@@ -218,7 +218,7 @@ export default function ChartOfAccountsPage() {
               </li>
             ))}
             {!accounts.length && (
-              <li className="py-8 text-center text-sm text-restro-text">{t("accounting.accounts.empty")}</li>
+              <li className="py-8 text-center text-sm text-mealy-text">{t("accounting.accounts.empty")}</li>
             )}
           </ul>
         </Card>
@@ -231,10 +231,10 @@ function AccountNode({ account, byParent, depth }) {
   const children = byParent.get(String(account.id)) || [];
   return (
     <div style={{ paddingLeft: depth * 16 }}>
-      <div className="flex items-center gap-2 border-b border-restro-border-green/50 py-1.5 text-sm">
-        <span className="font-mono text-xs text-restro-text">{account.code}</span>
+      <div className="flex items-center gap-2 border-b border-mealy-border-green/50 py-1.5 text-sm">
+        <span className="font-mono text-xs text-mealy-text">{account.code}</span>
         <span className="font-semibold text-foreground">{account.name}</span>
-        <span className="text-[11px] uppercase text-restro-text">{account.account_type}</span>
+        <span className="text-[11px] uppercase text-mealy-text">{account.account_type}</span>
         {Number(account.is_group) === 1 && (
           <StatusBadge value="group" tone="bg-sky-50 text-sky-700" />
         )}

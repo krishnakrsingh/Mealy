@@ -4,8 +4,8 @@
  * The receipt labels (`print_receipt.*`) live in
  * `public/locales/<lng>/translation.json` and are rendered through i18next
  * (`src/i18n.js`), with `en` as the fallback language. A known label resolves
- * to the locale string; anything that is not a translation key â€” like the
- * name of a dish â€” falls back to the original text.
+ * to the locale string; anything that is not a translation key — like the
+ * name of a dish — falls back to the original text.
  *
  * The test builds the same i18next instance the app builds, from the same
  * catalogue files, so no browser is needed.

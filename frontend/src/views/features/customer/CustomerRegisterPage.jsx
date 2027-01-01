@@ -60,9 +60,9 @@ export default function CustomerRegisterPage({ tenantId: tenantIdProp, onRegiste
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 bg-base-100">
-      <div className="w-full max-w-md rounded-2xl border border-restro-border-green bg-restro-card-bg p-8">
-        <h1 className="text-2xl font-light text-restro-text">{t("customer.register.title")}</h1>
-        <p className="mt-1 text-sm text-restro-gray">{t("customer.register.subtitle")}</p>
+      <div className="w-full max-w-md rounded-2xl border border-mealy-border-green bg-mealy-card-bg p-8">
+        <h1 className="text-2xl font-light text-mealy-text">{t("customer.register.title")}</h1>
+        <p className="mt-1 text-sm text-mealy-gray">{t("customer.register.subtitle")}</p>
 
         <form className="mt-6 grid gap-4" onSubmit={submit}>
           <Field id="customer-name" label={t("customer.register.name")} value={name} onChange={setName} />
@@ -91,14 +91,14 @@ export default function CustomerRegisterPage({ tenantId: tenantIdProp, onRegiste
           <button
             type="submit"
             disabled={busy}
-            className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover"
+            className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover"
           >
             {busy ? t("customer.register.pending") : t("customer.register.submit")}
           </button>
         </form>
 
         {verification ? (
-          <div className="mt-4 rounded-xl border border-restro-border-green p-4 text-sm text-restro-text">
+          <div className="mt-4 rounded-xl border border-mealy-border-green p-4 text-sm text-mealy-text">
             <p>{t("customer.register.created")}</p>
             {verification.code ? (
               <p className="mt-2 font-mono text-lg">{verification.code}</p>

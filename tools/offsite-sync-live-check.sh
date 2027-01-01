@@ -37,11 +37,11 @@ EOF
 chmod +x "$ROOT/bin/rclone"
 
 # --- fixtures: one plaintext dump, plaintext + encrypted copy -------------
-echo fake-plaintext > "$ROOT/dumps/restropro-20261106T000000Z.sql.gz"
+echo fake-plaintext > "$ROOT/dumps/mealy-20261106T000000Z.sql.gz"
 gpg -c --batch --passphrase x \
-  -o "$ROOT/dumps/restropro-20261106T000000Z.sql.gz.gpg" \
-  "$ROOT/dumps/restropro-20261106T000000Z.sql.gz" 2>/dev/null \
-  || echo fake-gpg > "$ROOT/dumps/restropro-20261106T000000Z.sql.gz.gpg"
+  -o "$ROOT/dumps/mealy-20261106T000000Z.sql.gz.gpg" \
+  "$ROOT/dumps/mealy-20261106T000000Z.sql.gz" 2>/dev/null \
+  || echo fake-gpg > "$ROOT/dumps/mealy-20261106T000000Z.sql.gz.gpg"
 
 sh_fail=0
 note() { printf '%s\n' "$*"; }

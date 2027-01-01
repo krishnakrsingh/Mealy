@@ -22,7 +22,7 @@ if (!DB_URL) {
 } else {
   test("discounts, refunds, purchasing and payroll persist correct state", async () => {
     const url = new URL(DB_URL);
-    const DB_NAME = `restropro_modules_${process.pid}`;
+    const DB_NAME = `mealy_modules_${process.pid}`;
     const scratchUrl = `mysql://${url.username}:${url.password}@${url.hostname}:${url.port || 3306}/${DB_NAME}`;
     process.env.DATABASE_URL = scratchUrl;
     process.env.DB_SSL_MODE = "require";

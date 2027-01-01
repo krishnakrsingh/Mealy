@@ -12,7 +12,7 @@
  * internal address.
  *
  * An on-premise installation that legitimately needs to reach a LAN endpoint
- * sets `RESTROPRO_ALLOW_PRIVATE_WEBHOOKS=true`.
+ * sets `MEALY_ALLOW_PRIVATE_WEBHOOKS=true`.
  */
 
 "use strict";
@@ -165,8 +165,8 @@ function isPrivateAddress(address) {
 /** Is private-network access allowed by configuration? */
 function privateWebhooksAllowed() {
   return (
-    process.env.RESTROPRO_ALLOW_PRIVATE_WEBHOOKS === "true" ||
-    process.env.RESTROPRO_ALLOW_PRIVATE_WEBHOOKS === "1"
+    process.env.MEALY_ALLOW_PRIVATE_WEBHOOKS === "true" ||
+    process.env.MEALY_ALLOW_PRIVATE_WEBHOOKS === "1"
   );
 }
 

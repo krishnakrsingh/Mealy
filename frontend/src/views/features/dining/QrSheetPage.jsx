@@ -68,8 +68,8 @@ export default function QrSheetPage() {
         onClick={() => setMode(value)}
         className={`rounded-lg border px-3 py-2 text-sm transition ${
           active
-            ? "border-restro-border-green bg-restro-green text-white"
-            : "border-restro-border-green bg-restro-gray text-restro-text hover:bg-restro-button-hover"
+            ? "border-mealy-border-green bg-mealy-green text-white"
+            : "border-mealy-border-green bg-mealy-gray text-mealy-text hover:bg-mealy-button-hover"
         }`}
       >
         {label}
@@ -124,8 +124,8 @@ export default function QrSheetPage() {
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">QR sheets</h3>
-          <p className="mt-1 text-sm text-restro-gray">
+          <h3 className="text-3xl font-light text-mealy-text">QR sheets</h3>
+          <p className="mt-1 text-sm text-mealy-gray">
             Printable A4 QR cards for every table, or one counter sheet for walk-ins.
           </p>
         </div>
@@ -133,7 +133,7 @@ export default function QrSheetPage() {
         <div className="flex flex-wrap items-center gap-2">
           {outlets.length ? (
             <select
-              className="select select-bordered bg-transparent text-restro-text"
+              className="select select-bordered bg-transparent text-mealy-text"
               value={outletId}
               onChange={(event) => setOutletId(event.target.value)}
               aria-label="Outlet"
@@ -148,7 +148,7 @@ export default function QrSheetPage() {
           <button
             type="button"
             onClick={() => mutate()}
-            className="flex items-center gap-1 rounded-lg border border-restro-border-green bg-restro-gray px-3 py-2 text-sm text-restro-text hover:bg-restro-button-hover"
+            className="flex items-center gap-1 rounded-lg border border-mealy-border-green bg-mealy-gray px-3 py-2 text-sm text-mealy-text hover:bg-mealy-button-hover"
           >
             <IconRefresh size={18} stroke={iconStroke} /> Refresh
           </button>
@@ -156,7 +156,7 @@ export default function QrSheetPage() {
             type="button"
             onClick={() => window.print()}
             disabled={!cards.length}
-            className="flex items-center gap-1 rounded-lg border border-restro-border-green bg-restro-green px-3 py-2 text-sm text-white hover:bg-restro-green-button-hover disabled:opacity-40"
+            className="flex items-center gap-1 rounded-lg border border-mealy-border-green bg-mealy-green px-3 py-2 text-sm text-white hover:bg-mealy-green-button-hover disabled:opacity-40"
           >
             <IconPrinter size={18} stroke={iconStroke} /> Print
           </button>
@@ -166,7 +166,7 @@ export default function QrSheetPage() {
       <div className="mt-5 flex flex-wrap items-center gap-2">
         {modeButton("tables", "Table sheet")}
         {modeButton("counter", "Counter sheet")}
-        <span className="ml-1 flex items-center gap-1 text-xs text-restro-gray">
+        <span className="ml-1 flex items-center gap-1 text-xs text-mealy-gray">
           <IconQrcode size={14} stroke={iconStroke} />
           {cards.length} card{cards.length === 1 ? "" : "s"}
         </span>
@@ -186,13 +186,13 @@ export default function QrSheetPage() {
         emptyText="Add an outlet before printing QR sheets."
       >
         {!cards.length ? (
-          <div className="mt-10 rounded-2xl border border-dashed border-restro-border-green p-12 text-center">
+          <div className="mt-10 rounded-2xl border border-dashed border-mealy-border-green p-12 text-center">
             <IconQrcode
               size={42}
               stroke={iconStroke}
-              className="mx-auto text-restro-gray"
+              className="mx-auto text-mealy-gray"
             />
-            <p className="mt-4 text-restro-text">
+            <p className="mt-4 text-mealy-text">
               {mode === "counter"
                 ? "The counter sheet is empty. Check the store QR code and try again."
                 : "No tables have a QR token yet. Add tables to the floor plan first."}
@@ -207,7 +207,7 @@ export default function QrSheetPage() {
                   key={`${card.title}-download-${index}`}
                   href={card.qr_data_url}
                   download={`${safeFileName(outletName)}-${safeFileName(card.title)}.png`}
-                  className="flex items-center gap-1 rounded-lg border border-restro-border-green bg-restro-gray px-3 py-2 text-xs text-restro-text hover:bg-restro-button-hover"
+                  className="flex items-center gap-1 rounded-lg border border-mealy-border-green bg-mealy-gray px-3 py-2 text-xs text-mealy-text hover:bg-mealy-button-hover"
                 >
                   <IconDownload size={14} stroke={iconStroke} />
                   {card.title}

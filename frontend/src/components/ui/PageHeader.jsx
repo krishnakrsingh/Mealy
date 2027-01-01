@@ -25,16 +25,16 @@ export default function PageHeader({
     <header className={clsx("mb-6 flex flex-col gap-4 md:flex-row md:items-start md:justify-between", className)}>
       <div className="min-w-0">
         {breadcrumbs ? (
-          <nav aria-label="Breadcrumb" className="mb-1 flex flex-wrap items-center gap-1 text-xs text-restro-text">
+          <nav aria-label="Breadcrumb" className="mb-1 flex flex-wrap items-center gap-1 text-xs text-mealy-text">
             {breadcrumbs.map((crumb, index) => (
               <React.Fragment key={`${crumb.label}-${index}`}>
                 {index > 0 ? <IconChevronRight size={12} stroke={iconStroke} aria-hidden="true" /> : null}
                 {crumb.to ? (
-                  <a href={crumb.to} className="hover:text-restro-green hover:underline">
+                  <a href={crumb.to} className="hover:text-mealy-green hover:underline">
                     {crumb.label}
                   </a>
                 ) : (
-                  <span className="text-restro-text">{crumb.label}</span>
+                  <span className="text-mealy-text">{crumb.label}</span>
                 )}
               </React.Fragment>
             ))}
@@ -43,13 +43,13 @@ export default function PageHeader({
 
         <div className="flex items-center gap-3">
           {icon ? (
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-restro-green-10 text-restro-green">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mealy-green-10 text-mealy-green">
               {icon}
             </span>
           ) : null}
           <div className="min-w-0">
             {eyebrow ? (
-              <p className="text-xs font-bold uppercase tracking-wider text-restro-green">{eyebrow}</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-mealy-green">{eyebrow}</p>
             ) : null}
             <h1 className="truncate text-2xl font-extrabold tracking-tight text-foreground md:text-3xl">
               {title}
@@ -57,7 +57,7 @@ export default function PageHeader({
           </div>
         </div>
 
-        {description ? <p className="mt-2 text-sm text-restro-text">{description}</p> : null}
+        {description ? <p className="mt-2 text-sm text-mealy-text">{description}</p> : null}
         {children}
       </div>
 

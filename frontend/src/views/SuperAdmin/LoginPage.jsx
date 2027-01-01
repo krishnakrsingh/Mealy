@@ -183,7 +183,7 @@ export default function SuperAdminLoginPage() {
 
   const handleDemoClick = () => {
     if (!DEMO_LOGIN_ENABLED) return;
-    const demoUser = "superadmin@restropro.example";
+    const demoUser = "superadmin@mealy.example";
     const demoPass = "Admin@123";
     setUsername(demoUser);
     setPassword(demoPass);
@@ -191,7 +191,7 @@ export default function SuperAdminLoginPage() {
   };
 
   return (
-    <div className="relative overflow-x-hidden min-h-screen bg-restro-green-light dark:bg-restro-card-bg py-8">
+    <div className="relative overflow-x-hidden min-h-screen bg-mealy-green-light dark:bg-mealy-card-bg py-8">
       <img
         src="/assets/circle_illustration.svg"
         alt="illustration"
@@ -202,12 +202,12 @@ export default function SuperAdminLoginPage() {
 
       <div className="flex flex-col md:flex-row items-center justify-center md:justify-between gap-10 container mx-auto px-4 md:px-0 relative z-10 lg:px-12">
         <div className="max-w-md">
-          <h3 className="text-2xl lg:text-6xl font-black text-restro-green-dark dark:text-restro-green-dark-mode">
+          <h3 className="text-2xl lg:text-6xl font-black text-mealy-green-dark dark:text-mealy-green-dark-mode">
             {t("superadmin_login.title")}
           </h3>
           <h3
             className={`text-2xl lg:text-6xl font-black outline-text mb-6 ${
-              theme === "dark" ? "text-restro-green" : "text-restro-green-dark"
+              theme === "dark" ? "text-mealy-green" : "text-mealy-green-dark"
             }`}
           >
             {t("superadmin_login.login")}.
@@ -232,7 +232,7 @@ export default function SuperAdminLoginPage() {
                   🛡️ Platform Super Admin
                 </div>
                 <div className="text-[11px] font-mono text-purple-600 dark:text-purple-400">
-                  superadmin@restropro.example
+                  superadmin@mealy.example
                 </div>
               </div>
               <span className="text-xs font-bold text-purple-700 dark:text-purple-400 group-hover:translate-x-1 transition">
@@ -252,14 +252,14 @@ export default function SuperAdminLoginPage() {
         <div
           className={`bg-white dark:bg-black border ${
             theme === "dark"
-              ? "border-restro-border-green"
-              : "border-restro-green-light"
+              ? "border-mealy-border-green"
+              : "border-mealy-green-light"
           } rounded-2xl px-8 py-8 w-full sm:w-96 mx-8 sm:mx-0 shadow-2xl`}
         >
           <div className="flex items-center justify-between">
             <div
               className={`text-xl font-medium ${
-                theme === "dark" ? "text-foreground" : "text-restro-green-dark"
+                theme === "dark" ? "text-foreground" : "text-mealy-green-dark"
               }`}
             >
               {t("superadmin_login.login")}
@@ -271,28 +271,28 @@ export default function SuperAdminLoginPage() {
 
           {twoFactor ? (
             <form className="mt-6" onSubmit={handleTwoFactorSubmit}>
-              <p className="text-sm text-restro-text font-medium mb-3">
+              <p className="text-sm text-mealy-text font-medium mb-3">
                 {twoFactor.enrollmentRequired
                   ? "Set up two-factor authentication"
                   : "Two-factor authentication required"}
               </p>
 
               {enrollment && !enrollConfirmed && (
-                <div className="mb-4 p-3 rounded-xl bg-restro-gray text-xs break-all">
+                <div className="mb-4 p-3 rounded-xl bg-mealy-gray text-xs break-all">
                   <p className="font-medium mb-1">Scan this in your authenticator app:</p>
                   <code>{enrollment.otpauthUri || enrollment.secret}</code>
                 </div>
               )}
 
               {enrollment?.recoveryCodes?.length > 0 && (
-                <div className="mb-4 p-3 rounded-xl bg-restro-gray text-xs">
+                <div className="mb-4 p-3 rounded-xl bg-mealy-gray text-xs">
                   <p className="font-medium mb-1">Save your recovery codes:</p>
                   <p className="font-mono break-all">{enrollment.recoveryCodes.join(" ")}</p>
                 </div>
               )}
 
               <div>
-                <label htmlFor="twoFactorCode" className="text-restro-text text-sm font-medium">
+                <label htmlFor="twoFactorCode" className="text-mealy-text text-sm font-medium">
                   Authenticator code
                 </label>
                 <input
@@ -305,13 +305,13 @@ export default function SuperAdminLoginPage() {
                   value={twoFactorCode}
                   onChange={(e) => setTwoFactorCode(e.target.value)}
                   placeholder="6-digit code or recovery code"
-                  className="mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-restro-gray text-restro-text focus-visible:ring-restro-ring text-sm"
+                  className="mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-mealy-gray text-mealy-text focus-visible:ring-mealy-ring text-sm"
                 />
               </div>
 
               <button
                 type="submit"
-                className="block w-full mt-6 text-white rounded-xl px-4 py-3 transition hover:scale-105 active:scale-95 hover:shadow-md outline-none focus-visible:ring-1 bg-restro-green focus-visible:ring-restro-ring hover:bg-restro-green-button-hover font-bold text-sm"
+                className="block w-full mt-6 text-white rounded-xl px-4 py-3 transition hover:scale-105 active:scale-95 hover:shadow-md outline-none focus-visible:ring-1 bg-mealy-green focus-visible:ring-mealy-ring hover:bg-mealy-green-button-hover font-bold text-sm"
               >
                 {twoFactor.enrollmentRequired && !enrollConfirmed
                   ? "Enable two-factor authentication"
@@ -329,7 +329,7 @@ export default function SuperAdminLoginPage() {
           ) : (
             <form className="mt-6" onSubmit={handleSubmit}>
               <div>
-                <label htmlFor="username" className="text-restro-text text-sm font-medium">
+                <label htmlFor="username" className="text-mealy-text text-sm font-medium">
                   {t("superadmin_login.email_label")}
                 </label>
                 <input
@@ -340,12 +340,12 @@ export default function SuperAdminLoginPage() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder={t("superadmin_login.email_placeholder")}
-                  className="mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-restro-gray text-restro-text focus-visible:ring-restro-ring text-sm"
+                  className="mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-mealy-gray text-mealy-text focus-visible:ring-mealy-ring text-sm"
                 />
               </div>
 
               <div className="mt-4">
-                <label htmlFor="password" className="text-restro-text text-sm font-medium">
+                <label htmlFor="password" className="text-mealy-text text-sm font-medium">
                   {t("superadmin_login.password_label")}
                 </label>
                 <input
@@ -356,13 +356,13 @@ export default function SuperAdminLoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={t("superadmin_login.password_placeholder")}
-                  className="mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-restro-gray text-restro-text focus-visible:ring-restro-ring text-sm"
+                  className="mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-mealy-gray text-mealy-text focus-visible:ring-mealy-ring text-sm"
                 />
               </div>
 
               <button
                 type="submit"
-                className="block w-full mt-6 text-white rounded-xl px-4 py-3 transition hover:scale-105 active:scale-95 hover:shadow-md outline-none focus-visible:ring-1 bg-restro-green focus-visible:ring-restro-ring hover:bg-restro-green-button-hover font-bold text-sm"
+                className="block w-full mt-6 text-white rounded-xl px-4 py-3 transition hover:scale-105 active:scale-95 hover:shadow-md outline-none focus-visible:ring-1 bg-mealy-green focus-visible:ring-mealy-ring hover:bg-mealy-green-button-hover font-bold text-sm"
               >
                 {t("superadmin_login.login_button")}
               </button>

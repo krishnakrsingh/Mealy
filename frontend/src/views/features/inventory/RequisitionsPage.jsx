@@ -232,7 +232,7 @@ export default function RequisitionsPage() {
     <Page>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-2xl text-restro-text">Stock requisitions</h3>
+          <h3 className="text-2xl text-mealy-text">Stock requisitions</h3>
           <p className="text-sm text-gray-500">
             Raise an outlet request, approve it line by line and route it to the central kitchen or a vendor.
           </p>

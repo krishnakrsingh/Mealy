@@ -66,14 +66,14 @@ export default function BudgetsPage() {
             <button
               type="button"
               onClick={() => mutate()}
-              className="flex items-center gap-2 rounded-lg border border-restro-border-green bg-restro-bg-gray px-3 py-2 text-sm font-semibold text-restro-text"
+              className="flex items-center gap-2 rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-3 py-2 text-sm font-semibold text-mealy-text"
             >
               <IconRefresh size={16} stroke={iconStroke} /> {t("accounting.common.refresh")}
             </button>
             <button
               type="button"
               onClick={() => setShowForm((value) => !value)}
-              className="flex items-center gap-2 rounded-lg bg-restro-green px-3 py-2 text-sm font-semibold text-white"
+              className="flex items-center gap-2 rounded-lg bg-mealy-green px-3 py-2 text-sm font-semibold text-white"
             >
               <IconPlus size={16} stroke={iconStroke} /> {t("accounting.budgets.new")}
             </button>
@@ -152,7 +152,7 @@ export default function BudgetsPage() {
               </select>
             </Field>
             <div className="md:col-span-3">
-              <button type="submit" className="rounded-lg bg-restro-green px-3 py-2 text-sm font-semibold text-white">
+              <button type="submit" className="rounded-lg bg-mealy-green px-3 py-2 text-sm font-semibold text-white">
                 {t("accounting.common.create")}
               </button>
             </div>

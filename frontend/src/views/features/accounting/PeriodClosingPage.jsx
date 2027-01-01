@@ -59,14 +59,14 @@ export default function PeriodClosingPage() {
             <button
               type="button"
               onClick={() => mutate()}
-              className="flex items-center gap-2 rounded-lg border border-restro-border-green bg-restro-bg-gray px-3 py-2 text-sm font-semibold text-restro-text"
+              className="flex items-center gap-2 rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-3 py-2 text-sm font-semibold text-mealy-text"
             >
               <IconRefresh size={16} stroke={iconStroke} /> {t("accounting.common.refresh")}
             </button>
             <button
               type="button"
               onClick={() => setShowForm((value) => !value)}
-              className="flex items-center gap-2 rounded-lg bg-restro-green px-3 py-2 text-sm font-semibold text-white"
+              className="flex items-center gap-2 rounded-lg bg-mealy-green px-3 py-2 text-sm font-semibold text-white"
             >
               <IconPlus size={16} stroke={iconStroke} /> {t("accounting.periods.addPeriod")}
             </button>
@@ -104,7 +104,7 @@ export default function PeriodClosingPage() {
               />
             </Field>
             <div className="md:col-span-3">
-              <button type="submit" className="rounded-lg bg-restro-green px-3 py-2 text-sm font-semibold text-white">
+              <button type="submit" className="rounded-lg bg-mealy-green px-3 py-2 text-sm font-semibold text-white">
                 {t("accounting.common.create")}
               </button>
             </div>
@@ -129,7 +129,7 @@ export default function PeriodClosingPage() {
                     <button
                       type="button"
                       onClick={() => run(() => lockPeriod(row.id))}
-                      className="flex items-center gap-1 rounded-md border border-restro-border-green px-2 py-1 text-xs text-restro-text"
+                      className="flex items-center gap-1 rounded-md border border-mealy-border-green px-2 py-1 text-xs text-mealy-text"
                     >
                       <IconLock size={12} stroke={iconStroke} /> {t("accounting.periods.lock")}
                     </button>
@@ -139,21 +139,21 @@ export default function PeriodClosingPage() {
                       <button
                         type="button"
                         onClick={() => run(() => unlockPeriod(row.id))}
-                        className="flex items-center gap-1 rounded-md border border-restro-border-green px-2 py-1 text-xs text-restro-text"
+                        className="flex items-center gap-1 rounded-md border border-mealy-border-green px-2 py-1 text-xs text-mealy-text"
                       >
                         <IconLockOpen size={12} stroke={iconStroke} /> {t("accounting.periods.unlock")}
                       </button>
                       <button
                         type="button"
                         onClick={() => run(() => closePeriod(row.id), "accounting.periods.closed")}
-                        className="rounded-md border border-restro-border-green px-2 py-1 text-xs text-restro-text"
+                        className="rounded-md border border-mealy-border-green px-2 py-1 text-xs text-mealy-text"
                       >
                         {t("accounting.periods.buildClose")}
                       </button>
                       <button
                         type="button"
                         onClick={() => run(() => submitPeriodClose(row.id), "accounting.periods.closed")}
-                        className="rounded-md border border-restro-border-green px-2 py-1 text-xs text-restro-text"
+                        className="rounded-md border border-mealy-border-green px-2 py-1 text-xs text-mealy-text"
                       >
                         {t("accounting.periods.submitClose")}
                       </button>

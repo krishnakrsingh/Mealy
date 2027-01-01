@@ -42,7 +42,7 @@
   },
   "import": {
     "title": "Import data",
-    "subtitle": "Bring your menu, customers and stock into RestroPro",
+    "subtitle": "Bring your menu, customers and stock into Mealy",
     "chooseEntity": "What do you want to import?",
     "selectFile": "Select a file",
     "fileNote": "CSV, TSV or XLSX. Up to 20 000 rows per import.",
@@ -65,7 +65,7 @@
   },
   "mapping": {
     "title": "Map the columns",
-    "subtitle": "Match the columns of your file with the fields of RestroPro",
+    "subtitle": "Match the columns of your file with the fields of Mealy",
     "autoMap": "Propose a mapping",
     "unmapped": "Not mapped",
     "mapped": "Mapped",

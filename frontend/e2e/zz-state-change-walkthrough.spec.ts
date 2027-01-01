@@ -492,7 +492,7 @@ test("state-changing walkthrough: store manager adjusts stock", async ({ page })
 test("state-changing walkthrough: superadmin manages a tenant", async ({ page }) => {
   test.setTimeout(10 * 60 * 1000);
   steps.length = 0;
-  const role = "superadmin@restropro.example";
+  const role = "superadmin@mealy.example";
   await page.context().clearCookies();
   await page.goto("/superadmin/login");
   await page.locator("#username").fill(role);

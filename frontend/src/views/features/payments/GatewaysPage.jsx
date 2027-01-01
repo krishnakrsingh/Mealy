@@ -145,7 +145,7 @@ export default function GatewaysPage() {
   return (
     <Page>
       <div className="mb-6">
-        <h3 className="text-2xl text-restro-text">{t("gateways.title")}</h3>
+        <h3 className="text-2xl text-mealy-text">{t("gateways.title")}</h3>
         <p className="text-sm text-gray-500">{t("gateways.subtitle")}</p>
       </div>
 
@@ -287,7 +287,7 @@ export default function GatewaysPage() {
             {qr.image_url ? (
               <img src={qr.image_url} alt={t("gateways.upi_qr_image")} className="h-40 w-40" />
             ) : null}
-            <div className="text-sm text-restro-text">
+            <div className="text-sm text-mealy-text">
               <p className="font-mono">{qr.qr_id}</p>
               <p className="text-gray-500">{qr.notice}</p>
             </div>

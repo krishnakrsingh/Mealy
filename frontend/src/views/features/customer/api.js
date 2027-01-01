@@ -12,12 +12,12 @@ import useSWR from "swr";
 import ApiClient from "../../../helpers/ApiClient";
 
 /** Where the customer session is kept in the browser. */
-export const CUSTOMER_TOKEN_KEY = "restropro_customer_token";
-export const CUSTOMER_REFRESH_KEY = "restropro_customer_refresh";
-export const CUSTOMER_TENANT_KEY = "restropro_customer_tenant";
+export const CUSTOMER_TOKEN_KEY = "mealy_customer_token";
+export const CUSTOMER_REFRESH_KEY = "mealy_customer_refresh";
+export const CUSTOMER_TENANT_KEY = "mealy_customer_tenant";
 
 /** Prefix shared by every customer-portal storage key (used for full cleanup). */
-const CUSTOMER_STORAGE_PREFIX = "restropro_";
+const CUSTOMER_STORAGE_PREFIX = "mealy_";
 
 /**
  * Remove any refresh token left behind by an older build. The refresh token is
@@ -71,7 +71,7 @@ export function writeSession({ access_token, tenantId }) {
 /**
  * Forget the customer session.
  *
- * Clears every `restropro_*` key, not just the three known ones, so stale or
+ * Clears every `mealy_*` key, not just the three known ones, so stale or
  * legacy customer credentials cannot survive a sign-out on a shared device.
  */
 export function clearSession() {

@@ -49,8 +49,8 @@ export default function Tabs({ tabs = [], active, onChange, className, variant =
       className={clsx(
         "flex items-center gap-1 overflow-x-auto",
         variant === "pill"
-          ? "rounded-xl bg-restro-bg-gray p-1"
-          : "flex-wrap gap-4 border-b border-restro-border-green",
+          ? "rounded-xl bg-mealy-bg-gray p-1"
+          : "flex-wrap gap-4 border-b border-mealy-border-green",
         className
       )}
     >
@@ -69,14 +69,14 @@ export default function Tabs({ tabs = [], active, onChange, className, variant =
             onClick={() => onChange && onChange(tab.id)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={clsx(
-              "inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green",
+              "inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green",
               variant === "pill"
                 ? isActive
                   ? "bg-background text-foreground shadow-sm"
-                  : "text-restro-text hover:text-foreground"
+                  : "text-mealy-text hover:text-foreground"
                 : isActive
-                  ? "-mb-px border-b-2 border-restro-green text-restro-green"
-                  : "text-restro-text hover:text-foreground"
+                  ? "-mb-px border-b-2 border-mealy-green text-mealy-green"
+                  : "text-mealy-text hover:text-foreground"
             )}
           >
             {tab.icon}
@@ -85,7 +85,7 @@ export default function Tabs({ tabs = [], active, onChange, className, variant =
               <span
                 className={clsx(
                   "rounded-full px-1.5 py-0.5 text-[10px] font-bold",
-                  isActive ? "bg-restro-green-10 text-restro-green" : "bg-restro-bg-gray text-restro-text"
+                  isActive ? "bg-mealy-green-10 text-mealy-green" : "bg-mealy-bg-gray text-mealy-text"
                 )}
               >
                 {tab.count}
@@ -110,7 +110,7 @@ export function TabPanel({ id, active, children, className }) {
       id={`tabpanel-${id}`}
       aria-labelledby={`tab-${id}`}
       tabIndex={0}
-      className={clsx("mt-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green", className)}
+      className={clsx("mt-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green", className)}
     >
       {children}
     </div>

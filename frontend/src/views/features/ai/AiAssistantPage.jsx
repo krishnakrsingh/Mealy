@@ -99,19 +99,19 @@ export default function AiAssistantPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("ai.assistant.title")}</h3>
-          <p className="mt-1 text-sm text-restro-gray">{t("ai.assistant.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("ai.assistant.title")}</h3>
+          <p className="mt-1 text-sm text-mealy-gray">{t("ai.assistant.subtitle")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {status && (
-            <span className="rounded-full bg-restro-bg-gray px-3 py-1 text-xs font-semibold text-restro-text">
+            <span className="rounded-full bg-mealy-bg-gray px-3 py-1 text-xs font-semibold text-mealy-text">
               {status.enabled ? t("ai.usage.enabledYes") : t("ai.usage.enabledNo")}
             </span>
           )}
           <button
             type="button"
             onClick={startNew}
-            className="flex items-center gap-2 rounded-lg border border-restro-border-green bg-restro-bg-gray px-3 py-2 text-sm font-semibold text-restro-text"
+            className="flex items-center gap-2 rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-3 py-2 text-sm font-semibold text-mealy-text"
           >
             <IconMessages size={16} stroke={iconStroke} />
             {t("ai.assistant.newConversation")}
@@ -143,8 +143,8 @@ export default function AiAssistantPage() {
                   key={message.id}
                   className={`rounded-xl border px-4 py-3 text-sm ${
                     message.role === "user"
-                      ? "border-restro-border-green bg-restro-bg-gray/40 text-foreground"
-                      : "border-restro-border-green bg-background text-restro-text"
+                      ? "border-mealy-border-green bg-mealy-bg-gray/40 text-foreground"
+                      : "border-mealy-border-green bg-background text-mealy-text"
                   }`}
                 >
                   <p className="whitespace-pre-wrap">{message.content}</p>
@@ -170,7 +170,7 @@ export default function AiAssistantPage() {
               ))}
 
               {answer && !messages.length && (
-                <div className="rounded-xl border border-restro-border-green bg-background px-4 py-3 text-sm text-restro-text">
+                <div className="rounded-xl border border-mealy-border-green bg-background px-4 py-3 text-sm text-mealy-text">
                   <p className="whitespace-pre-wrap">{answer.answer}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     {answer.verified ? (
@@ -212,7 +212,7 @@ export default function AiAssistantPage() {
                 <button
                   type="submit"
                   disabled={isLoading || !question.trim()}
-                  className="inline-flex items-center gap-2 rounded-lg bg-restro-green px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-lg bg-mealy-green px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
                 >
                   {isLoading ? (
                     <IconLoader2 className="animate-spin" size={16} stroke={iconStroke} />
@@ -229,7 +229,7 @@ export default function AiAssistantPage() {
                     key={suggestion}
                     type="button"
                     onClick={() => ask(suggestion)}
-                    className="rounded-full border border-restro-border-green px-3 py-1 text-xs text-restro-text"
+                    className="rounded-full border border-mealy-border-green px-3 py-1 text-xs text-mealy-text"
                   >
                     {suggestion}
                   </button>
@@ -241,7 +241,7 @@ export default function AiAssistantPage() {
 
         <Card title={t("ai.assistant.conversations")}>
           {!conversations.length ? (
-            <p className="py-6 text-center text-sm text-restro-text">
+            <p className="py-6 text-center text-sm text-mealy-text">
               {t("ai.assistant.noConversations")}
             </p>
           ) : (
@@ -249,7 +249,7 @@ export default function AiAssistantPage() {
               {conversations.map((conversation) => (
                 <li
                   key={conversation.id}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-restro-border-green px-3 py-2"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-mealy-border-green px-3 py-2"
                 >
                   <button
                     type="button"
@@ -258,7 +258,7 @@ export default function AiAssistantPage() {
                       setAnswer(null);
                       setError(null);
                     }}
-                    className="flex-1 truncate text-left text-sm text-restro-text"
+                    className="flex-1 truncate text-left text-sm text-mealy-text"
                   >
                     {conversation.title || `#${conversation.id}`}
                   </button>
@@ -278,7 +278,7 @@ export default function AiAssistantPage() {
           <button
             type="button"
             onClick={() => mutateConversations()}
-            className="mt-4 flex items-center gap-2 rounded-lg border border-restro-border-green bg-restro-bg-gray px-3 py-2 text-sm font-semibold text-restro-text"
+            className="mt-4 flex items-center gap-2 rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-3 py-2 text-sm font-semibold text-mealy-text"
           >
             <IconRefresh size={16} stroke={iconStroke} />
             {t("ai.common.refresh")}

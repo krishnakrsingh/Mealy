@@ -7,7 +7,7 @@
  */
 
 process.env.DATABASE_URL =
-  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/restropro_test";
+  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/mealy_test";
 process.env.JWT_SECRET = process.env.JWT_SECRET || "platform-test-secret";
 process.env.FRONTEND_DOMAIN_COOKIE = process.env.FRONTEND_DOMAIN_COOKIE || "localhost";
 
@@ -68,7 +68,7 @@ test("the otpauth URI carries the secret and the issuer", () => {
   const uri = twoFactor.buildOtpAuthUri(RFC_SECRET, "owner@example.com");
   assert.match(uri, /^otpauth:\/\/totp\//);
   assert.match(uri, /secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ/);
-  assert.match(uri, /issuer=RestroPro/);
+  assert.match(uri, /issuer=Mealy/);
   assert.match(uri, /period=30/);
 });
 

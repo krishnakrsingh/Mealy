@@ -75,13 +75,13 @@ export default function AiUsagePage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("ai.usage.title")}</h3>
-          <p className="mt-1 text-sm text-restro-gray">{t("ai.usage.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("ai.usage.title")}</h3>
+          <p className="mt-1 text-sm text-mealy-gray">{t("ai.usage.subtitle")}</p>
         </div>
         <button
           type="button"
           onClick={() => mutate()}
-          className="flex items-center gap-2 rounded-lg border border-restro-border-green bg-restro-bg-gray px-3 py-2 text-sm font-semibold text-restro-text"
+          className="flex items-center gap-2 rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-3 py-2 text-sm font-semibold text-mealy-text"
         >
           <IconRefresh size={16} stroke={iconStroke} />
           {t("ai.common.refresh")}
@@ -98,39 +98,39 @@ export default function AiUsagePage() {
             <Card title={t("ai.usage.quotaTitle")}>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs text-restro-text">{t("ai.usage.daily")}</p>
+                  <p className="text-xs text-mealy-text">{t("ai.usage.daily")}</p>
                   <p className="mt-1 text-lg font-bold text-foreground">
                     {quota?.usage?.daily?.calls ?? 0} / {quota?.limits?.dailyCalls || t("ai.usage.unlimited")}
                   </p>
-                  <p className="text-xs text-restro-gray">
+                  <p className="text-xs text-mealy-gray">
                     {formatTokens(quota?.usage?.daily?.tokens)} {t("ai.usage.tokens")}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-restro-text">{t("ai.usage.monthly")}</p>
+                  <p className="text-xs text-mealy-text">{t("ai.usage.monthly")}</p>
                   <p className="mt-1 text-lg font-bold text-foreground">
                     {quota?.usage?.monthly?.calls ?? 0} / {quota?.limits?.monthlyCalls || t("ai.usage.unlimited")}
                   </p>
-                  <p className="text-xs text-restro-gray">
+                  <p className="text-xs text-mealy-gray">
                     {formatTokens(quota?.usage?.monthly?.tokens)} {t("ai.usage.tokens")}
                   </p>
                 </div>
               </div>
 
               <div className="mt-4">
-                <p className="text-xs font-semibold text-restro-text">{t("ai.usage.health")}</p>
+                <p className="text-xs font-semibold text-mealy-text">{t("ai.usage.health")}</p>
                 <div className="mt-1">
                   <StatusBadge value={health?.status || "unknown"} />
                 </div>
                 {health?.message && (
-                  <p className="mt-1 text-xs text-restro-gray">{health.message}</p>
+                  <p className="mt-1 text-xs text-mealy-gray">{health.message}</p>
                 )}
               </div>
             </Card>
 
             <Card title={t("ai.usage.quotaTitle")}>
               <form onSubmit={handleSave} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <label className="flex items-center gap-2 text-sm text-restro-text sm:col-span-2">
+                <label className="flex items-center gap-2 text-sm text-mealy-text sm:col-span-2">
                   <input
                     type="checkbox"
                     className="toggle toggle-sm"
@@ -181,7 +181,7 @@ export default function AiUsagePage() {
                   <button
                     type="submit"
                     disabled={isSaving}
-                    className="inline-flex items-center gap-2 rounded-lg bg-restro-green px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-lg bg-mealy-green px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
                   >
                     {isSaving ? (
                       <IconLoader2 className="animate-spin" size={16} stroke={iconStroke} />

@@ -32,8 +32,8 @@ export default function CustomerOrdersPage() {
 
   return (
     <div className="px-4 py-6 sm:px-8">
-      <h1 className="text-2xl font-light text-restro-text">{t("customer.orders.title")}</h1>
-      <p className="mt-1 text-sm text-restro-gray">{t("customer.orders.subtitle")}</p>
+      <h1 className="text-2xl font-light text-mealy-text">{t("customer.orders.title")}</h1>
+      <p className="mt-1 text-sm text-mealy-gray">{t("customer.orders.subtitle")}</p>
 
       <StateBlock
         isLoading={isLoading}
@@ -48,14 +48,14 @@ export default function CustomerOrdersPage() {
           {orders.map((order) => (
             <div
               key={order.id}
-              className="rounded-2xl border border-restro-border-green bg-restro-card-bg p-5"
+              className="rounded-2xl border border-mealy-border-green bg-mealy-card-bg p-5"
             >
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-restro-text">
+                  <p className="text-mealy-text">
                     {t("customer.orders.token")} {order.token_no ?? "—"}
                   </p>
-                  <p className="text-xs text-restro-gray">{order.date}</p>
+                  <p className="text-xs text-mealy-gray">{order.date}</p>
                 </div>
                 <StatusBadge status={order.state} />
               </div>
@@ -63,22 +63,22 @@ export default function CustomerOrdersPage() {
               <ul className="mt-4 grid gap-1">
                 {(order.items || []).map((item) => (
                   <li key={item.id} className="flex items-center justify-between text-sm">
-                    <span className="text-restro-text">
+                    <span className="text-mealy-text">
                       {item.quantity} x {item.title}
                     </span>
-                    <span className="text-restro-gray">{item.price_minor}</span>
+                    <span className="text-mealy-gray">{item.price_minor}</span>
                   </li>
                 ))}
               </ul>
 
               <div className="mt-4 flex items-center justify-between">
-                <span className="text-sm text-restro-gray">
+                <span className="text-sm text-mealy-gray">
                   {t("customer.common.total")}: {order.totals?.total}
                 </span>
                 <button
                   type="button"
                   onClick={() => copyReceiptLink(order.id)}
-                  className="rounded-lg px-3 py-2 text-sm text-restro-text border border-restro-border-green bg-restro-gray hover:bg-restro-button-hover"
+                  className="rounded-lg px-3 py-2 text-sm text-mealy-text border border-mealy-border-green bg-mealy-gray hover:bg-mealy-button-hover"
                 >
                   {t("customer.orders.reprint")}
                 </button>
@@ -93,18 +93,18 @@ export default function CustomerOrdersPage() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((current) => Math.max(1, current - 1))}
-              className="rounded-lg px-3 py-2 text-sm text-restro-text border border-restro-border-green bg-restro-gray hover:bg-restro-button-hover"
+              className="rounded-lg px-3 py-2 text-sm text-mealy-text border border-mealy-border-green bg-mealy-gray hover:bg-mealy-button-hover"
             >
               {t("customer.common.back")}
             </button>
-            <span className="text-sm text-restro-gray">
+            <span className="text-sm text-mealy-gray">
               {t("customer.orders.page")} {pagination.page} / {pagination.totalPages}
             </span>
             <button
               type="button"
               disabled={page >= pagination.totalPages}
               onClick={() => setPage((current) => current + 1)}
-              className="rounded-lg px-3 py-2 text-sm text-restro-text border border-restro-border-green bg-restro-gray hover:bg-restro-button-hover"
+              className="rounded-lg px-3 py-2 text-sm text-mealy-text border border-mealy-border-green bg-mealy-gray hover:bg-mealy-button-hover"
             >
               {t("customer.common.save")}
             </button>

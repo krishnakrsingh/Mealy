@@ -28,11 +28,7 @@ const router = Router();
 
 const staff = [isLoggedIn, isAuthenticated, isSubscriptionActive];
 const manage = authorize([PERMISSIONS.RESERVATIONS_VIEW, PERMISSIONS.RESERVATIONS_MANAGE]);
-const view = authorize([
-  PERMISSIONS.RESERVATIONS_VIEW,
-  PERMISSIONS.RESERVATIONS_MANAGE,
-  PERMISSIONS.RESERVATIONS_VIEW,
-]);
+const view = authorize([PERMISSIONS.RESERVATIONS_VIEW, PERMISSIONS.RESERVATIONS_MANAGE]);
 
 const publicWriteLimiter = rateLimit({
   windowMs: 60 * 1000,

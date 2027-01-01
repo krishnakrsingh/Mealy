@@ -114,7 +114,7 @@ export default function NumberPoliciesPage() {
   return (
     <Page>
       <div className="mb-6">
-        <h3 className="text-2xl text-restro-text">{t("number_policies.title")}</h3>
+        <h3 className="text-2xl text-mealy-text">{t("number_policies.title")}</h3>
         <p className="text-sm text-gray-500">{t("number_policies.subtitle")}</p>
       </div>
 
@@ -169,7 +169,7 @@ export default function NumberPoliciesPage() {
           </Field>
 
           <div className="flex items-center gap-4 md:col-span-3">
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -257,7 +257,7 @@ export default function NumberPoliciesPage() {
         )}
 
         {preview ? (
-          <div className="mt-4 rounded-xl border border-restro-border-green p-3">
+          <div className="mt-4 rounded-xl border border-mealy-border-green p-3">
             <p className="text-sm text-gray-500">{t("number_policies.next_number")}</p>
             <p className="font-mono text-lg">{preview.number}</p>
           </div>

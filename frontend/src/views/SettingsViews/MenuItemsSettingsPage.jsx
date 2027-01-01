@@ -136,13 +136,13 @@ export default function MenuItemsSettingsPage() {
         <h3 className="text-3xl font-light mr-6">{t('menu_items.title')}</h3>
         <button
           onClick={() => document.getElementById("modal-add").showModal()}
-          className = 'rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 mr-4 w-fit text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover'
+          className = 'rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 mr-4 w-fit text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover'
         >
           <IconPlus size={22} stroke={iconStroke} /> {t('menu_items.new')}
         </button>
         <Link
           to="categories"
-         className='rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-1 flex items-center gap-1 mr-4 w-fit text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover'
+         className='rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-1 flex items-center gap-1 mr-4 w-fit text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover'
         >
           {t('menu_items.categories')}
         </Link>
@@ -155,9 +155,9 @@ export default function MenuItemsSettingsPage() {
           return (
             <div
               key={id}
-              className={`px-4 py-3 rounded-2xl flex flex-wrap items-center gap-2 text-sm border border-restro-border-green ${!is_enabled ? 'bg-gray-200 dark:bg-gray-900 opacity-50' : ''}`}
+              className={`px-4 py-3 rounded-2xl flex flex-wrap items-center gap-2 text-sm border border-mealy-border-green ${!is_enabled ? 'bg-gray-200 dark:bg-gray-900 opacity-50' : ''}`}
             >
-              <div className = 'w-12 h-12 rounded-full flex items-center justify-center text-gray-400 dark:text-white bg-restro-bg-gray border-restro-border-green'>
+              <div className = 'w-12 h-12 rounded-full flex items-center justify-center text-gray-400 dark:text-white bg-mealy-bg-gray border-mealy-border-green'>
                 <IconCarrot stroke={iconStroke} />
               </div>
               <div className="flex-1">
@@ -177,10 +177,10 @@ export default function MenuItemsSettingsPage() {
                     btnChangeItemVisibilty(id, !is_enabled);
                   }}
                   className={clsx(
-                    'w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95 text-restro-text',
+                    'w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95 text-mealy-text',
                     {
                       // hover tint in light theme regardless of visibility state
-                      'hover:bg-restro-button-hover': theme === 'light',
+                      'hover:bg-mealy-button-hover': theme === 'light',
                       // white icon when visible in dark theme
                       'text-white': is_enabled && theme === 'dark',
                     }
@@ -196,7 +196,7 @@ export default function MenuItemsSettingsPage() {
                   onClick={() => {
                     btnShowUpdate(id);
                   }}
-                  className='w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95 text-restro-text hover:bg-restro-button-hover'
+                  className='w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95 text-mealy-text hover:bg-mealy-button-hover'
                 >
                   <IconPencil stroke={iconStroke} />
                 </button>
@@ -204,7 +204,7 @@ export default function MenuItemsSettingsPage() {
                   onClick={() => {
                     btnDelete(id);
                   }}
-                  className='w-8 h-8 rounded-full flex items-center justify-center text-restro-red transition active:scale-95 hover:bg-restro-button-hover'
+                  className='w-8 h-8 rounded-full flex items-center justify-center text-mealy-red transition active:scale-95 hover:bg-mealy-button-hover'
                 >
                   <IconTrash stroke={iconStroke} />
                 </button>
@@ -216,7 +216,7 @@ export default function MenuItemsSettingsPage() {
 
       {/* add dialog */}
       <dialog id="modal-add" className="modal modal-bottom sm:modal-middle ">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t('menu_items.add_new_item')}</h3>
 
           <div className="mt-4">
@@ -227,7 +227,7 @@ export default function MenuItemsSettingsPage() {
               ref={titleRef}
               type="text"
               name="title"
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+              className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
               placeholder={t('menu_items.enter_item_title')}
             />
           </div>
@@ -240,7 +240,7 @@ export default function MenuItemsSettingsPage() {
             <textarea
               ref={descriptionRef}
               name="description"
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+              className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
               placeholder={t('menu_items.enter_item_description')}
               rows="6"
               maxLength={500}
@@ -259,7 +259,7 @@ export default function MenuItemsSettingsPage() {
                 ref={priceRef}
                 type="number"
                 name="price"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t('menu_items.enter_item_price')}
               />
             </div>
@@ -274,7 +274,7 @@ export default function MenuItemsSettingsPage() {
                 ref={netPriceRef}
                 type="number"
                 name="nprice"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t('menu_items.enter_item_net_price')}
               />
             </div>
@@ -291,7 +291,7 @@ export default function MenuItemsSettingsPage() {
               <select
                 ref={categoryIdRef}
                 name="category"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t('menu_items.select_category')}
               >
                 <option value="">{t('menu_items.none')}</option>
@@ -312,7 +312,7 @@ export default function MenuItemsSettingsPage() {
               <select
                 ref={taxIdRef}
                 name="tax"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t('menu_items.select_tax')}
               >
                 <option value="">{t('menu_items.none')}</option>
@@ -328,14 +328,14 @@ export default function MenuItemsSettingsPage() {
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>
+              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>
                 {t('menu_items.close')}
               </button>
               <button
                 onClick={() => {
                   btnAdd();
                 }}
-                className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'
+                className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'
               >
                 {t('menu_items.save')}
               </button>

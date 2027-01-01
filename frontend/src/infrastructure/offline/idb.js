@@ -8,7 +8,7 @@
  * No dependency: the browser API is enough.
  */
 
-const DB_NAME = "restropro-terminal";
+const DB_NAME = "mealy-terminal";
 const DB_VERSION = 2;
 
 /** The object stores of the terminal database. */

@@ -90,7 +90,7 @@ export function ToastViewport({ position = "top-right" }) {
       toastOptions={{
         duration: 4000,
         className:
-          "!rounded-xl !border !border-restro-border-green !bg-background !text-restro-text !shadow-lg",
+          "!rounded-xl !border !border-mealy-border-green !bg-background !text-mealy-text !shadow-lg",
         success: { iconTheme: { primary: "#70B56A", secondary: "#fff" } },
         error: { iconTheme: { primary: "#dc2626", secondary: "#fff" } },
       }}

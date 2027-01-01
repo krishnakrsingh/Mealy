@@ -7,7 +7,7 @@ import { formatMoney, parseMoney } from "../../helpers/tenantCurrency";
 import { useTenantCurrency } from "../../helpers/TenantCurrencyProvider";
 
 const BASE_INPUT =
-  "w-full rounded-xl border border-restro-border-green bg-background px-3 py-2 text-sm text-foreground outline-none transition placeholder:text-restro-text focus:border-restro-green focus:ring-2 focus:ring-restro-green/30 disabled:opacity-60";
+  "w-full rounded-xl border border-mealy-border-green bg-background px-3 py-2 text-sm text-foreground outline-none transition placeholder:text-mealy-text focus:border-mealy-green focus:ring-2 focus:ring-mealy-green/30 disabled:opacity-60";
 
 /**
  * A money input.
@@ -56,7 +56,7 @@ export function CurrencyInput({
     <div className={clsx("relative flex items-center", className)}>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-3 text-sm font-semibold text-restro-text"
+        className="pointer-events-none absolute left-3 text-sm font-semibold text-mealy-text"
       >
         {symbol}
       </span>
@@ -129,7 +129,7 @@ export function QuantityInput({
         aria-label="Decrease"
         disabled={disabled || safeCurrent <= min}
         onClick={() => stepBy(-1)}
-        className="h-9 w-9 shrink-0 rounded-lg border border-restro-border-green bg-background text-lg font-bold leading-none text-restro-text transition hover:bg-restro-button-hover disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+        className="h-9 w-9 shrink-0 rounded-lg border border-mealy-border-green bg-background text-lg font-bold leading-none text-mealy-text transition hover:bg-mealy-button-hover disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
       >
         −
       </button>
@@ -155,7 +155,7 @@ export function QuantityInput({
         aria-label="Increase"
         disabled={disabled || safeCurrent >= max}
         onClick={() => stepBy(1)}
-        className="h-9 w-9 shrink-0 rounded-lg border border-restro-border-green bg-background text-lg font-bold leading-none text-restro-text transition hover:bg-restro-button-hover disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+        className="h-9 w-9 shrink-0 rounded-lg border border-mealy-border-green bg-background text-lg font-bold leading-none text-mealy-text transition hover:bg-mealy-button-hover disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
       >
         +
       </button>
@@ -259,7 +259,7 @@ export function Toggle({ checked, onChange, label = null, description = null, di
   return (
     <label
       className={clsx(
-        "flex cursor-pointer items-start gap-3 rounded-xl border border-restro-border-green bg-background px-3 py-2.5 transition hover:bg-restro-bg-gray/40",
+        "flex cursor-pointer items-start gap-3 rounded-xl border border-mealy-border-green bg-background px-3 py-2.5 transition hover:bg-mealy-bg-gray/40",
         disabled && "cursor-not-allowed opacity-60",
         className
       )}
@@ -273,12 +273,12 @@ export function Toggle({ checked, onChange, label = null, description = null, di
         onChange={(event) => {
           if (onChange) onChange(event.target.checked);
         }}
-        className="toggle toggle-success mt-0.5 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+        className="toggle toggle-success mt-0.5 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
       />
       {label || description ? (
         <span className="min-w-0">
           {label ? <span className="block text-sm font-semibold text-foreground">{label}</span> : null}
-          {description ? <span className="block text-xs text-restro-text">{description}</span> : null}
+          {description ? <span className="block text-xs text-mealy-text">{description}</span> : null}
         </span>
       ) : null}
     </label>
@@ -305,7 +305,7 @@ export function SearchInput({
   return (
     <div className={clsx("relative flex items-center", className)}>
       <IconSearch
-        className="pointer-events-none absolute left-3 text-restro-text"
+        className="pointer-events-none absolute left-3 text-mealy-text"
         size={18}
         stroke={iconStroke}
         aria-hidden="true"
@@ -331,7 +331,7 @@ export function SearchInput({
             if (onChange) onChange("");
             if (onClear) onClear();
           }}
-          className="absolute right-2 rounded-full p-1 text-restro-text transition hover:bg-restro-bg-gray focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+          className="absolute right-2 rounded-full p-1 text-mealy-text transition hover:bg-mealy-bg-gray focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
         >
           <IconX size={16} stroke={iconStroke} />
         </button>

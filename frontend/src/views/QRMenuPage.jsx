@@ -37,7 +37,7 @@ import "../i18n/features/guest";
 
 /* Phase 1: the cart is scoped to this QR code — a phone that visits two
    restaurants must never blend their carts. */
-const CART_KEY_PREFIX = "RESTROPROSAAS__CART__";
+const CART_KEY_PREFIX = "MEALYSAAS__CART__";
 
 function cartKey(qrcode) {
   return `${CART_KEY_PREFIX}${qrcode || "default"}`;
@@ -399,11 +399,11 @@ export default function QRMenuPage({ channel: channelProp, mode: modeProp } = {}
   if (error) {
     return (
       <div className="w-full min-h-screen flex items-center justify-center bg-gray-100 dark:bg-black p-4">
-        <div className="bg-white dark:bg-restro-card-bg rounded-2xl p-6 text-center max-w-sm w-full border border-restro-border-green">
+        <div className="bg-white dark:bg-mealy-card-bg rounded-2xl p-6 text-center max-w-sm w-full border border-mealy-border-green">
           <p className="text-sm text-gray-500">{t("menu.load_error")}</p>
           <button
             onClick={loadMenu}
-            className="mt-4 bg-restro-green text-white px-5 py-2 rounded-lg"
+            className="mt-4 bg-mealy-green text-white px-5 py-2 rounded-lg"
           >
             {t("common.retry")}
           </button>
@@ -431,13 +431,13 @@ export default function QRMenuPage({ channel: channelProp, mode: modeProp } = {}
             type="search"
             name="search"
             id="search"
-            className="bg-gray-100 dark:bg-restro-bg-gray rounded-2xl outline-none px-4 py-2 flex-1"
+            className="bg-gray-100 dark:bg-mealy-bg-gray rounded-2xl outline-none px-4 py-2 flex-1"
             placeholder={t("menu.search_placeholder")}
             value={searchQuery}
             onChange={(e) => setState((prev) => ({ ...prev, searchQuery: e.target.value }))}
           />
           <button
-            className="bg-gray-100 dark:bg-restro-gray rounded-2xl px-2 py-1"
+            className="bg-gray-100 dark:bg-mealy-gray rounded-2xl px-2 py-1"
             onClick={() => document.getElementById("modal_store_details")?.showModal()}
             aria-label={t("menu.search_placeholder")}
           >
@@ -447,7 +447,7 @@ export default function QRMenuPage({ channel: channelProp, mode: modeProp } = {}
         {/* appbar */}
 
         {/* store details */}
-        <div className="py-4 px-6 md:px-6 w-full max-w-5xl mx-auto rounded-3xl mt-4 flex flex-col md:flex-row md:border md:gap-6 md:items-center md:justify-center border-restro-border-green">
+        <div className="py-4 px-6 md:px-6 w-full max-w-5xl mx-auto rounded-3xl mt-4 flex flex-col md:flex-row md:border md:gap-6 md:items-center md:justify-center border-mealy-border-green">
           <div className="flex items-center gap-1 md:gap-4 flex-col">
             {storeImage && (
               <img
@@ -458,7 +458,7 @@ export default function QRMenuPage({ channel: channelProp, mode: modeProp } = {}
             )}
             <h3 className="font-bold text-lg md:text-2xl mt-2">{storeName}</h3>
             {isTakeaway && (
-              <span className="mt-1 rounded-full bg-restro-green text-white px-3 py-1 text-xs font-bold">
+              <span className="mt-1 rounded-full bg-mealy-green text-white px-3 py-1 text-xs font-bold">
                 {t("takeaway.title")}
               </span>
             )}
@@ -508,7 +508,7 @@ export default function QRMenuPage({ channel: channelProp, mode: modeProp } = {}
         {/* quick actions */}
         <div className="p-2 w-full max-w-5xl mx-auto mt-3 flex gap-2 overflow-x-auto">
           {storeTable && !isTakeaway && (
-            <div className="flex items-center gap-1 px-3 py-2 rounded-full bg-white dark:bg-restro-card-bg border border-restro-border-green text-xs">
+            <div className="flex items-center gap-1 px-3 py-2 rounded-full bg-white dark:bg-mealy-card-bg border border-mealy-border-green text-xs">
               <IconClock size={14} stroke={iconStroke} />
               <span>
                 {storeTable.table_title}
@@ -518,14 +518,14 @@ export default function QRMenuPage({ channel: channelProp, mode: modeProp } = {}
           )}
           <button
             onClick={() => setView("status")}
-            className="flex items-center gap-1 px-3 py-2 rounded-full bg-white dark:bg-restro-card-bg border border-restro-border-green text-xs"
+            className="flex items-center gap-1 px-3 py-2 rounded-full bg-white dark:bg-mealy-card-bg border border-mealy-border-green text-xs"
           >
             <IconReceipt size={14} stroke={iconStroke} />
             {t("menu.track_order")}
           </button>
           <button
             onClick={() => setView("history")}
-            className="flex items-center gap-1 px-3 py-2 rounded-full bg-white dark:bg-restro-card-bg border border-restro-border-green text-xs"
+            className="flex items-center gap-1 px-3 py-2 rounded-full bg-white dark:bg-mealy-card-bg border border-mealy-border-green text-xs"
           >
             <IconShoppingBag size={14} stroke={iconStroke} />
             {t("menu.order_history")}
@@ -533,7 +533,7 @@ export default function QRMenuPage({ channel: channelProp, mode: modeProp } = {}
           {config?.allow_call_waiter !== 0 && !isTakeaway && (
             <button
               onClick={() => setView("waiter")}
-              className="flex items-center gap-1 px-3 py-2 rounded-full bg-white dark:bg-restro-card-bg border border-restro-border-green text-xs"
+              className="flex items-center gap-1 px-3 py-2 rounded-full bg-white dark:bg-mealy-card-bg border border-mealy-border-green text-xs"
             >
               <IconBellRinging size={14} stroke={iconStroke} />
               {t("menu.call_waiter")}
@@ -558,7 +558,7 @@ export default function QRMenuPage({ channel: channelProp, mode: modeProp } = {}
               />
               <label
                 htmlFor="all"
-                className="text-xs cursor-pointer rounded-full px-4 py-3 bg-white dark:bg-restro-card-bg border-restro-border-green hover:bg-gray-50 active:scale-95 transition text-gray-500 dark:text-white peer-checked:text-white peer-checked:bg-restro-green flex"
+                className="text-xs cursor-pointer rounded-full px-4 py-3 bg-white dark:bg-mealy-card-bg border-mealy-border-green hover:bg-gray-50 active:scale-95 transition text-gray-500 dark:text-white peer-checked:text-white peer-checked:bg-mealy-green flex"
               >
                 <p>{t("menu.all")}</p>
               </label>
@@ -579,7 +579,7 @@ export default function QRMenuPage({ channel: channelProp, mode: modeProp } = {}
                   />
                   <label
                     htmlFor={id}
-                    className="text-xs cursor-pointer rounded-full px-4 py-3 bg-white dark:bg-restro-card-bg border-restro-border-green hover:bg-gray-50 active:scale-95 transition text-gray-500 dark:text-white peer-checked:text-white peer-checked:bg-restro-green flex"
+                    className="text-xs cursor-pointer rounded-full px-4 py-3 bg-white dark:bg-mealy-card-bg border-mealy-border-green hover:bg-gray-50 active:scale-95 transition text-gray-500 dark:text-white peer-checked:text-white peer-checked:bg-mealy-green flex"
                   >
                     <p>{title}</p>
                   </label>
@@ -618,7 +618,7 @@ export default function QRMenuPage({ channel: channelProp, mode: modeProp } = {}
                   onClick={!isQrOrderEnabled ? () => btnOpenMenuItemDetail(item) : undefined}
                 >
                   <div>
-                    <div className="rounded-2xl w-32 h-32 object-cover relative bg-gray-200 dark:bg-restro-card-bg flex items-center justify-center text-gray-500">
+                    <div className="rounded-2xl w-32 h-32 object-cover relative bg-gray-200 dark:bg-mealy-card-bg flex items-center justify-center text-gray-500">
                       {image ? (
                         <img
                           src={imageURL}
@@ -630,7 +630,7 @@ export default function QRMenuPage({ channel: channelProp, mode: modeProp } = {}
                       )}
                       {isQrOrderEnabled && (
                         <button
-                          className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2 text-white py-1 px-6 rounded-lg font-bold hover:bg-restro-green-button-hover"
+                          className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2 text-white py-1 px-6 rounded-lg font-bold hover:bg-mealy-green-button-hover"
                           style={{ backgroundColor: primaryColor }}
                           onClick={(e) => {
                             e.stopPropagation();
@@ -702,18 +702,18 @@ export default function QRMenuPage({ channel: channelProp, mode: modeProp } = {}
 
         {/* store details dialog */}
         <dialog id="modal_store_details" className="modal modal-bottom sm:modal-middle">
-          <div className="modal-box border border-restro-border-green dark:rounded-2xl">
+          <div className="modal-box border border-mealy-border-green dark:rounded-2xl">
             <div className="flex justify-between gap-4">
-              <LanguageChanger className="rounded-lg px-2 py-2 transition active:scale-95 w-auto border border-restro-gray focus:border-restro-gray" />
+              <LanguageChanger className="rounded-lg px-2 py-2 transition active:scale-95 w-auto border border-mealy-gray focus:border-mealy-gray" />
               <div className="flex gap-4">
                 <button
-                  className="btn btn-circle bg-restro-bg-gray hover:bg-restro-button-hover"
+                  className="btn btn-circle bg-mealy-bg-gray hover:bg-mealy-button-hover"
                   onClick={btnShare}
                 >
                   <IconShare stroke={iconStroke} />
                 </button>
                 <form method="dialog">
-                  <button className="btn btn-circle bg-restro-bg-gray hover:bg-restro-button-hover">
+                  <button className="btn btn-circle bg-mealy-bg-gray hover:bg-mealy-button-hover">
                     <IconX stroke={iconStroke} />
                   </button>
                 </form>
@@ -721,7 +721,7 @@ export default function QRMenuPage({ channel: channelProp, mode: modeProp } = {}
             </div>
             {/* Phase 1: shared-device hygiene — end this guest session */}
             <button
-              className="btn btn-ghost btn-sm w-full mt-3 border border-restro-border-green"
+              className="btn btn-ghost btn-sm w-full mt-3 border border-mealy-border-green"
               onClick={btnStartFresh}
             >
               {t("menu.start_fresh")}
@@ -772,7 +772,7 @@ export default function QRMenuPage({ channel: channelProp, mode: modeProp } = {}
 
         {/* item detail dialog */}
         <dialog id="modal_item_detail" className="modal modal-bottom sm:modal-middle">
-          <div className="bg-white dark:bg-black border border-restro-border-green px-4 py-4 m-2 rounded-2xl">
+          <div className="bg-white dark:bg-black border border-mealy-border-green px-4 py-4 m-2 rounded-2xl">
             <div className="absolute top-4 right-4">
               <form method="dialog">
                 <button className="btn btn-circle">

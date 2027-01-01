@@ -44,7 +44,7 @@ import {
 import { PLAN_FEATURES } from "../../config/scopes";
 import { STRIPE_SUPPORTCURRENCIES, PAYSTACK_SUPPORTCURRENCIES } from "../../config/currencies.config";
 
-export default function SuperAdminTenantsPage() {
+export default function SuperAdminPlansPage() {
   const { t } = useTranslation();
   const { theme } = useTheme();
 
@@ -418,16 +418,16 @@ export default function SuperAdminTenantsPage() {
             resetAddPlanForm();
             document.getElementById("modal-add").showModal();
           }}
-          className="bg-restro-green text-white text-sm px-6 py-2 rounded-[42px] hover:bg-restro-green/80"
+          className="bg-mealy-green text-white text-sm px-6 py-2 rounded-[42px] hover:bg-mealy-green/80"
         >
           {t("superadmin_plans.add_plan")}
         </button>
       </div>
 
-      <div className="flex flex-col px-6 py-6 border border-restro-border-green rounded-3xl">
+      <div className="flex flex-col px-6 py-6 border border-mealy-border-green rounded-3xl">
         <div className="flex flex-col sm:flex-row justify-between items-center mb-4 gap-2">
           <div className="flex items-center backdrop-blur sticky top-0 z-10 rounded-t-2xl w-full sm:w-auto gap-2">
-            <label className="flex-grow bg-restro-gray rounded-[42px] px-3 py-2 text-gray-500 flex items-center gap-2 w-full">
+            <label className="flex-grow bg-mealy-gray rounded-[42px] px-3 py-2 text-gray-500 flex items-center gap-2 w-full">
               <IconSearch size={16} stroke={iconStroke} />
               <input
                 type="search"
@@ -441,14 +441,14 @@ export default function SuperAdminTenantsPage() {
               onClick={() =>
                 document.getElementById("filter-dialog").showModal()
               }
-              className="btn btn-circle btn-sm bg-restro-gray hover:bg-restro-button-hover m-1"
+              className="btn btn-circle btn-sm bg-mealy-gray hover:bg-mealy-button-hover m-1"
             >
               <IconFilter size={16} stroke={iconStroke} />
             </button>
           </div>
           {/* <button
             onClick={handleExportCSV}
-            className="mt-2 sm:mt-0 bg-restro-green text-white text-sm px-4 sm:px-6 py-2 rounded-[42px] hover:bg-restro-green-button-hover whitespace-nowrap w-full sm:w-auto"
+            className="mt-2 sm:mt-0 bg-mealy-green text-white text-sm px-4 sm:px-6 py-2 rounded-[42px] hover:bg-mealy-green-button-hover whitespace-nowrap w-full sm:w-auto"
           >
             {state.status !== ""
               ? t('superadmin_plans.export_active_plans')
@@ -509,8 +509,8 @@ export default function SuperAdminTenantsPage() {
                   <tr className="group animate-fade-in ">
                     <td className="py-3 px-4 border-b border-gray-200">
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-xl bg-restro-green-10 flex items-center justify-center flex-shrink-0">
-                          <IconCreditCard className="w-5 h-5 text-restro-green" />
+                        <div className="w-12 h-12 rounded-xl bg-mealy-green-10 flex items-center justify-center flex-shrink-0">
+                          <IconCreditCard className="w-5 h-5 text-mealy-green" />
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
@@ -537,8 +537,8 @@ export default function SuperAdminTenantsPage() {
                       <span
                         className={
                           plan.is_recommended
-                            ? "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors bg-restro-green-10 text-accent-foreground"
-                            : "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors bg-restro-bg-gray text-muted-foreground"
+                            ? "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors bg-mealy-green-10 text-accent-foreground"
+                            : "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors bg-mealy-bg-gray text-muted-foreground"
                         }
                       >
                         {plan.is_recommended ? (
@@ -577,7 +577,7 @@ export default function SuperAdminTenantsPage() {
                         {plan.prices?.slice(0, 2).map((c, i) => (
                           <div
                             key={i}
-                            className="text-xs bg-restro-bg-gray rounded-lg px-2 py-1.5 font-medium"
+                            className="text-xs bg-mealy-bg-gray rounded-lg px-2 py-1.5 font-medium"
                           >
                             <span className="text-muted-foreground">
                               {c.symbol}
@@ -588,7 +588,7 @@ export default function SuperAdminTenantsPage() {
                           </div>
                         ))}
                         {plan.prices?.length > 2 && (
-                          <div className="text-xs bg-restro-gray rounded-lg px-2 py-1.5 font-medium text-muted-foreground">
+                          <div className="text-xs bg-mealy-gray rounded-lg px-2 py-1.5 font-medium text-muted-foreground">
                             +{plan.prices?.length - 2}{" "}
                             {t("superadmin_plans.more")}
                           </div>
@@ -600,19 +600,19 @@ export default function SuperAdminTenantsPage() {
                       <div className="flex gap-3">
                         <button
                           onClick={() => openEditDialog(plan)}
-                          className="rounded-[42px] bg-white dark:bg-restro-bg-gray p-3 text-restro-text"
+                          className="rounded-[42px] bg-white dark:bg-mealy-bg-gray p-3 text-mealy-text"
                         >
                           <IconPencil size={24} stroke={iconStroke} />
                         </button>
                         <Link
                           to={`/superadmin/dashboard/plans/${plan.id}`}
-                          className="rounded-[42px] flex items-center justify-center bg-white dark:bg-restro-bg-gray p-3 text-restro-text"
+                          className="rounded-[42px] flex items-center justify-center bg-white dark:bg-mealy-bg-gray p-3 text-mealy-text"
                         >
                           <IconEye size={24} stroke={iconStroke} />
                         </Link>
                         <button
                           onClick={() => btnShowDelete(plan.id)}
-                          className="rounded-[42px] bg-white p-3 text-red-500 dark:bg-restro-gray"
+                          className="rounded-[42px] bg-white p-3 text-red-500 dark:bg-mealy-gray"
                         >
                           <IconTrash size={24} stroke={iconStroke} />
                         </button>
@@ -727,34 +727,34 @@ export default function SuperAdminTenantsPage() {
           {/* Modal */}
           <div
             className={`relative w-full max-w-3xl max-h-[95vh] overflow-hidden rounded-2xl shadow-2xl border animate-scale-in ${theme === "light"
-              ? "bg-white border-restro-border-green"
-              : "bg-restro-card-bg border-restro-border-green"
+              ? "bg-white border-mealy-border-green"
+              : "bg-mealy-card-bg border-mealy-border-green"
               }`}
           >
             {/* Header */}
             <div
               className={`sticky top-0 z-10 flex items-center justify-between px-6 py-5 border-b backdrop-blur-md ${theme === "light"
-                ? "bg-white/95 border-restro-border-green"
-                : "bg-restro-card-bg/95 border-restro-border-green"
+                ? "bg-white/95 border-mealy-border-green"
+                : "bg-mealy-card-bg/95 border-mealy-border-green"
                 }`}
             >
               <div className="flex items-center gap-4">
                 <div
                   className={`flex h-12 w-12 items-center justify-center rounded-xl transition-all ${theme === "light"
-                    ? "bg-restro-green-10"
-                    : "bg-restro-green/20"
+                    ? "bg-mealy-green-10"
+                    : "bg-mealy-green/20"
                     }`}
                 >
                   <IconSparkles
                     className={`h-6 w-6 ${theme === "light"
-                      ? "text-restro-green"
-                      : "text-restro-green"
+                      ? "text-mealy-green"
+                      : "text-mealy-green"
                       }`}
                   />
                 </div>
                 <div>
                   <h2
-                    className={`text-xl font-semibold ${theme === "light" ? "text-gray-900" : "text-restro-text"
+                    className={`text-xl font-semibold ${theme === "light" ? "text-gray-900" : "text-mealy-text"
                       }`}
                   >
                     {t("superadmin_plans.create_plan")}
@@ -773,8 +773,8 @@ export default function SuperAdminTenantsPage() {
                   resetAddPlanForm();
                 }}
                 className={`h-10 w-10 rounded-xl flex items-center justify-center transition-all ${theme === "light"
-                  ? "hover:bg-restro-gray text-gray-600"
-                  : "hover:bg-restro-gray text-gray-400"
+                  ? "hover:bg-mealy-gray text-gray-600"
+                  : "hover:bg-mealy-gray text-gray-400"
                   }`}
               >
                 <IconX className="h-5 w-5" />
@@ -783,14 +783,14 @@ export default function SuperAdminTenantsPage() {
 
             {/* Content */}
             <div
-              className={`overflow-y-auto max-h-[calc(95vh-180px)] px-6 py-6 space-y-6 ${theme === "light" ? "bg-white" : "bg-restro-card-bg"
+              className={`overflow-y-auto max-h-[calc(95vh-180px)] px-6 py-6 space-y-6 ${theme === "light" ? "bg-white" : "bg-mealy-card-bg"
                 }`}
             >
               {/* Plan Title */}
               <div className="space-y-2">
                 <label
                   htmlFor="title"
-                  className={`text-sm font-semibold flex items-center gap-1 ${theme === "light" ? "text-gray-900" : "text-restro-text"
+                  className={`text-sm font-semibold flex items-center gap-1 ${theme === "light" ? "text-gray-900" : "text-mealy-text"
                     }`}
                 >
                   {t("superadmin_plans.plan_title")}{" "}
@@ -801,9 +801,9 @@ export default function SuperAdminTenantsPage() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder={t("superadmin_plans.placeholder_plan_title")}
-                  className={`w-full h-12 px-4 rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-restro-green/50 ${theme === "light"
-                    ? "bg-white border-restro-border-green text-gray-900 placeholder-gray-400"
-                    : "bg-restro-gray border-restro-border-green text-restro-text placeholder-gray-500"
+                  className={`w-full h-12 px-4 rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-mealy-green/50 ${theme === "light"
+                    ? "bg-white border-mealy-border-green text-gray-900 placeholder-gray-400"
+                    : "bg-mealy-gray border-mealy-border-green text-mealy-text placeholder-gray-500"
                     }`}
                 />
               </div>
@@ -811,7 +811,7 @@ export default function SuperAdminTenantsPage() {
               {/* Features Description */}
               <div className="space-y-3">
                 <label
-                  className={`text-sm font-semibold flex items-center gap-1 ${theme === "light" ? "text-gray-900" : "text-restro-text"
+                  className={`text-sm font-semibold flex items-center gap-1 ${theme === "light" ? "text-gray-900" : "text-mealy-text"
                     }`}
                 >
                   {t("superadmin_plans.features_description")}{" "}
@@ -823,16 +823,16 @@ export default function SuperAdminTenantsPage() {
                     onChange={(e) => setFeatureInput(e.target.value)}
                     onKeyPress={(e) => handleKeyPress(e, addFeatureDescription)}
                     placeholder={t("superadmin_plans.add_feature_description")}
-                    className={`flex-1 h-12 px-4 rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-restro-green/50 ${theme === "light"
-                      ? "bg-white border-restro-border-green text-gray-900 placeholder-gray-400"
-                      : "bg-restro-gray border-restro-border-green text-restro-text placeholder-gray-500"
+                    className={`flex-1 h-12 px-4 rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-mealy-green/50 ${theme === "light"
+                      ? "bg-white border-mealy-border-green text-gray-900 placeholder-gray-400"
+                      : "bg-mealy-gray border-mealy-border-green text-mealy-text placeholder-gray-500"
                       }`}
                   />
                   <button
                     onClick={addFeatureDescription}
                     className={`h-12 w-12 shrink-0 rounded-xl flex items-center justify-center transition-all shadow-md hover:shadow-lg active:scale-95 ${theme === "light"
-                      ? "bg-restro-green hover:bg-restro-green-button-hover text-white"
-                      : "bg-restro-green hover:bg-restro-green-button-hover text-white"
+                      ? "bg-mealy-green hover:bg-mealy-green-button-hover text-white"
+                      : "bg-mealy-green hover:bg-mealy-green-button-hover text-white"
                       }`}
                   >
                     <IconPlus className="h-5 w-5" />
@@ -841,36 +841,36 @@ export default function SuperAdminTenantsPage() {
                 {featuresDescription.length > 0 && (
                   <div
                     className={`space-y-2 rounded-xl p-4 border animate-fade-in ${theme === "light"
-                      ? "bg-restro-gray/50 border-restro-border-green"
-                      : "bg-restro-gray/30 border-restro-border-green"
+                      ? "bg-mealy-gray/50 border-mealy-border-green"
+                      : "bg-mealy-gray/30 border-mealy-border-green"
                       }`}
                   >
                     {featuresDescription.map((f, i) => (
                       <div
                         key={i}
                         className={`flex items-center justify-between gap-3 p-3 rounded-lg transition-all animate-slide-in ${theme === "light"
-                          ? "bg-white border border-restro-border-green"
-                          : "bg-restro-gray border border-restro-border-green"
+                          ? "bg-white border border-mealy-border-green"
+                          : "bg-mealy-gray border border-mealy-border-green"
                           }`}
                       >
                         <div className="flex items-center gap-3 flex-1">
                           <div
                             className={`flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center ${theme === "light"
-                              ? "bg-restro-green-10"
-                              : "bg-restro-green/20"
+                              ? "bg-mealy-green-10"
+                              : "bg-mealy-green/20"
                               }`}
                           >
                             <IconCheck
                               className={`h-3.5 w-3.5 ${theme === "light"
-                                ? "text-restro-green"
-                                : "text-restro-green"
+                                ? "text-mealy-green"
+                                : "text-mealy-green"
                                 }`}
                             />
                           </div>
                           <span
                             className={`text-sm flex-1 ${theme === "light"
                               ? "text-gray-700"
-                              : "text-restro-text"
+                              : "text-mealy-text"
                               }`}
                           >
                             {f}
@@ -894,7 +894,7 @@ export default function SuperAdminTenantsPage() {
               {/* Features Points */}
               <div className="space-y-3">
                 <label
-                  className={`text-sm font-semibold flex items-center gap-1 ${theme === "light" ? "text-gray-900" : "text-restro-text"
+                  className={`text-sm font-semibold flex items-center gap-1 ${theme === "light" ? "text-gray-900" : "text-mealy-text"
                     }`}
                 >
                   <IconTag className="h-4 w-4" />
@@ -905,8 +905,8 @@ export default function SuperAdminTenantsPage() {
                   className={clsx(
                     "p-4 rounded-xl border transition-all",
                     theme === "light"
-                      ? "bg-restro-gray/50 border-restro-border-green"
-                      : "bg-restro-gray/30 border-restro-border-green"
+                      ? "bg-mealy-gray/50 border-mealy-border-green"
+                      : "bg-mealy-gray/30 border-mealy-border-green"
                   )}
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -919,11 +919,11 @@ export default function SuperAdminTenantsPage() {
                             "flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all border-2",
                             isChecked
                               ? theme === "light"
-                                ? "bg-restro-green-10 border-restro-green text-restro-green"
-                                : "bg-restro-green/20 border-restro-green text-restro-green"
+                                ? "bg-mealy-green-10 border-mealy-green text-mealy-green"
+                                : "bg-mealy-green/20 border-mealy-green text-mealy-green"
                               : theme === "light"
-                              ? "bg-white border-restro-border-green hover:bg-restro-gray/50 text-gray-700"
-                              : "bg-restro-gray border-restro-border-green hover:bg-restro-gray/50 text-restro-text"
+                              ? "bg-white border-mealy-border-green hover:bg-mealy-gray/50 text-gray-700"
+                              : "bg-mealy-gray border-mealy-border-green hover:bg-mealy-gray/50 text-mealy-text"
                           )}
                         >
                           <div className="relative flex items-center justify-center flex-shrink-0">
@@ -937,10 +937,10 @@ export default function SuperAdminTenantsPage() {
                               className={clsx(
                                 "w-5 h-5 rounded border-2 flex items-center justify-center transition-all",
                                 isChecked
-                                  ? "bg-restro-green border-restro-green"
+                                  ? "bg-mealy-green border-mealy-green"
                                   : theme === "light"
-                                  ? "border-restro-border-green bg-white"
-                                  : "border-restro-border-green bg-restro-gray"
+                                  ? "border-mealy-border-green bg-white"
+                                  : "border-mealy-border-green bg-mealy-gray"
                               )}
                             >
                               {isChecked && (
@@ -948,7 +948,7 @@ export default function SuperAdminTenantsPage() {
                               )}
                             </div>
                           </div>
-                          <span className={clsx("text-sm font-medium flex-1", isChecked ? "text-restro-green" : "")}>
+                          <span className={clsx("text-sm font-medium flex-1", isChecked ? "text-mealy-green" : "")}>
                             {opt}
                           </span>
                         </label>
@@ -966,7 +966,7 @@ export default function SuperAdminTenantsPage() {
                     <span className={clsx("font-medium", theme === "light" ? "text-gray-600" : "text-gray-400")}>
                       {t("superadmin_plans.selected") || "Selected"}:
                     </span>
-                    <span className={clsx("font-bold text-restro-green")}>{features.length}</span>
+                    <span className={clsx("font-bold text-mealy-green")}>{features.length}</span>
                     <span className={clsx(theme === "light" ? "text-gray-500" : "text-gray-400")}>
                       {t("superadmin_plans.features") || "features"}
                     </span>
@@ -977,8 +977,8 @@ export default function SuperAdminTenantsPage() {
               {/* Divider */}
               <div
                 className={`h-px ${theme === "light"
-                  ? "bg-restro-border-green"
-                  : "bg-restro-border-green"
+                  ? "bg-mealy-border-green"
+                  : "bg-mealy-border-green"
                   }`}
               />
 
@@ -988,14 +988,14 @@ export default function SuperAdminTenantsPage() {
                 {!isPaystack && (
                   <div
                     className={`p-4 rounded-xl border ${theme === "light"
-                      ? "bg-restro-gray/30 border-restro-border-green"
-                      : "bg-restro-gray/20 border-restro-border-green"
+                      ? "bg-mealy-gray/30 border-mealy-border-green"
+                      : "bg-mealy-gray/20 border-mealy-border-green"
                       }`}
                   >
                     <div className="flex items-center justify-between mb-3">
                       <label
                         htmlFor="trial"
-                        className={`text-sm font-semibold ${theme === "light" ? "text-gray-900" : "text-restro-text"
+                        className={`text-sm font-semibold ${theme === "light" ? "text-gray-900" : "text-mealy-text"
                           }`}
                       >
                         {t("superadmin_plans.enable_trial")}
@@ -1012,7 +1012,7 @@ export default function SuperAdminTenantsPage() {
                           className={`
                         w-12 h-6 rounded-full relative transition-all duration-300
                         ${theme === "light" ? "bg-gray-300" : "bg-gray-600"}
-                        peer-checked:bg-restro-green
+                        peer-checked:bg-mealy-green
                         after:content-[''] after:absolute after:top-0.5 after:left-0.5
                         after:w-5 after:h-5 after:bg-white after:rounded-full after:shadow-md
                         after:transition-all after:duration-300
@@ -1041,9 +1041,9 @@ export default function SuperAdminTenantsPage() {
 
                             setTrialDays(value);
                           }}
-                          className={`w-full h-12 px-4 rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-restro-green/50 ${theme === "light"
-                            ? "bg-white border-restro-border-green text-gray-900 placeholder-gray-400"
-                            : "bg-restro-gray border-restro-border-green text-restro-text placeholder-gray-500"
+                          className={`w-full h-12 px-4 rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-mealy-green/50 ${theme === "light"
+                            ? "bg-white border-mealy-border-green text-gray-900 placeholder-gray-400"
+                            : "bg-mealy-gray border-mealy-border-green text-mealy-text placeholder-gray-500"
                             }`}
                         />
                       </div>
@@ -1054,14 +1054,14 @@ export default function SuperAdminTenantsPage() {
                 {/* Recommended Toggle */}
                 <div
                   className={`p-4 rounded-xl border ${theme === "light"
-                    ? "bg-restro-gray/30 border-restro-border-green"
-                    : "bg-restro-gray/20 border-restro-border-green"
+                    ? "bg-mealy-gray/30 border-mealy-border-green"
+                    : "bg-mealy-gray/20 border-mealy-border-green"
                     }`}
                 >
                   <div className="flex items-center justify-between mb-4">
                     <label
                       htmlFor="recommended"
-                      className={`text-sm font-semibold ${theme === "light" ? "text-gray-900" : "text-restro-text"
+                      className={`text-sm font-semibold ${theme === "light" ? "text-gray-900" : "text-mealy-text"
                         }`}
                     >
                       {t("superadmin_plans.mark_as_recommended")}
@@ -1078,7 +1078,7 @@ export default function SuperAdminTenantsPage() {
                         className={`
                         w-12 h-6 rounded-full relative transition-all duration-300
                         ${theme === "light" ? "bg-gray-300" : "bg-gray-600"}
-                        peer-checked:bg-restro-green
+                        peer-checked:bg-mealy-green
                         after:content-[''] after:absolute after:top-0.5 after:left-0.5
                         after:w-5 after:h-5 after:bg-white after:rounded-full after:shadow-md
                         after:transition-all after:duration-300
@@ -1110,9 +1110,9 @@ export default function SuperAdminTenantsPage() {
                             setDiscount(value);
                           }
                         }}
-                        className={`w-full h-12 px-4 rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-restro-green/50 ${theme === "light"
-                          ? "bg-white border-restro-border-green text-gray-900 placeholder-gray-400"
-                          : "bg-restro-gray border-restro-border-green text-restro-text placeholder-gray-500"
+                        className={`w-full h-12 px-4 rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-mealy-green/50 ${theme === "light"
+                          ? "bg-white border-mealy-border-green text-gray-900 placeholder-gray-400"
+                          : "bg-mealy-gray border-mealy-border-green text-mealy-text placeholder-gray-500"
                           }`}
                       />
                     </div>
@@ -1138,9 +1138,9 @@ export default function SuperAdminTenantsPage() {
                             setYearlyDiscount(value);
                           }
                         }}
-                        className={`w-full h-12 px-4 rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-restro-green/50 ${theme === "light"
-                          ? "bg-white border-restro-border-green text-gray-900 placeholder-gray-400"
-                          : "bg-restro-gray border-restro-border-green text-restro-text placeholder-gray-500"
+                        className={`w-full h-12 px-4 rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-mealy-green/50 ${theme === "light"
+                          ? "bg-white border-mealy-border-green text-gray-900 placeholder-gray-400"
+                          : "bg-mealy-gray border-mealy-border-green text-mealy-text placeholder-gray-500"
                           }`}
                       />
                     </div>
@@ -1151,8 +1151,8 @@ export default function SuperAdminTenantsPage() {
               {/* Divider */}
               <div
                 className={`h-px ${theme === "light"
-                  ? "bg-restro-border-green"
-                  : "bg-restro-border-green"
+                  ? "bg-mealy-border-green"
+                  : "bg-mealy-border-green"
                   }`}
               />
 
@@ -1160,7 +1160,7 @@ export default function SuperAdminTenantsPage() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <label
-                    className={`text-sm font-semibold flex items-center gap-2 ${theme === "light" ? "text-gray-900" : "text-restro-text"
+                    className={`text-sm font-semibold flex items-center gap-2 ${theme === "light" ? "text-gray-900" : "text-mealy-text"
                       }`}
                   >
                     <IconGlobe className="h-4 w-4" />
@@ -1170,8 +1170,8 @@ export default function SuperAdminTenantsPage() {
                   <button
                     onClick={addCurrencyRow}
                     className={`h-10 px-4 rounded-xl flex items-center gap-2 transition-all shadow-md hover:shadow-lg active:scale-95 ${theme === "light"
-                      ? "bg-restro-green hover:bg-restro-green-button-hover text-white"
-                      : "bg-restro-green hover:bg-restro-green-button-hover text-white"
+                      ? "bg-mealy-green hover:bg-mealy-green-button-hover text-white"
+                      : "bg-mealy-green hover:bg-mealy-green-button-hover text-white"
                       }`}
                   >
                     <IconPlus className="h-4 w-4" />
@@ -1186,8 +1186,8 @@ export default function SuperAdminTenantsPage() {
                     <div
                       key={i}
                       className={`grid grid-cols-7 gap-3 p-4 rounded-xl border animate-fade-in ${theme === "light"
-                        ? "bg-restro-gray/30 border-restro-border-green"
-                        : "bg-restro-gray/20 border-restro-border-green"
+                        ? "bg-mealy-gray/30 border-mealy-border-green"
+                        : "bg-mealy-gray/20 border-mealy-border-green"
                         }`}
                     >
                       <select
@@ -1211,9 +1211,9 @@ export default function SuperAdminTenantsPage() {
                           if (currencyObj)
                             updateCurrency(i, "symbol", currencyObj.symbol);
                         }}
-                        className={`h-11 text-sm px-3 rounded-lg border transition-all focus:outline-none focus:ring-2 focus:ring-restro-green/50 ${theme === "light"
-                          ? "bg-white border-restro-border-green text-gray-900"
-                          : "bg-restro-gray border-restro-border-green text-restro-text"
+                        className={`h-11 text-sm px-3 rounded-lg border transition-all focus:outline-none focus:ring-2 focus:ring-mealy-green/50 ${theme === "light"
+                          ? "bg-white border-mealy-border-green text-gray-900"
+                          : "bg-mealy-gray border-mealy-border-green text-mealy-text"
                           }`}
                       >
                         <option value="">
@@ -1234,8 +1234,8 @@ export default function SuperAdminTenantsPage() {
                         }
                         disabled
                         className={`h-11 text-sm px-3 rounded-lg border ${theme === "light"
-                          ? "bg-gray-100 border-restro-border-green text-gray-600 cursor-not-allowed"
-                          : "bg-restro-gray/50 border-restro-border-green text-gray-500 cursor-not-allowed"
+                          ? "bg-gray-100 border-mealy-border-green text-gray-600 cursor-not-allowed"
+                          : "bg-mealy-gray/50 border-mealy-border-green text-gray-500 cursor-not-allowed"
                           }`}
                       />
                       <input
@@ -1246,8 +1246,8 @@ export default function SuperAdminTenantsPage() {
                         }
                         disabled
                         className={`h-11 text-sm px-3 rounded-lg border ${theme === "light"
-                          ? "bg-gray-100 border-restro-border-green text-gray-600 cursor-not-allowed"
-                          : "bg-restro-gray/50 border-restro-border-green text-gray-500 cursor-not-allowed"
+                          ? "bg-gray-100 border-mealy-border-green text-gray-600 cursor-not-allowed"
+                          : "bg-mealy-gray/50 border-mealy-border-green text-gray-500 cursor-not-allowed"
                           }`}
                       />
                       <input
@@ -1259,9 +1259,9 @@ export default function SuperAdminTenantsPage() {
                         onChange={(e) =>
                           updateCurrency(i, "monthly", e.target.value)
                         }
-                        className={`h-11 text-sm px-3 rounded-lg border transition-all focus:outline-none focus:ring-2 focus:ring-restro-green/50 ${theme === "light"
-                          ? "bg-white border-restro-border-green text-gray-900 placeholder-gray-400"
-                          : "bg-restro-gray border-restro-border-green text-restro-text placeholder-gray-500"
+                        className={`h-11 text-sm px-3 rounded-lg border transition-all focus:outline-none focus:ring-2 focus:ring-mealy-green/50 ${theme === "light"
+                          ? "bg-white border-mealy-border-green text-gray-900 placeholder-gray-400"
+                          : "bg-mealy-gray border-mealy-border-green text-mealy-text placeholder-gray-500"
                           }`}
                       />
                       <input
@@ -1273,9 +1273,9 @@ export default function SuperAdminTenantsPage() {
                         onChange={(e) =>
                           updateCurrency(i, "yearly", e.target.value)
                         }
-                        className={`h-11 text-sm px-3 rounded-lg border transition-all focus:outline-none focus:ring-2 focus:ring-restro-green/50 ${theme === "light"
-                          ? "bg-white border-restro-border-green text-gray-900 placeholder-gray-400"
-                          : "bg-restro-gray border-restro-border-green text-restro-text placeholder-gray-500"
+                        className={`h-11 text-sm px-3 rounded-lg border transition-all focus:outline-none focus:ring-2 focus:ring-mealy-green/50 ${theme === "light"
+                          ? "bg-white border-mealy-border-green text-gray-900 placeholder-gray-400"
+                          : "bg-mealy-gray border-mealy-border-green text-mealy-text placeholder-gray-500"
                           }`}
                       />
                       <div className="flex items-center gap-2 px-2">
@@ -1284,8 +1284,8 @@ export default function SuperAdminTenantsPage() {
                           checked={c.is_default}
                           onChange={() => handleDefaultCheckbox(i)}
                           className={`w-4 h-4 rounded border-2 cursor-pointer transition-all ${theme === "light"
-                            ? "border-restro-border-green checked:bg-restro-green checked:border-restro-green"
-                            : "border-restro-border-green checked:bg-restro-green checked:border-restro-green"
+                            ? "border-mealy-border-green checked:bg-mealy-green checked:border-mealy-green"
+                            : "border-mealy-border-green checked:bg-mealy-green checked:border-mealy-green"
                             }`}
                         />
                         <span
@@ -1317,8 +1317,8 @@ export default function SuperAdminTenantsPage() {
             {/* Footer */}
             <div
               className={`sticky bottom-0 z-10 flex items-center justify-end gap-3 px-6 py-4 border-t backdrop-blur-md ${theme === "light"
-                ? "bg-white/95 border-restro-border-green"
-                : "bg-restro-card-bg/95 border-restro-border-green"
+                ? "bg-white/95 border-mealy-border-green"
+                : "bg-mealy-card-bg/95 border-mealy-border-green"
                 }`}
             >
               <button
@@ -1328,8 +1328,8 @@ export default function SuperAdminTenantsPage() {
                   resetAddPlanForm();
                 }}
                 className={`h-11 px-6 rounded-xl font-medium transition-all active:scale-95 ${theme === "light"
-                  ? "bg-restro-gray hover:bg-restro-button-hover text-gray-700 border border-restro-border-green"
-                  : "bg-restro-gray hover:bg-restro-button-hover text-restro-text border border-restro-border-green"
+                  ? "bg-mealy-gray hover:bg-mealy-button-hover text-gray-700 border border-mealy-border-green"
+                  : "bg-mealy-gray hover:bg-mealy-button-hover text-mealy-text border border-mealy-border-green"
                   }`}
               >
                 {t("superadmin_plans.cancel")}
@@ -1339,8 +1339,8 @@ export default function SuperAdminTenantsPage() {
                 onClick={handleSubmit}
                 disabled={isAddingPlan}
                 className={`h-11 px-8 rounded-xl font-semibold text-white transition-all shadow-lg hover:shadow-xl active:scale-95 ${theme === "light"
-                  ? "bg-restro-green hover:bg-restro-green-button-hover"
-                  : "bg-restro-green hover:bg-restro-green-button-hover"
+                  ? "bg-mealy-green hover:bg-mealy-green-button-hover"
+                  : "bg-mealy-green hover:bg-mealy-green-button-hover"
                   }`}
               >
                 {isAddingPlan
@@ -1365,34 +1365,34 @@ export default function SuperAdminTenantsPage() {
           {/* Modal */}
           <div
             className={`relative w-full max-w-3xl max-h-[95vh] overflow-hidden rounded-2xl shadow-2xl border animate-scale-in ${theme === "light"
-              ? "bg-white border-restro-border-green"
-              : "bg-restro-card-bg border-restro-border-green"
+              ? "bg-white border-mealy-border-green"
+              : "bg-mealy-card-bg border-mealy-border-green"
               }`}
           >
             {/* Header */}
             <div
               className={`sticky top-0 z-10 flex items-center justify-between px-6 py-5 border-b backdrop-blur-md ${theme === "light"
-                ? "bg-white/95 border-restro-border-green"
-                : "bg-restro-card-bg/95 border-restro-border-green"
+                ? "bg-white/95 border-mealy-border-green"
+                : "bg-mealy-card-bg/95 border-mealy-border-green"
                 }`}
             >
               <div className="flex items-center gap-4">
                 <div
                   className={`flex h-12 w-12 items-center justify-center rounded-xl transition-all ${theme === "light"
-                    ? "bg-restro-green-10"
-                    : "bg-restro-green/20"
+                    ? "bg-mealy-green-10"
+                    : "bg-mealy-green/20"
                     }`}
                 >
                   <IconSparkles
                     className={`h-6 w-6 ${theme === "light"
-                      ? "text-restro-green"
-                      : "text-restro-green"
+                      ? "text-mealy-green"
+                      : "text-mealy-green"
                       }`}
                   />
                 </div>
                 <div>
                   <h2
-                    className={`text-xl font-semibold ${theme === "light" ? "text-gray-900" : "text-restro-text"
+                    className={`text-xl font-semibold ${theme === "light" ? "text-gray-900" : "text-mealy-text"
                       }`}
                   >
                     {t("superadmin_plans.edit_plan")}
@@ -1408,8 +1408,8 @@ export default function SuperAdminTenantsPage() {
               <button
                 onClick={() => document.getElementById("modal-edit").close()}
                 className={`h-10 w-10 rounded-xl flex items-center justify-center transition-all ${theme === "light"
-                  ? "hover:bg-restro-gray text-gray-600"
-                  : "hover:bg-restro-gray text-gray-400"
+                  ? "hover:bg-mealy-gray text-gray-600"
+                  : "hover:bg-mealy-gray text-gray-400"
                   }`}
               >
                 <IconX className="h-5 w-5" />
@@ -1418,14 +1418,14 @@ export default function SuperAdminTenantsPage() {
 
             {/* Content */}
             <div
-              className={`overflow-y-auto max-h-[calc(95vh-180px)] px-6 py-6 space-y-6 ${theme === "light" ? "bg-white" : "bg-restro-card-bg"
+              className={`overflow-y-auto max-h-[calc(95vh-180px)] px-6 py-6 space-y-6 ${theme === "light" ? "bg-white" : "bg-mealy-card-bg"
                 }`}
             >
               {/* Plan Title */}
               <div className="space-y-2">
                 <label
                   htmlFor="edit-title"
-                  className={`text-sm font-semibold flex items-center gap-1 ${theme === "light" ? "text-gray-900" : "text-restro-text"
+                  className={`text-sm font-semibold flex items-center gap-1 ${theme === "light" ? "text-gray-900" : "text-mealy-text"
                     }`}
                 >
                   {t("superadmin_plans.plan_title")}{" "}
@@ -1436,9 +1436,9 @@ export default function SuperAdminTenantsPage() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder={t("superadmin_plans.placeholder_plan_title")}
-                  className={`w-full h-12 px-4 rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-restro-green/50 ${theme === "light"
-                    ? "bg-white border-restro-border-green text-gray-900 placeholder-gray-400"
-                    : "bg-restro-gray border-restro-border-green text-restro-text placeholder-gray-500"
+                  className={`w-full h-12 px-4 rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-mealy-green/50 ${theme === "light"
+                    ? "bg-white border-mealy-border-green text-gray-900 placeholder-gray-400"
+                    : "bg-mealy-gray border-mealy-border-green text-mealy-text placeholder-gray-500"
                     }`}
                 />
               </div>
@@ -1446,7 +1446,7 @@ export default function SuperAdminTenantsPage() {
               {/* Features Description */}
               <div className="space-y-3">
                 <label
-                  className={`text-sm font-semibold flex items-center gap-1 ${theme === "light" ? "text-gray-900" : "text-restro-text"
+                  className={`text-sm font-semibold flex items-center gap-1 ${theme === "light" ? "text-gray-900" : "text-mealy-text"
                     }`}
                 >
                   {t("superadmin_plans.features_description")}{" "}
@@ -1458,16 +1458,16 @@ export default function SuperAdminTenantsPage() {
                     onChange={(e) => setFeatureInput(e.target.value)}
                     onKeyPress={(e) => handleKeyPress(e, addFeatureDescription)}
                     placeholder={t("superadmin_plans.add_feature_description")}
-                    className={`flex-1 h-12 px-4 rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-restro-green/50 ${theme === "light"
-                      ? "bg-white border-restro-border-green text-gray-900 placeholder-gray-400"
-                      : "bg-restro-gray border-restro-border-green text-restro-text placeholder-gray-500"
+                    className={`flex-1 h-12 px-4 rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-mealy-green/50 ${theme === "light"
+                      ? "bg-white border-mealy-border-green text-gray-900 placeholder-gray-400"
+                      : "bg-mealy-gray border-mealy-border-green text-mealy-text placeholder-gray-500"
                       }`}
                   />
                   <button
                     onClick={addFeatureDescription}
                     className={`h-12 w-12 shrink-0 rounded-xl flex items-center justify-center transition-all active:scale-95 ${theme === "light"
-                      ? "bg-restro-green hover:bg-restro-green-button-hover text-white"
-                      : "bg-restro-green hover:bg-restro-green-button-hover text-white"
+                      ? "bg-mealy-green hover:bg-mealy-green-button-hover text-white"
+                      : "bg-mealy-green hover:bg-mealy-green-button-hover text-white"
                       }`}
                   >
                     <IconPlus className="h-5 w-5" />
@@ -1476,36 +1476,36 @@ export default function SuperAdminTenantsPage() {
                 {featuresDescription.length > 0 && (
                   <div
                     className={`space-y-2 rounded-xl p-4 border animate-fade-in ${theme === "light"
-                      ? "bg-restro-gray/50 border-restro-border-green"
-                      : "bg-restro-gray/30 border-restro-border-green"
+                      ? "bg-mealy-gray/50 border-mealy-border-green"
+                      : "bg-mealy-gray/30 border-mealy-border-green"
                       }`}
                   >
                     {featuresDescription.map((f, i) => (
                       <div
                         key={i}
                         className={`flex items-center justify-between gap-3 p-3 rounded-lg transition-all animate-slide-in ${theme === "light"
-                          ? "bg-white border border-restro-border-green"
-                          : "bg-restro-gray border border-restro-border-green"
+                          ? "bg-white border border-mealy-border-green"
+                          : "bg-mealy-gray border border-mealy-border-green"
                           }`}
                       >
                         <div className="flex items-center gap-3 flex-1">
                           <div
                             className={`flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center ${theme === "light"
-                              ? "bg-restro-green-10"
-                              : "bg-restro-green/20"
+                              ? "bg-mealy-green-10"
+                              : "bg-mealy-green/20"
                               }`}
                           >
                             <IconCheck
                               className={`h-3.5 w-3.5 ${theme === "light"
-                                ? "text-restro-green"
-                                : "text-restro-green"
+                                ? "text-mealy-green"
+                                : "text-mealy-green"
                                 }`}
                             />
                           </div>
                           <span
                             className={`text-sm flex-1 ${theme === "light"
                               ? "text-gray-700"
-                              : "text-restro-text"
+                              : "text-mealy-text"
                               }`}
                           >
                             {f}
@@ -1529,7 +1529,7 @@ export default function SuperAdminTenantsPage() {
               {/* Features Points */}
               <div className="space-y-3">
                 <label
-                  className={`text-sm font-semibold flex items-center gap-1 ${theme === "light" ? "text-gray-900" : "text-restro-text"
+                  className={`text-sm font-semibold flex items-center gap-1 ${theme === "light" ? "text-gray-900" : "text-mealy-text"
                     }`}
                 >
                   <IconTag className="h-4 w-4" />
@@ -1540,8 +1540,8 @@ export default function SuperAdminTenantsPage() {
                   className={clsx(
                     "p-4 rounded-xl border transition-all",
                     theme === "light"
-                      ? "bg-restro-gray/50 border-restro-border-green"
-                      : "bg-restro-gray/30 border-restro-border-green"
+                      ? "bg-mealy-gray/50 border-mealy-border-green"
+                      : "bg-mealy-gray/30 border-mealy-border-green"
                   )}
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1554,11 +1554,11 @@ export default function SuperAdminTenantsPage() {
                             "flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all border-2",
                             isChecked
                               ? theme === "light"
-                                ? "bg-restro-green-10 border-restro-green text-restro-green"
-                                : "bg-restro-green/20 border-restro-green text-restro-green"
+                                ? "bg-mealy-green-10 border-mealy-green text-mealy-green"
+                                : "bg-mealy-green/20 border-mealy-green text-mealy-green"
                               : theme === "light"
-                              ? "bg-white border-restro-border-green hover:bg-restro-gray/50 text-gray-700"
-                              : "bg-restro-gray border-restro-border-green hover:bg-restro-gray/50 text-restro-text"
+                              ? "bg-white border-mealy-border-green hover:bg-mealy-gray/50 text-gray-700"
+                              : "bg-mealy-gray border-mealy-border-green hover:bg-mealy-gray/50 text-mealy-text"
                           )}
                         >
                           <div className="relative flex items-center justify-center flex-shrink-0">
@@ -1572,10 +1572,10 @@ export default function SuperAdminTenantsPage() {
                               className={clsx(
                                 "w-5 h-5 rounded border-2 flex items-center justify-center transition-all",
                                 isChecked
-                                  ? "bg-restro-green border-restro-green"
+                                  ? "bg-mealy-green border-mealy-green"
                                   : theme === "light"
-                                  ? "border-restro-border-green bg-white"
-                                  : "border-restro-border-green bg-restro-gray"
+                                  ? "border-mealy-border-green bg-white"
+                                  : "border-mealy-border-green bg-mealy-gray"
                               )}
                             >
                               {isChecked && (
@@ -1583,7 +1583,7 @@ export default function SuperAdminTenantsPage() {
                               )}
                             </div>
                           </div>
-                          <span className={clsx("text-sm font-medium flex-1", isChecked ? "text-restro-green" : "")}>
+                          <span className={clsx("text-sm font-medium flex-1", isChecked ? "text-mealy-green" : "")}>
                             {opt}
                           </span>
                         </label>
@@ -1601,7 +1601,7 @@ export default function SuperAdminTenantsPage() {
                     <span className={clsx("font-medium", theme === "light" ? "text-gray-600" : "text-gray-400")}>
                       {t("superadmin_plans.selected") || "Selected"}:
                     </span>
-                    <span className={clsx("font-bold text-restro-green")}>{features.length}</span>
+                    <span className={clsx("font-bold text-mealy-green")}>{features.length}</span>
                     <span className={clsx(theme === "light" ? "text-gray-500" : "text-gray-400")}>
                       {t("superadmin_plans.features") || "features"}
                     </span>
@@ -1612,14 +1612,14 @@ export default function SuperAdminTenantsPage() {
               {/* Recommended Toggle */}
               <div
                 className={`p-4 rounded-xl border ${theme === "light"
-                  ? "bg-restro-gray/30 border-restro-border-green"
-                  : "bg-restro-gray/20 border-restro-border-green"
+                  ? "bg-mealy-gray/30 border-mealy-border-green"
+                  : "bg-mealy-gray/20 border-mealy-border-green"
                   }`}
               >
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="recommended"
-                    className={`text-sm font-semibold ${theme === "light" ? "text-gray-900" : "text-restro-text"
+                    className={`text-sm font-semibold ${theme === "light" ? "text-gray-900" : "text-mealy-text"
                       }`}
                   >
                     {t("superadmin_plans.mark_as_recommended")}
@@ -1636,7 +1636,7 @@ export default function SuperAdminTenantsPage() {
                       className={`
                         w-12 h-6 rounded-full relative transition-all duration-300
                         ${theme === "light" ? "bg-gray-300" : "bg-gray-600"}
-                        peer-checked:bg-restro-green
+                        peer-checked:bg-mealy-green
                         after:content-[''] after:absolute after:top-0.5 after:left-0.5
                         after:w-5 after:h-5 after:bg-white after:rounded-full
                         after:transition-all after:duration-300
@@ -1651,16 +1651,16 @@ export default function SuperAdminTenantsPage() {
             {/* Footer */}
             <div
               className={`sticky bottom-0 z-10 flex items-center justify-end gap-3 px-6 py-4 border-t backdrop-blur-md ${theme === "light"
-                ? "bg-white/95 border-restro-border-green"
-                : "bg-restro-card-bg/95 border-restro-border-green"
+                ? "bg-white/95 border-mealy-border-green"
+                : "bg-mealy-card-bg/95 border-mealy-border-green"
                 }`}
             >
               <button
                 type="button"
                 onClick={() => document.getElementById("modal-edit").close()}
                 className={`h-11 px-6 rounded-xl font-medium transition-all active:scale-95 ${theme === "light"
-                  ? "bg-restro-gray hover:bg-restro-button-hover text-gray-700 border border-restro-border-green"
-                  : "bg-restro-gray hover:bg-restro-button-hover text-restro-text border border-restro-border-green"
+                  ? "bg-mealy-gray hover:bg-mealy-button-hover text-gray-700 border border-mealy-border-green"
+                  : "bg-mealy-gray hover:bg-mealy-button-hover text-mealy-text border border-mealy-border-green"
                   }`}
               >
                 {t("superadmin_plans.cancel")}
@@ -1669,8 +1669,8 @@ export default function SuperAdminTenantsPage() {
                 type="button"
                 onClick={handleUpdate}
                 className={`h-11 px-8 rounded-xl font-semibold text-white transition-all active:scale-95 ${theme === "light"
-                  ? "bg-restro-green hover:bg-restro-green-button-hover"
-                  : "bg-restro-green hover:bg-restro-green-button-hover"
+                  ? "bg-mealy-green hover:bg-mealy-green-button-hover"
+                  : "bg-mealy-green hover:bg-mealy-green-button-hover"
                   }`}
               >
                 {t("superadmin_plans.save")}

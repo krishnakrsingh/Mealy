@@ -210,7 +210,7 @@ async function notifyOwner(tenantId, reason) {
       await notifications.sendToUser({
         tenantId,
         username: owner ? owner.username : null,
-        title: "Your RestroPro trial has ended",
+        title: "Your Mealy trial has ended",
         body: `Your trial expired (${reason}). Subscribe to reactivate your account.`,
       });
     }

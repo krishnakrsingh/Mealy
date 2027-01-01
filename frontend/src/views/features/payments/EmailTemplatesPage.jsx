@@ -90,7 +90,7 @@ export default function EmailTemplatesPage() {
   return (
     <Page>
       <div className="mb-6">
-        <h3 className="text-2xl text-restro-text">{t("email_templates.title")}</h3>
+        <h3 className="text-2xl text-mealy-text">{t("email_templates.title")}</h3>
         <p className="text-sm text-gray-500">{t("email_templates.subtitle")}</p>
       </div>
 
@@ -123,7 +123,7 @@ export default function EmailTemplatesPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-4 md:col-span-2">
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -211,7 +211,7 @@ export default function EmailTemplatesPage() {
       </Card>
 
       <Card title={t("common.body")}>
-        <pre className="whitespace-pre-wrap text-sm text-restro-text">{preview}</pre>
+        <pre className="whitespace-pre-wrap text-sm text-mealy-text">{preview}</pre>
       </Card>
     </Page>
   );

@@ -20,9 +20,9 @@ export default function ProfilePage() {
       <h3 className = 'text-center mt-4'>{t("profile.title")}</h3>
 
       <div className = "flex flex-col gap-4 w-full items-center justify-center mt-8">
-        <div className = 'w-full md:w-96 rounded-3xl border border-restro-border-green'>
-          <div className = 'w-full h-20 pt-10 rounded-3xl p-2 relative bg-restro-green '>
-            <div className = 'w-20 h-20  rounded-full mx-auto flex items-center justify-center text-gray-500 dark:text-white bg-gray-200 dark:bg-restro-card-bg border-restro-border-green'>
+        <div className = 'w-full md:w-96 rounded-3xl border border-mealy-border-green'>
+          <div className = 'w-full h-20 pt-10 rounded-3xl p-2 relative bg-mealy-green '>
+            <div className = 'w-20 h-20  rounded-full mx-auto flex items-center justify-center text-gray-500 dark:text-white bg-gray-200 dark:bg-mealy-card-bg border-mealy-border-green'>
               <IconUser size={32} stroke={iconStroke} />
             </div>
           </div>

@@ -4,7 +4,7 @@
  */
 
 process.env.DATABASE_URL =
-  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/restropro_test";
+  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/mealy_test";
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -126,7 +126,7 @@ test("a report renders to HTML with the summary and the tables", () => {
     reportId: "sales-summary",
     title: "Sales Summary",
     currency: "INR",
-    store: { name: "RestroPro Demo" },
+    store: { name: "Mealy Demo" },
     dateRange: { type: "today" },
     summary: [{ label: "Orders", value: 12 }],
     tables: [
@@ -139,7 +139,7 @@ test("a report renders to HTML with the summary and the tables", () => {
   });
 
   assert.ok(html.includes("Sales Summary"));
-  assert.ok(html.includes("RestroPro Demo"));
+  assert.ok(html.includes("Mealy Demo"));
   assert.ok(html.includes("Orders"));
   assert.ok(html.includes("Paneer Tikka"));
 });

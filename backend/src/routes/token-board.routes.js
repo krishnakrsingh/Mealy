@@ -61,7 +61,7 @@ router.get(
 router.post(
   "/outlets/:outletId/display-token",
   ...staff,
-  authorize([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.ORDERS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_OUTLETS, PERMISSIONS.SETTINGS_STORE]),
   validate([idParam("outletId")]),
   async (req, res, next) => {
     try {

@@ -136,8 +136,8 @@ export default function EmployeesPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("employees.title")}</h3>
-          <p className="mt-1 text-sm text-restro-gray">{t("employees.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("employees.title")}</h3>
+          <p className="mt-1 text-sm text-mealy-gray">{t("employees.subtitle")}</p>
         </div>
         <PrimaryButton onClick={openCreate}>
           <IconPlus size={18} /> {t("employees.title")}
@@ -185,13 +185,13 @@ export default function EmployeesPage() {
           {employees.map((employee) => (
             <div
               key={employee.id}
-              className="flex flex-col justify-between gap-4 rounded-2xl border border-restro-border-green bg-restro-card-bg p-4 text-restro-text"
+              className="flex flex-col justify-between gap-4 rounded-2xl border border-mealy-border-green bg-mealy-card-bg p-4 text-mealy-text"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-lg font-medium">{employee.full_name}</p>
-                    <p className="text-xs text-restro-gray">
+                    <p className="text-xs text-mealy-gray">
                       {employee.employee_code || "—"} ·{" "}
                       {employee.designation || t("common.none")}
                     </p>
@@ -201,20 +201,20 @@ export default function EmployeesPage() {
                   </span>
                 </div>
 
-                <p className="mt-2 text-xs text-restro-gray">
+                <p className="mt-2 text-xs text-mealy-gray">
                   {employee.department_name || t("common.none")}
                   {employee.position_name ? ` · ${employee.position_name}` : ""}
                 </p>
 
                 <div className="mt-4 grid grid-cols-2 gap-3">
-                  <div className="rounded-xl bg-restro-bg-gray px-3 py-2">
-                    <p className="text-[11px] uppercase text-restro-gray">
+                  <div className="rounded-xl bg-mealy-bg-gray px-3 py-2">
+                    <p className="text-[11px] uppercase text-mealy-gray">
                       {t("employees.hourly_rate")}
                     </p>
                     <p className="font-mono text-lg">{employee.hourly_rate_formatted}</p>
                   </div>
-                  <div className="rounded-xl bg-restro-bg-gray px-3 py-2">
-                    <p className="text-[11px] uppercase text-restro-gray">
+                  <div className="rounded-xl bg-mealy-bg-gray px-3 py-2">
+                    <p className="text-[11px] uppercase text-mealy-gray">
                       {t("employees.monthly_salary")}
                     </p>
                     <p className="font-mono text-lg">{employee.monthly_salary_formatted}</p>
@@ -226,7 +226,7 @@ export default function EmployeesPage() {
                 <button
                   title={t("common.edit")}
                   onClick={() => openEdit(employee)}
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-restro-text hover:bg-restro-button-hover"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-mealy-text hover:bg-mealy-button-hover"
                 >
                   <IconPencil stroke={1.5} />
                 </button>
@@ -234,7 +234,7 @@ export default function EmployeesPage() {
                   <button
                     title={t("employees.terminated")}
                     onClick={() => handleTerminate(employee)}
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-restro-red hover:bg-restro-button-hover"
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-mealy-red hover:bg-mealy-button-hover"
                   >
                     <IconUserCheck stroke={1.5} />
                   </button>

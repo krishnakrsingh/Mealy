@@ -18,7 +18,7 @@ async function invalidateMasterDataCache(tenantId) {
   const user = getUserDetailsInLocalStorage();
   if (!user || String(user.tenant_id) !== String(tenantId)) return;
   try {
-    const cache = await caches.open("restropro-master-data");
+    const cache = await caches.open("mealy-master-data");
     const keys = await cache.keys();
     await Promise.all(
       keys

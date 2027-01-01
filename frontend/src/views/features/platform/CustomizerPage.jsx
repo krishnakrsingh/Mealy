@@ -124,8 +124,8 @@ export default function CustomizerPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">Dashboard customizer</h3>
-          <p className="mt-1 text-sm text-restro-gray">
+          <h3 className="text-3xl font-light text-mealy-text">Dashboard customizer</h3>
+          <p className="mt-1 text-sm text-mealy-gray">
             Choose the widgets of your dashboard, order them and hide the ones you do not need.
             The layout is saved for your account only.
           </p>
@@ -135,7 +135,7 @@ export default function CustomizerPage() {
             type="button"
             onClick={restore}
             disabled={busy}
-            className="flex items-center gap-2 rounded-lg border border-restro-border-green px-4 py-2 text-sm text-restro-gray transition hover:bg-restro-button-hover disabled:opacity-50"
+            className="flex items-center gap-2 rounded-lg border border-mealy-border-green px-4 py-2 text-sm text-mealy-gray transition hover:bg-mealy-button-hover disabled:opacity-50"
           >
             <IconRestore size={16} />
             Restore default
@@ -144,7 +144,7 @@ export default function CustomizerPage() {
             type="button"
             onClick={save}
             disabled={busy || !dirty}
-            className="rounded-lg bg-restro-green px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+            className="rounded-lg bg-mealy-green px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
           >
             {busy ? "Saving..." : dirty ? "Save layout" : "Saved"}
           </button>
@@ -160,7 +160,7 @@ export default function CustomizerPage() {
             return (
               <li
                 key={widget.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-restro-border-green p-4"
+                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-mealy-border-green p-4"
               >
                 <div className="flex items-center gap-3">
                   <div className="flex flex-col">
@@ -169,7 +169,7 @@ export default function CustomizerPage() {
                       onClick={() => move(index, -1)}
                       disabled={index === 0}
                       title="Move up"
-                      className="rounded p-1 text-restro-gray transition hover:bg-restro-button-hover disabled:opacity-30"
+                      className="rounded p-1 text-mealy-gray transition hover:bg-mealy-button-hover disabled:opacity-30"
                     >
                       <IconArrowUp size={14} />
                     </button>
@@ -178,28 +178,28 @@ export default function CustomizerPage() {
                       onClick={() => move(index, 1)}
                       disabled={index === widgets.length - 1}
                       title="Move down"
-                      className="rounded p-1 text-restro-gray transition hover:bg-restro-button-hover disabled:opacity-30"
+                      className="rounded p-1 text-mealy-gray transition hover:bg-mealy-button-hover disabled:opacity-30"
                     >
                       <IconArrowDown size={14} />
                     </button>
                   </div>
                   <div>
-                    <p className={`font-medium ${widget.hidden ? "text-restro-gray line-through" : "text-restro-text"}`}>
+                    <p className={`font-medium ${widget.hidden ? "text-mealy-gray line-through" : "text-mealy-text"}`}>
                       {label}
                     </p>
-                    <p className="text-xs text-restro-gray">
+                    <p className="text-xs text-mealy-gray">
                       {widget.hidden ? "Hidden from your dashboard" : "Shown on your dashboard"}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <label className="flex items-center gap-2 text-sm text-restro-gray">
+                  <label className="flex items-center gap-2 text-sm text-mealy-gray">
                     Size
                     <select
                       value={widget.size || "md"}
                       onChange={(event) => setSize(index, event.target.value)}
-                      className="rounded-lg border border-restro-border-green bg-white px-2 py-1 text-sm text-restro-text"
+                      className="rounded-lg border border-mealy-border-green bg-white px-2 py-1 text-sm text-mealy-text"
                     >
                       {SIZES.map((size) => (
                         <option key={size} value={size}>
@@ -208,7 +208,7 @@ export default function CustomizerPage() {
                       ))}
                     </select>
                   </label>
-                  <label className="flex cursor-pointer items-center gap-2 text-sm text-restro-gray">
+                  <label className="flex cursor-pointer items-center gap-2 text-sm text-mealy-gray">
                     <input
                       type="checkbox"
                       checked={!widget.hidden}

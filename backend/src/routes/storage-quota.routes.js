@@ -30,7 +30,8 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  // RBAC-READ-ONLY-POST: checks quota headroom without mutating state
+  authorize([PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.SETTINGS_GENERAL]),
   validate([
     body("additionalBytes").optional({ values: "falsy" }).isInt({ min: 0 }),
     body("fileBytes").optional({ values: "falsy" }).isInt({ min: 0 }),
@@ -43,7 +44,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_GENERAL]),
   validate([]),
   controller.measure
 );
@@ -63,7 +64,7 @@ router.put(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_GENERAL]),
   validate([
     body("quotaBytes").isInt({ min: 0 }).withMessage("must be a number of bytes"),
     body("maxFileBytes").optional({ values: "falsy" }).isInt({ min: 0 }),

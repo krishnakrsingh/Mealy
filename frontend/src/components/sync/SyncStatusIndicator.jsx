@@ -104,7 +104,7 @@ export default function SyncStatusIndicator({ className, showCounts = true, onOp
       </span>
 
       {showCounts && state.pendingCount > 0 ? (
-        <span className="rounded-full bg-restro-bg-gray px-2 py-1 text-xs font-semibold text-restro-text">
+        <span className="rounded-full bg-mealy-bg-gray px-2 py-1 text-xs font-semibold text-mealy-text">
           {t("offline.status.pending")}: {state.pendingCount}
         </span>
       ) : null}
@@ -129,7 +129,7 @@ export default function SyncStatusIndicator({ className, showCounts = true, onOp
         type="button"
         onClick={handleSync}
         disabled={busy}
-        className="inline-flex items-center gap-1 rounded-full border border-restro-border-green bg-background px-2.5 py-1 text-xs font-semibold text-restro-text transition hover:border-restro-green disabled:opacity-60"
+        className="inline-flex items-center gap-1 rounded-full border border-mealy-border-green bg-background px-2.5 py-1 text-xs font-semibold text-mealy-text transition hover:border-mealy-green disabled:opacity-60"
       >
         <IconRefresh size={13} stroke={iconStroke} className={clsx(busy && "animate-spin")} aria-hidden="true" />
         <span>{busy ? t("offline.status.syncing_now") : t("offline.status.syncNow")}</span>

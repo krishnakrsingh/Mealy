@@ -157,24 +157,24 @@ export default function NotificationsPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("analytics.notifications.title")}</h3>
-          <p className="mt-1 text-sm text-restro-gray">{t("analytics.notifications.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("analytics.notifications.title")}</h3>
+          <p className="mt-1 text-sm text-mealy-gray">{t("analytics.notifications.subtitle")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-restro-bg-gray px-3 py-1 text-xs font-semibold text-restro-text">
+          <span className="rounded-full bg-mealy-bg-gray px-3 py-1 text-xs font-semibold text-mealy-text">
             {t("analytics.notifications.unread")}: {unread}
           </span>
           <button
             type="button"
             onClick={() => setShowCompose((current) => !current)}
-            className="flex items-center gap-2 rounded-lg border border-restro-border-green bg-restro-green px-3 py-2 text-sm font-semibold text-white"
+            className="flex items-center gap-2 rounded-lg border border-mealy-border-green bg-mealy-green px-3 py-2 text-sm font-semibold text-white"
           >
             <IconSend size={16} stroke={iconStroke} /> {t("analytics.notifications.compose")}
           </button>
           <button
             type="button"
             onClick={handleReadAll}
-            className="flex items-center gap-2 rounded-lg border border-restro-border-green bg-restro-bg-gray px-3 py-2 text-sm font-semibold text-restro-text"
+            className="flex items-center gap-2 rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-3 py-2 text-sm font-semibold text-mealy-text"
           >
             <IconCheck size={16} stroke={iconStroke} /> {t("analytics.notifications.markAllRead")}
           </button>
@@ -185,7 +185,7 @@ export default function NotificationsPage() {
               mutateUnread();
               mutateLogs();
             }}
-            className="flex items-center gap-2 rounded-lg border border-restro-border-green bg-restro-bg-gray px-3 py-2 text-sm font-semibold text-restro-text"
+            className="flex items-center gap-2 rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-3 py-2 text-sm font-semibold text-mealy-text"
           >
             <IconRefresh size={16} stroke={iconStroke} /> {t("analytics.common.refresh")}
           </button>
@@ -246,12 +246,12 @@ export default function NotificationsPage() {
               </Field>
             </div>
             <div className="sm:col-span-2">
-              <span className="mb-1 block text-xs font-semibold text-restro-text">
+              <span className="mb-1 block text-xs font-semibold text-mealy-text">
                 {t("analytics.notifications.channel")}
               </span>
               <div className="flex flex-wrap gap-3">
                 {CHANNELS.map((channel) => (
-                  <label key={channel} className="flex items-center gap-2 text-sm text-restro-text">
+                  <label key={channel} className="flex items-center gap-2 text-sm text-mealy-text">
                     <input
                       type="checkbox"
                       className="checkbox checkbox-sm"
@@ -274,13 +274,13 @@ export default function NotificationsPage() {
               <button
                 type="button"
                 onClick={() => setShowCompose(false)}
-                className="rounded-lg border border-restro-border-green bg-restro-bg-gray px-4 py-2 text-sm font-semibold text-restro-text"
+                className="rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-4 py-2 text-sm font-semibold text-mealy-text"
               >
                 {t("analytics.common.cancel")}
               </button>
               <button
                 type="submit"
-                className="rounded-lg border border-restro-border-green bg-restro-green px-4 py-2 text-sm font-semibold text-white"
+                className="rounded-lg border border-mealy-border-green bg-mealy-green px-4 py-2 text-sm font-semibold text-white"
               >
                 {t("analytics.notifications.composeSend")}
               </button>
@@ -335,7 +335,7 @@ export default function NotificationsPage() {
                         type="button"
                         title={t("analytics.notifications.markRead")}
                         onClick={() => handleRead(row.id)}
-                        className="rounded-md border border-restro-border-green p-1 text-restro-text"
+                        className="rounded-md border border-mealy-border-green p-1 text-mealy-text"
                       >
                         <IconCheck size={14} stroke={iconStroke} />
                       </button>
@@ -360,18 +360,18 @@ export default function NotificationsPage() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((current) => Math.max(1, current - 1))}
-              className="rounded-lg border border-restro-border-green bg-restro-bg-gray px-3 py-1.5 text-sm text-restro-text disabled:opacity-40"
+              className="rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-3 py-1.5 text-sm text-mealy-text disabled:opacity-40"
             >
               {t("analytics.common.previous")}
             </button>
-            <span className="text-xs text-restro-gray">
+            <span className="text-xs text-mealy-gray">
               {t("analytics.common.page")} {page} {t("analytics.common.of")} {totalPages}
             </span>
             <button
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
-              className="rounded-lg border border-restro-border-green bg-restro-bg-gray px-3 py-1.5 text-sm text-restro-text disabled:opacity-40"
+              className="rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-3 py-1.5 text-sm text-mealy-text disabled:opacity-40"
             >
               {t("analytics.common.next")}
             </button>
@@ -382,7 +382,7 @@ export default function NotificationsPage() {
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card title={t("analytics.notifications.preferences")} subtitle={t("analytics.notifications.preferencesHint")}>
           {!preferences.length ? (
-            <p className="py-6 text-center text-sm text-restro-text">{t("analytics.common.empty")}</p>
+            <p className="py-6 text-center text-sm text-mealy-text">{t("analytics.common.empty")}</p>
           ) : (
             <SimpleTable
               columns={[
@@ -406,7 +406,7 @@ export default function NotificationsPage() {
                       <button
                         type="button"
                         onClick={() => togglePreference(row)}
-                        className="rounded-md border border-restro-border-green px-2 py-1 text-xs text-restro-text"
+                        className="rounded-md border border-mealy-border-green px-2 py-1 text-xs text-mealy-text"
                       >
                         {row.enabled ? t("analytics.notifications.muted") : t("analytics.notifications.enabled")}
                       </button>
@@ -427,20 +427,20 @@ export default function NotificationsPage() {
         </Card>
 
         <Card title={t("analytics.notifications.usage")}>
-          <p className="text-sm text-restro-text">
+          <p className="text-sm text-mealy-text">
             {t("analytics.notifications.quota")}: {usage?.used ?? 0} / {usage?.limit ?? 0}
           </p>
-          <p className="mt-1 text-xs text-restro-gray">
+          <p className="mt-1 text-xs text-mealy-gray">
             {usage?.period} — {t("analytics.notifications.channels")}
           </p>
           {channels?.length ? (
             <ul className="mt-4 space-y-2">
               {channels.map((channel) => (
                 <li key={channel.channel} className="flex items-start justify-between gap-3 text-sm">
-                  <span className="text-restro-text">
+                  <span className="text-mealy-text">
                     {channel.label}
                     {channel.note ? (
-                      <span className="block text-[11px] text-restro-gray">{channel.note}</span>
+                      <span className="block text-[11px] text-mealy-gray">{channel.note}</span>
                     ) : null}
                   </span>
                   <StatusBadge
@@ -456,7 +456,7 @@ export default function NotificationsPage() {
 
       <Card className="mt-6" title={t("analytics.notifications.logs")}>
         {!logs.length ? (
-          <p className="py-6 text-center text-sm text-restro-text">{t("analytics.notifications.logsEmpty")}</p>
+          <p className="py-6 text-center text-sm text-mealy-text">{t("analytics.notifications.logsEmpty")}</p>
         ) : (
           <SimpleTable
             columns={[
@@ -476,7 +476,7 @@ export default function NotificationsPage() {
         )}
       </Card>
 
-      <p className="mt-6 flex items-center gap-2 text-xs text-restro-gray">
+      <p className="mt-6 flex items-center gap-2 text-xs text-mealy-gray">
         <IconBell size={14} stroke={iconStroke} />
         {t("analytics.notifications.sandboxNotice")}
       </p>

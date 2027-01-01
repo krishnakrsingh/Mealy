@@ -52,12 +52,12 @@ export default class ClientErrorBoundary extends React.Component {
 
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 p-8 text-center">
-        <h2 className="text-xl font-semibold text-restro-text">Something went wrong</h2>
-        <p className="max-w-md text-sm text-restro-gray">{error.message}</p>
+        <h2 className="text-xl font-semibold text-mealy-text">Something went wrong</h2>
+        <p className="max-w-md text-sm text-mealy-gray">{error.message}</p>
         <button
           type="button"
           onClick={() => this.setState({ error: null })}
-          className="rounded-lg bg-restro-green px-4 py-2 text-sm font-medium text-white transition hover:bg-restro-green-button-hover"
+          className="rounded-lg bg-mealy-green px-4 py-2 text-sm font-medium text-white transition hover:bg-mealy-green-button-hover"
         >
           Try again
         </button>

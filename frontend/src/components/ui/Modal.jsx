@@ -24,7 +24,7 @@ const SIZE_CLASSES = {
  *
  * ```jsx
  * <Modal open={open} onClose={close} title="Create supplier" footer={<button/>}>
- *   â€¦
+ *   …
  * </Modal>
  * ```
  */
@@ -83,25 +83,25 @@ export default function Modal({
         aria-modal="true"
         aria-label={typeof title === "string" ? title : undefined}
         className={clsx(
-          "relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-restro-border-green bg-background shadow-2xl sm:rounded-2xl",
+          "relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-mealy-border-green bg-background shadow-2xl sm:rounded-2xl",
           SIZE_CLASSES[size] || SIZE_CLASSES.md,
           className
         )}
       >
         {title || showCloseButton ? (
-          <div className="flex items-start justify-between gap-4 border-b border-restro-border-green px-5 py-4">
+          <div className="flex items-start justify-between gap-4 border-b border-mealy-border-green px-5 py-4">
             <div className="min-w-0">
               {title ? (
                 <h2 className="truncate text-lg font-bold text-foreground">{title}</h2>
               ) : null}
-              {description ? <p className="mt-1 text-sm text-restro-text">{description}</p> : null}
+              {description ? <p className="mt-1 text-sm text-mealy-text">{description}</p> : null}
             </div>
             {showCloseButton ? (
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="rounded-full p-1.5 text-restro-text transition hover:bg-restro-bg-gray focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                className="rounded-full p-1.5 text-mealy-text transition hover:bg-mealy-bg-gray focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
               >
                 <IconX size={20} stroke={iconStroke} />
               </button>
@@ -112,7 +112,7 @@ export default function Modal({
         <div className={clsx("flex-1 overflow-y-auto px-5 py-4", bodyClassName)}>{children}</div>
 
         {footer ? (
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-restro-border-green bg-restro-bg-gray/30 px-5 py-3">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-mealy-border-green bg-mealy-bg-gray/30 px-5 py-3">
             {footer}
           </div>
         ) : null}
@@ -158,10 +158,10 @@ export function ConfirmDialog({
 
   const toneClasses =
     tone === "danger"
-      ? "bg-restro-bg-red text-white hover:bg-red-600"
+      ? "bg-mealy-bg-red text-white hover:bg-red-600"
       : tone === "warning"
         ? "bg-amber-500 text-white hover:bg-amber-600"
-        : "bg-restro-green text-white hover:bg-restro-green-button-hover";
+        : "bg-mealy-green text-white hover:bg-mealy-green-button-hover";
 
   return (
     <Modal
@@ -176,7 +176,7 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-restro-border-green bg-background px-4 py-2 text-sm font-semibold text-restro-text transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+            className="rounded-xl border border-mealy-border-green bg-background px-4 py-2 text-sm font-semibold text-mealy-text transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
           >
             {cancelLabel}
           </button>
@@ -204,13 +204,13 @@ export function ConfirmDialog({
               ? "bg-red-50 text-red-500 dark:bg-red-950/30"
               : tone === "warning"
                 ? "bg-amber-50 text-amber-500 dark:bg-amber-950/30"
-                : "bg-restro-green-10 text-restro-green"
+                : "bg-mealy-green-10 text-mealy-green"
           )}
         >
           <IconAlertTriangle size={28} stroke={iconStroke} />
         </span>
         <h2 className="text-lg font-bold text-foreground">{title}</h2>
-        {message ? <p className="text-sm text-restro-text">{message}</p> : null}
+        {message ? <p className="text-sm text-mealy-text">{message}</p> : null}
         {children}
       </div>
     </Modal>

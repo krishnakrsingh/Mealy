@@ -30,6 +30,7 @@ const app = require("./src/app");
 const { createServer } = require("http");
 const { Server } = require("socket.io");
 const { CONFIG } = require("./src/config");
+const { BRAND } = require("./src/config/brand");
 const { getTenantIdFromQRCode } = require("./src/services/settings.service");
 const { verifyToken } = require("./src/utils/jwt");
 const events = require("./src/services/events.service");
@@ -294,7 +295,7 @@ events.on("kot.ready", (payload) => {
   }
 
   httpServer.listen(PORT, () => {
-    console.log(`RestroPro API listening on port ${PORT}`);
+    console.log(`${BRAND.apiDisplayName} listening on port ${PORT}`);
   });
 
   // Background jobs (guest session expiry, report digests, reservation reminders,

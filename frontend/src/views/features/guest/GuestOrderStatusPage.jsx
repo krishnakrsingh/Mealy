@@ -125,11 +125,11 @@ export default function GuestOrderStatusPage({
   if (error) {
     return (
       <div className="w-full min-h-screen flex items-center justify-center bg-gray-100 dark:bg-black p-4">
-        <div className="bg-white dark:bg-restro-card-bg rounded-2xl p-6 text-center max-w-sm w-full border border-restro-border-green">
+        <div className="bg-white dark:bg-mealy-card-bg rounded-2xl p-6 text-center max-w-sm w-full border border-mealy-border-green">
           <p className="text-sm text-gray-500">{t("status.load_error")}</p>
           <button
             onClick={() => mutate()}
-            className="mt-4 bg-restro-green text-white px-5 py-2 rounded-lg"
+            className="mt-4 bg-mealy-green text-white px-5 py-2 rounded-lg"
           >
             {t("common.retry")}
           </button>
@@ -141,7 +141,7 @@ export default function GuestOrderStatusPage({
   if (!order) {
     return (
       <div className="w-full min-h-screen flex items-center justify-center bg-gray-100 dark:bg-black p-4">
-        <div className="bg-white dark:bg-restro-card-bg rounded-2xl p-6 text-center max-w-sm w-full border border-restro-border-green">
+        <div className="bg-white dark:bg-mealy-card-bg rounded-2xl p-6 text-center max-w-sm w-full border border-mealy-border-green">
           <p className="text-sm text-gray-500">{t("status.empty")}</p>
         </div>
       </div>
@@ -166,7 +166,7 @@ export default function GuestOrderStatusPage({
 
         <h1 className="text-2xl font-bold">{t("status.title")}</h1>
 
-        <div className="bg-white dark:bg-restro-card-bg rounded-2xl border border-restro-border-green p-4 mt-4">
+        <div className="bg-white dark:bg-mealy-card-bg rounded-2xl border border-mealy-border-green p-4 mt-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs text-gray-500">{t("status.order_number")}</p>
@@ -174,7 +174,7 @@ export default function GuestOrderStatusPage({
             </div>
             <div className="text-right">
               <p className="text-xs text-gray-500">{t("status.total")}</p>
-              <p className="font-bold text-lg text-restro-green">
+              <p className="font-bold text-lg text-mealy-green">
                 {order.currency} {Number(order.total_amount || 0).toFixed(2)}
               </p>
             </div>
@@ -189,11 +189,11 @@ export default function GuestOrderStatusPage({
         </div>
 
         {/* progress */}
-        <div className="bg-white dark:bg-restro-card-bg rounded-2xl border border-restro-border-green p-4 mt-4">
+        <div className="bg-white dark:bg-mealy-card-bg rounded-2xl border border-mealy-border-green p-4 mt-4">
           <p className="text-sm font-semibold mb-3">{t("status.timeline")}</p>
 
           {cancelled ? (
-            <div className="flex items-center gap-3 text-restro-red">
+            <div className="flex items-center gap-3 text-mealy-red">
               <IconX size={22} stroke={iconStroke} />
               <span className="font-semibold">{t("status.cancelled")}</span>
             </div>
@@ -206,7 +206,7 @@ export default function GuestOrderStatusPage({
                   <li key={stage} className="flex items-start gap-3">
                     <span
                       className={`mt-1 h-3 w-3 rounded-full ${
-                        done ? "bg-restro-green" : "bg-gray-300 dark:bg-gray-700"
+                        done ? "bg-mealy-green" : "bg-gray-300 dark:bg-gray-700"
                       }`}
                     />
                     <div>
@@ -229,7 +229,7 @@ export default function GuestOrderStatusPage({
         </div>
 
         {/* items */}
-        <div className="bg-white dark:bg-restro-card-bg rounded-2xl border border-restro-border-green p-4 mt-4">
+        <div className="bg-white dark:bg-mealy-card-bg rounded-2xl border border-mealy-border-green p-4 mt-4">
           <ul className="flex flex-col gap-2">
             {(data?.items || []).map((item) => (
               <li key={item.id} className="flex justify-between text-sm">

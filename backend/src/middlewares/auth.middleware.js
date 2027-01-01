@@ -232,7 +232,7 @@ exports.hasRefreshToken = (req, res, next) => {
 
         res.clearCookie('accessToken', clearCookieOptions());
         res.clearCookie('refreshToken', clearCookieOptions());
-        res.clearCookie('restroprosaas__authenticated', {
+        res.clearCookie('mealy__authenticated', {
             ...clearCookieOptions(),
             httpOnly: false,
         });

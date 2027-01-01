@@ -1,4 +1,4 @@
-name: restropro-dev
+name: mealy-dev
 
 # Development stack without MySQL: the backend runs the in-memory stub, the
 # frontend runs Vite with HMR. Both directories are bind-mounted, so the host

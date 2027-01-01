@@ -51,14 +51,14 @@ export default function BankAccountsPage() {
             <button
               type="button"
               onClick={() => mutate()}
-              className="flex items-center gap-2 rounded-lg border border-restro-border-green bg-restro-bg-gray px-3 py-2 text-sm font-semibold text-restro-text"
+              className="flex items-center gap-2 rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-3 py-2 text-sm font-semibold text-mealy-text"
             >
               <IconRefresh size={16} stroke={iconStroke} /> {t("accounting.common.refresh")}
             </button>
             <button
               type="button"
               onClick={() => setShowForm((value) => !value)}
-              className="flex items-center gap-2 rounded-lg bg-restro-green px-3 py-2 text-sm font-semibold text-white"
+              className="flex items-center gap-2 rounded-lg bg-mealy-green px-3 py-2 text-sm font-semibold text-white"
             >
               <IconPlus size={16} stroke={iconStroke} /> {t("accounting.bank.add")}
             </button>
@@ -109,7 +109,7 @@ export default function BankAccountsPage() {
               />
             </Field>
             <div className="md:col-span-4">
-              <button type="submit" className="rounded-lg bg-restro-green px-3 py-2 text-sm font-semibold text-white">
+              <button type="submit" className="rounded-lg bg-mealy-green px-3 py-2 text-sm font-semibold text-white">
                 {t("accounting.common.create")}
               </button>
             </div>
@@ -136,7 +136,7 @@ export default function BankAccountsPage() {
               render: (row) => (
                 <StatusBadge
                   value={row.is_active ? t("accounting.common.yes") : t("accounting.common.no")}
-                  tone={row.is_active ? "bg-emerald-50 text-emerald-700" : "bg-restro-bg-gray text-restro-text"}
+                  tone={row.is_active ? "bg-emerald-50 text-emerald-700" : "bg-mealy-bg-gray text-mealy-text"}
                 />
               ),
             },

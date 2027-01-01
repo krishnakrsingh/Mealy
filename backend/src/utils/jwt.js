@@ -13,9 +13,9 @@ const { CONFIG } = require("../config");
  * readable; the audience is what actually gates the verify.
  */
 const AUDIENCE = {
-    access: "restropro:access",
-    refresh: "restropro:refresh",
-    twoFactor: "restropro:2fa",
+    access: "mealy:access",
+    refresh: "mealy:refresh",
+    twoFactor: "mealy:2fa",
 };
 
 const signFor = (payload, type) =>

@@ -8,7 +8,7 @@ function OrderSuccessPage() {
 
   return (
     <div className='w-full min-h-screen flex justify-center items-center bg-gray-100 dark:bg-black p-4 md:w-96 mx-auto'>
-      <div className='w-full md:w-96 mx-auto max-w-sm shadow-lg dark:rounded-xl px-10 py-8 flex flex-col justify-between bg-restro-gray border-restro-border-green'>
+      <div className='w-full md:w-96 mx-auto max-w-sm shadow-lg dark:rounded-xl px-10 py-8 flex flex-col justify-between bg-mealy-gray border-mealy-border-green'>
         <div className="text-center mb-6">
           <p className="text-sm text-gray-500">
             {t("order_success.thank_you_message")}
@@ -16,8 +16,8 @@ function OrderSuccessPage() {
         </div>
 
         <div className="text-center mb-6">
-          <IconCircleCheckFilled className="text-restro-green mx-auto" size={150} />
-          <p className='text-md tracking-wide mt-2 font-bold text-restro-text'>
+          <IconCircleCheckFilled className="text-mealy-green mx-auto" size={150} />
+          <p className='text-md tracking-wide mt-2 font-bold text-mealy-text'>
             {t("order_success.order_placed_message")}
           </p>
         </div>

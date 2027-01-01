@@ -251,7 +251,7 @@ export default function UsersPage() {
         <h3 className="text-3xl font-light">{t("users.title")}</h3>
         <button
           onClick={() => document.getElementById("modal-add").showModal()}
-          className='border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 w-fit text-restro-text rounded-lg bg-restro-card-bg border-restro-border-green hover:bg-restro-button-hover'
+          className='border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 w-fit text-mealy-text rounded-lg bg-mealy-card-bg border-mealy-border-green hover:bg-mealy-button-hover'
         >
           <IconPlus size={22} stroke={iconStroke} /> {t("users.new")}
         </button>
@@ -272,11 +272,11 @@ export default function UsersPage() {
           return (
             <div
               key={index}
-              className='px-4 py-5 flex-col rounded-2xl flex flex-wrap items-center gap-2 text-sm border border-restro-border-green'
+              className='px-4 py-5 flex-col rounded-2xl flex flex-wrap items-center gap-2 text-sm border border-mealy-border-green'
             >
               <div className="flex-1">
                 <div className="flex items-center flex-col text-center gap-2">
-                  <div className='flex w-24 h-24 rounded-full items-center justify-center text-gray-500 dark:text-white bg-restro-bg-gray border-restro-border-green'>
+                  <div className='flex w-24 h-24 rounded-full items-center justify-center text-gray-500 dark:text-white bg-mealy-bg-gray border-mealy-border-green'>
                     <IconUser size={32} stroke={iconStroke} />
                   </div>
                   <div>
@@ -291,7 +291,7 @@ export default function UsersPage() {
                       )}
                     </div>
                     <p className="flex gap-1 text-xs text-gray-500"><IconMail stroke={iconStroke} size={18} /> {username}</p>
-                    {designation && <p className="text-xs text-white bg-restro-green rounded-full w-fit px-2 mx-auto mt-1">{designation}</p>}
+                    {designation && <p className="text-xs text-white bg-mealy-green rounded-full w-fit px-2 mx-auto mt-1">{designation}</p>}
                   </div>
                 </div>
 
@@ -314,7 +314,7 @@ export default function UsersPage() {
                       btnShowUpdate(username, name, phone, null, designation, user.role_id);
                     }}
                     // className="btn btn-xs text-gray-500 flex-1"
-                    className='btn btn-xs flex-1 transition active:scale-95 hover:shadow-lg px-4 py-1 h-9 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'
+                    className='btn btn-xs flex-1 transition active:scale-95 hover:shadow-lg px-4 py-1 h-9 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'
                   >
                     {t("users.edit_user")}
                   </button>
@@ -322,7 +322,7 @@ export default function UsersPage() {
                     onClick={() => {
                       btnShowChangePassword(username);
                     }}
-                    className='btn btn-xs flex-1 transition active:scale-95 hover:shadow-lg px-4 py-1 h-9 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'
+                    className='btn btn-xs flex-1 transition active:scale-95 hover:shadow-lg px-4 py-1 h-9 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'
                   >
                     {t("users.reset_password")}
                   </button>
@@ -330,7 +330,7 @@ export default function UsersPage() {
                     onClick={() => {
                       btnDelete(username);
                     }}
-                    className='btn btn-xs text-restro-red flex-1 transition active:scale-95 hover:shadow-lg px-4 py-1 h-9 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover'
+                    className='btn btn-xs text-mealy-red flex-1 transition active:scale-95 hover:shadow-lg px-4 py-1 h-9 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover'
                   >
                     {t("users.delete_user")}
                   </button>
@@ -343,18 +343,18 @@ export default function UsersPage() {
 
       {/* modal add */}
       <dialog id="modal-add" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t("users.add_new_user")}</h3>
 
           <div className="mt-4">
-            <label htmlFor="name" className="mb-1 block text-restro-text text-sm">
+            <label htmlFor="name" className="mb-1 block text-mealy-text text-sm">
               {t("users.name_label")} <span className="text-xs text-gray-400">- ({t("users.required")})</span>
             </label>
             <input
               ref={nameRef}
               type="text"
               name="name"
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green'
+              className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-mealy-gray dark:bg-black focus:outline-mealy-border-green'
               placeholder={t("users.name_placeholder")}
             />
           </div>
@@ -363,7 +363,7 @@ export default function UsersPage() {
             <div className="flex-1">
               <label
                 htmlFor="username"
-                className="mb-1 block text-restro-text text-sm"
+                className="mb-1 block text-mealy-text text-sm"
               >
                 {t("users.email_label")}{" "}
                 <span className="text-xs text-gray-400">- ({t("users.required")})</span>
@@ -372,14 +372,14 @@ export default function UsersPage() {
                 ref={usernameRef}
                 type="email"
                 name="username"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-mealy-gray dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t("users.email_placeholder")}
               />
             </div>
             <div className="flex-1">
               <label
                 htmlFor="password"
-                className="mb-1 block text-restro-text text-sm"
+                className="mb-1 block text-mealy-text text-sm"
               >
                 {t("users.password_label")}{" "}
                 <span className="text-xs text-gray-400">- ({t("users.required")})</span>
@@ -388,7 +388,7 @@ export default function UsersPage() {
                 ref={passwordRef}
                 type="password"
                 name="password"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-mealy-gray dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t("users.password_placeholder")}
               />
             </div>
@@ -398,7 +398,7 @@ export default function UsersPage() {
             <div className="flex-1">
               <label
                 htmlFor="phone"
-                className="mb-1 block text-restro-text text-sm"
+                className="mb-1 block text-mealy-text text-sm"
               >
                 {t("users.phone_label")}
               </label>
@@ -406,14 +406,14 @@ export default function UsersPage() {
                 ref={phoneRef}
                 type="tel"
                 name="phone"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-mealy-gray dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t("users.phone_placeholder")}
               />
             </div>
             <div className="flex-1">
               <label
                 htmlFor="designation"
-                className="mb-1 block text-restro-text text-sm"
+                className="mb-1 block text-mealy-text text-sm"
               >
                 {t("users.designation_label")}
               </label>
@@ -421,20 +421,20 @@ export default function UsersPage() {
                 ref={designationRef}
                 type="text"
                 name="designation"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-mealy-gray dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t("users.designation_placeholder")}
               />
             </div>
           </div>
 
           <div className="w-full mt-4">
-            <label className="mb-1 block text-restro-text text-sm">
+            <label className="mb-1 block text-mealy-text text-sm">
               Role (Database RBAC)
             </label>
             <select
               value={state.selectedRoleId || ""}
               onChange={(e) => setState({ ...state, selectedRoleId: e.target.value })}
-              className='text-sm w-full rounded-lg px-2 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green'
+              className='text-sm w-full rounded-lg px-2 py-2 border border-mealy-border-green bg-mealy-gray dark:bg-black focus:outline-mealy-border-green'
             >
               <option value="">Select Database Role</option>
               {(roles || []).map((r) => (
@@ -448,14 +448,14 @@ export default function UsersPage() {
           <div className="modal-action mt-4">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>
+              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>
                 {t("users.close")}
               </button>
               <button
                 onClick={() => {
                   btnAdd();
                 }}
-                className = 'btn rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'
+                className = 'btn rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'
               >
                 {t("users.save")}
               </button>
@@ -467,7 +467,7 @@ export default function UsersPage() {
 
       {/* modal update */}
       <dialog id="modal-update" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t("users.update_user")}</h3>
 
           <div className="mt-4">
@@ -483,7 +483,7 @@ export default function UsersPage() {
                 disabled
                 type="email"
                 name="username"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green cursor-not-allowed'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-mealy-gray dark:bg-black focus:outline-mealy-border-green cursor-not-allowed'
                 placeholder={t("users.username_placeholder")}
               />
             </div>
@@ -497,7 +497,7 @@ export default function UsersPage() {
               ref={nameUpdateRef}
               type="text"
               name="name"
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green'
+              className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-mealy-gray dark:bg-black focus:outline-mealy-border-green'
               placeholder={t("users.name_placeholder")}
             />
           </div>
@@ -516,7 +516,7 @@ export default function UsersPage() {
                 ref={phoneUpdateRef}
                 type="tel"
                 name="phone"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-mealy-gray dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t("users.phone_placeholder")}
               />
             </div>
@@ -531,20 +531,20 @@ export default function UsersPage() {
                 ref={designationUpdateRef}
                 type="text"
                 name="designation"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-mealy-gray dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t("users.designation_placeholder")}
               />
             </div>
           </div>
 
           <div className="w-full mt-4">
-            <label className="mb-1 block text-restro-text text-sm">
+            <label className="mb-1 block text-mealy-text text-sm">
               Role (Database RBAC)
             </label>
             <select
               value={state.selectedRoleId || ""}
               onChange={(e) => setState({ ...state, selectedRoleId: e.target.value })}
-              className='text-sm w-full rounded-lg px-2 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green'
+              className='text-sm w-full rounded-lg px-2 py-2 border border-mealy-border-green bg-mealy-gray dark:bg-black focus:outline-mealy-border-green'
             >
               <option value="">Select Database Role</option>
               {(roles || []).map((r) => (
@@ -558,14 +558,14 @@ export default function UsersPage() {
           <div className="modal-action mt-4">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>
+              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>
                 {t("users.close")}
               </button>
               <button
                 onClick={() => {
                   btnUpdate();
                 }}
-                className = 'btn rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'>
+                className = 'btn rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'>
                 {t("users.save")}
               </button>
             </form>
@@ -576,7 +576,7 @@ export default function UsersPage() {
 
       {/* modal reset password */}
       <dialog id="modal-reset-password" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t("users.reset_password")}</h3>
 
           <div className="flex flex-col gap-4 w-full my-4">
@@ -592,7 +592,7 @@ export default function UsersPage() {
                 disabled
                 type="text"
                 name="username"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t("users.username_placeholder")}
               />
             </div>
@@ -608,7 +608,7 @@ export default function UsersPage() {
                 ref={changePasswordModalNewPasswordRef}
                 type="password"
                 name="password"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t("users.password_placeholder")}
               />
             </div>
@@ -618,14 +618,14 @@ export default function UsersPage() {
           <div className="modal-action mt-4">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button  className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>
+              <button  className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>
                 {t("users.close")}
               </button>
               <button
                 onClick={() => {
                   btnChangePassword();
                 }}
-                className = 'btn rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'
+                className = 'btn rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'
               >
                 {t("users.save")}
               </button>

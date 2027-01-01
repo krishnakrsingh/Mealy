@@ -324,7 +324,7 @@ const getRecommendationScoreReport = async (conn, type, from, to, tenantId, curr
 };
 
 /* ==========================================================================
- * A8 â€” analytics workstream reports.
+ * A8 — analytics workstream reports.
  *
  * Every builder below follows the same envelope as the original 52 reports:
  *   { reportId, title, currency, store, dateRange, summary[], tables[], charts[] }

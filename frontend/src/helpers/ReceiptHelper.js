@@ -3,7 +3,7 @@
 // persistent localStorage: sessionStorage is tab-scoped and additionally
 // expires quickly. The popup opened via window.open inherits a copy of this
 // tab's sessionStorage, so the existing print flow keeps working unchanged.
-const RECEIPT_KEY = "RESTROPROSAAS__RECEIPT__PRINT";
+const RECEIPT_KEY = "MEALYSAAS__RECEIPT__PRINT";
 const RECEIPT_TTL_MS = 2 * 60 * 1000;
 
 export function getDetailsForReceiptPrint() {

@@ -183,7 +183,7 @@ export default function SettingsNavbar() {
   });
 
   return (
-    <div className='w-20 md:w-60 h-full overflow-y-auto border-r md:px-4 py-3 flex items-center flex-col gap-1 md:gap-3 sticky  left-0 top-20 border-restro-border-green'>
+    <div className='w-20 md:w-60 h-full overflow-y-auto border-r md:px-4 py-3 flex items-center flex-col gap-1 md:gap-3 sticky  left-0 top-20 border-mealy-border-green'>
       {items.map((item, index) => {
         const isActive = item.path === pathname;
         return (
@@ -192,20 +192,20 @@ export default function SettingsNavbar() {
             key={`${item.path}-${index}`}
             aria-current={isActive ? "page" : undefined}
             className={clsx(
-              "w-12 h-12 md:w-full md:h-auto md:min-w-fit flex items-center justify-center md:justify-normal gap-1 md:px-4 md:py-3 rounded-full transition group focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green",
+              "w-12 h-12 md:w-full md:h-auto md:min-w-fit flex items-center justify-center md:justify-normal gap-1 md:px-4 md:py-3 rounded-full transition group focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green",
               isActive
                 ? theme === "dark"
                   ? "bg-[#353535] text-white font-medium"
-                  : "bg-restro-border-green-light font-medium text-restro-green-dark"
+                  : "bg-mealy-border-green-light font-medium text-mealy-green-dark"
                 : theme === "dark"
                   ? "text-white hover:bg-[#353535]"
-                  : "text-restro-green-dark hover:bg-restro-border-green-light"
+                  : "text-mealy-green-dark hover:bg-mealy-border-green-light"
             )}
           >
             <span className={clsx(
               "transition-colors",
               isActive
-                ? theme === "dark" ? "text-white" : "text-restro-green-dark"
+                ? theme === "dark" ? "text-white" : "text-mealy-green-dark"
                 : theme === "dark"
                   ? "text-white"
                   : ""
@@ -217,7 +217,7 @@ export default function SettingsNavbar() {
             <p className={clsx(
               "hidden md:block transition-colors",
               isActive
-                ? theme === "dark" ? "text-white" : "text-restro-green-dark"
+                ? theme === "dark" ? "text-white" : "text-mealy-green-dark"
                 : theme === "dark"
                   ? "text-white"
                   : ""

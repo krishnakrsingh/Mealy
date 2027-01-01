@@ -95,7 +95,7 @@ export default function SplitBillPage() {
   return (
     <Page>
       <div className="mb-6">
-        <h3 className="text-2xl text-restro-text">{t("split_bill.title")}</h3>
+        <h3 className="text-2xl text-mealy-text">{t("split_bill.title")}</h3>
         <p className="text-sm text-gray-500">{t("split_bill.subtitle")}</p>
       </div>
 
@@ -178,7 +178,7 @@ export default function SplitBillPage() {
         </form>
 
         {preview ? (
-          <div className="mt-4 rounded-xl border border-restro-border-green p-3">
+          <div className="mt-4 rounded-xl border border-mealy-border-green p-3">
             <p className="mb-2 text-sm text-gray-500">{t("split_bill.children")}</p>
             <table className="table table-sm w-full">
               <thead>

@@ -86,7 +86,7 @@ for (const role of ROLES) {
     await expect(page).toHaveURL(role.landing);
 
     const stored = await page.evaluate(() => {
-      const raw = window.localStorage.getItem("restroprosaas_user");
+      const raw = window.localStorage.getItem("mealy_user");
       return raw ? JSON.parse(raw) : null;
     });
     expect(stored?.username).toBe(role.username);

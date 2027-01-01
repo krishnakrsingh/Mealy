@@ -70,7 +70,7 @@ export default function PurchaseOrderDetailPage() {
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-2xl text-restro-text">
+          <h3 className="text-2xl text-mealy-text">
             {order.po_number || `#${order.id}`}
           </h3>
           <p className="text-sm text-gray-500">{order.supplier_name || "-"}</p>
@@ -202,7 +202,7 @@ export default function PurchaseOrderDetailPage() {
           {status === "ordered" || status === "partially_received" ? (
             <Link
               to={`/dashboard/inventory/goods-receipt/${order.id}`}
-              className="rounded-xl border border-restro-border-green bg-restro-green px-4 py-2 text-sm text-white transition hover:bg-restro-green-button-hover active:scale-95"
+              className="rounded-xl border border-mealy-border-green bg-mealy-green px-4 py-2 text-sm text-white transition hover:bg-mealy-green-button-hover active:scale-95"
             >
               {t("purchase_orders.receive")}
             </Link>

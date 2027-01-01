@@ -117,7 +117,7 @@ class PayPalProvider {
       purchase_units: [
         {
           reference_id: receipt || undefined,
-          description: (notes && notes.description) || "RestroPro order",
+          description: (notes && notes.description) || "Mealy order",
           amount: {
             currency_code: String(currency || "USD").toUpperCase(),
             value,
@@ -218,7 +218,7 @@ class PayPalProvider {
    * Verify a webhook signature.
    *
    * PayPal signs its webhooks through a verification API rather than an HMAC
-   * header. RestroPro therefore uses the tenant's webhook secret to build a
+   * header. Mealy therefore uses the tenant's webhook secret to build a
    * local HMAC over `${timestamp}.${rawBody}` (constant time comparison, with
    * a timestamp freshness window). A tenant that wants PayPal's native
    * verification can call `verifySignatureRemote()`.

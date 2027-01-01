@@ -114,9 +114,9 @@ export default function SubscriptionDetails() {
   };
 
   return (
-    <div className="w-full md:w-96 rounded-3xl border border-restro-border-green px-4 py-3">
+    <div className="w-full md:w-96 rounded-3xl border border-mealy-border-green px-4 py-3">
       <div className="flex items-center gap-2">
-        <div className="w-10 h-10 flex items-center justify-center rounded-2xl bg-restro-green text-white">
+        <div className="w-10 h-10 flex items-center justify-center rounded-2xl bg-mealy-green text-white">
           <IconCreditCard stroke={iconStroke} />
         </div>
         <p>{t("subscription.details")}</p>
@@ -139,7 +139,7 @@ export default function SubscriptionDetails() {
           </button>
           <button 
             onClick={btnManageSubscription}
-            className="w-full block mt-4 bg-restro-green-10 text-restro-green px-4 py-2 rounded-2xl transition hover:bg-restro-green-10 active:scale-95 text-sm"
+            className="w-full block mt-4 bg-mealy-green-10 text-mealy-green px-4 py-2 rounded-2xl transition hover:bg-mealy-green-10 active:scale-95 text-sm"
           >
             {t("Manage Subscription")}
           </button>

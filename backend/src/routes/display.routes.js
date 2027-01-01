@@ -73,7 +73,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.ORDERS_VIEW]),
+  authorize([PERMISSIONS.ORDERS_UPDATE, PERMISSIONS.POS_ACCESS]),
   validate([
     param("outletId").isInt({ min: 1 }),
     body("token_no").isString().isLength({ min: 1, max: 32 }),

@@ -289,7 +289,7 @@ export default function SuperAdminPaymentGatewaysPage() {
       <Page className="px-2 sm:px-4 py-3 overflow-x-hidden h-full">
         <div className="flex items-center justify-center h-64">
           <div className="flex flex-col items-center gap-3">
-            <div className="w-8 h-8 border-2 border-restro-green border-t-transparent rounded-full animate-spin" />
+            <div className="w-8 h-8 border-2 border-mealy-green border-t-transparent rounded-full animate-spin" />
             <p className="text-muted-foreground text-sm">
               {t('superadmin_payment_gateways.loading_payment_gateways')}
             </p>
@@ -319,7 +319,7 @@ export default function SuperAdminPaymentGatewaysPage() {
             <div
               key={gateway.name}
               className={clsx(
-                "bg-white dark:bg-black border border-restro-border-green rounded-2xl p-5 lg:p-6 flex flex-col transition-all duration-200"
+                "bg-white dark:bg-black border border-mealy-border-green rounded-2xl p-5 lg:p-6 flex flex-col transition-all duration-200"
               )}
             >
               {/* Header with Toggle */}
@@ -327,7 +327,7 @@ export default function SuperAdminPaymentGatewaysPage() {
                 {/* Logo */}
                 <div
                   className={clsx(
-                    "w-12 h-12 lg:w-14 lg:h-14 rounded-xl bg-white dark:bg-white flex items-center justify-center flex-shrink-0 p-2 border border-restro-border-green",
+                    "w-12 h-12 lg:w-14 lg:h-14 rounded-xl bg-white dark:bg-white flex items-center justify-center flex-shrink-0 p-2 border border-mealy-border-green",
                     {
                       "blur-sm": !isConfigEnabled,
                     }
@@ -348,7 +348,7 @@ export default function SuperAdminPaymentGatewaysPage() {
                     className={clsx(
                       "w-11 h-6 rounded-full relative transition-all duration-200",
                       {
-                        "bg-restro-green": isStoredEnabled && isConfigEnabled,
+                        "bg-mealy-green": isStoredEnabled && isConfigEnabled,
                         "bg-gray-300 dark:bg-gray-600":
                           !isStoredEnabled || !isConfigEnabled,
                         "cursor-not-allowed": !isConfigEnabled,
@@ -374,7 +374,7 @@ export default function SuperAdminPaymentGatewaysPage() {
                     href={gatewayConfig.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-muted-foreground hover:text-restro-green transition-colors flex items-center gap-1"
+                    className="text-xs text-muted-foreground hover:text-mealy-green transition-colors flex items-center gap-1"
                     onClick={(e) => {
                       if (!isConfigEnabled) {
                         e.preventDefault();
@@ -406,7 +406,7 @@ export default function SuperAdminPaymentGatewaysPage() {
                 className={clsx(
                   "flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-200 text-sm font-medium w-full justify-center",
                   {
-                    "bg-restro-gray dark:bg-restro-gray hover:bg-restro-button-hover text-foreground":
+                    "bg-mealy-gray dark:bg-mealy-gray hover:bg-mealy-button-hover text-foreground":
                       isConfigEnabled,
                     "bg-gray-100 dark:bg-gray-800 text-gray-400 cursor-not-allowed":
                       !isConfigEnabled,
@@ -441,24 +441,24 @@ export default function SuperAdminPaymentGatewaysPage() {
             <div
               className={`relative w-full max-w-2xl max-h-[95vh] sm:max-h-[90vh] overflow-hidden rounded-2xl shadow-2xl border transition-all ${
                 theme === "light"
-                  ? "bg-white border-restro-border-green"
-                  : "bg-restro-card-bg border-restro-border-green"
+                  ? "bg-white border-mealy-border-green"
+                  : "bg-mealy-card-bg border-mealy-border-green"
               }`}
             >
               {/* Header */}
               <div
                 className={`sticky top-0 z-10 flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 border-b backdrop-blur-md ${
                   theme === "light"
-                    ? "bg-white/95 border-restro-border-green"
-                    : "bg-restro-card-bg/95 border-restro-border-green"
+                    ? "bg-white/95 border-mealy-border-green"
+                    : "bg-mealy-card-bg/95 border-mealy-border-green"
                 }`}
               >
                 <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
                   <div
                     className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center p-2 border flex-shrink-0 ${
                       theme === "light"
-                        ? "bg-white border-restro-green shadow-sm"
-                        : "bg-restro-card-bg border-restro-green"
+                        ? "bg-white border-mealy-green shadow-sm"
+                        : "bg-mealy-card-bg border-mealy-green"
                     }`}
                   >
                     {getPaymentGatewayIcon(selectedGateway.name, 40)}
@@ -466,7 +466,7 @@ export default function SuperAdminPaymentGatewaysPage() {
                   <div className="min-w-0 flex-1">
                     <h3
                       className={`font-bold text-xl sm:text-2xl truncate ${
-                        theme === "light" ? "text-gray-900" : "text-restro-text"
+                        theme === "light" ? "text-gray-900" : "text-mealy-text"
                       }`}
                     >
                       {getPaymentGatewayName(selectedGateway.name)}
@@ -484,8 +484,8 @@ export default function SuperAdminPaymentGatewaysPage() {
                   onClick={closeManageDialog}
                   className={`h-9 w-9 sm:h-10 sm:w-10 rounded-xl flex items-center justify-center transition-all flex-shrink-0 ml-2 ${
                     theme === "light"
-                      ? "hover:bg-restro-gray text-gray-600"
-                      : "hover:bg-restro-gray text-gray-400"
+                      ? "hover:bg-mealy-gray text-gray-600"
+                      : "hover:bg-mealy-gray text-gray-400"
                   }`}
                   aria-label="Close"
                 >
@@ -496,7 +496,7 @@ export default function SuperAdminPaymentGatewaysPage() {
               {/* Body */}
               <div
                 className={`overflow-y-auto max-h-[calc(95vh-200px)] sm:max-h-[calc(90vh-200px)] px-4 sm:px-6 py-4 sm:py-6 ${
-                  theme === "light" ? "bg-white" : "bg-restro-card-bg"
+                  theme === "light" ? "bg-white" : "bg-mealy-card-bg"
                 }`}
               >
                 {/* Fields */}
@@ -508,7 +508,7 @@ export default function SuperAdminPaymentGatewaysPage() {
                         className={`text-sm sm:text-[15px] font-medium flex items-center gap-1 ${
                           theme === "light"
                             ? "text-gray-900"
-                            : "text-restro-text"
+                            : "text-mealy-text"
                         }`}
                       >
                         {field.label}
@@ -530,10 +530,10 @@ export default function SuperAdminPaymentGatewaysPage() {
                               [field.key]: e.target.value,
                             })
                           }
-                          className={`w-full h-11 border rounded-lg px-3 outline-none focus:ring-2 focus:ring-restro-green/50 focus:border-transparent transition-all ${
+                          className={`w-full h-11 border rounded-lg px-3 outline-none focus:ring-2 focus:ring-mealy-green/50 focus:border-transparent transition-all ${
                             theme === "light"
-                              ? "bg-restro-gray border-restro-border-green text-gray-900"
-                              : "bg-restro-gray border-restro-border-green text-restro-text"
+                              ? "bg-mealy-gray border-mealy-border-green text-gray-900"
+                              : "bg-mealy-gray border-mealy-border-green text-mealy-text"
                           }`}
                         >
                           <option value="">
@@ -556,10 +556,10 @@ export default function SuperAdminPaymentGatewaysPage() {
                               [field.key]: e.target.value,
                             })
                           }
-                          className={`w-full h-11 border rounded-lg px-3 outline-none focus:ring-2 focus:ring-restro-green/50 focus:border-transparent transition-all ${
+                          className={`w-full h-11 border rounded-lg px-3 outline-none focus:ring-2 focus:ring-mealy-green/50 focus:border-transparent transition-all ${
                             theme === "light"
-                              ? "bg-restro-gray border-restro-border-green text-gray-900 placeholder-gray-400"
-                              : "bg-restro-gray border-restro-border-green text-restro-text placeholder-gray-500"
+                              ? "bg-mealy-gray border-mealy-border-green text-gray-900 placeholder-gray-400"
+                              : "bg-mealy-gray border-mealy-border-green text-mealy-text placeholder-gray-500"
                           }`}
                           // placeholder={
                           //   field.placeholder ||
@@ -598,7 +598,7 @@ export default function SuperAdminPaymentGatewaysPage() {
                         className={`text-sm sm:text-[15px] font-medium block mb-2 ${
                           theme === "light"
                             ? "text-gray-900"
-                            : "text-restro-text"
+                            : "text-mealy-text"
                         }`}
                       >
                         {t('superadmin_payment_gateways.webhook_url')}
@@ -606,8 +606,8 @@ export default function SuperAdminPaymentGatewaysPage() {
                       <div
                         className={`flex items-center gap-2 border rounded-lg px-3 sm:px-4 py-2.5 ${
                           theme === "light"
-                            ? "bg-restro-gray border-restro-border-green"
-                            : "bg-restro-gray border-restro-border-green"
+                            ? "bg-mealy-gray border-mealy-border-green"
+                            : "bg-mealy-gray border-mealy-border-green"
                         }`}
                       >
                         <span
@@ -626,7 +626,7 @@ export default function SuperAdminPaymentGatewaysPage() {
                             navigator.clipboard.writeText(webhookUrl);
                             toast.success(t('superadmin_payment_gateways.webhook_url_copied_to_clipboard'));
                           }}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-restro-green/10 hover:bg-restro-green/20 text-restro-green text-xs font-medium transition-all flex-shrink-0 active:scale-95"
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-mealy-green/10 hover:bg-mealy-green/20 text-mealy-green text-xs font-medium transition-all flex-shrink-0 active:scale-95"
                           title="Copy to clipboard"
                         >
                           <svg
@@ -665,23 +665,23 @@ export default function SuperAdminPaymentGatewaysPage() {
               <div
                 className={`sticky bottom-0 z-10 flex items-center justify-end gap-3 px-4 sm:px-6 py-4 sm:py-5 border-t backdrop-blur-md ${
                   theme === "light"
-                    ? "bg-white/95 border-restro-border-green"
-                    : "bg-restro-card-bg/95 border-restro-border-green"
+                    ? "bg-white/95 border-mealy-border-green"
+                    : "bg-mealy-card-bg/95 border-mealy-border-green"
                 }`}
               >
                 <button
                   onClick={closeManageDialog}
                   className={`h-10 sm:h-11 px-4 sm:px-5 rounded-xl font-medium transition-all active:scale-95 ${
                     theme === "light"
-                      ? "bg-restro-gray hover:bg-restro-button-hover text-gray-700 border border-restro-border-green"
-                      : "bg-restro-gray hover:bg-restro-button-hover text-restro-text border border-restro-border-green"
+                      ? "bg-mealy-gray hover:bg-mealy-button-hover text-gray-700 border border-mealy-border-green"
+                      : "bg-mealy-gray hover:bg-mealy-button-hover text-mealy-text border border-mealy-border-green"
                   }`}
                 >
                   {t('superadmin_payment_gateways.cancel')}
                 </button>
                 <button
                   onClick={handleSaveClick}
-                  className={`h-10 sm:h-11 px-5 sm:px-6 rounded-xl font-semibold text-white border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover transition-all active:scale-95`}
+                  className={`h-10 sm:h-11 px-5 sm:px-6 rounded-xl font-semibold text-white border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover transition-all active:scale-95`}
                 >
                   {t('superadmin_payment_gateways.save')}
                 </button>
@@ -712,7 +712,7 @@ export default function SuperAdminPaymentGatewaysPage() {
             className={`relative w-full max-w-md overflow-hidden rounded-2xl shadow-2xl border transition-all ${
               theme === "light"
                 ? "bg-white border-red-200"
-                : "bg-restro-card-bg border-red-500/40"
+                : "bg-mealy-card-bg border-red-500/40"
             }`}
           >
             <div
@@ -745,12 +745,12 @@ export default function SuperAdminPaymentGatewaysPage() {
 
             <div
               className={`px-4 sm:px-6 py-4 sm:py-5 text-sm space-y-3 ${
-                theme === "light" ? "bg-white" : "bg-restro-card-bg"
+                theme === "light" ? "bg-white" : "bg-mealy-card-bg"
               }`}
             >
               <p
                 className={
-                  theme === "light" ? "text-gray-700" : "text-restro-text"
+                  theme === "light" ? "text-gray-700" : "text-mealy-text"
                 }
               >
                {t('superadmin_payment_gateways.update_warning.warning_title')}
@@ -784,7 +784,7 @@ export default function SuperAdminPaymentGatewaysPage() {
               className={`px-4 sm:px-6 py-3 sm:py-4 border-t flex items-center justify-end gap-3 backdrop-blur-md ${
                 theme === "light"
                   ? "bg-white/95 border-red-100"
-                  : "bg-restro-card-bg/95 border-red-900/40"
+                  : "bg-mealy-card-bg/95 border-red-900/40"
               }`}
             >
               <button
@@ -792,8 +792,8 @@ export default function SuperAdminPaymentGatewaysPage() {
                 onClick={closeConfirmDialog}
                 className={`h-9 sm:h-10 px-4 sm:px-5 rounded-xl font-medium transition-all active:scale-95 ${
                   theme === "light"
-                    ? "bg-restro-gray hover:bg-restro-button-hover text-gray-700 border border-restro-border-green"
-                    : "bg-restro-gray hover:bg-restro-button-hover text-restro-text border border-restro-border-green"
+                    ? "bg-mealy-gray hover:bg-mealy-button-hover text-gray-700 border border-mealy-border-green"
+                    : "bg-mealy-gray hover:bg-mealy-button-hover text-mealy-text border border-mealy-border-green"
                 }`}
               >
                 {t('superadmin_payment_gateways.cancel')}

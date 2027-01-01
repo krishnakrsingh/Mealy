@@ -53,7 +53,7 @@ export default function ImportJobsPage() {
         row.status === "pending" ? (
           <button
             type="button"
-            className="btn btn-xs bg-restro-green text-white hover:bg-restro-green-dark"
+            className="btn btn-xs bg-mealy-green text-white hover:bg-mealy-green-dark"
             onClick={() => handleRun(row.id)}
           >
             <IconPlayerPlay stroke={iconStroke} size={14} /> {t("dataops.jobs.run")}
@@ -69,7 +69,7 @@ export default function ImportJobsPage() {
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-xl font-bold text-foreground">{t("dataops.jobs.title")}</h1>
-          <p className="mt-1 text-sm text-restro-text">{t("dataops.jobs.subtitle")}</p>
+          <p className="mt-1 text-sm text-mealy-text">{t("dataops.jobs.subtitle")}</p>
         </div>
         <button
           type="button"

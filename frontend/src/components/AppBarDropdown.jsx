@@ -55,8 +55,8 @@ export default function AppBarDropdown() {
           className={clsx(
             "text-sm transition rounded-full flex items-center gap-0 md:gap-2",
             theme === "dark"
-              ? "bg-restro-gray hover:bg-restro-button-hover text-white"
-              : "bg-restro-green-light hover:bg-restro-button-hover text-restro-green-dark"
+              ? "bg-mealy-gray hover:bg-mealy-button-hover text-white"
+              : "bg-mealy-green-light hover:bg-mealy-button-hover text-mealy-green-dark"
           )}
         >
           <img src={AvatarImg} alt="avatar" className="w-10 h-10 rounded-full p-1" />
@@ -76,7 +76,7 @@ export default function AppBarDropdown() {
       >
         <Menu.Items
           className={clsx(
-            "absolute right-0 mt-2 w-56 origin-top-right divide-y divide-gray-100 dark:divide-gray-600 rounded-2xl shadow-lg ring-1 ring-black/5 focus:outline-none bg-background border-restro-border-green"
+            "absolute right-0 mt-2 w-56 origin-top-right divide-y divide-gray-100 dark:divide-gray-600 rounded-2xl shadow-lg ring-1 ring-black/5 focus:outline-none bg-background border-mealy-border-green"
             
           )}
         >
@@ -109,7 +109,7 @@ export default function AppBarDropdown() {
                     to={item.to}
                     className={clsx(
                       itemBaseClasses,
-                      "hover:bg-restro-button-hover"
+                      "hover:bg-mealy-button-hover"
                     )}
                   >
                     {item.icon}
@@ -126,7 +126,7 @@ export default function AppBarDropdown() {
                   onClick={toggleTheme}
                   className={clsx(
                     itemBaseClasses,
-                    "hover:bg-restro-button-hover"
+                    "hover:bg-mealy-button-hover"
                   )}
                 >
                   {theme === "light" ? <IconMoon stroke={iconStroke} /> : <IconSun stroke={iconStroke} />}

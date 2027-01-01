@@ -145,9 +145,9 @@ const EXPECTED_SQL_FINGERPRINTS = {
   // P053-04: the hard DELETE became a `status = 'deleted'` tombstone UPDATE.
   "src/services/trial_enforcement.service.js:298": "1919c9798417313e",
   "src/services/two_factor.service.js:274": "7204010a1c355a40",
-  "src/services/two_factor.service.js:409": "83201b9da216473b",
-  "src/services/two_factor.service.js:572": "faa179184e6f07f7",
-  "src/services/two_factor.service.js:583": "faa179184e6f07f7",
+  "src/services/two_factor.service.js:413": "83201b9da216473b",
+  "src/services/two_factor.service.js:580": "faa179184e6f07f7",
+  "src/services/two_factor.service.js:591": "faa179184e6f07f7",
 };
 
 function sqlFingerprint(sql) {

@@ -23,7 +23,7 @@ export default function RefreshPage() {
 
   useEffect(() => {
     clearUserDetailsInLocalStorage();
-    Cookie.remove("restroprosaas__authenticated");
+    Cookie.remove("mealy__authenticated");
     const timer = setTimeout(() => {
       navigate("/login", { replace: true });
     }, 1200);
@@ -32,7 +32,7 @@ export default function RefreshPage() {
 
   const handleTryAgain = () => {
     clearUserDetailsInLocalStorage();
-    Cookie.remove("restroprosaas__authenticated");
+    Cookie.remove("mealy__authenticated");
     navigate("/login", { replace: true });
   };
 
@@ -42,7 +42,7 @@ export default function RefreshPage() {
       await signOut().catch(() => {});
     } finally {
       clearUserDetailsInLocalStorage();
-      Cookie.remove("restroprosaas__authenticated");
+      Cookie.remove("mealy__authenticated");
       toast.dismiss();
       navigate("/login", { replace: true });
     }
@@ -53,7 +53,7 @@ export default function RefreshPage() {
     try {
       toast.loading("Signing in...");
       clearUserDetailsInLocalStorage();
-      Cookie.remove("restroprosaas__authenticated");
+      Cookie.remove("mealy__authenticated");
       const res = await signIn(username, password);
       if (res.status === 200) {
         toast.dismiss();

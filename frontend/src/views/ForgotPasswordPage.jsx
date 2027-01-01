@@ -40,13 +40,13 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="bg-restro-green-light relative overflow-x-hidden md:overflow-hidden">
+    <div className="bg-mealy-green-light relative overflow-x-hidden md:overflow-hidden">
       <img src="/assets/circle_illustration.svg" alt="illustration" className="absolute w-96 lg:w-[1024px] h-96 lg:h-[1024px]  lg:-bottom-96 lg:-right-52 -right-36 " />
 
       <div className="flex flex-col md:flex-row items-center justify-end md:justify-between gap-10 h-screen container mx-auto px-4 md:px-0 py-4 md:py-0 relative">
         <div>
-          <h3 className="text-2xl lg:text-6xl font-black text-restro-green-dark dark:text-restro-green-dark-mode">{t("home.cafe_restaurant")}</h3>
-          <h3 className="text-2xl lg:text-6xl font-black text-restro-green-light dark:text-restro-green outline-text">{t("home.hotel_bar")}</h3>
+          <h3 className="text-2xl lg:text-6xl font-black text-mealy-green-dark dark:text-mealy-green-dark-mode">{t("home.cafe_restaurant")}</h3>
+          <h3 className="text-2xl lg:text-6xl font-black text-mealy-green-light dark:text-mealy-green outline-text">{t("home.hotel_bar")}</h3>
         </div>
         <div className="bg-white dark:bg-black rounded-2xl px-8 py-8 w-full sm:w-96 mx-8 sm:mx-0 shadow-2xl">
           <div className="flex items-center justify-between">
@@ -69,13 +69,13 @@ export default function ForgotPasswordPage() {
                 name="username"
                 required
                 placeholder={t("login.email_placeholder")}
-                className = 'mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-restro-gray text-restro-text focus-visible:ring-restro-ring'
+                className = 'mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-mealy-gray text-mealy-text focus-visible:ring-mealy-ring'
               />
             </div>
 
             <button
               type="submit"
-              className="block w-full mt-6 text-white rounded-xl px-4 py-3 transition hover:scale-105 active:scale-95 hover:shadow-xl bg-restro-green "
+              className="block w-full mt-6 text-white rounded-xl px-4 py-3 transition hover:scale-105 active:scale-95 hover:shadow-xl bg-mealy-green "
             >
               {t("reset_password.reset_button")}
             </button>

@@ -124,12 +124,12 @@ export default function DeliveryZonesPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("dining.zones.title")}</h3>
-          <p className="text-sm text-restro-gray mt-1">{t("dining.zones.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("dining.zones.title")}</h3>
+          <p className="text-sm text-mealy-gray mt-1">{t("dining.zones.subtitle")}</p>
         </div>
         <button
           onClick={openCreate}
-          className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+          className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
         >
           <IconPlus size={22} stroke={iconStroke} /> {t("dining.zones.add")}
         </button>
@@ -148,12 +148,12 @@ export default function DeliveryZonesPage() {
           {zones.map((zone) => (
             <div
               key={zone.id}
-              className="px-4 py-4 border rounded-2xl text-restro-text border-restro-border-green bg-restro-card-bg"
+              className="px-4 py-4 border rounded-2xl text-mealy-text border-mealy-border-green bg-mealy-card-bg"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="text-lg font-medium">{zone.name}</p>
-                  <p className="text-xs text-restro-gray">
+                  <p className="text-xs text-mealy-gray">
                     {t(`dining.zones.type_${zone.zone_type}`)}
                   </p>
                 </div>
@@ -163,21 +163,21 @@ export default function DeliveryZonesPage() {
                 />
               </div>
 
-              <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-restro-gray">
+              <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-mealy-gray">
                 <p>
-                  {t("dining.zones.fee")}: <span className="text-restro-text">{zone.delivery_fee}</span>
+                  {t("dining.zones.fee")}: <span className="text-mealy-text">{zone.delivery_fee}</span>
                 </p>
                 <p>
                   {t("dining.zones.min_order")}:{" "}
-                  <span className="text-restro-text">{zone.min_order_amount}</span>
+                  <span className="text-mealy-text">{zone.min_order_amount}</span>
                 </p>
                 <p>
                   {t("dining.zones.eta_minutes")}:{" "}
-                  <span className="text-restro-text">{zone.estimated_minutes ?? "—"}</span>
+                  <span className="text-mealy-text">{zone.estimated_minutes ?? "—"}</span>
                 </p>
                 <p>
                   {t("dining.zones.radius")}:{" "}
-                  <span className="text-restro-text">{zone.radius_meters ?? "—"}</span>
+                  <span className="text-mealy-text">{zone.radius_meters ?? "—"}</span>
                 </p>
               </div>
 
@@ -185,14 +185,14 @@ export default function DeliveryZonesPage() {
                 <button
                   title={t("dining.common.edit")}
                   onClick={() => openEdit(zone)}
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-restro-text hover:bg-restro-button-hover"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-mealy-text hover:bg-mealy-button-hover"
                 >
                   <IconPencil stroke={iconStroke} />
                 </button>
                 <button
                   title={t("dining.common.delete")}
                   onClick={() => remove(zone)}
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-restro-red hover:bg-restro-button-hover"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-mealy-red hover:bg-mealy-button-hover"
                 >
                   <IconTrash stroke={iconStroke} />
                 </button>
@@ -211,7 +211,7 @@ export default function DeliveryZonesPage() {
             <button
               type="button"
               onClick={() => setModal(null)}
-              className="rounded-xl transition active:scale-95 border px-4 py-3 text-restro-text border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover"
+              className="rounded-xl transition active:scale-95 border px-4 py-3 text-mealy-text border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover"
             >
               {t("dining.common.cancel")}
             </button>
@@ -219,7 +219,7 @@ export default function DeliveryZonesPage() {
               type="button"
               disabled={busy}
               onClick={save}
-              className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover"
+              className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover"
             >
               {t("dining.common.save")}
             </button>
@@ -234,7 +234,7 @@ export default function DeliveryZonesPage() {
             <input
               id="zone-name"
               type="text"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder={t("dining.zones.name_placeholder")}
@@ -264,7 +264,7 @@ export default function DeliveryZonesPage() {
             <input
               id="zone-radius"
               type="number"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={form.radius_meters}
               onChange={(e) => setForm({ ...form, radius_meters: e.target.value })}
             />
@@ -278,7 +278,7 @@ export default function DeliveryZonesPage() {
               id="zone-lat"
               type="number"
               step="0.0000001"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={form.center_lat}
               onChange={(e) => setForm({ ...form, center_lat: e.target.value })}
             />
@@ -292,7 +292,7 @@ export default function DeliveryZonesPage() {
               id="zone-lng"
               type="number"
               step="0.0000001"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={form.center_lng}
               onChange={(e) => setForm({ ...form, center_lng: e.target.value })}
             />
@@ -306,7 +306,7 @@ export default function DeliveryZonesPage() {
             </label>
             <textarea
               id="zone-shape"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={form.shape_data}
               onChange={(e) => setForm({ ...form, shape_data: e.target.value })}
               placeholder='[[12.97,77.59],[12.98,77.59],[12.98,77.60],[12.97,77.60]]'
@@ -321,7 +321,7 @@ export default function DeliveryZonesPage() {
               id="zone-fee"
               type="number"
               step="0.01"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={form.delivery_fee}
               onChange={(e) => setForm({ ...form, delivery_fee: e.target.value })}
             />
@@ -335,7 +335,7 @@ export default function DeliveryZonesPage() {
               id="zone-min"
               type="number"
               step="0.01"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={form.min_order_amount}
               onChange={(e) => setForm({ ...form, min_order_amount: e.target.value })}
             />
@@ -348,7 +348,7 @@ export default function DeliveryZonesPage() {
             <input
               id="zone-eta"
               type="number"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={form.estimated_minutes}
               onChange={(e) => setForm({ ...form, estimated_minutes: e.target.value })}
             />

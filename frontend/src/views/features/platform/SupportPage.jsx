@@ -91,37 +91,37 @@ export default function SupportPage() {
 
   return (
     <Page className="px-8 py-6">
-      <h3 className="text-3xl font-light text-restro-text">{t("support.title")}</h3>
-      <p className="mt-1 text-sm text-restro-gray">{t("support.subtitle")}</p>
+      <h3 className="text-3xl font-light text-mealy-text">{t("support.title")}</h3>
+      <p className="mt-1 text-sm text-mealy-gray">{t("support.subtitle")}</p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[320px_1fr]">
         <div>
-          <h4 className="text-lg font-medium text-restro-text">{t("support.newConversation")}</h4>
+          <h4 className="text-lg font-medium text-mealy-text">{t("support.newConversation")}</h4>
           <input
             type="text"
             value={subject}
             onChange={(event) => setSubject(event.target.value)}
             placeholder={t("support.subject")}
-            className="mt-3 w-full rounded-lg border border-restro-border-green bg-transparent px-3 py-2 text-sm text-restro-text"
+            className="mt-3 w-full rounded-lg border border-mealy-border-green bg-transparent px-3 py-2 text-sm text-mealy-text"
           />
           <textarea
             rows={5}
             value={body}
             onChange={(event) => setBody(event.target.value)}
             placeholder={t("support.message")}
-            className="mt-2 w-full rounded-lg border border-restro-border-green bg-transparent px-3 py-2 text-sm text-restro-text"
+            className="mt-2 w-full rounded-lg border border-mealy-border-green bg-transparent px-3 py-2 text-sm text-mealy-text"
           />
           <button
             type="button"
             onClick={open}
             disabled={busy}
-            className="mt-2 rounded-lg bg-restro-green px-4 py-2 text-sm font-medium text-white transition hover:bg-restro-green-button-hover disabled:opacity-60"
+            className="mt-2 rounded-lg bg-mealy-green px-4 py-2 text-sm font-medium text-white transition hover:bg-mealy-green-button-hover disabled:opacity-60"
           >
             {t("support.send")}
           </button>
 
           <div className="mt-8">
-            <h4 className="text-lg font-medium text-restro-text">{t("support.title")}</h4>
+            <h4 className="text-lg font-medium text-mealy-text">{t("support.title")}</h4>
             {!conversations.length ? (
               <EmptyState message={t("support.empty")} icon={IconMessageCircle} />
             ) : (
@@ -133,12 +133,12 @@ export default function SupportPage() {
                       onClick={() => select(item.id)}
                       className={`w-full rounded-xl border px-4 py-3 text-left transition ${
                         selected === item.id
-                          ? "border-restro-green"
-                          : "border-restro-border-green hover:bg-restro-button-hover"
+                          ? "border-mealy-green"
+                          : "border-mealy-border-green hover:bg-mealy-button-hover"
                       }`}
                     >
-                      <span className="block text-sm text-restro-text">{item.subject}</span>
-                      <span className="mt-1 block text-xs text-restro-gray">
+                      <span className="block text-sm text-mealy-text">{item.subject}</span>
+                      <span className="mt-1 block text-xs text-mealy-gray">
                         {item.status}
                         {item.unread_count ? ` · ${item.unread_count} ${t("support.unread")}` : ""}
                       </span>
@@ -150,12 +150,12 @@ export default function SupportPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-restro-border-green p-5">
+        <div className="rounded-2xl border border-mealy-border-green p-5">
           {!conversation ? (
             <EmptyState message={t("support.empty")} icon={IconMessageCircle} />
           ) : (
             <>
-              <h4 className="text-lg font-medium text-restro-text">
+              <h4 className="text-lg font-medium text-mealy-text">
                 {conversation.conversation.subject}
               </h4>
               <ul className="mt-4 space-y-3">
@@ -164,8 +164,8 @@ export default function SupportPage() {
                     key={message.id}
                     className={`max-w-[85%] rounded-xl px-4 py-3 text-sm ${
                       message.sender_type === "support"
-                        ? "bg-restro-card-bg text-restro-text"
-                        : "ml-auto bg-restro-green text-white"
+                        ? "bg-mealy-card-bg text-mealy-text"
+                        : "ml-auto bg-mealy-green text-white"
                     }`}
                   >
                     <p className="whitespace-pre-line">{message.body}</p>
@@ -180,13 +180,13 @@ export default function SupportPage() {
                   value={body}
                   onChange={(event) => setBody(event.target.value)}
                   placeholder={t("support.reply")}
-                  className="flex-1 rounded-lg border border-restro-border-green bg-transparent px-3 py-2 text-sm text-restro-text"
+                  className="flex-1 rounded-lg border border-mealy-border-green bg-transparent px-3 py-2 text-sm text-mealy-text"
                 />
                 <button
                   type="button"
                   onClick={reply}
                   disabled={busy}
-                  className="rounded-lg bg-restro-green px-4 py-2 text-sm font-medium text-white transition hover:bg-restro-green-button-hover disabled:opacity-60"
+                  className="rounded-lg bg-mealy-green px-4 py-2 text-sm font-medium text-white transition hover:bg-mealy-green-button-hover disabled:opacity-60"
                 >
                   {t("support.reply")}
                 </button>

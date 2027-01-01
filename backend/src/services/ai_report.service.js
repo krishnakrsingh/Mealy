@@ -151,7 +151,7 @@ async function runReportBuilder(reportId, options = {}, deps = {}) {
  */
 function buildReportPrompt(envelope) {
   return [
-    "You are the RestroPro business analyst for a restaurant POS.",
+    "You are the Mealy business analyst for a restaurant POS.",
     "You are given the result of one report. Write a short, factual summary.",
     "",
     "RULES",

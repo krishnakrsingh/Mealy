@@ -77,7 +77,7 @@ export default function CustomerDisplayPage({ outletId: outletIdProp }) {
   const frame = hideChrome ? "p-0" : "p-6";
 
   return (
-    <div className={`min-h-screen bg-base-100 text-restro-text ${frame}`}>
+    <div className={`min-h-screen bg-base-100 text-mealy-text ${frame}`}>
       <header className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           {board?.brand?.logo_url ? (
@@ -90,7 +90,7 @@ export default function CustomerDisplayPage({ outletId: outletIdProp }) {
           <div>
             <p className="text-2xl font-light">{board?.brand?.name || ""}</p>
             {board?.outlet?.name ? (
-              <p className="text-sm text-restro-gray">{board.outlet.name}</p>
+              <p className="text-sm text-mealy-gray">{board.outlet.name}</p>
             ) : null}
           </div>
         </div>
@@ -103,13 +103,13 @@ export default function CustomerDisplayPage({ outletId: outletIdProp }) {
       </header>
 
       {error ? (
-        <p className="mt-10 text-center text-restro-gray">{t("customer.common.loading_failed")}</p>
+        <p className="mt-10 text-center text-mealy-gray">{t("customer.common.loading_failed")}</p>
       ) : null}
 
       {attractMode ? (
         <section className="mt-16 flex flex-col items-center justify-center text-center">
           <p className="text-4xl font-light">{board?.brand?.name || ""}</p>
-          <p className="mt-2 text-lg text-restro-gray">{t("customer.display.scan_to_order")}</p>
+          <p className="mt-2 text-lg text-mealy-gray">{t("customer.display.scan_to_order")}</p>
           {qrDataUrl ? (
             <img src={qrDataUrl} alt={t("customer.display.scan_to_order")} className="mt-6 h-64 w-64" />
           ) : null}
@@ -117,32 +117,32 @@ export default function CustomerDisplayPage({ outletId: outletIdProp }) {
       ) : (
         <section className="mt-8 grid gap-6 lg:grid-cols-2">
           <div>
-            <h2 className="text-xl text-restro-gray">{t("customer.display.in_preparation")}</h2>
+            <h2 className="text-xl text-mealy-gray">{t("customer.display.in_preparation")}</h2>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {orders.in_preparation.map((order) => (
                 <div
                   key={`prep-${order.token}`}
-                  className="rounded-2xl border border-restro-border-green bg-restro-card-bg p-5 text-center"
+                  className="rounded-2xl border border-mealy-border-green bg-mealy-card-bg p-5 text-center"
                 >
                   <p className="text-4xl font-light tabular-nums">{order.token}</p>
-                  <p className="mt-1 text-xs text-restro-gray">
+                  <p className="mt-1 text-xs text-mealy-gray">
                     {order.elapsed_minutes} {t("customer.display.elapsed")}
                   </p>
                 </div>
               ))}
               {orders.in_preparation.length === 0 ? (
-                <p className="text-sm text-restro-gray">{t("customer.display.no_orders")}</p>
+                <p className="text-sm text-mealy-gray">{t("customer.display.no_orders")}</p>
               ) : null}
             </div>
           </div>
 
           <div>
-            <h2 className="text-xl text-restro-gray">{t("customer.display.ready")}</h2>
+            <h2 className="text-xl text-mealy-gray">{t("customer.display.ready")}</h2>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {orders.ready.map((order) => (
                 <div
                   key={`ready-${order.token}`}
-                  className="rounded-2xl border border-restro-green bg-restro-green text-white p-5 text-center"
+                  className="rounded-2xl border border-mealy-green bg-mealy-green text-white p-5 text-center"
                 >
                   <p className="text-4xl font-light tabular-nums">{order.token}</p>
                   <p className="mt-1 text-xs opacity-80">
@@ -151,18 +151,18 @@ export default function CustomerDisplayPage({ outletId: outletIdProp }) {
                 </div>
               ))}
               {orders.ready.length === 0 ? (
-                <p className="text-sm text-restro-gray">{t("customer.display.no_orders")}</p>
+                <p className="text-sm text-mealy-gray">{t("customer.display.no_orders")}</p>
               ) : null}
             </div>
 
             {nowServing.length ? (
               <div className="mt-8">
-                <h2 className="text-xl text-restro-gray">{t("customer.display.now_serving")}</h2>
+                <h2 className="text-xl text-mealy-gray">{t("customer.display.now_serving")}</h2>
                 <div className="mt-3 flex flex-wrap gap-3">
                   {nowServing.map((entry) => (
                     <div
                       key={`serving-${entry.token}`}
-                      className="rounded-2xl border border-restro-border-green bg-restro-card-bg px-6 py-4 text-center"
+                      className="rounded-2xl border border-mealy-border-green bg-mealy-card-bg px-6 py-4 text-center"
                     >
                       <p className="text-3xl font-light tabular-nums">{entry.token}</p>
                     </div>
@@ -175,7 +175,7 @@ export default function CustomerDisplayPage({ outletId: outletIdProp }) {
       )}
 
       {!hideChrome ? (
-        <footer className="mt-10 flex items-center justify-between text-xs text-restro-gray">
+        <footer className="mt-10 flex items-center justify-between text-xs text-mealy-gray">
           <span>{t("customer.display.scan_to_order")}</span>
           {qrDataUrl ? (
             <img src={qrDataUrl} alt={t("customer.display.scan_to_order")} className="h-16 w-16" />

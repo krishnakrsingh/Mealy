@@ -24,7 +24,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.RESERVATIONS_VIEW, PERMISSIONS.RESERVATIONS_MANAGE]),
+  authorize([PERMISSIONS.RESERVATIONS_MANAGE, PERMISSIONS.RESERVATIONS_CREATE]),
   addReservation
 );
 router.post(
@@ -32,7 +32,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.RESERVATIONS_VIEW, PERMISSIONS.RESERVATIONS_MANAGE]),
+  authorize([PERMISSIONS.RESERVATIONS_MANAGE, PERMISSIONS.RESERVATIONS_UPDATE]),
   updateReservation
 );
 router.post(
@@ -40,7 +40,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.RESERVATIONS_VIEW, PERMISSIONS.RESERVATIONS_MANAGE]),
+  authorize([PERMISSIONS.RESERVATIONS_MANAGE, PERMISSIONS.RESERVATIONS_CANCEL]),
   cancelReservation
 );
 router.delete(
@@ -48,7 +48,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.RESERVATIONS_VIEW, PERMISSIONS.RESERVATIONS_MANAGE]),
+  authorize([PERMISSIONS.RESERVATIONS_MANAGE, PERMISSIONS.RESERVATIONS_CANCEL]),
   deleteReservation
 );
 
@@ -60,7 +60,6 @@ router.get(
   authorize([
     PERMISSIONS.RESERVATIONS_VIEW,
     PERMISSIONS.RESERVATIONS_MANAGE,
-    PERMISSIONS.RESERVATIONS_VIEW,
   ]),
   searchReservation
 );
@@ -72,7 +71,6 @@ router.get(
   authorize([
     PERMISSIONS.RESERVATIONS_VIEW,
     PERMISSIONS.RESERVATIONS_MANAGE,
-    PERMISSIONS.RESERVATIONS_VIEW,
   ]),
   getReservations
 );
@@ -85,7 +83,6 @@ router.get(
   authorize([
     PERMISSIONS.RESERVATIONS_VIEW,
     PERMISSIONS.RESERVATIONS_MANAGE,
-    PERMISSIONS.RESERVATIONS_VIEW,
   ]),
   initReservation
 );

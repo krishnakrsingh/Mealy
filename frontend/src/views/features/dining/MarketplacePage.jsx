@@ -345,8 +345,8 @@ export default function MarketplacePage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">Marketplace</h3>
-          <p className="mt-1 text-sm text-restro-gray">
+          <h3 className="text-3xl font-light text-mealy-text">Marketplace</h3>
+          <p className="mt-1 text-sm text-mealy-gray">
             Outbound delivery partners. Credentials, connection checks, catalogue
             pushes and the outbound event log.
           </p>
@@ -354,7 +354,7 @@ export default function MarketplacePage() {
         <button
           type="button"
           onClick={() => refreshAll()}
-          className="flex items-center gap-1 rounded-lg border border-restro-border-green bg-restro-gray px-3 py-2 text-sm text-restro-text hover:bg-restro-button-hover"
+          className="flex items-center gap-1 rounded-lg border border-mealy-border-green bg-mealy-gray px-3 py-2 text-sm text-mealy-text hover:bg-mealy-button-hover"
         >
           <IconRefresh size={18} stroke={iconStroke} /> Refresh
         </button>
@@ -384,18 +384,18 @@ export default function MarketplacePage() {
                     setSelectedProvider(entry.id);
                   }
                 }}
-                className={`rounded-2xl border px-4 py-4 text-left text-restro-text transition ${
+                className={`rounded-2xl border px-4 py-4 text-left text-mealy-text transition ${
                   active
-                    ? "border-restro-green bg-restro-card-bg shadow-sm"
-                    : "border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover"
+                    ? "border-mealy-green bg-mealy-card-bg shadow-sm"
+                    : "border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="font-medium">{row?.display_name || entry.name}</p>
-                    <p className="text-xs text-restro-gray">{entry.id}</p>
+                    <p className="text-xs text-mealy-gray">{entry.id}</p>
                   </div>
-                  <IconPlug size={18} stroke={iconStroke} className="text-restro-gray" />
+                  <IconPlug size={18} stroke={iconStroke} className="text-mealy-gray" />
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-1">
                   <span className={`badge badge-sm ${status.tone}`}>{status.label}</span>
@@ -407,7 +407,7 @@ export default function MarketplacePage() {
                   ) : null}
                 </div>
                 {row ? (
-                  <p className="mt-3 text-[11px] text-restro-gray">
+                  <p className="mt-3 text-[11px] text-mealy-gray">
                     Open this card to test, map and push.
                   </p>
                 ) : null}
@@ -417,11 +417,11 @@ export default function MarketplacePage() {
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-3">
-          <section className="rounded-2xl border border-restro-border-green bg-restro-card-bg p-5 text-restro-text xl:col-span-2">
+          <section className="rounded-2xl border border-mealy-border-green bg-mealy-card-bg p-5 text-mealy-text xl:col-span-2">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h4 className="text-xl font-medium">{provider.name}</h4>
-                <p className="text-sm text-restro-gray">
+                <p className="text-sm text-mealy-gray">
                   {integration
                     ? `Integration #${integration.id}${
                         integration.outlet_id ? ` · outlet ${integration.outlet_id}` : " · all outlets"
@@ -436,24 +436,24 @@ export default function MarketplacePage() {
 
             {integration ? (
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-restro-border-green px-3 py-2">
-                  <p className="text-xs text-restro-gray">Base URL</p>
+                <div className="rounded-xl border border-mealy-border-green px-3 py-2">
+                  <p className="text-xs text-mealy-gray">Base URL</p>
                   <p className="truncate text-sm">
                     {outboundOf(integration)?.base_url || "—"}
                   </p>
                 </div>
-                <div className="rounded-xl border border-restro-border-green px-3 py-2">
-                  <p className="text-xs text-restro-gray">API key</p>
+                <div className="rounded-xl border border-mealy-border-green px-3 py-2">
+                  <p className="text-xs text-mealy-gray">API key</p>
                   <p className="text-sm">{maskKey(outboundOf(integration)?.api_key)}</p>
                 </div>
-                <div className="rounded-xl border border-restro-border-green px-3 py-2">
-                  <p className="text-xs text-restro-gray">Secret</p>
+                <div className="rounded-xl border border-mealy-border-green px-3 py-2">
+                  <p className="text-xs text-mealy-gray">Secret</p>
                   <p className="text-sm">
                     {outboundOf(integration)?.api_secret_encrypted ? "Stored (encrypted)" : "—"}
                   </p>
                 </div>
-                <div className="rounded-xl border border-restro-border-green px-3 py-2">
-                  <p className="text-xs text-restro-gray">Timeout</p>
+                <div className="rounded-xl border border-mealy-border-green px-3 py-2">
+                  <p className="text-xs text-mealy-gray">Timeout</p>
                   <p className="text-sm">
                     {outboundOf(integration)?.timeout_ms
                       ? `${outboundOf(integration).timeout_ms} ms`
@@ -462,14 +462,14 @@ export default function MarketplacePage() {
                 </div>
               </div>
             ) : (
-              <p className="mt-4 text-sm text-restro-gray">
+              <p className="mt-4 text-sm text-mealy-gray">
                 Create the integration record first. Outbound calls return an honest
                 NOT_CONFIGURED answer until credentials are saved.
               </p>
             )}
 
             {lastOutcome ? (
-              <div className="mt-4 rounded-xl border border-restro-border-green px-3 py-2">
+              <div className="mt-4 rounded-xl border border-mealy-border-green px-3 py-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`badge badge-sm ${outcomeTone(lastOutcome)}`}>
                     {lastOutcome.ok ? "OK" : lastOutcome.status || lastOutcome.code || "Failed"}
@@ -486,7 +486,7 @@ export default function MarketplacePage() {
                     type="button"
                     onClick={testConnection}
                     disabled={busy === "test"}
-                    className="flex items-center gap-1 rounded-lg border border-restro-border-green bg-restro-green px-3 py-2 text-sm text-white hover:bg-restro-green-button-hover disabled:opacity-40"
+                    className="flex items-center gap-1 rounded-lg border border-mealy-border-green bg-mealy-green px-3 py-2 text-sm text-white hover:bg-mealy-green-button-hover disabled:opacity-40"
                   >
                     <IconBolt size={16} stroke={iconStroke} />
                     {busy === "test" ? "Testing…" : "Test connection"}
@@ -494,7 +494,7 @@ export default function MarketplacePage() {
                   <button
                     type="button"
                     onClick={openCredentials}
-                    className="flex items-center gap-1 rounded-lg border border-restro-border-green bg-restro-gray px-3 py-2 text-sm hover:bg-restro-button-hover"
+                    className="flex items-center gap-1 rounded-lg border border-mealy-border-green bg-mealy-gray px-3 py-2 text-sm hover:bg-mealy-button-hover"
                   >
                     <IconKey size={16} stroke={iconStroke} /> Credentials
                   </button>
@@ -502,7 +502,7 @@ export default function MarketplacePage() {
                     type="button"
                     onClick={pushAll}
                     disabled={busy === "push-all"}
-                    className="flex items-center gap-1 rounded-lg border border-restro-border-green bg-restro-gray px-3 py-2 text-sm hover:bg-restro-button-hover disabled:opacity-40"
+                    className="flex items-center gap-1 rounded-lg border border-mealy-border-green bg-mealy-gray px-3 py-2 text-sm hover:bg-mealy-button-hover disabled:opacity-40"
                   >
                     <IconSend size={16} stroke={iconStroke} />
                     {busy === "push-all" ? "Pushing…" : "Push full catalogue"}
@@ -513,7 +513,7 @@ export default function MarketplacePage() {
                   type="button"
                   onClick={addIntegration}
                   disabled={busy === "add"}
-                  className="flex items-center gap-1 rounded-lg border border-restro-border-green bg-restro-green px-3 py-2 text-sm text-white hover:bg-restro-green-button-hover disabled:opacity-40"
+                  className="flex items-center gap-1 rounded-lg border border-mealy-border-green bg-mealy-green px-3 py-2 text-sm text-white hover:bg-mealy-green-button-hover disabled:opacity-40"
                 >
                   <IconPlus size={16} stroke={iconStroke} />
                   {busy === "add" ? "Creating…" : "Add integration"}
@@ -522,9 +522,9 @@ export default function MarketplacePage() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-restro-border-green bg-restro-card-bg p-5 text-restro-text">
+          <section className="rounded-2xl border border-mealy-border-green bg-mealy-card-bg p-5 text-mealy-text">
             <h4 className="text-lg font-medium">Push one item</h4>
-            <p className="mt-1 text-xs text-restro-gray">
+            <p className="mt-1 text-xs text-mealy-gray">
               Send a single menu item to {provider.name}. Mapped provider IDs are reused;
               unmapped items get a generated one.
             </p>
@@ -545,7 +545,7 @@ export default function MarketplacePage() {
               type="button"
               onClick={pushOne}
               disabled={!integration || !pushItemId || busy === "push-one"}
-              className="mt-3 flex w-full items-center justify-center gap-1 rounded-lg border border-restro-border-green bg-restro-gray px-3 py-2 text-sm hover:bg-restro-button-hover disabled:opacity-40"
+              className="mt-3 flex w-full items-center justify-center gap-1 rounded-lg border border-mealy-border-green bg-mealy-gray px-3 py-2 text-sm hover:bg-mealy-button-hover disabled:opacity-40"
             >
               <IconSend size={16} stroke={iconStroke} />
               {busy === "push-one" ? "Pushing…" : "Push selected item"}
@@ -553,11 +553,11 @@ export default function MarketplacePage() {
           </section>
         </div>
 
-        <section className="mt-6 rounded-2xl border border-restro-border-green bg-restro-card-bg p-5 text-restro-text">
+        <section className="mt-6 rounded-2xl border border-mealy-border-green bg-mealy-card-bg p-5 text-mealy-text">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h4 className="text-lg font-medium">Item mapping</h4>
-              <p className="text-xs text-restro-gray">
+              <p className="text-xs text-mealy-gray">
                 Your dish ↔ {provider.name} item ID, with the pushed price and availability.
               </p>
             </div>
@@ -565,7 +565,7 @@ export default function MarketplacePage() {
               type="button"
               onClick={() => openMapping()}
               disabled={!integration}
-              className="flex items-center gap-1 rounded-lg border border-restro-border-green bg-restro-gray px-3 py-2 text-sm hover:bg-restro-button-hover disabled:opacity-40"
+              className="flex items-center gap-1 rounded-lg border border-mealy-border-green bg-mealy-gray px-3 py-2 text-sm hover:bg-mealy-button-hover disabled:opacity-40"
             >
               <IconPlus size={16} stroke={iconStroke} /> Map item
             </button>
@@ -574,7 +574,7 @@ export default function MarketplacePage() {
           <div className="mt-4 overflow-x-auto">
             <table className="table table-sm">
               <thead>
-                <tr className="text-restro-gray">
+                <tr className="text-mealy-gray">
                   <th>Our item</th>
                   <th>Provider item ID</th>
                   <th>Price</th>
@@ -589,7 +589,7 @@ export default function MarketplacePage() {
                     <tr key={row.id || `${row.menu_item_id}-${row.provider_item_id}`}>
                       <td>
                         <p className="text-sm">{row.local_title || `Item #${row.menu_item_id}`}</p>
-                        <p className="text-[11px] text-restro-gray">
+                        <p className="text-[11px] text-mealy-gray">
                           #{row.menu_item_id}
                         </p>
                       </td>
@@ -610,7 +610,7 @@ export default function MarketplacePage() {
                           type="button"
                           onClick={() => openMapping(row)}
                           title="Edit mapping"
-                          className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-restro-button-hover"
+                          className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-mealy-button-hover"
                         >
                           <IconPencil size={16} stroke={iconStroke} />
                         </button>
@@ -619,7 +619,7 @@ export default function MarketplacePage() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={6} className="py-6 text-center text-sm text-restro-gray">
+                    <td colSpan={6} className="py-6 text-center text-sm text-mealy-gray">
                       {integration
                         ? "No items are mapped to this provider yet."
                         : "Create the integration to start mapping items."}
@@ -631,34 +631,34 @@ export default function MarketplacePage() {
           </div>
         </section>
 
-        <section className="mt-6 rounded-2xl border border-restro-border-green bg-restro-card-bg p-5 text-restro-text">
+        <section className="mt-6 rounded-2xl border border-mealy-border-green bg-mealy-card-bg p-5 text-mealy-text">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h4 className="text-lg font-medium">Outbound event log</h4>
-              <p className="text-xs text-restro-gray">
+              <p className="text-xs text-mealy-gray">
                 The last 50 calls for {provider.name}, newest first.
               </p>
             </div>
             <button
               type="button"
               onClick={() => mutateEvents()}
-              className="flex items-center gap-1 rounded-lg border border-restro-border-green bg-restro-gray px-3 py-2 text-sm hover:bg-restro-button-hover"
+              className="flex items-center gap-1 rounded-lg border border-mealy-border-green bg-mealy-gray px-3 py-2 text-sm hover:bg-mealy-button-hover"
             >
               <IconRefresh size={16} stroke={iconStroke} /> Refresh log
             </button>
           </div>
 
           {eventsError ? (
-            <p className="mt-4 text-sm text-restro-red">
+            <p className="mt-4 text-sm text-mealy-red">
               {eventsError?.message || "Could not load the event log."}
             </p>
           ) : eventsLoading ? (
-            <p className="mt-4 text-sm text-restro-gray">Loading events…</p>
+            <p className="mt-4 text-sm text-mealy-gray">Loading events…</p>
           ) : (
             <div className="mt-4 overflow-x-auto">
               <table className="table table-sm">
                 <thead>
-                  <tr className="text-restro-gray">
+                  <tr className="text-mealy-gray">
                     <th>Time</th>
                     <th>Event</th>
                     <th>Status</th>
@@ -691,7 +691,7 @@ export default function MarketplacePage() {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={6} className="py-6 text-center text-sm text-restro-gray">
+                      <td colSpan={6} className="py-6 text-center text-sm text-mealy-gray">
                         No outbound calls recorded for this provider yet.
                       </td>
                     </tr>
@@ -712,7 +712,7 @@ export default function MarketplacePage() {
             <button
               type="button"
               onClick={() => setCredentialsOpen(false)}
-              className="rounded-xl border border-restro-border-green bg-restro-card-bg px-4 py-3 text-restro-text hover:bg-restro-button-hover"
+              className="rounded-xl border border-mealy-border-green bg-mealy-card-bg px-4 py-3 text-mealy-text hover:bg-mealy-button-hover"
             >
               Cancel
             </button>
@@ -720,7 +720,7 @@ export default function MarketplacePage() {
               type="button"
               onClick={saveCredentials}
               disabled={busy === "credentials"}
-              className="ml-3 rounded-xl border border-restro-border-green bg-restro-green px-4 py-3 text-white hover:bg-restro-green-button-hover disabled:opacity-40"
+              className="ml-3 rounded-xl border border-mealy-border-green bg-mealy-green px-4 py-3 text-white hover:bg-mealy-green-button-hover disabled:opacity-40"
             >
               {busy === "credentials" ? "Saving…" : "Save"}
             </button>
@@ -740,7 +740,7 @@ export default function MarketplacePage() {
                 setCredentialsForm({ ...credentialsForm, base_url: event.target.value })
               }
               placeholder="https://partner-api.example.com"
-              className="w-full rounded-lg border border-restro-border-green bg-transparent px-4 py-2 text-sm"
+              className="w-full rounded-lg border border-mealy-border-green bg-transparent px-4 py-2 text-sm"
             />
           </div>
           <div>
@@ -754,7 +754,7 @@ export default function MarketplacePage() {
               onChange={(event) =>
                 setCredentialsForm({ ...credentialsForm, api_key: event.target.value })
               }
-              className="w-full rounded-lg border border-restro-border-green bg-transparent px-4 py-2 text-sm"
+              className="w-full rounded-lg border border-mealy-border-green bg-transparent px-4 py-2 text-sm"
             />
           </div>
           <div>
@@ -769,7 +769,7 @@ export default function MarketplacePage() {
                 setCredentialsForm({ ...credentialsForm, api_secret: event.target.value })
               }
               placeholder="Leave blank to keep the saved secret"
-              className="w-full rounded-lg border border-restro-border-green bg-transparent px-4 py-2 text-sm"
+              className="w-full rounded-lg border border-mealy-border-green bg-transparent px-4 py-2 text-sm"
             />
           </div>
           <div>
@@ -785,11 +785,11 @@ export default function MarketplacePage() {
               onChange={(event) =>
                 setCredentialsForm({ ...credentialsForm, timeout_ms: event.target.value })
               }
-              className="w-full rounded-lg border border-restro-border-green bg-transparent px-4 py-2 text-sm"
+              className="w-full rounded-lg border border-mealy-border-green bg-transparent px-4 py-2 text-sm"
             />
           </div>
         </div>
-        <p className="mt-3 text-xs text-restro-gray">
+        <p className="mt-3 text-xs text-mealy-gray">
           The secret is encrypted by the backend and never returned to this screen.
         </p>
       </Modal>
@@ -803,7 +803,7 @@ export default function MarketplacePage() {
             <button
               type="button"
               onClick={() => setMappingOpen(false)}
-              className="rounded-xl border border-restro-border-green bg-restro-card-bg px-4 py-3 text-restro-text hover:bg-restro-button-hover"
+              className="rounded-xl border border-mealy-border-green bg-mealy-card-bg px-4 py-3 text-mealy-text hover:bg-mealy-button-hover"
             >
               Cancel
             </button>
@@ -811,7 +811,7 @@ export default function MarketplacePage() {
               type="button"
               onClick={saveMapping}
               disabled={busy === "mapping"}
-              className="ml-3 rounded-xl border border-restro-border-green bg-restro-green px-4 py-3 text-white hover:bg-restro-green-button-hover disabled:opacity-40"
+              className="ml-3 rounded-xl border border-mealy-border-green bg-mealy-green px-4 py-3 text-white hover:bg-mealy-green-button-hover disabled:opacity-40"
             >
               {busy === "mapping" ? "Saving…" : "Save mapping"}
             </button>
@@ -854,7 +854,7 @@ export default function MarketplacePage() {
                 })
               }
               placeholder="e.g. mp_12_345"
-              className="w-full rounded-lg border border-restro-border-green bg-transparent px-4 py-2 text-sm"
+              className="w-full rounded-lg border border-mealy-border-green bg-transparent px-4 py-2 text-sm"
             />
           </div>
           <div>
@@ -870,10 +870,10 @@ export default function MarketplacePage() {
               onChange={(event) =>
                 setMappingForm({ ...mappingForm, price: event.target.value })
               }
-              className="w-full rounded-lg border border-restro-border-green bg-transparent px-4 py-2 text-sm"
+              className="w-full rounded-lg border border-mealy-border-green bg-transparent px-4 py-2 text-sm"
             />
           </div>
-          <label className="flex items-center gap-2 text-sm text-restro-text sm:col-span-2">
+          <label className="flex items-center gap-2 text-sm text-mealy-text sm:col-span-2">
             <input
               type="checkbox"
               className="checkbox checkbox-sm"

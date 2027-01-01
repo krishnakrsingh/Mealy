@@ -57,7 +57,7 @@ const PricingPlans = ({
                 </p>
               </div>
               <button
-                className="bg-restro-green text-white px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity whitespace-nowrap"
+                className="bg-mealy-green text-white px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity whitespace-nowrap"
                 onClick={() => {
                   window.location.href = "mailto:" + supportEmail;
                 }}

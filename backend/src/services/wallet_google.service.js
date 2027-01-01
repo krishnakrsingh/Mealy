@@ -49,9 +49,9 @@ function buildLoyaltyClass(input = {}) {
   const classId = String(input.classId || "");
   return {
     id: classId,
-    issuerName: String(input.issuerName || "RestroPro"),
+    issuerName: String(input.issuerName || "Mealy"),
     reviewStatus: "UNDER_REVIEW",
-    provider: { issuerName: String(input.issuerName || "RestroPro") },
+    provider: { issuerName: String(input.issuerName || "Mealy") },
     programName: String(input.programName || "Loyalty"),
     programLogo: { sourceUri: { uri: input.logoUrl || undefined } },
     hexBackgroundColor: String(input.backgroundColor || "#155B4A"),
@@ -77,7 +77,7 @@ function buildLoyaltyObject(input = {}) {
     classId: String(input.classId || ""),
     state: "ACTIVE",
     accountName: String(input.accountName || "Loyalty member"),
-    issuerName: String(input.issuerName || "RestroPro"),
+    issuerName: String(input.issuerName || "Mealy"),
     cardNumber: input.cardNumber || undefined,
     loyaltyPoints: {
       balance: Math.max(0, Math.round(Number(input.points || 0))),
@@ -210,7 +210,7 @@ async function isConfigured(tenantId) {
  * @returns {{classId:string, objectId:string}}
  */
 function buildObjectIds(tenantId, membershipId) {
-  const issuerId = process.env.GOOGLE_WALLET_ISSUER_ID || "restropro";
+  const issuerId = process.env.GOOGLE_WALLET_ISSUER_ID || "mealy";
   const classId = `${issuerId}.loyalty.${tenantId}`;
   const objectId = `${issuerId}.member.${membershipId}`;
   return { classId, objectId };

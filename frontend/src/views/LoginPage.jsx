@@ -197,7 +197,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative overflow-x-hidden min-h-screen bg-restro-green-light dark:bg-restro-card-bg py-8">
+    <div className="relative overflow-x-hidden min-h-screen bg-mealy-green-light dark:bg-mealy-card-bg py-8">
       <img
         src="/assets/circle_illustration.svg"
         alt="illustration"
@@ -208,15 +208,15 @@ export default function LoginPage() {
         
         {/* Left column: Branding + 1-Click Demo Tiles */}
         <div className="w-full lg:max-w-2xl">
-          <h3 className="text-2xl lg:text-5xl font-black text-restro-green-dark dark:text-restro-green-dark-mode">
+          <h3 className="text-2xl lg:text-5xl font-black text-mealy-green-dark dark:text-mealy-green-dark-mode">
             {t("home.cafe_restaurant")}
           </h3>
-          <h3 className="text-2xl lg:text-5xl font-black outline-text text-restro-green-light dark:text-restro-green mb-6">
+          <h3 className="text-2xl lg:text-5xl font-black outline-text text-mealy-green-light dark:text-mealy-green mb-6">
             {t("home.hotel_bar")}
           </h3>
 
           {/* Quick Demo Tiles Card */}
-          <div className="bg-white/90 dark:bg-black/80 backdrop-blur-md border border-restro-green-light dark:border-gray-800 rounded-2xl p-5 shadow-2xl">
+          <div className="bg-white/90 dark:bg-black/80 backdrop-blur-md border border-mealy-green-light dark:border-gray-800 rounded-2xl p-5 shadow-2xl">
             {DEMO_LOGIN_ENABLED && (
               <>
             <div className="flex items-center justify-between mb-2">
@@ -293,7 +293,7 @@ export default function LoginPage() {
         </div>
 
         {/* Right column: Standard Login Form */}
-        <div className="w-full sm:w-96 shadow-2xl rounded-2xl px-8 py-8 bg-white dark:bg-black border border-restro-green-light dark:border-gray-800">
+        <div className="w-full sm:w-96 shadow-2xl rounded-2xl px-8 py-8 bg-white dark:bg-black border border-mealy-green-light dark:border-gray-800">
           <div className="flex items-center justify-between">
             <div className="text-xl font-medium">{t("login.title")}</div>
             <div>
@@ -307,7 +307,7 @@ export default function LoginPage() {
               <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
                 {t("login.two_factor_hint")}
               </p>
-              <label htmlFor="two-factor-code" className="mt-4 block text-restro-text text-sm font-medium">
+              <label htmlFor="two-factor-code" className="mt-4 block text-mealy-text text-sm font-medium">
                 {t("login.two_factor_code_label")}
               </label>
               <input
@@ -318,11 +318,11 @@ export default function LoginPage() {
                 autoComplete="one-time-code"
                 value={twoFactorCode}
                 onChange={(e) => setTwoFactorCode(e.target.value)}
-                className="mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-restro-gray focus-visible:ring-restro-ring text-sm"
+                className="mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-mealy-gray focus-visible:ring-mealy-ring text-sm"
               />
               <button
                 type="submit"
-                className="block w-full mt-6 text-white rounded-xl px-4 py-3 bg-restro-green hover:bg-restro-green-button-hover font-bold text-sm"
+                className="block w-full mt-6 text-white rounded-xl px-4 py-3 bg-mealy-green hover:bg-mealy-green-button-hover font-bold text-sm"
               >
                 {t("login.two_factor_submit")}
               </button>
@@ -341,7 +341,7 @@ export default function LoginPage() {
           ) : (
           <form className="mt-6" onSubmit={handleSubmit}>
             <div>
-              <label htmlFor="username" className="text-restro-text text-sm font-medium">
+              <label htmlFor="username" className="text-mealy-text text-sm font-medium">
                 {t("login.email_label")}
               </label>
               <input
@@ -352,19 +352,19 @@ export default function LoginPage() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder={t("login.email_placeholder")}
-                className="mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-restro-gray focus-visible:ring-restro-ring text-sm"
+                className="mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-mealy-gray focus-visible:ring-mealy-ring text-sm"
                 tabIndex={1}
               />
             </div>
 
             <div className="mt-4">
               <div className="flex items-center justify-between">
-                <label htmlFor="password" className="text-restro-text text-sm font-medium">
+                <label htmlFor="password" className="text-mealy-text text-sm font-medium">
                   {t("login.password_label")}
                 </label>
                 <Link
                   tabIndex={5}
-                  className="block text-xs text-restro-text hover:underline"
+                  className="block text-xs text-mealy-text hover:underline"
                   to="/forgot-password"
                 >
                   {t("login.forgot_password")}
@@ -378,28 +378,28 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={t("login.password_placeholder")}
-                className="mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-restro-gray focus-visible:ring-restro-ring text-sm"
+                className="mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-mealy-gray focus-visible:ring-mealy-ring text-sm"
                 tabIndex={2}
               />
             </div>
 
             <button
               type="submit"
-              className="block w-full mt-6 text-white rounded-xl px-4 py-3 transition hover:scale-105 active:scale-95 hover:shadow-md outline-none focus-visible:ring-1 bg-restro-green focus-visible:ring-restro-ring hover:bg-restro-green-button-hover font-bold text-sm"
+              className="block w-full mt-6 text-white rounded-xl px-4 py-3 transition hover:scale-105 active:scale-95 hover:shadow-md outline-none focus-visible:ring-1 bg-mealy-green focus-visible:ring-mealy-ring hover:bg-mealy-green-button-hover font-bold text-sm"
               tabIndex={3}
             >
               {t("login.login_button")}
             </button>
 
             <div className="flex items-center gap-4 my-4">
-              <div className="flex-1 border-b border-restro-gray"></div>
+              <div className="flex-1 border-b border-mealy-gray"></div>
               <p className="text-sm text-gray-400">{t("login.or")}</p>
-              <div className="flex-1 border-b border-restro-gray"></div>
+              <div className="flex-1 border-b border-mealy-gray"></div>
             </div>
 
             <Link
               to="/register"
-              className="block w-full text-center rounded-xl px-4 py-3 transition hover:scale-105 active:scale-95 hover:shadow-xl outline-none focus-visible:ring-1 bg-restro-gray hover:bg-restro-button-hover focus-visible:ring-restro-ring dark:focus-visible:ring-restro-ring-dark text-sm font-medium"
+              className="block w-full text-center rounded-xl px-4 py-3 transition hover:scale-105 active:scale-95 hover:shadow-xl outline-none focus-visible:ring-1 bg-mealy-gray hover:bg-mealy-button-hover focus-visible:ring-mealy-ring dark:focus-visible:ring-mealy-ring-dark text-sm font-medium"
               tabIndex={4}
             >
               {t("login.create_account")}

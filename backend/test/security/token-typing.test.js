@@ -26,7 +26,7 @@ const { createDbStub, installStub, uninstallStub, BACKEND_ROOT } = require("../i
 
 const TENANT_ID = 42;
 const TENANT_USER = "cashier";
-const SUPERADMIN_EMAIL = "owner@restropro.example";
+const SUPERADMIN_EMAIL = "owner@mealy.example";
 const SUPERADMIN_NAME = "Platform Owner";
 
 /**
@@ -69,7 +69,7 @@ async function request(options) {
     const headers = { ...(options.headers || {}) };
     if (options.token) {
       const csrf = "d".repeat(64);
-      headers.Cookie = `accessToken=${options.token}; restroprosaas__csrf=${csrf}`;
+      headers.Cookie = `accessToken=${options.token}; mealy__csrf=${csrf}`;
       headers["X-CSRF-Token"] = csrf;
     }
 

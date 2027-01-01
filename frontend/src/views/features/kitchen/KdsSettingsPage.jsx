@@ -43,7 +43,7 @@ export default function KdsSettingsPage() {
   }
 
   const fieldClass =
-    "block w-full lg:min-w-96 rounded-lg px-4 py-2 text-restro-text bg-restro-gray border border-restro-border-green focus:outline-restro-button-hover";
+    "block w-full lg:min-w-96 rounded-lg px-4 py-2 text-mealy-text bg-mealy-gray border border-mealy-border-green focus:outline-mealy-button-hover";
 
   const onSave = async () => {
     try {
@@ -243,7 +243,7 @@ export default function KdsSettingsPage() {
         <button
           onClick={onSave}
           disabled={saving}
-          className="text-white w-full lg:min-w-96 transition active:scale-95 rounded-xl px-4 py-2 mt-6 bg-restro-green hover:bg-restro-green-button-hover"
+          className="text-white w-full lg:min-w-96 transition active:scale-95 rounded-xl px-4 py-2 mt-6 bg-mealy-green hover:bg-mealy-green-button-hover"
         >
           <IconDeviceFloppy size={18} stroke={iconStroke} /> {t("print_settings.save")}
         </button>

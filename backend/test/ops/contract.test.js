@@ -7,7 +7,7 @@
  */
 
 process.env.DATABASE_URL =
-  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/restropro_test";
+  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/mealy_test";
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -29,9 +29,9 @@ const {
 test("placeholders merge with the provided values", () => {
   const merged = mergeTemplate("Hello {{employee_name}} of {{company_name}}", {
     employee_name: "Ada",
-    company_name: "RestroPro",
+    company_name: "Mealy",
   });
-  assert.equal(merged, "Hello Ada of RestroPro");
+  assert.equal(merged, "Hello Ada of Mealy");
 });
 
 test("unknown placeholders stay visible so the draft shows what is missing", () => {

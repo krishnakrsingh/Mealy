@@ -1,7 +1,7 @@
 /**
  * Phase 1 client check: guest cart isolation.
  *
- * - the guest cart is scoped per QR code (no global RESTROPROSAAS__CART)
+ * - the guest cart is scoped per QR code (no global MEALYSAAS__CART)
  *   in QRMenuPage, CartPage and GuestCheckoutPage;
  * - a start-fresh (end-session) action exists in QRMenuPage.
  *
@@ -25,7 +25,7 @@ let failures = 0;
 for (const file of files) {
   const src = fs.readFileSync(file, "utf8");
   const rel = path.relative(path.join(__dirname, ".."), file);
-  const scoped = src.includes("RESTROPROSAAS__CART__") && /cartKey\(/.test(src);
+  const scoped = src.includes("MEALYSAAS__CART__") && /cartKey\(/.test(src);
   if (!scoped) {
     console.error(`FAIL: ${rel} does not scope its cart key by QR code`);
     failures += 1;

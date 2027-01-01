@@ -24,7 +24,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.INVENTORY_VIEW]),
+  authorize([PERMISSIONS.INVENTORY_ITEMS_MANAGE]),
   addInventoryItem
 );
 
@@ -42,7 +42,7 @@ router.put(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.INVENTORY_VIEW]),
+  authorize([PERMISSIONS.INVENTORY_ITEMS_MANAGE]),
   updateInventoryItem
 );
 
@@ -51,7 +51,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.INVENTORY_VIEW]),
+  authorize([PERMISSIONS.INVENTORY_STOCK_ADJUST]),
   addInventoryItemStockMovement
 );
 
@@ -60,7 +60,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.INVENTORY_VIEW]),
+  authorize([PERMISSIONS.INVENTORY_ITEMS_MANAGE]),
   deleteInventoryItem
 );
 

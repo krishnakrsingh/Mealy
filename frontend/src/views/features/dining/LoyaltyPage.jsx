@@ -139,8 +139,8 @@ export default function LoyaltyPage() {
   return (
     <Page className="px-8 py-6">
       <div>
-        <h3 className="text-3xl font-light text-restro-text">{t("dining.loyalty.title")}</h3>
-        <p className="text-sm text-restro-gray mt-1">{t("dining.loyalty.subtitle")}</p>
+        <h3 className="text-3xl font-light text-mealy-text">{t("dining.loyalty.title")}</h3>
+        <p className="text-sm text-mealy-gray mt-1">{t("dining.loyalty.subtitle")}</p>
       </div>
 
       <StateBlock
@@ -152,7 +152,7 @@ export default function LoyaltyPage() {
         errorText={t("dining.loyalty.load_error")}
       >
         <div className="mt-8 grid grid-cols-1 xl:grid-cols-2 gap-6">
-          <div className="px-4 py-4 border rounded-2xl text-restro-text border-restro-border-green bg-restro-card-bg">
+          <div className="px-4 py-4 border rounded-2xl text-mealy-text border-mealy-border-green bg-mealy-card-bg">
             <h4 className="text-lg">{t("dining.loyalty.title")}</h4>
 
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -163,7 +163,7 @@ export default function LoyaltyPage() {
                 <input
                   id="program-name"
                   type="text"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                 />
@@ -190,7 +190,7 @@ export default function LoyaltyPage() {
                   id="program-earn"
                   type="number"
                   step="0.0001"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.earn_rate}
                   onChange={(e) => setForm({ ...form, earn_rate: e.target.value })}
                 />
@@ -203,7 +203,7 @@ export default function LoyaltyPage() {
                   id="program-redeem"
                   type="number"
                   step="0.0001"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.redeem_rate}
                   onChange={(e) => setForm({ ...form, redeem_rate: e.target.value })}
                 />
@@ -215,7 +215,7 @@ export default function LoyaltyPage() {
                 <input
                   id="program-min"
                   type="number"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.min_redemption_points}
                   onChange={(e) => setForm({ ...form, min_redemption_points: e.target.value })}
                 />
@@ -227,7 +227,7 @@ export default function LoyaltyPage() {
                 <input
                   id="program-expiry"
                   type="number"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.points_expiry_days}
                   onChange={(e) => setForm({ ...form, points_expiry_days: e.target.value })}
                 />
@@ -239,7 +239,7 @@ export default function LoyaltyPage() {
                 <input
                   id="program-birthday"
                   type="number"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.birthday_bonus_points}
                   onChange={(e) => setForm({ ...form, birthday_bonus_points: e.target.value })}
                 />
@@ -251,7 +251,7 @@ export default function LoyaltyPage() {
                 <input
                   id="program-referral"
                   type="number"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.referral_bonus_points}
                   onChange={(e) => setForm({ ...form, referral_bonus_points: e.target.value })}
                 />
@@ -263,7 +263,7 @@ export default function LoyaltyPage() {
                 <input
                   id="program-invitee"
                   type="number"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.referral_invitee_bonus_points}
                   onChange={(e) =>
                     setForm({ ...form, referral_invitee_bonus_points: e.target.value })
@@ -285,13 +285,13 @@ export default function LoyaltyPage() {
             <button
               onClick={saveProgram}
               disabled={busy}
-              className="mt-5 text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-4 py-2 text-white bg-restro-green border-restro-border-green hover:bg-restro-green-button-hover disabled:opacity-40"
+              className="mt-5 text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-4 py-2 text-white bg-mealy-green border-mealy-border-green hover:bg-mealy-green-button-hover disabled:opacity-40"
             >
               {t("dining.common.save")}
             </button>
           </div>
 
-          <div className="px-4 py-4 border rounded-2xl text-restro-text border-restro-border-green bg-restro-card-bg">
+          <div className="px-4 py-4 border rounded-2xl text-mealy-text border-mealy-border-green bg-mealy-card-bg">
             <div className="flex items-center justify-between">
               <h4 className="text-lg">{t("dining.loyalty.tiers")}</h4>
               <button
@@ -299,24 +299,24 @@ export default function LoyaltyPage() {
                   setTierForm(EMPTY_TIER);
                   setTierModal({ mode: "create" });
                 }}
-                className="text-sm rounded-lg border px-3 py-1 flex items-center gap-1 text-restro-text border-restro-border-green hover:bg-restro-button-hover"
+                className="text-sm rounded-lg border px-3 py-1 flex items-center gap-1 text-mealy-text border-mealy-border-green hover:bg-mealy-button-hover"
               >
                 <IconPlus size={16} stroke={iconStroke} /> {t("dining.common.add")}
               </button>
             </div>
 
             {tiers.length === 0 ? (
-              <p className="mt-6 text-sm text-restro-gray">{t("dining.loyalty.tiers_empty")}</p>
+              <p className="mt-6 text-sm text-mealy-gray">{t("dining.loyalty.tiers_empty")}</p>
             ) : (
               <div className="mt-4 space-y-2">
                 {tiers.map((tier) => (
                   <div
                     key={tier.id}
-                    className="flex items-center justify-between gap-2 px-3 py-2 border rounded-xl border-restro-border-green"
+                    className="flex items-center justify-between gap-2 px-3 py-2 border rounded-xl border-mealy-border-green"
                   >
                     <div>
                       <p className="text-sm font-medium">{tier.name}</p>
-                      <p className="text-xs text-restro-gray">
+                      <p className="text-xs text-mealy-gray">
                         ≥ {tier.min_lifetime_points} · ×{tier.earn_multiplier} ·{" "}
                         {tier.redeem_rate}
                       </p>
@@ -334,14 +334,14 @@ export default function LoyaltyPage() {
                           });
                           setTierModal({ mode: "edit", tier });
                         }}
-                        className="w-8 h-8 rounded-full flex items-center justify-center text-restro-text hover:bg-restro-button-hover"
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-mealy-text hover:bg-mealy-button-hover"
                       >
                         <IconPencil stroke={iconStroke} />
                       </button>
                       <button
                         title={t("dining.common.delete")}
                         onClick={() => removeTier(tier)}
-                        className="w-8 h-8 rounded-full flex items-center justify-center text-restro-red hover:bg-restro-button-hover"
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-mealy-red hover:bg-mealy-button-hover"
                       >
                         <IconTrash stroke={iconStroke} />
                       </button>
@@ -365,7 +365,7 @@ export default function LoyaltyPage() {
             <button
               type="button"
               onClick={() => setTierModal(null)}
-              className="rounded-xl transition active:scale-95 border px-4 py-3 text-restro-text border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover"
+              className="rounded-xl transition active:scale-95 border px-4 py-3 text-mealy-text border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover"
             >
               {t("dining.common.cancel")}
             </button>
@@ -373,7 +373,7 @@ export default function LoyaltyPage() {
               type="button"
               disabled={busy}
               onClick={saveTier}
-              className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover"
+              className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover"
             >
               {t("dining.common.save")}
             </button>
@@ -388,7 +388,7 @@ export default function LoyaltyPage() {
             <input
               id="tier-name"
               type="text"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={tierForm.name}
               onChange={(e) => setTierForm({ ...tierForm, name: e.target.value })}
             />
@@ -400,7 +400,7 @@ export default function LoyaltyPage() {
             <input
               id="tier-min"
               type="number"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={tierForm.min_lifetime_points}
               onChange={(e) =>
                 setTierForm({ ...tierForm, min_lifetime_points: e.target.value })
@@ -415,7 +415,7 @@ export default function LoyaltyPage() {
               id="tier-multiplier"
               type="number"
               step="0.01"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={tierForm.earn_multiplier}
               onChange={(e) => setTierForm({ ...tierForm, earn_multiplier: e.target.value })}
             />
@@ -428,7 +428,7 @@ export default function LoyaltyPage() {
               id="tier-redeem"
               type="number"
               step="0.0001"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={tierForm.redeem_rate}
               onChange={(e) => setTierForm({ ...tierForm, redeem_rate: e.target.value })}
             />
@@ -440,7 +440,7 @@ export default function LoyaltyPage() {
             <input
               id="tier-order"
               type="number"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={tierForm.sort_order}
               onChange={(e) => setTierForm({ ...tierForm, sort_order: e.target.value })}
             />

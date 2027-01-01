@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const formatter = require("../../src/services/print_formatter.service");
 
 const RECEIPT_PAYLOAD = {
-  store: { name: "RestroPro", address: "12 MG Road", phone: "9999999999", gstin: "29ABCDE1234F1Z5" },
+  store: { name: "Mealy", address: "12 MG Road", phone: "9999999999", gstin: "29ABCDE1234F1Z5" },
   order: {
     id: 42,
     token_no: 7,
@@ -44,7 +44,7 @@ const RECEIPT_PAYLOAD = {
  * one tax line and a service charge).
  */
 const EXPECTED_LINES = [
-  "RestroPro",
+  "Mealy",
   "12 MG Road",
   "Ph: 9999999999  GSTIN: 29ABCDE1234F1Z5",
   "------------------------------------------",
@@ -107,7 +107,7 @@ test("print_formatter: receipt tax lines are kept separately", () => {
 test("print_formatter: receipt blocks mirror the text lines", () => {
   const document = formatter.formatReceipt(RECEIPT_PAYLOAD, { width: 42 });
   assert.equal(document.blocks.length, EXPECTED_LINES.length);
-  assert.deepEqual(document.blocks[0], { type: "text", text: "RestroPro", align: "center", bold: true });
+  assert.deepEqual(document.blocks[0], { type: "text", text: "Mealy", align: "center", bold: true });
   assert.equal(document.blocks[4].type, "row");
   assert.equal(document.blocks[4].left, "Token: 7");
   assert.equal(document.blocks[4].right, "Table: T-4");
@@ -134,7 +134,7 @@ test("print_formatter: hidden sections are dropped", () => {
     showCustomerDetails: false,
     showNotes: false,
   });
-  assert.ok(!document.lines.includes("RestroPro"));
+  assert.ok(!document.lines.includes("Mealy"));
   assert.ok(!document.lines.includes("Customer: Ravi"));
   assert.ok(!document.lines.includes("  * less spicy"));
 });
@@ -174,9 +174,9 @@ test("print_formatter: templates resolve {{token}} placeholders", () => {
   const body = "Order {{order.id}} for {{store.name}} - {{order.customer_name}} ({{missing.value}})";
   const rendered = formatter.resolveTemplate(body, {
     order: { id: 42, customer_name: "Ravi" },
-    store: { name: "RestroPro" },
+    store: { name: "Mealy" },
   });
-  assert.equal(rendered, "Order 42 for RestroPro - Ravi ()");
+  assert.equal(rendered, "Order 42 for Mealy - Ravi ()");
 });
 
 test("print_formatter: documentToText joins the lines", () => {

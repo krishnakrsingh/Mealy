@@ -109,7 +109,7 @@ export default function PosProfilesPage() {
   return (
     <Page>
       <div className="mb-6">
-        <h3 className="text-2xl text-restro-text">{t("pos_profiles.title")}</h3>
+        <h3 className="text-2xl text-mealy-text">{t("pos_profiles.title")}</h3>
         <p className="text-sm text-gray-500">{t("pos_profiles.subtitle")}</p>
       </div>
 
@@ -132,7 +132,7 @@ export default function PosProfilesPage() {
           </Field>
 
           <div className="flex flex-wrap items-center gap-4 md:col-span-4">
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -141,7 +141,7 @@ export default function PosProfilesPage() {
               />
               {t("pos_profiles.allow_refunds")}
             </label>
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -150,7 +150,7 @@ export default function PosProfilesPage() {
               />
               {t("pos_profiles.negative_stock")}
             </label>
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -167,7 +167,7 @@ export default function PosProfilesPage() {
             </span>
             <div className="flex flex-wrap gap-3">
               {allowedMethods.map((method) => (
-                <label key={method.id} className="flex items-center gap-2 text-sm text-restro-text">
+                <label key={method.id} className="flex items-center gap-2 text-sm text-mealy-text">
                   <input
                     type="checkbox"
                     className="checkbox checkbox-sm"
@@ -275,7 +275,7 @@ export default function PosProfilesPage() {
         {allowedMethods.length === 0 ? (
           <EmptyState label={t("pos_profiles.effective_empty")} />
         ) : (
-          <ul className="list-disc pl-5 text-sm text-restro-text">
+          <ul className="list-disc pl-5 text-sm text-mealy-text">
             {allowedMethods.map((method) => (
               <li key={method.id}>
                 {method.title} — {method.method_type}

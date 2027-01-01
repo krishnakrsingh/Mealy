@@ -95,7 +95,9 @@ function createTenantRateLimiter(options = {}) {
         if (typeof redisClient.quit === "function") await redisClient.quit();
         else if (typeof redisClient.close === "function") await redisClient.close();
         else if (typeof redisClient.disconnect === "function") await redisClient.disconnect();
-      } catch {}
+      } catch (err) {
+        console.warn(`[rate-limit] redis disconnect error: ${err?.message || err}`);
+      }
       redisClient = null;
       redisReady = false;
     }

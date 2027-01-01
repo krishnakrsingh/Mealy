@@ -140,7 +140,7 @@ export default function CouponsPage() {
   return (
     <Page>
       <div className="mb-6">
-        <h3 className="text-2xl text-restro-text">{t("coupons.title")}</h3>
+        <h3 className="text-2xl text-mealy-text">{t("coupons.title")}</h3>
         <p className="text-sm text-gray-500">{t("coupons.subtitle")}</p>
       </div>
 
@@ -218,7 +218,7 @@ export default function CouponsPage() {
           </Field>
 
           <div className="flex flex-wrap items-center gap-4 md:col-span-4">
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -227,7 +227,7 @@ export default function CouponsPage() {
               />
               {t("common.active")}
             </label>
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -236,7 +236,7 @@ export default function CouponsPage() {
               />
               {t("coupons.is_stackable")}
             </label>
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"

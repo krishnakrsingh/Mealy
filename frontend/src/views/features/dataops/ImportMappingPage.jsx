@@ -52,7 +52,7 @@ export default function ImportMappingPage() {
           action={
             <button
               type="button"
-              className="btn btn-sm mt-4 bg-restro-green text-white hover:bg-restro-green-dark"
+              className="btn btn-sm mt-4 bg-mealy-green text-white hover:bg-mealy-green-dark"
               onClick={() => navigate(DATAOPS_ROUTES.import)}
             >
               {t("dataops.import.title")}
@@ -89,7 +89,7 @@ export default function ImportMappingPage() {
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-xl font-bold text-foreground">{t("dataops.mapping.title")}</h1>
-          <p className="mt-1 text-sm text-restro-text">{t("dataops.mapping.subtitle")}</p>
+          <p className="mt-1 text-sm text-mealy-text">{t("dataops.mapping.subtitle")}</p>
         </div>
         <button
           type="button"
@@ -108,10 +108,10 @@ export default function ImportMappingPage() {
       </div>
 
       <Card className="mt-5">
-        <p className="text-xs text-restro-text">{t("dataops.mapping.hint")}</p>
+        <p className="text-xs text-mealy-text">{t("dataops.mapping.hint")}</p>
 
         <div className="mt-4 overflow-x-auto">
-          <table className="table table-sm w-full border border-restro-border-green">
+          <table className="table table-sm w-full border border-mealy-border-green">
             <thead>
               <tr>
                 <th>{t("dataops.common.column")}</th>
@@ -145,7 +145,7 @@ export default function ImportMappingPage() {
                       ))}
                     </select>
                   </td>
-                  <td className="text-xs text-restro-text">
+                  <td className="text-xs text-mealy-text">
                     {fields.find((field) => field.field === mapping[header])?.type || "—"}
                   </td>
                 </tr>
@@ -154,7 +154,7 @@ export default function ImportMappingPage() {
           </table>
         </div>
 
-        <p className="mt-3 text-xs text-restro-text">
+        <p className="mt-3 text-xs text-mealy-text">
           {mappedCount} / {headers.length} {t("dataops.mapping.mapped").toLowerCase()}
         </p>
       </Card>
@@ -169,7 +169,7 @@ export default function ImportMappingPage() {
         </button>
         <button
           type="button"
-          className="btn btn-sm bg-restro-green text-white hover:bg-restro-green-dark"
+          className="btn btn-sm bg-mealy-green text-white hover:bg-mealy-green-dark"
           onClick={handleContinue}
         >
           {t("dataops.common.next")} <IconChevronRight stroke={iconStroke} size={16} />

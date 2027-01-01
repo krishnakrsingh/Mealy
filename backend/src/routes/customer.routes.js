@@ -34,7 +34,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.CUSTOMERS_VIEW]),
+  authorize([PERMISSIONS.CUSTOMERS_VIEW]),
   getCustomers
 );
 
@@ -43,7 +43,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.CUSTOMERS_VIEW]),
+  authorize([PERMISSIONS.CUSTOMERS_VIEW]),
   getAllCustomers
 );
 
@@ -52,7 +52,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.CUSTOMERS_VIEW]),
+  authorize([PERMISSIONS.CUSTOMERS_CREATE]),
   uploadBulkCustomers
 );
 
@@ -61,7 +61,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.CUSTOMERS_VIEW]),
+  authorize([PERMISSIONS.CUSTOMERS_VIEW]),
   getCustomer
 );
 router.get(
@@ -69,7 +69,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.CUSTOMERS_VIEW]),
+  authorize([PERMISSIONS.CUSTOMERS_VIEW]),
   searchCustomer
 );
 
@@ -78,7 +78,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.CUSTOMERS_UPDATE]),
+  authorize([PERMISSIONS.CUSTOMERS_UPDATE]),
   updateCustomer
 );
 router.delete(
@@ -86,7 +86,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.CUSTOMERS_UPDATE]),
+  authorize([PERMISSIONS.CUSTOMERS_DELETE]),
   deleteCustomer
 );
 

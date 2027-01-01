@@ -37,7 +37,7 @@ const crypto = require("crypto");
 const DEFAULT_POOL = () => require("../db/pool");
 
 /** Advisory lock name (MySQL GET_LOCK is global, max 64 chars). */
-const LOCK_PREFIX = "restropro_job_";
+const LOCK_PREFIX = "mealy_job_";
 
 /** How many intervals a job may miss before the watchdog complains. */
 const WATCHDOG_MISS_MULTIPLIER = 3;
@@ -300,7 +300,10 @@ function createScheduler({ pool, logger = console } = {}) {
       try {
         const detail = typeof last.detail === "string" ? JSON.parse(last.detail) : last.detail;
         if (detail && Number.isFinite(detail.bucket)) lastBucket = detail.bucket;
-      } catch {}
+      } catch (err) {
+        // Legacy or malformed detail JSON falls back to created_at timestamp below.
+        logger.warn?.(`[scheduler] ignoring unreadable detail for job "${name}": ${err?.message || err}`);
+      }
     }
     if (lastBucket === null) {
       /* Older rows have no recorded bucket: fall back to their created_at. */

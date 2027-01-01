@@ -218,7 +218,7 @@ export default function SettingDetailsPage() {
               className="hidden"
               onChange={handleFileChange}
             />
-            <div className="w-24 h-24 rounded-xl flex items-center justify-center relative border border-restro-border-green">
+            <div className="w-24 h-24 rounded-xl flex items-center justify-center relative border border-mealy-border-green">
               {storeImage ? (
                 <img
                   src={getImageURL(storeImage)}
@@ -234,13 +234,13 @@ export default function SettingDetailsPage() {
               {!storeImage ? (
                 <label
                   htmlFor="storeImage"
-                  className="absolute top-0 right-0 translate-x-1/3 -translate-y-1/3 bg-restro-gray p-1 rounded-full shadow cursor-pointer hover:bg-restro-button-hover z-10 border border-restro-border-green text-restro-text"
+                  className="absolute top-0 right-0 translate-x-1/3 -translate-y-1/3 bg-mealy-gray p-1 rounded-full shadow cursor-pointer hover:bg-mealy-button-hover z-10 border border-mealy-border-green text-mealy-text"
                 >
                   <IconUpload size={14} stroke={iconStroke} />
                 </label>
               ) : (
                 <button
-                  className="absolute top-0 right-0 translate-x-1/3 -translate-y-1/3 bg-restro-gray p-1 rounded-full shadow cursor-pointer hover:bg-restro-red-hover z-10 text-restro-red"
+                  className="absolute top-0 right-0 translate-x-1/3 -translate-y-1/3 bg-mealy-gray p-1 rounded-full shadow cursor-pointer hover:bg-mealy-red-hover z-10 text-mealy-red"
                   onClick={handleFileDelete}
                 >
                   <IconTrash size={14} stroke={iconStroke} />
@@ -264,7 +264,7 @@ export default function SettingDetailsPage() {
             id="name"
             defaultValue={storeName}
             placeholder={t("settings.store_name_placeholder")}
-            className="block w-full lg:min-w-96 rounded-lg px-4 py-2 text-restro-text bg-restro-gray border border-restro-border-green focus:outline-restro-button-hover"
+            className="block w-full lg:min-w-96 rounded-lg px-4 py-2 text-mealy-text bg-mealy-gray border border-mealy-border-green focus:outline-mealy-button-hover"
           />
         </div>
         <div className="mt-4">
@@ -278,7 +278,7 @@ export default function SettingDetailsPage() {
             id="address"
             defaultValue={address}
             placeholder={t("settings.address_placeholder")}
-            className="block w-full lg:min-w-96 rounded-lg px-4 py-2 text-restro-text bg-restro-gray border border-restro-border-green focus:outline-restro-button-hover"
+            className="block w-full lg:min-w-96 rounded-lg px-4 py-2 text-mealy-text bg-mealy-gray border border-mealy-border-green focus:outline-mealy-button-hover"
           />
         </div>
         <div className="mt-4">
@@ -292,7 +292,7 @@ export default function SettingDetailsPage() {
             id="email"
             defaultValue={email}
             placeholder={t("settings.email_placeholder")}
-            className="block w-full lg:min-w-96 rounded-lg px-4 py-2 text-restro-text bg-restro-gray border border-restro-border-green focus:outline-restro-button-hover"
+            className="block w-full lg:min-w-96 rounded-lg px-4 py-2 text-mealy-text bg-mealy-gray border border-mealy-border-green focus:outline-mealy-button-hover"
           />
         </div>
         <div className="mt-4">
@@ -306,7 +306,7 @@ export default function SettingDetailsPage() {
             id="phone"
             defaultValue={phone}
             placeholder={t("settings.phone_placeholder")}
-            className="block w-full lg:min-w-96 rounded-lg px-4 py-2 text-restro-text bg-restro-gray border border-restro-border-green focus:outline-restro-button-hover"
+            className="block w-full lg:min-w-96 rounded-lg px-4 py-2 text-mealy-text bg-mealy-gray border border-mealy-border-green focus:outline-mealy-button-hover"
           />
         </div>
         <div className="mt-4">
@@ -319,7 +319,7 @@ export default function SettingDetailsPage() {
             id="currency"
             defaultValue={currency}
             placeholder={t("settings.select_currency")}
-            className="block w-full lg:min-w-96 rounded-lg px-4 py-2 text-restro-text bg-restro-gray border border-restro-border-green focus:outline-restro-button-hover"
+            className="block w-full lg:min-w-96 rounded-lg px-4 py-2 text-mealy-text bg-mealy-gray border border-mealy-border-green focus:outline-mealy-button-hover"
           >
             <option value="" hidden>
               {t("settings.select_currency")}
@@ -353,7 +353,7 @@ export default function SettingDetailsPage() {
                 onChange={(e) => handleToggleChange(e, "qrmenu")}
               />
               <div
-                className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-restro-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-restro-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-restro-ring-light peer-checked:bg-restro-green peer-checked:after:border-restro-border-green`}
+                className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-mealy-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-mealy-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-mealy-ring-light peer-checked:bg-mealy-green peer-checked:after:border-mealy-border-green`}
               ></div>
             </label>
             {/* switch */}
@@ -362,7 +362,7 @@ export default function SettingDetailsPage() {
             <div className="mt-4 flex flex-col lg:flex-row gap-4">
               <button
                 onClick={btnDownloadMenuQR}
-                className="btn btn-sm transition-colors rounded-xl bg-restro-gray hover:bg-restro-button-hover"
+                className="btn btn-sm transition-colors rounded-xl bg-mealy-gray hover:bg-mealy-button-hover"
               >
                 <IconQrcode stroke={iconStroke} />{" "}
                 {t("settings.download_qr_code")}
@@ -370,7 +370,7 @@ export default function SettingDetailsPage() {
               <a
                 target="_blank"
                 href={QR_MENU_LINK}
-                className="btn btn-sm transition-colors rounded-xl bg-restro-gray hover:bg-restro-button-hover"
+                className="btn btn-sm transition-colors rounded-xl bg-mealy-gray hover:bg-mealy-button-hover"
               >
                 <IconExternalLink stroke={iconStroke} />{" "}
                 {t("settings.view_digital_menu")}
@@ -395,7 +395,7 @@ export default function SettingDetailsPage() {
                 onChange={(e) => handleToggleChange(e, "qrorder")}
               />
               <div
-                className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-restro-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-restro-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-restro-ring-light peer-checked:bg-restro-green peer-checked:after:border-restro-border-green`}
+                className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-mealy-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-mealy-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-mealy-ring-light peer-checked:bg-mealy-green peer-checked:after:border-mealy-border-green`}
               ></div>
             </label>
             {/* switch */}
@@ -418,7 +418,7 @@ export default function SettingDetailsPage() {
                 onChange={(e) => handleToggleChange(e, "feedback")}
               />
               <div
-                className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-restro-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-restro-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-restro-ring-light peer-checked:bg-restro-green peer-checked:after:border-restro-border-green`}
+                className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-mealy-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-mealy-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-mealy-ring-light peer-checked:bg-mealy-green peer-checked:after:border-mealy-border-green`}
               ></div>
             </label>
             {/* switch */}
@@ -427,7 +427,7 @@ export default function SettingDetailsPage() {
 
         <button
           onClick={btnSave}
-          className="text-white w-full lg:min-w-96 transition  active:scale-95 rounded-xl px-4 py-2 mt-6 bg-restro-green hover:bg-restro-green-button-hover "
+          className="text-white w-full lg:min-w-96 transition  active:scale-95 rounded-xl px-4 py-2 mt-6 bg-mealy-green hover:bg-mealy-green-button-hover "
         >
           {t("settings.save")}
         </button>
@@ -438,20 +438,20 @@ export default function SettingDetailsPage() {
         id="modal-upgrade-required"
         className="modal modal-bottom sm:modal-middle"
       >
-        <div className="modal-box border border-restro-border-green dark:rounded-2xl">
+        <div className="modal-box border border-mealy-border-green dark:rounded-2xl">
           <h3 className="font-bold text-lg">
             {t("settings.upgread.upgrade_required")}
           </h3>
           <p className="py-4">{t("settings.upgread.upgrade_message")}</p>
           <div className="modal-action">
             <form method="dialog">
-              <button className="btn transition active:scale-95 hover:shadow-lg px-4 py-3 rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text">
+              <button className="btn transition active:scale-95 hover:shadow-lg px-4 py-3 rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text">
                 {t("settings.upgread.close")}
               </button>
             </form>
             <button
               onClick={handleUpgradeClick}
-              className="btn rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover"
+              className="btn rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover"
             >
               {t("settings.upgread.upgrade_button")}
             </button>

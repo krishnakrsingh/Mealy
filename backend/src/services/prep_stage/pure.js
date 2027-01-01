@@ -56,7 +56,7 @@ function resolveRouteForStation(routes, stationId, menuItemId) {
 }
 
 /**
- * Pure: initial stage rows for one KOT item â€” the first stage is active,
+ * Pure: initial stage rows for one KOT item — the first stage is active,
  * the rest pending.
  * @param {Array<object>} stages ordered stage definitions (need .id)
  * @param {Date|string} [now]
@@ -179,7 +179,7 @@ function groupTicketsByStage(batches, stages) {
       { stageId: Number(stage.id), name: stage.name, color: stage.color || null, tickets: [] },
     ])
   );
-  const unassigned = { stageId: null, name: "â€”", color: null, tickets: [] };
+  const unassigned = { stageId: null, name: "—", color: null, tickets: [] };
 
   for (const batch of batches || []) {
     const stageIds = new Set(

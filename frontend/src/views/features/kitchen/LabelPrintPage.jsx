@@ -149,14 +149,14 @@ export default function LabelPrintPage({ embedded = false }) {
             <IconTag size={24} stroke={iconStroke} aria-hidden="true" />
             Print labels
           </h1>
-          <p className="mt-1 text-sm text-restro-text">
+          <p className="mt-1 text-sm text-mealy-text">
             Choose a template, select inventory items and queue one label per copy.
           </p>
         </div>
         <button
           type="button"
           onClick={() => Promise.all([mutateTemplates(), mutateItems()])}
-          className="inline-flex items-center gap-2 rounded-xl border border-restro-border-green px-3 py-2 text-sm font-semibold text-restro-text transition hover:bg-restro-button-hover"
+          className="inline-flex items-center gap-2 rounded-xl border border-mealy-border-green px-3 py-2 text-sm font-semibold text-mealy-text transition hover:bg-mealy-button-hover"
         >
           <IconRefresh size={16} stroke={iconStroke} aria-hidden="true" />
           Refresh
@@ -179,13 +179,13 @@ export default function LabelPrintPage({ embedded = false }) {
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2">
-            <div className="rounded-2xl border border-restro-border-green p-4">
+            <div className="rounded-2xl border border-mealy-border-green p-4">
               <label className="flex flex-col gap-1 text-sm font-semibold text-foreground">
                 Label template
                 <select
                   value={templateId}
                   onChange={(event) => setTemplateId(event.target.value)}
-                  className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                  className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
                 >
                   <option value="">Pick a template</option>
                   {templates.map((template) => (
@@ -218,7 +218,7 @@ export default function LabelPrintPage({ embedded = false }) {
                   />
                 ) : itemList.length === 0 ? (
                   <EmptyState
-                    icon={<IconInbox size={40} stroke={iconStroke} className="text-restro-text opacity-50" />}
+                    icon={<IconInbox size={40} stroke={iconStroke} className="text-mealy-text opacity-50" />}
                     title="No inventory items found"
                     description={
                       search
@@ -235,8 +235,8 @@ export default function LabelPrintPage({ embedded = false }) {
                           key={item.id}
                           className={`flex cursor-pointer items-start gap-3 rounded-xl border px-3 py-2 transition ${
                             checked
-                              ? "border-restro-green bg-restro-green-10"
-                              : "border-restro-border-green bg-background hover:bg-restro-bg-gray/40"
+                              ? "border-mealy-green bg-mealy-green-10"
+                              : "border-mealy-border-green bg-background hover:bg-mealy-bg-gray/40"
                           }`}
                         >
                           <input
@@ -249,7 +249,7 @@ export default function LabelPrintPage({ embedded = false }) {
                             <span className="block text-sm font-semibold text-foreground">
                               {item.title}
                             </span>
-                            <span className="block text-xs text-restro-text">
+                            <span className="block text-xs text-mealy-text">
                               {item.quantity ?? 0} {item.unit || "units"}
                               {item.barcode ? ` · ${item.barcode}` : ""}
                               {item.location_name ? ` · ${item.location_name}` : ""}
@@ -265,14 +265,14 @@ export default function LabelPrintPage({ embedded = false }) {
           </div>
 
           <div className="flex flex-col gap-4">
-            <div className="rounded-2xl border border-restro-border-green p-4">
+            <div className="rounded-2xl border border-mealy-border-green p-4">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-bold text-foreground">Selected items</p>
-                <span className="text-xs text-restro-text">{totalLabels} labels</span>
+                <span className="text-xs text-mealy-text">{totalLabels} labels</span>
               </div>
 
               {selectedList.length === 0 ? (
-                <p className="mt-3 rounded-xl border border-dashed border-restro-border-green px-3 py-6 text-center text-sm text-restro-text">
+                <p className="mt-3 rounded-xl border border-dashed border-mealy-border-green px-3 py-6 text-center text-sm text-mealy-text">
                   Nothing selected yet.
                 </p>
               ) : (
@@ -280,7 +280,7 @@ export default function LabelPrintPage({ embedded = false }) {
                   {selectedList.map((entry) => (
                     <div
                       key={entry.item.id}
-                      className="rounded-xl border border-restro-border-green px-3 py-2"
+                      className="rounded-xl border border-mealy-border-green px-3 py-2"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <p className="text-sm font-semibold text-foreground">
@@ -290,12 +290,12 @@ export default function LabelPrintPage({ embedded = false }) {
                           type="button"
                           onClick={() => removeSelected(entry.item.id)}
                           aria-label={`Remove ${entry.item.title}`}
-                          className="rounded p-1 text-restro-red transition hover:bg-restro-button-hover"
+                          className="rounded p-1 text-mealy-red transition hover:bg-mealy-button-hover"
                         >
                           <IconTrash size={14} stroke={iconStroke} aria-hidden="true" />
                         </button>
                       </div>
-                      <label className="mt-2 flex items-center gap-2 text-xs font-semibold text-restro-text">
+                      <label className="mt-2 flex items-center gap-2 text-xs font-semibold text-mealy-text">
                         Copies
                         <input
                           type="number"
@@ -305,7 +305,7 @@ export default function LabelPrintPage({ embedded = false }) {
                           onChange={(event) =>
                             setQuantity(entry.item.id, event.target.value)
                           }
-                          className="w-20 rounded-lg border border-restro-border-green bg-background px-2 py-1.5 text-sm tabular-nums text-foreground outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                          className="w-20 rounded-lg border border-mealy-border-green bg-background px-2 py-1.5 text-sm tabular-nums text-foreground outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
                         />
                       </label>
                     </div>
@@ -317,7 +317,7 @@ export default function LabelPrintPage({ embedded = false }) {
                 type="button"
                 onClick={submit}
                 disabled={busy || !templateId || selectedList.length === 0}
-                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-restro-green px-4 py-2 text-sm font-bold text-white transition hover:bg-restro-green-button-hover disabled:opacity-50"
+                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-mealy-green px-4 py-2 text-sm font-bold text-white transition hover:bg-mealy-green-button-hover disabled:opacity-50"
               >
                 <IconPrinter size={16} stroke={iconStroke} aria-hidden="true" />
                 {busy ? "Queueing…" : `Print ${totalLabels || ""} label${totalLabels === 1 ? "" : "s"}`}
@@ -325,10 +325,10 @@ export default function LabelPrintPage({ embedded = false }) {
             </div>
 
             {latestJob ? (
-              <div className="rounded-2xl border border-restro-border-green p-4">
+              <div className="rounded-2xl border border-mealy-border-green p-4">
                 <p className="text-sm font-bold text-foreground">Latest job</p>
                 <div className="mt-2 flex items-center justify-between gap-2">
-                  <span className="text-sm text-restro-text">
+                  <span className="text-sm text-mealy-text">
                     Job #{latestJob.id}
                     {latestJob.item_name ? ` · ${latestJob.item_name}` : ""}
                   </span>
@@ -339,18 +339,18 @@ export default function LabelPrintPage({ embedded = false }) {
                   />
                 </div>
                 {latestJob.created_at ? (
-                  <p className="mt-1 text-xs text-restro-text">
+                  <p className="mt-1 text-xs text-mealy-text">
                     Queued {new Date(latestJob.created_at).toLocaleString()}
                   </p>
                 ) : null}
-                <p className="mt-1 text-xs text-restro-text">
+                <p className="mt-1 text-xs text-mealy-text">
                   The job is picked up by the printer or the browser print queue.
                 </p>
               </div>
             ) : null}
 
             {jobs.length > 1 ? (
-              <div className="rounded-2xl border border-restro-border-green p-4">
+              <div className="rounded-2xl border border-mealy-border-green p-4">
                 <p className="text-sm font-bold text-foreground">Recent jobs</p>
                 <div className="mt-2 flex max-h-64 flex-col gap-1 overflow-y-auto">
                   {jobs.map((job) => (
@@ -358,7 +358,7 @@ export default function LabelPrintPage({ embedded = false }) {
                       key={`${job.id}-${job.item_name}`}
                       className="flex items-center justify-between gap-2 text-sm"
                     >
-                      <span className="truncate text-restro-text">
+                      <span className="truncate text-mealy-text">
                         #{job.id} · {job.item_name || "Label"}
                       </span>
                       <StatusBadge

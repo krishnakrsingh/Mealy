@@ -55,12 +55,12 @@ export default function AuditLogPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("core.audit.title")}</h3>
-          <p className="text-sm text-restro-gray mt-1">{t("core.audit.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("core.audit.title")}</h3>
+          <p className="text-sm text-mealy-gray mt-1">{t("core.audit.subtitle")}</p>
         </div>
         <button
           onClick={() => mutate()}
-          className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+          className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
         >
           <IconRefresh stroke={iconStroke} /> {t("core.common.reset")}
         </button>
@@ -163,7 +163,7 @@ export default function AuditLogPage() {
           />
           <button
             type="submit"
-            className="btn btn-sm text-white border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover"
+            className="btn btn-sm text-white border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover"
           >
             <IconSearch size={16} stroke={iconStroke} />
           </button>
@@ -171,40 +171,40 @@ export default function AuditLogPage() {
       </form>
 
       <div className="mt-4 flex items-center justify-between">
-        <p className="text-xs text-restro-gray">{t("core.audit.results", { count: total })}</p>
+        <p className="text-xs text-mealy-gray">{t("core.audit.results", { count: total })}</p>
         <button
           type="button"
           onClick={handleReset}
-          className="text-xs text-restro-text underline underline-offset-2"
+          className="text-xs text-mealy-text underline underline-offset-2"
         >
           {t("core.common.reset")}
         </button>
       </div>
 
       {isLoading ? (
-        <div className="mt-8 flex items-center justify-center gap-3 text-restro-text">
+        <div className="mt-8 flex items-center justify-center gap-3 text-mealy-text">
           <span className="loading loading-spinner loading-md" />
           <span>{t("core.common.loading")}</span>
         </div>
       ) : error ? (
-        <div className="mt-8 rounded-2xl border border-restro-border-green p-8 text-center">
-          <p className="text-restro-text">{t("core.audit.error")}</p>
+        <div className="mt-8 rounded-2xl border border-mealy-border-green p-8 text-center">
+          <p className="text-mealy-text">{t("core.audit.error")}</p>
           <button
             onClick={() => mutate()}
-            className="mt-4 text-sm rounded-lg border px-3 py-2 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+            className="mt-4 text-sm rounded-lg border px-3 py-2 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
           >
             {t("core.common.reset")}
           </button>
         </div>
       ) : !rowsView.length ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-restro-border-green p-12 text-center">
-          <IconHistory size={42} stroke={iconStroke} className="mx-auto text-restro-gray" />
-          <p className="mt-4 text-restro-text">{t("core.audit.empty")}</p>
+        <div className="mt-8 rounded-2xl border border-dashed border-mealy-border-green p-12 text-center">
+          <IconHistory size={42} stroke={iconStroke} className="mx-auto text-mealy-gray" />
+          <p className="mt-4 text-mealy-text">{t("core.audit.empty")}</p>
         </div>
       ) : (
         <>
           <div className="mt-4 overflow-x-auto w-full">
-            <table className="table table-sm table-zebra border w-full border-restro-border-green">
+            <table className="table table-sm table-zebra border w-full border-mealy-border-green">
               <thead>
                 <tr>
                   <th>{t("core.audit.date")}</th>
@@ -239,18 +239,18 @@ export default function AuditLogPage() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((current) => Math.max(1, current - 1))}
-              className="text-sm rounded-lg border px-3 py-1.5 text-restro-text bg-restro-gray border-restro-border-green disabled:opacity-40 hover:bg-restro-button-hover"
+              className="text-sm rounded-lg border px-3 py-1.5 text-mealy-text bg-mealy-gray border-mealy-border-green disabled:opacity-40 hover:bg-mealy-button-hover"
             >
               {t("core.common.previous")}
             </button>
-            <span className="text-xs text-restro-gray">
+            <span className="text-xs text-mealy-gray">
               {t("core.common.page")} {page} {t("core.common.of")} {totalPages}
             </span>
             <button
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
-              className="text-sm rounded-lg border px-3 py-1.5 text-restro-text bg-restro-gray border-restro-border-green disabled:opacity-40 hover:bg-restro-button-hover"
+              className="text-sm rounded-lg border px-3 py-1.5 text-mealy-text bg-mealy-gray border-mealy-border-green disabled:opacity-40 hover:bg-mealy-button-hover"
             >
               {t("core.common.next")}
             </button>

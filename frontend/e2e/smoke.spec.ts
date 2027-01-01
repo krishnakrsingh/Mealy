@@ -12,12 +12,12 @@ async function signIn(page: Page) {
   await expect(page.getByText("Today's Revenue")).toBeVisible();
 }
 
-test.describe("restropro smoke", () => {
+test.describe("mealy smoke", () => {
   test("signs in with the seeded demo tenant", async ({ page }) => {
     await signIn(page);
 
     const user = await page.evaluate(() => {
-      const raw = window.localStorage.getItem("restroprosaas_user");
+      const raw = window.localStorage.getItem("mealy_user");
       return raw ? JSON.parse(raw) : null;
     });
     expect(user?.username).toBe(DEMO_USER);

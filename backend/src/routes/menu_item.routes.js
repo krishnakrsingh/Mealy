@@ -40,7 +40,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   addMenuItem
 );
 router.post(
@@ -48,14 +48,14 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   updateMenuItem
 );
 router.post(
   "/update/:id/upload-photo",
   isLoggedIn,
   isAuthenticated,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   validate([idParam("id")]),
   uploadMenuItemPhoto
 );
@@ -63,7 +63,7 @@ router.post(
   "/update/:id/remove-photo",
   isLoggedIn,
   isAuthenticated,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   validate([idParam("id")]),
   removeMenuItemPhoto
 );
@@ -72,7 +72,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   deleteMenuItem
 );
 router.patch(
@@ -80,7 +80,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   changeMenuItemVisibility
 );
 router.get(
@@ -106,7 +106,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   addMenuItemAddon
 );
 router.post(
@@ -114,7 +114,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   updateMenuItemAddon
 );
 router.delete(
@@ -122,7 +122,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   deleteMenuItemAddon
 );
 router.get(
@@ -149,7 +149,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   addMenuItemVariant
 );
 router.post(
@@ -157,7 +157,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   updateMenuItemVariant
 );
 router.delete(
@@ -165,7 +165,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_STORE]),
   deleteMenuItemVariant
 );
 router.get(
@@ -202,7 +202,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.INVENTORY_RECIPES_MANAGE, PERMISSIONS.SETTINGS_STORE]),
   addRecipeItem
 );
 
@@ -211,7 +211,7 @@ router.put(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.INVENTORY_RECIPES_MANAGE, PERMISSIONS.SETTINGS_STORE]),
   updateRecipeItem
 );
 
@@ -220,7 +220,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.INVENTORY_RECIPES_MANAGE, PERMISSIONS.SETTINGS_STORE]),
   deleteRecipeItem
 );
 /* menu item: Recipes */

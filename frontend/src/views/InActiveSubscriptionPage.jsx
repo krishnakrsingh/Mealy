@@ -132,7 +132,7 @@ export default function InActiveSubscriptionPage() {
 
   return (
     <Page className="">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-restro-gray">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-mealy-gray">
         <img
           src={theme === "dark" ? LogoDark : Logo}
           alt="logo"
@@ -145,7 +145,7 @@ export default function InActiveSubscriptionPage() {
         <>
           {/* <h3 className="mt-4 text-center">{t("inactive_subscription.no_active_subscription_admin")}</h3>
           <div className="w-full container mx-auto grid grid-cols-1 my-20 gap-10 place-items-center px-6 lg:px-0">
-            <div className="rounded-2xl px-8 py-6 border border-restro-border-green flex flex-col w-full lg:w-96">
+            <div className="rounded-2xl px-8 py-6 border border-mealy-border-green flex flex-col w-full lg:w-96">
               <h3 className="text-4xl text-green-700 font-bold text-center">{subscriptionPrice}</h3>
               <h3 className="font-bold text-2xl text-center">{t("inactive_subscription.price_per_month")}</h3>
               <ul className="text-gray-700 dark:text-white mt-6 flex flex-col gap-2 text-start">
@@ -154,14 +154,14 @@ export default function InActiveSubscriptionPage() {
                 <li>{t("inactive_subscription.features.unlimited_devices")}</li>
                 <li>{t("inactive_subscription.features.live_kitchen_orders")}</li>
               </ul>
-              <button onClick={btnSubscribe} className="rounded-full bg-restro-green text-white px-4 py-3 transition active:scale-95 hover:bg-restro-green-button-hover mt-6">
+              <button onClick={btnSubscribe} className="rounded-full bg-mealy-green text-white px-4 py-3 transition active:scale-95 hover:bg-mealy-green-button-hover mt-6">
                 {t("inactive_subscription.subscribe_button")}
               </button>
             </div>
           </div> */}
           <section className="py-10 px-4">
             <div className="max-w-4xl mx-auto text-center">
-              <span className="inline-block bg-restro-green-10 text-restro-green text-sm font-semibold px-4 py-1 rounded-full mb-6 uppercase">
+              <span className="inline-block bg-mealy-green-10 text-mealy-green text-sm font-semibold px-4 py-1 rounded-full mb-6 uppercase">
                 {t("inactive_subscription.billing_plans")}
               </span>
               {/* <p className="text-lg text-muted-foreground mb-12 max-w-2xl mx-auto">
@@ -227,7 +227,7 @@ export default function InActiveSubscriptionPage() {
                       {t("inactive_subscription.need_a_custom_solution")}
                     </p>
                   </div>
-                  <button className="bg-restro-green text-white px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity whitespace-nowrap">
+                  <button className="bg-mealy-green text-white px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity whitespace-nowrap">
                     {t("inactive_subscription.contact_sales")}
                   </button>
                 </div>

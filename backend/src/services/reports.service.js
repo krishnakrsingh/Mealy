@@ -259,7 +259,7 @@ const REPORT_BUILDERS = {
   "feedback-summary": getFeedbackSummaryReport,
   "negative-feedback": getNegativeFeedbackReport,
   "recommendation-score": getRecommendationScoreReport,
-  // --- A8 â€” analytics workstream -----------------------------------------
+  // --- A8 — analytics workstream -----------------------------------------
   "discount-audit": getDiscountAuditReport,
   "void-audit": getVoidAuditReport,
   "refund-report": getRefundReport,
@@ -280,7 +280,7 @@ const REPORT_BUILDERS = {
   "gift-card-liability": getGiftCardLiabilityReport,
   "daily-close-summary": getDailyCloseSummaryReport,
   "gst-summary": getGstSummaryReport,
-  // --- B1 â€” accounting & finance ------------------------------------------
+  // --- B1 — accounting & finance ------------------------------------------
   "trial-balance": getTrialBalanceReport,
   "profit-loss": getProfitLossReport,
   "balance-sheet": getBalanceSheetReport,
@@ -314,7 +314,7 @@ exports.getReportByIdDB = async (reportId, type, from, to, tenantId) => {
     const currency = await getCurrencyDB(tenantId);
     const storeSettings = await getStoreSettingDB(tenantId);
     const store = {
-      name: storeSettings?.store_name || "RestroPro",
+      name: storeSettings?.store_name || "Mealy",
       address: storeSettings?.address || "",
       phone: storeSettings?.phone || "",
       email: storeSettings?.email || "",

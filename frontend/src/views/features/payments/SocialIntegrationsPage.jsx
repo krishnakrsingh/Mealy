@@ -84,7 +84,7 @@ export default function SocialIntegrationsPage() {
   return (
     <Page>
       <div className="mb-6">
-        <h3 className="text-2xl text-restro-text">{t("social_integrations.title")}</h3>
+        <h3 className="text-2xl text-mealy-text">{t("social_integrations.title")}</h3>
         <p className="text-sm text-gray-500">{t("social_integrations.subtitle")}</p>
       </div>
 

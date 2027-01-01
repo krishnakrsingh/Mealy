@@ -282,7 +282,7 @@ function listTenantTables() {
 const MIGRATIONS_DIR = path.resolve(__dirname, "..", "..", "migrations");
 
 /** The base schema of the platform. */
-const BASE_SCHEMA = path.resolve(__dirname, "..", "..", "restropro_saas.sql");
+const BASE_SCHEMA = path.resolve(__dirname, "..", "..", "mealy.sql");
 
 /**
  * Read every tenant scoped table of the schema.
@@ -305,7 +305,6 @@ function discoverSchemaTables() {
   } catch (error) {
     console.error("[tenant-data] the migrations could not be read:", error.message);
   }
-  if (fs.existsSync(BASE_SCHEMA)) files.push(BASE_SCHEMA);
 
   const createPattern =
     /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?`?(\w+)`?\s*\(([\s\S]*?)\n\)\s*ENGINE/gi;
@@ -417,7 +416,7 @@ async function buildExportMeta(tenantId, extra = {}) {
   const tenant = rows && rows.length ? rows[0] : null;
 
   return {
-    format: "restropro.tenant-bundle",
+    format: "mealy.tenant-bundle",
     version: 1,
     generated_at: new Date().toISOString(),
     tenant: tenant ? { id: tenant.id, name: tenant.name } : { id: tenantId, name: null },

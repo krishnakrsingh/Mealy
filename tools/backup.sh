@@ -1,6 +1,6 @@
 #!/bin/sh
 # ============================================================================
-# Nightly logical backup for the RestroPro MySQL instance.
+# Nightly logical backup for the Mealy MySQL instance.
 #
 # Runs *inside* a mysql:8.4 container (the client tools match the server):
 #   docker compose --profile ops up -d backup

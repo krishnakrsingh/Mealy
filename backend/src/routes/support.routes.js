@@ -111,7 +111,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_GENERAL]),
   validate([
     body("subject").isString().trim().isLength({ min: 3, max: 255 }),
     body("body").isString().trim().isLength({ min: 1, max: 8000 }),
@@ -136,7 +136,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_GENERAL]),
   validate([
     param("id").isInt({ min: 1 }).withMessage("must be a conversation id"),
     body("body").isString().trim().isLength({ min: 1, max: 8000 }),
@@ -149,7 +149,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_GENERAL]),
   validate([
     param("id").isInt({ min: 1 }).withMessage("must be a conversation id"),
     body("status").isIn(["open", "pending", "resolved", "closed"]),
@@ -162,7 +162,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_GENERAL]),
   validate([param("id").isInt({ min: 1 }).withMessage("must be a conversation id")]),
   controller.markRead
 );

@@ -49,7 +49,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_OUTLETS]),
   validate([
     requiredString("name", { min: 2, max: 150 }),
     optionalString("code", { max: 20 }),
@@ -80,7 +80,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_OUTLETS]),
   validate([
     optionalString("name", { max: 150 }),
     optionalString("code", { max: 20 }),
@@ -95,7 +95,7 @@ router.put(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_OUTLETS]),
   validate([
     param("id").isInt({ min: 1 }).withMessage("must be a positive integer"),
     body("name").optional({ values: "falsy" }).isString().trim().isLength({ min: 2, max: 150 }),
@@ -127,7 +127,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_OUTLETS]),
   validate([param("id").isInt({ min: 1 }).withMessage("must be a positive integer")]),
   controller.setDefaultOutlet
 );
@@ -137,7 +137,7 @@ router.patch(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_OUTLETS]),
   validate([
     param("id").isInt({ min: 1 }).withMessage("must be a positive integer"),
     body("isActive").isBoolean().withMessage("must be a boolean"),
@@ -150,7 +150,7 @@ router.delete(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_OUTLETS]),
   validate([param("id").isInt({ min: 1 }).withMessage("must be a positive integer")]),
   controller.deleteOutlet
 );
@@ -172,7 +172,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_OUTLETS]),
   controller.scopeOutletWrite,
   validate([
     body("payloadType").optional({ values: "falsy" }).isIn(["recipe", "price"]),
@@ -248,7 +248,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_OUTLETS]),
   controller.scopeOutletWrite,
   validate([
     body("outletId").isInt({ min: 1 }),
@@ -272,7 +272,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([PERMISSIONS.SETTINGS_VIEW]),
+  authorize([PERMISSIONS.SETTINGS_OUTLETS]),
   controller.scopeOutletWrite,
   validate([
     body("outletId").isInt({ min: 1 }),

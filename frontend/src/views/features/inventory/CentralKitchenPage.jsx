@@ -314,7 +314,7 @@ export default function CentralKitchenPage() {
     <Page>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-2xl text-restro-text">Central kitchen</h3>
+          <h3 className="text-2xl text-mealy-text">Central kitchen</h3>
           <p className="text-sm text-gray-500">
             Produce a batch, dispatch it to an outlet and receive it at the branch by scanning barcodes.
           </p>
@@ -479,7 +479,7 @@ export default function CentralKitchenPage() {
 
               {(batch.transfers || []).length > 0 ? (
                 <div>
-                  <p className="mb-2 text-sm font-medium text-restro-text">Dispatches</p>
+                  <p className="mb-2 text-sm font-medium text-mealy-text">Dispatches</p>
                   <div className="overflow-x-auto">
                     <table className="table table-sm w-full">
                       <thead>
@@ -504,8 +504,8 @@ export default function CentralKitchenPage() {
               ) : null}
 
               {canDispatch ? (
-                <div className="rounded-xl border border-restro-border-green p-3">
-                  <p className="mb-2 text-sm font-medium text-restro-text">Dispatch to an outlet</p>
+                <div className="rounded-xl border border-mealy-border-green p-3">
+                  <p className="mb-2 text-sm font-medium text-mealy-text">Dispatch to an outlet</p>
                   <div className="mb-3 grid gap-3 md:grid-cols-2">
                     <Field label="Outlet">
                       <select
@@ -546,7 +546,7 @@ export default function CentralKitchenPage() {
                   <div className="space-y-2">
                     {batchItemOptions.map((item) => (
                       <div key={item.id} className="grid gap-2 sm:grid-cols-[1fr_140px]">
-                        <span className="text-sm text-restro-text">
+                        <span className="text-sm text-mealy-text">
                           {item.item_title}{" "}
                           <span className="text-xs text-gray-500">
                             (batch {number(item.quantity)} {item.item_unit || ""})
@@ -697,8 +697,8 @@ export default function CentralKitchenPage() {
               </div>
 
               {canReceive ? (
-                <form onSubmit={onReceive} className="rounded-xl border border-restro-border-green p-3">
-                  <p className="mb-2 text-sm font-medium text-restro-text">Receive by barcode scans</p>
+                <form onSubmit={onReceive} className="rounded-xl border border-mealy-border-green p-3">
+                  <p className="mb-2 text-sm font-medium text-mealy-text">Receive by barcode scans</p>
                   <div className="mb-3 grid gap-3 md:grid-cols-2">
                     <Field label="Destination location">
                       <select

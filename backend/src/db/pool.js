@@ -14,7 +14,7 @@ const { getMySqlPromiseConnection } = require("../config/mysql.db");
 /**
  * Test seam.
  *
- * When `RESTROPRO_DB_STUB` is set to the path of a module that exports
+ * When `MEALY_DB_STUB` is set to the path of a module that exports
  * `{ query, queryOne, withTransaction, ... }`, the pool delegates to it
  * instead of opening a MySQL connection. This lets the integration tests boot
  * the real Express app without a database. It is inert in production: the
@@ -38,7 +38,7 @@ function setPool(override) {
  */
 function getPool() {
   if (poolOverride) return poolOverride;
-  const stubPath = process.env.RESTROPRO_DB_STUB;
+  const stubPath = process.env.MEALY_DB_STUB;
   if (stubPath) {
     // eslint-disable-next-line global-require, import/no-dynamic-require
     const stub = require(stubPath);

@@ -197,8 +197,8 @@ exports.updatePlanDB = async (
       // Why 200?
       // Stripe event is valid
       // Your system is not ready
-      // Retrying wonâ€™t fix it
-      // So tell Stripe: â€œGot it, stop retryingâ€
+      // Retrying won’t fix it
+      // So tell Stripe: “Got it, stop retrying”
       throw AppError.internal("STRIPE_NOT_CONFIGURED", "Stripe payment gateway is not configured");
     }
 
@@ -720,8 +720,8 @@ exports.createManageSubscriptionLink = async (
       // Why 200?
       // Stripe event is valid
       // Your system is not ready
-      // Retrying wonâ€™t fix it
-      // So tell Stripe: â€œGot it, stop retryingâ€
+      // Retrying won’t fix it
+      // So tell Stripe: “Got it, stop retrying”
       throw AppError.internal("STRIPE_NOT_CONFIGURED", "Stripe payment gateway is not configured");
     }
 
@@ -788,8 +788,8 @@ exports.createPortalConfig = async () => {
       // Why 200?
       // Stripe event is valid
       // Your system is not ready
-      // Retrying wonâ€™t fix it
-      // So tell Stripe: â€œGot it, stop retryingâ€
+      // Retrying won’t fix it
+      // So tell Stripe: “Got it, stop retrying”
       throw AppError.internal("STRIPE_NOT_CONFIGURED", "Stripe payment gateway is not configured");
     }
 

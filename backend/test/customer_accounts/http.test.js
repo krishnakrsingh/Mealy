@@ -7,7 +7,7 @@
 
 require("dotenv").config({ path: require("path").join(__dirname, "..", "..", ".env") });
 process.env.DATABASE_URL =
-  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/restropro_test";
+  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/mealy_test";
 
 /* The wallet/display/customer-account/public-receipt surfaces are launch
    add-ons (FEA-10); this suite exercises them over HTTP, so it opts in. */
@@ -52,7 +52,7 @@ function stubRules() {
     },
     {
       match: /FROM\s+store_details/i,
-      rows: [{ store_name: "RestroPro Test Kitchen", logo: "/logo.png", currency: "INR" }],
+      rows: [{ store_name: "Mealy Test Kitchen", logo: "/logo.png", currency: "INR" }],
     },
     {
       match: /FROM\s+display_now_serving/i,

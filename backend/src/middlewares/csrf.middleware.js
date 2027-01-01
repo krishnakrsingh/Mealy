@@ -19,7 +19,7 @@
 const crypto = require("crypto");
 const { csrfCookieOptions } = require("../utils/cookie");
 
-const CSRF_COOKIE = "restroprosaas__csrf";
+const CSRF_COOKIE = "mealy__csrf";
 const CSRF_HEADER = "x-csrf-token";
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 

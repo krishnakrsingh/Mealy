@@ -71,14 +71,14 @@ export default function StorageUsagePage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("storage.title")}</h3>
-          <p className="mt-1 text-sm text-restro-gray">{t("storage.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("storage.title")}</h3>
+          <p className="mt-1 text-sm text-mealy-gray">{t("storage.subtitle")}</p>
         </div>
         <button
           type="button"
           onClick={measure}
           disabled={busy}
-          className="flex items-center gap-1 rounded-lg border border-restro-border-green px-3 py-2 text-sm text-restro-text transition hover:bg-restro-button-hover disabled:opacity-60"
+          className="flex items-center gap-1 rounded-lg border border-mealy-border-green px-3 py-2 text-sm text-mealy-text transition hover:bg-mealy-button-hover disabled:opacity-60"
         >
           <IconRefresh size={16} /> {t("storage.measure")}
         </button>
@@ -96,14 +96,14 @@ export default function StorageUsagePage() {
       </div>
 
       <div className="mt-8">
-        <h4 className="text-lg font-medium text-restro-text">{t("storage.byTable")}</h4>
+        <h4 className="text-lg font-medium text-mealy-text">{t("storage.byTable")}</h4>
 
         {!byTable.length ? (
           <EmptyState message={t("common.empty")} />
         ) : (
-          <div className="mt-4 overflow-x-auto rounded-2xl border border-restro-border-green">
+          <div className="mt-4 overflow-x-auto rounded-2xl border border-mealy-border-green">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-restro-border-green text-restro-gray">
+              <thead className="border-b border-mealy-border-green text-mealy-gray">
                 <tr>
                   <th className="px-4 py-3 font-medium">{t("storage.table")}</th>
                   <th className="px-4 py-3 font-medium">{t("storage.rows")}</th>
@@ -112,10 +112,10 @@ export default function StorageUsagePage() {
               </thead>
               <tbody>
                 {byTable.map((row) => (
-                  <tr key={row.table} className="border-b border-restro-border-green/40">
-                    <td className="px-4 py-2 text-restro-text">{row.table}</td>
-                    <td className="px-4 py-2 text-restro-gray">{row.rows}</td>
-                    <td className="px-4 py-2 text-restro-gray">{formatBytes(row.bytes)}</td>
+                  <tr key={row.table} className="border-b border-mealy-border-green/40">
+                    <td className="px-4 py-2 text-mealy-text">{row.table}</td>
+                    <td className="px-4 py-2 text-mealy-gray">{row.rows}</td>
+                    <td className="px-4 py-2 text-mealy-gray">{formatBytes(row.bytes)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -124,24 +124,24 @@ export default function StorageUsagePage() {
         )}
       </div>
 
-      <div className="mt-8 rounded-2xl border border-restro-border-green p-6">
-        <h4 className="text-lg font-medium text-restro-text">{t("storage.setQuota")}</h4>
+      <div className="mt-8 rounded-2xl border border-mealy-border-green p-6">
+        <h4 className="text-lg font-medium text-mealy-text">{t("storage.setQuota")}</h4>
         <div className="mt-3 flex flex-wrap items-end gap-2">
           <label className="block">
-            <span className="text-xs text-restro-gray">{t("storage.quotaBytes")}</span>
+            <span className="text-xs text-mealy-gray">{t("storage.quotaBytes")}</span>
             <input
               type="number"
               value={quota}
               min={0}
               onChange={(event) => setQuota(event.target.value)}
-              className="mt-1 w-56 rounded-lg border border-restro-border-green bg-transparent px-3 py-2 text-sm text-restro-text"
+              className="mt-1 w-56 rounded-lg border border-mealy-border-green bg-transparent px-3 py-2 text-sm text-mealy-text"
             />
           </label>
           <button
             type="button"
             onClick={saveQuota}
             disabled={busy}
-            className="rounded-lg bg-restro-green px-4 py-2 text-sm font-medium text-white transition hover:bg-restro-green-button-hover disabled:opacity-60"
+            className="rounded-lg bg-mealy-green px-4 py-2 text-sm font-medium text-white transition hover:bg-mealy-green-button-hover disabled:opacity-60"
           >
             {t("common.save")}
           </button>

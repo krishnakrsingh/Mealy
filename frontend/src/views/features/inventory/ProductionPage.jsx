@@ -208,7 +208,7 @@ export default function ProductionPage() {
     <Page>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-2xl text-restro-text">Production</h3>
+          <h3 className="text-2xl text-mealy-text">Production</h3>
           <p className="text-sm text-gray-500">
             Turn inputs into outputs, track yield and post production wastage.
           </p>
@@ -269,7 +269,7 @@ export default function ProductionPage() {
 
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <p className="text-sm font-medium text-restro-text">Input items</p>
+              <p className="text-sm font-medium text-mealy-text">Input items</p>
               <GhostButton
                 type="button"
                 onClick={() => setInputs((current) => [...current, { inventory_item_id: "", quantity: "" }])}
@@ -349,7 +349,7 @@ export default function ProductionPage() {
               />
             </Field>
             <div className="flex items-end">
-              <div className="rounded-xl border border-restro-border-green px-3 py-2 text-sm text-restro-text">
+              <div className="rounded-xl border border-mealy-border-green px-3 py-2 text-sm text-mealy-text">
                 Planned yield: <span className="font-semibold">{plannedYield}%</span>
               </div>
             </div>
@@ -453,8 +453,8 @@ export default function ProductionPage() {
             </div>
 
             {["draft", "in_progress"].includes(detail.status) ? (
-              <div className="rounded-xl border border-restro-border-green p-3">
-                <p className="mb-2 text-sm font-medium text-restro-text">Complete this batch</p>
+              <div className="rounded-xl border border-mealy-border-green p-3">
+                <p className="mb-2 text-sm font-medium text-mealy-text">Complete this batch</p>
                 <div className="grid gap-3 sm:grid-cols-3">
                   <Field label="Actual produced quantity">
                     <input

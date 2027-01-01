@@ -33,8 +33,8 @@ export default function DashboardPage() {
   if (isLoading) {
     return (
       <Page>
-        <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-restro-text">
-          <IconLoader2 className="animate-spin text-restro-green" size={40} stroke={iconStroke} />
+        <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-mealy-text">
+          <IconLoader2 className="animate-spin text-mealy-green" size={40} stroke={iconStroke} />
           <p className="font-medium">{t("dashboard.loading_message")}</p>
         </div>
       </Page>
@@ -128,11 +128,11 @@ export default function DashboardPage() {
             <h1 className="text-3xl font-extrabold tracking-tight text-foreground">
               {greeting} 👋
             </h1>
-            <p className="mt-1 text-sm text-restro-text">{todayStr}</p>
+            <p className="mt-1 text-sm text-mealy-text">{todayStr}</p>
           </div>
           <Link
             to="/dashboard/reports"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-restro-green px-4 py-2.5 text-sm font-bold text-white transition hover:bg-restro-green/90 active:scale-95 shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-mealy-green px-4 py-2.5 text-sm font-bold text-white transition hover:bg-mealy-green/90 active:scale-95 shrink-0"
           >
             View Reports <IconChevronRight size={16} stroke={iconStroke} />
           </Link>
@@ -216,38 +216,38 @@ export default function DashboardPage() {
 
         {/* ─── Quick Stats Footer ────────────────────────── */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="rounded-xl border border-restro-border-green bg-background p-4 text-center">
+          <div className="rounded-xl border border-mealy-border-green bg-background p-4 text-center">
             <p className="text-2xl font-extrabold text-foreground">{repeatedCustomerCount || 0}</p>
-            <p className="text-xs font-semibold text-restro-text mt-1">Repeat Customers</p>
+            <p className="text-xs font-semibold text-mealy-text mt-1">Repeat Customers</p>
           </div>
-          <div className="rounded-xl border border-restro-border-green bg-background p-4 text-center">
+          <div className="rounded-xl border border-mealy-border-green bg-background p-4 text-center">
             <p className="text-2xl font-extrabold text-foreground">{cancelledOrders || 0}</p>
-            <p className="text-xs font-semibold text-restro-text mt-1">Cancelled Orders</p>
+            <p className="text-xs font-semibold text-mealy-text mt-1">Cancelled Orders</p>
           </div>
-          <div className="rounded-xl border border-restro-border-green bg-background p-4 text-center">
+          <div className="rounded-xl border border-mealy-border-green bg-background p-4 text-center">
             <p className="text-2xl font-extrabold text-foreground">
               {sym}{Number(todayRevenue?.tax_total || 0).toFixed(0)}
             </p>
-            <p className="text-xs font-semibold text-restro-text mt-1">Tax Collected</p>
+            <p className="text-xs font-semibold text-mealy-text mt-1">Tax Collected</p>
           </div>
-          <div className="rounded-xl border border-restro-border-green bg-background p-4 text-center">
+          <div className="rounded-xl border border-mealy-border-green bg-background p-4 text-center">
             <p className="text-2xl font-extrabold text-foreground">
               {sym}{Number(todayRevenue?.service_charge_total || 0).toFixed(0)}
             </p>
-            <p className="text-xs font-semibold text-restro-text mt-1">Service Charge</p>
+            <p className="text-xs font-semibold text-mealy-text mt-1">Service Charge</p>
           </div>
         </div>
 
         {/* ─── V2: Revenue vs Target + Business Day ───────── */}
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="rounded-xl border border-restro-border-green bg-background p-5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-restro-text">
+          <div className="rounded-xl border border-mealy-border-green bg-background p-5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-mealy-text">
               Revenue vs Target
             </p>
             <p className="mt-2 text-2xl font-extrabold text-foreground">
               {sym}{Number(revenueVsTarget?.revenue || 0).toFixed(0)}
             </p>
-            <p className="mt-1 text-xs text-restro-text">
+            <p className="mt-1 text-xs text-mealy-text">
               Target: {revenueVsTarget?.target === null || revenueVsTarget?.target === undefined
                 ? "not set"
                 : `${sym}${Number(revenueVsTarget.target).toFixed(0)}`}
@@ -257,28 +257,28 @@ export default function DashboardPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-restro-border-green bg-background p-5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-restro-text">
+          <div className="rounded-xl border border-mealy-border-green bg-background p-5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-mealy-text">
               Net Revenue After Discounts
             </p>
             <p className="mt-2 text-2xl font-extrabold text-foreground">
               {sym}{Number(netRevenueAfterDiscounts?.net_revenue || 0).toFixed(0)}
             </p>
-            <p className="mt-1 text-xs text-restro-text">
+            <p className="mt-1 text-xs text-mealy-text">
               Discounts {sym}
               {Number(netRevenueAfterDiscounts?.discounts || 0).toFixed(0)} · Gross {sym}
               {Number(netRevenueAfterDiscounts?.gross_sales || 0).toFixed(0)}
             </p>
           </div>
 
-          <div className="rounded-xl border border-restro-border-green bg-background p-5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-restro-text">
+          <div className="rounded-xl border border-mealy-border-green bg-background p-5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-mealy-text">
               Business Day
             </p>
             <p className="mt-2 text-2xl font-extrabold text-foreground">
               {businessDayStatus?.status ? businessDayStatus.status.toUpperCase() : "—"}
             </p>
-            <p className="mt-1 text-xs text-restro-text">
+            <p className="mt-1 text-xs text-mealy-text">
               {businessDayStatus?.business_date || "no business day opened"}
               {businessDayStatus?.opened_at ? ` · opened ${businessDayStatus.opened_at}` : ""}
             </p>
@@ -293,13 +293,13 @@ export default function DashboardPage() {
 
         {/* ─── V2: Top Categories + Top Modifiers ─────────── */}
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="rounded-xl border border-restro-border-green bg-background p-5">
+          <div className="rounded-xl border border-mealy-border-green bg-background p-5">
             <p className="font-bold text-foreground">Top Categories</p>
             {topCategories?.length ? (
               <ul className="mt-3 space-y-2">
                 {topCategories.slice(0, 8).map((row) => (
                   <li key={row.category} className="flex items-center justify-between text-sm">
-                    <span className="text-restro-text">{row.category}</span>
+                    <span className="text-mealy-text">{row.category}</span>
                     <span className="font-semibold text-foreground">
                       {sym}{Number(row.revenue || 0).toFixed(0)}
                     </span>
@@ -307,19 +307,19 @@ export default function DashboardPage() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 text-sm text-restro-text">No category sales yet.</p>
+              <p className="mt-3 text-sm text-mealy-text">No category sales yet.</p>
             )}
           </div>
 
-          <div className="rounded-xl border border-restro-border-green bg-background p-5">
+          <div className="rounded-xl border border-mealy-border-green bg-background p-5">
             <p className="font-bold text-foreground">Top Modifiers & Addons</p>
             {topModifiers?.length ? (
               <ul className="mt-3 space-y-2">
                 {topModifiers.slice(0, 8).map((row, index) => (
                   <li key={`${row.modifier_type}-${row.modifier}-${index}`} className="flex items-center justify-between text-sm">
-                    <span className="text-restro-text">
+                    <span className="text-mealy-text">
                       {row.modifier}
-                      <span className="ml-2 text-[10px] uppercase text-restro-gray">{row.modifier_type}</span>
+                      <span className="ml-2 text-[10px] uppercase text-mealy-gray">{row.modifier_type}</span>
                     </span>
                     <span className="font-semibold text-foreground">
                       {sym}{Number(row.revenue || 0).toFixed(0)}
@@ -328,32 +328,32 @@ export default function DashboardPage() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 text-sm text-restro-text">No modifier sales yet.</p>
+              <p className="mt-3 text-sm text-mealy-text">No modifier sales yet.</p>
             )}
           </div>
         </div>
 
         {/* ─── V2: Outstanding + Approvals + Expiring ─────── */}
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="rounded-xl border border-restro-border-green bg-background p-5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-restro-text">
+          <div className="rounded-xl border border-mealy-border-green bg-background p-5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-mealy-text">
               Outstanding Amounts
             </p>
             <ul className="mt-3 space-y-2 text-sm">
               <li className="flex justify-between">
-                <span className="text-restro-text">Unpaid invoices</span>
+                <span className="text-mealy-text">Unpaid invoices</span>
                 <span className="font-semibold text-foreground">
                   {sym}{Number(outstandingAmounts?.unpaidInvoices?.amount || 0).toFixed(0)}
                 </span>
               </li>
               <li className="flex justify-between">
-                <span className="text-restro-text">Pending refunds</span>
+                <span className="text-mealy-text">Pending refunds</span>
                 <span className="font-semibold text-foreground">
                   {sym}{Number(outstandingAmounts?.pendingRefunds?.amount || 0).toFixed(0)}
                 </span>
               </li>
               <li className="flex justify-between">
-                <span className="text-restro-text">Gift card liability</span>
+                <span className="text-mealy-text">Gift card liability</span>
                 <span className="font-semibold text-foreground">
                   {sym}{Number(outstandingAmounts?.giftCardLiability?.amount || 0).toFixed(0)}
                 </span>
@@ -361,25 +361,25 @@ export default function DashboardPage() {
             </ul>
           </div>
 
-          <div className="rounded-xl border border-restro-border-green bg-background p-5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-restro-text">
+          <div className="rounded-xl border border-mealy-border-green bg-background p-5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-mealy-text">
               Pending Approvals
             </p>
             <ul className="mt-3 space-y-2 text-sm">
               <li className="flex justify-between">
-                <span className="text-restro-text">Discounts</span>
+                <span className="text-mealy-text">Discounts</span>
                 <span className="font-semibold text-foreground">{pendingApprovals?.discountApprovals ?? 0}</span>
               </li>
               <li className="flex justify-between">
-                <span className="text-restro-text">Refunds</span>
+                <span className="text-mealy-text">Refunds</span>
                 <span className="font-semibold text-foreground">{pendingApprovals?.refundApprovals ?? 0}</span>
               </li>
               <li className="flex justify-between">
-                <span className="text-restro-text">Leave</span>
+                <span className="text-mealy-text">Leave</span>
                 <span className="font-semibold text-foreground">{pendingApprovals?.leaveApprovals ?? 0}</span>
               </li>
               <li className="flex justify-between">
-                <span className="text-restro-text">Purchase orders</span>
+                <span className="text-mealy-text">Purchase orders</span>
                 <span className="font-semibold text-foreground">
                   {pendingApprovals?.purchaseOrderApprovals ?? 0}
                 </span>
@@ -387,15 +387,15 @@ export default function DashboardPage() {
             </ul>
           </div>
 
-          <div className="rounded-xl border border-restro-border-green bg-background p-5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-restro-text">
+          <div className="rounded-xl border border-mealy-border-green bg-background p-5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-mealy-text">
               Expiring Batches
             </p>
             {expiringBatches?.length ? (
               <ul className="mt-3 space-y-2 text-sm">
                 {expiringBatches.slice(0, 6).map((batch) => (
                   <li key={batch.id} className="flex items-center justify-between gap-3">
-                    <span className="truncate text-restro-text">{batch.item}</span>
+                    <span className="truncate text-mealy-text">{batch.item}</span>
                     <span className="whitespace-nowrap font-semibold text-foreground">
                       {batch.expires_at ? String(batch.expires_at).slice(0, 10) : "—"}
                     </span>
@@ -403,28 +403,28 @@ export default function DashboardPage() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 text-sm text-restro-text">No batch expires soon.</p>
+              <p className="mt-3 text-sm text-mealy-text">No batch expires soon.</p>
             )}
           </div>
         </div>
 
         {/* ─── V2: Outlet consolidation ────────────────────── */}
         {outletConsolidation?.outlets?.length ? (
-          <div className="mt-6 overflow-hidden rounded-xl border border-restro-border-green bg-background shadow-sm">
-            <div className="border-b border-restro-border-green bg-restro-bg-gray/30 px-5 py-4">
+          <div className="mt-6 overflow-hidden rounded-xl border border-mealy-border-green bg-background shadow-sm">
+            <div className="border-b border-mealy-border-green bg-mealy-bg-gray/30 px-5 py-4">
               <h2 className="font-bold text-foreground">Outlet Consolidation</h2>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-restro-border-green text-restro-text">
+                  <tr className="border-b border-mealy-border-green text-mealy-text">
                     <th className="px-5 py-3 font-semibold">Outlet</th>
                     <th className="px-5 py-3 text-right font-semibold">Today Revenue</th>
                     <th className="px-5 py-3 text-right font-semibold">Today Orders</th>
                     <th className="px-5 py-3 text-right font-semibold">Month Revenue</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-restro-border-green">
+                <tbody className="divide-y divide-mealy-border-green">
                   {outletConsolidation.outlets.map((outlet) => (
                     <tr key={outlet.outletId}>
                       <td className="px-5 py-3">{outlet.name}</td>
@@ -438,7 +438,7 @@ export default function DashboardPage() {
                     </tr>
                   ))}
                 </tbody>
-                <tfoot className="border-t border-restro-border-green bg-restro-bg-gray/30">
+                <tfoot className="border-t border-mealy-border-green bg-mealy-bg-gray/30">
                   <tr className="font-semibold text-foreground">
                     <td className="px-5 py-3">Total</td>
                     <td className="px-5 py-3 text-right tabular-nums">

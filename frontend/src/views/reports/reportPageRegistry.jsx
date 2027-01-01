@@ -73,8 +73,8 @@ const makeMatrixSeries = (rows, xKey, yKey, valueKey, columns) => {
 
 function ChartPanel({ title, children }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-restro-border-green bg-background shadow-sm">
-      <div className="border-b border-restro-border-green bg-restro-bg-gray/30 px-5 py-4">
+    <div className="overflow-hidden rounded-xl border border-mealy-border-green bg-background shadow-sm">
+      <div className="border-b border-mealy-border-green bg-mealy-bg-gray/30 px-5 py-4">
         <h2 className="font-bold text-foreground">{title}</h2>
       </div>
       <div className="p-4">

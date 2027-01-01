@@ -572,7 +572,7 @@ export default function OrdersPage() {
         <h3 className="text-3xl font-light">{t('orders.title')}</h3>
         <button
           onClick={refreshOrders}
-          className = "flex items-center gap-1 rounded-xl text-restro-text shadow-none transition active:scale-95 px-2 py-1 bg-restro-gray hover:bg-restro-button-hover border border-restro-border-green"
+          className = "flex items-center gap-1 rounded-xl text-mealy-text shadow-none transition active:scale-95 px-2 py-1 bg-mealy-gray hover:bg-mealy-button-hover border border-mealy-border-green"
         >
           <IconRefresh size={22} stroke={iconStroke} /> {t('orders.refresh')}
         </button>
@@ -604,11 +604,11 @@ export default function OrdersPage() {
             return (
               <div
                 key={index}
-                className = "flex flex-col divide-y divide-dashed divide-gray-200 dark:divide-gray-700 px-4 py-5 border rounded-2xl border-restro-border-green"
+                className = "flex flex-col divide-y divide-dashed divide-gray-200 dark:divide-gray-700 px-4 py-5 border rounded-2xl border-mealy-border-green"
               >
                 <div className="flex md:items-center flex-col md:flex-row md:justify-between md:text-center gap-2 pb-2">
                   <div className="flex items-center gap-2">
-                    <div className = "flex w-12 h-12 rounded-full items-center justify-center bg-restro-gray">
+                    <div className = "flex w-12 h-12 rounded-full items-center justify-center bg-mealy-gray">
                       {table_id ? (
                         <IconArmchair size={24} stroke={iconStroke} />
                       ) : (
@@ -626,13 +626,13 @@ export default function OrdersPage() {
                     <div
                       tabIndex={0}
                       role="button"
-                      className="m-1 btn btn-sm btn-circle bg-transparent border-none shadow-none p-2 rounded-full hover:bg-restro-button-hover"
+                      className="m-1 btn btn-sm btn-circle bg-transparent border-none shadow-none p-2 rounded-full hover:bg-mealy-button-hover"
                     >
                       <IconDotsVertical size={18} stroke={iconStroke} />
                     </div>
                     <ul
                       tabIndex={0}
-                      className="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-lg w-52 border border-restro-border-green "
+                      className="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-lg w-52 border border-mealy-border-green "
                     >
                       <li>
                         <button
@@ -656,7 +656,7 @@ export default function OrdersPage() {
                       </li>:<></>}
                       <li>
                         <button
-                          className="flex items-center gap-2 bg-transparent border-none shadow-none text-restro-red"
+                          className="flex items-center gap-2 bg-transparent border-none shadow-none text-mealy-red"
                           onClick={() => {
                             btnShowCancelOrderModal(order_ids);
                           }}
@@ -666,7 +666,7 @@ export default function OrdersPage() {
                       </li>
                       <li>
                         <button
-                          className="flex items-center gap-2 bg-transparent border-none shadow-none text-restro-green"
+                          className="flex items-center gap-2 bg-transparent border-none shadow-none text-mealy-green"
                           onClick={() => {
                             if(isPaid == false) {
                               toast.error(t('orders.payment_not_collected_error'));
@@ -711,7 +711,7 @@ export default function OrdersPage() {
                   } = o;
 
                   return (
-                    <div className = "py-2 px-2 mt-2 mb-2 rounded-xl bg-gray-50 dark:bg-restro-gray" key={i}>
+                    <div className = "py-2 px-2 mt-2 mb-2 rounded-xl bg-gray-50 dark:bg-mealy-gray" key={i}>
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center justify-center flex-col text-center">
                           <p>{t('orders.token')}</p>
@@ -727,7 +727,7 @@ export default function OrdersPage() {
                           </p>
                           <p className={clsx("flex gap-2 items-center text-sm", {
                             "text-amber-500": payment_status == "pending",
-                            "text-restro-green": payment_status == "paid",
+                            "text-mealy-green": payment_status == "paid",
                           })}>
                             {" "}
                             <IconCash stroke={iconStroke} size={18} />{" "}
@@ -767,25 +767,25 @@ export default function OrdersPage() {
                               {status == "preparing" && (
                                 <IconClock
                                   stroke={iconStroke}
-                                  className="text-restro-yellow"
+                                  className="text-mealy-yellow"
                                 />
                               )}
                               {status == "completed" && (
                                 <IconCheck
                                   stroke={iconStroke}
-                                  className="text-restro-green"
+                                  className="text-mealy-green"
                                 />
                               )}
                               {status == "cancelled" && (
                                 <IconX
                                   stroke={iconStroke}
-                                  className="text-restro-red"
+                                  className="text-mealy-red"
                                 />
                               )}
                               {status == "delivered" && (
                                 <IconChecks
                                   stroke={iconStroke}
-                                  className="text-restro-green"
+                                  className="text-mealy-green"
                                 />
                               )}
                               {/* status */}
@@ -822,11 +822,11 @@ export default function OrdersPage() {
                                 </div>
                                 <ul
                                   tabIndex={0}
-                                  className="dropdown-content z-[1] menu p-2 shadow bg-base-100 w-52 rounded-lg border border-restro-border-green"
+                                  className="dropdown-content z-[1] menu p-2 shadow bg-base-100 w-52 rounded-lg border border-mealy-border-green"
                                 >
                                   <li>
                                     <button
-                                      className="flex items-center gap-2 bg-transparent border-none shadow-none text-restro-yellow"
+                                      className="flex items-center gap-2 bg-transparent border-none shadow-none text-mealy-yellow"
                                       onClick={() => {
                                         btnChangeOrderItemStatus(
                                           orderItemId,
@@ -843,7 +843,7 @@ export default function OrdersPage() {
                                   </li>
                                   <li>
                                     <button
-                                      className="flex items-center gap-2 bg-transparent border-none shadow-none text-restro-green"
+                                      className="flex items-center gap-2 bg-transparent border-none shadow-none text-mealy-green"
                                       onClick={() => {
                                         btnChangeOrderItemStatus(
                                           orderItemId,
@@ -877,7 +877,7 @@ export default function OrdersPage() {
                                   </li>
                                   <li>
                                     <button
-                                      className="flex items-center gap-2 bg-transparent border-none shadow-none text-restro-red"
+                                      className="flex items-center gap-2 bg-transparent border-none shadow-none text-mealy-red"
                                       onClick={() => {
                                         btnChangeOrderItemStatus(
                                           orderItemId,
@@ -908,13 +908,13 @@ export default function OrdersPage() {
 
       {/* dialog: successful order item status update */}
       <dialog id="modal-order-item-status-update" className="modal">
-        <div className = "modal-box border border-restro-border-green rounded-2xl">
+        <div className = "modal-box border border-mealy-border-green rounded-2xl">
           <h3 className="font-bold text-lg">{t('orders.success')}</h3>
           <p className="py-4">{t('orders.order_item_status_success')}</p>
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className="btn transition active:scale-95 hover:shadow-lg px-4 py-3 border border-restro-border-green rounded-xl dark:hover:border-restro-gray">{t('orders.close')}</button>
+              <button className="btn transition active:scale-95 hover:shadow-lg px-4 py-3 border border-mealy-border-green rounded-xl dark:hover:border-mealy-gray">{t('orders.close')}</button>
             </form>
           </div>
         </div>
@@ -923,7 +923,7 @@ export default function OrdersPage() {
 
       {/* dialog: cancel order */}
       <dialog id="modal-order-cancel" className="modal">
-        <div className="modal-box border border-restro-border-green rounded-2xl ">
+        <div className="modal-box border border-mealy-border-green rounded-2xl ">
           <h3 className="font-bold text-lg">{t('orders.alert')}</h3>
           <p className="py-4">
             {t('orders.cancel_order_alert')}
@@ -931,12 +931,12 @@ export default function OrdersPage() {
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className="btn transition active:scale-95 hover:shadow-lg px-4 py-3 border border-restro-border-green rounded-xl bg-restro-gray hover:bg-restro-button-hover">{t('orders.dismiss')}</button>
+              <button className="btn transition active:scale-95 hover:shadow-lg px-4 py-3 border border-mealy-border-green rounded-xl bg-mealy-gray hover:bg-mealy-button-hover">{t('orders.dismiss')}</button>
               <button
                 onClick={() => {
                   btnCancelOrder();
                 }}
-                className={`ml-2 btn bg-restro-red text-white hover:bg-red-500 transition active:scale-95 px-4 py-3 rounded-xl border-restro-red hover:border-red-600`}
+                className={`ml-2 btn bg-mealy-red text-white hover:bg-red-500 transition active:scale-95 px-4 py-3 rounded-xl border-mealy-red hover:border-red-600`}
               >
                 {t('orders.confirm')}
               </button>
@@ -948,7 +948,7 @@ export default function OrdersPage() {
 
       {/* dialog: complete order */}
       <dialog id="modal-order-complete" className="modal">
-        <div className="modal-box border border-restro-border-green rounded-2xl ">
+        <div className="modal-box border border-mealy-border-green rounded-2xl ">
           <h3 className="font-bold text-lg">{t('orders.alert')}</h3>
           <p className="py-4">
             {t('orders.complete_order_alert')}
@@ -956,12 +956,12 @@ export default function OrdersPage() {
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className="btn border-restro-gray bg-restro-gray rounded-xl hover:bg-restro-button-hover">{t('orders.dismiss')}</button>
+              <button className="btn border-mealy-gray bg-mealy-gray rounded-xl hover:bg-mealy-button-hover">{t('orders.dismiss')}</button>
               <button
                 onClick={() => {
                   btnCompleteOrder();
                 }}
-                className="ml-2 btn bg-restro-green border-restro-green-light hover:bg-restro-green-button-hover rounded-xl"
+                className="ml-2 btn bg-mealy-green border-mealy-green-light hover:bg-mealy-green-button-hover rounded-xl"
               >
                 {t('orders.confirm')}
               </button>
@@ -973,11 +973,11 @@ export default function OrdersPage() {
 
       {/* dialog: complete order & payment summary */}
       <dialog id="modal-order-summary-complete" className="modal">
-        <div className="modal-box border border-restro-border-green rounded-2xl ">
+        <div className="modal-box border border-mealy-border-green rounded-2xl ">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-lg">{t('orders.pay_complete_order')}</h3>
             <form method='dialog'>
-              <button className="btn btn-sm btn-circle text-restro-red border-none transition active:scale-95 hover:bg-restro-gray"><IconX size={18} stroke={iconStroke} /></button>
+              <button className="btn btn-sm btn-circle text-mealy-red border-none transition active:scale-95 hover:bg-mealy-gray"><IconX size={18} stroke={iconStroke} /></button>
             </form>
           </div>
 
@@ -988,7 +988,7 @@ export default function OrdersPage() {
               { label: t('orders.tax_total'), value: state.summaryTaxTotal, prefix: "+" },
               { label: t('orders.service_charge_total'), value: state.summaryServiceChargeTotal, prefix: "+" },
             ].map(({ label, value, prefix = "" }, index) => (
-              <div key={index} className="flex items-center justify-between text-restro-text">
+              <div key={index} className="flex items-center justify-between text-mealy-text">
                 <p>{label}</p>
                 <p className="text-lg">
                   {prefix}{currency}{value.toFixed(2)}
@@ -996,9 +996,9 @@ export default function OrdersPage() {
               </div>
             ))}
 
-            <div className="flex items-center justify-between border-t border-gray-300 dark:border-restro-bg-gray pt-2 mt-2">
+            <div className="flex items-center justify-between border-t border-gray-300 dark:border-mealy-bg-gray pt-2 mt-2">
               <p className="text-xl font-medium">{t('orders.payable_total')}</p>
-              <p className="text-xl font-bold text-restro-green">
+              <p className="text-xl font-bold text-mealy-green">
                 {currency}{state.summaryTotal.toFixed(2)}
               </p>
             </div>
@@ -1030,7 +1030,7 @@ export default function OrdersPage() {
                     selectedPaymentType: e.target.value,
                   });
                 }} type="radio" name="payment_type" id={uniqueId} value={paymentType?.id} className='peer hidden' />
-                <label htmlFor={uniqueId} className='border dark:border-restro-gray rounded-2xl flex items-center justify-center gap-1 flex-col px-4 py-3 peer-checked:border-restro-green peer-checked:text-restro-green peer-checked:font-bold cursor-pointer transition'>
+                <label htmlFor={uniqueId} className='border dark:border-mealy-gray rounded-2xl flex items-center justify-center gap-1 flex-col px-4 py-3 peer-checked:border-mealy-green peer-checked:text-mealy-green peer-checked:font-bold cursor-pointer transition'>
                   {paymentType?.icon ? <div>{PAYMENT_ICONS[paymentType?.icon]}</div>:<></>}
                   <p className='text-xs'>{paymentType.title}</p>
                 </label>
@@ -1045,7 +1045,7 @@ export default function OrdersPage() {
                 onClick={() => {
                   btnPayAndComplete();
                 }}
-                className="w-full rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 bg-restro-green hover:bg-restro-green-button-hover"
+                className="w-full rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 bg-mealy-green hover:bg-mealy-green-button-hover"
               >
                 {t('orders.pay_complete_order')}
               </button>
@@ -1057,15 +1057,15 @@ export default function OrdersPage() {
 
       {/* dialog: complete order */}
       <dialog id="modal-collect-feedback" className="modal">
-        <div className="modal-box border border-restro-border-green rounded-2xl ">
-          <div className="mx-auto w-16 h-16 flex items-center justify-center rounded-full bg-restro-gray">
+        <div className="modal-box border border-mealy-border-green rounded-2xl ">
+          <div className="mx-auto w-16 h-16 flex items-center justify-center rounded-full bg-mealy-gray">
             <IconStars stroke={iconStroke} />
           </div>
           <h3 className="mt-4 font-bold text-lg text-center">{t('orders.collect_feedback')}</h3>
 
           <div className="absolute top-6 right-6">
             <form method="dialog">
-              <button className="btn btn-sm btn-circle border-none transition active:scale-95 text-restro-red hover:bg-restro-button-hover">
+              <button className="btn btn-sm btn-circle border-none transition active:scale-95 text-mealy-red hover:bg-mealy-button-hover">
                 <IconX stroke={iconStroke} size={18} />
               </button>
             </form>
@@ -1081,11 +1081,11 @@ export default function OrdersPage() {
           <p className="text-center italic mb-10">{String(t('orders.feedback_message')).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, "")}</p>
 
           <div className="flex items-center gap-2 text-sm">
-            <div className="flex-1 border-b border-restro-gray"></div>
-            <div className="w-12 h-12 flex items-center justify-center rounded-full bg-restro-gray">
+            <div className="flex-1 border-b border-mealy-gray"></div>
+            <div className="w-12 h-12 flex items-center justify-center rounded-full bg-mealy-gray">
               OR
             </div>
-            <div className="flex-1 border-b border-restro-gray"></div>
+            <div className="flex-1 border-b border-mealy-gray"></div>
           </div>
 
           <div className="modal-action justify-center">
@@ -1094,7 +1094,7 @@ export default function OrdersPage() {
                 onClick={() => {
                   btnOpenFeedbackLink();
                 }}
-                className="btn ml-2 transition active:scale-95 hover:shadow-lg px-4 py-3 border bg-restro-green hover:bg-restro-green-button-hover text-white rounded-xl"
+                className="btn ml-2 transition active:scale-95 hover:shadow-lg px-4 py-3 border bg-mealy-green hover:bg-mealy-green-button-hover text-white rounded-xl"
               >
                 {t('orders.open_in_new_tab')} <IconExternalLink stroke={iconStroke} />
               </button>

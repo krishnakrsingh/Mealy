@@ -50,18 +50,18 @@ export default function AiProposalCard({ proposal, onChange }) {
   const payload = proposal.payload || {};
 
   return (
-    <article className="rounded-2xl border border-restro-border-green bg-background p-5 shadow-sm">
+    <article className="rounded-2xl border border-mealy-border-green bg-background p-5 shadow-sm">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-2">
-          <IconRobot size={20} stroke={iconStroke} className="text-restro-green" />
+          <IconRobot size={20} stroke={iconStroke} className="text-mealy-green" />
           <div>
-            <p className="text-xs uppercase tracking-wider text-restro-text">
+            <p className="text-xs uppercase tracking-wider text-mealy-text">
               {proposal.operation}
             </p>
             <h3 className="font-bold text-foreground">{proposal.summary}</h3>
           </div>
         </div>
-        <span className="rounded-full bg-restro-bg-gray px-2 py-0.5 text-[10px] font-bold uppercase text-restro-text">
+        <span className="rounded-full bg-mealy-bg-gray px-2 py-0.5 text-[10px] font-bold uppercase text-mealy-text">
           {String(proposal.status || "pending").replace(/_/g, " ")}
         </span>
       </header>
@@ -70,9 +70,9 @@ export default function AiProposalCard({ proposal, onChange }) {
         {Object.entries(payload).map(([key, value]) => (
           <div
             key={key}
-            className="flex items-baseline justify-between gap-3 border-b border-restro-border-green/60 py-1.5"
+            className="flex items-baseline justify-between gap-3 border-b border-mealy-border-green/60 py-1.5"
           >
-            <dt className="text-xs font-medium text-restro-text">{key}</dt>
+            <dt className="text-xs font-medium text-mealy-text">{key}</dt>
             <dd className="text-sm font-semibold text-foreground">{String(value)}</dd>
           </div>
         ))}
@@ -84,7 +84,7 @@ export default function AiProposalCard({ proposal, onChange }) {
             type="button"
             disabled={busy}
             onClick={approve}
-            className="inline-flex items-center gap-2 rounded-lg bg-restro-green px-3 py-2 text-sm font-bold text-white disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-mealy-green px-3 py-2 text-sm font-bold text-white disabled:opacity-50"
           >
             {busy ? (
               <IconLoader2 className="animate-spin" size={16} stroke={iconStroke} />

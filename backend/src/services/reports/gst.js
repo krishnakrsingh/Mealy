@@ -509,7 +509,7 @@ const getGstSummaryReport = async (conn, type, from, to, tenantId, currency, sto
 };
 
 /* -------------------------------------------------------------------------- */
-/* B1 â€” Accounting & finance report builders                                    */
+/* B1 — Accounting & finance report builders                                    */
 /*                                                                             */
 /* Every statement is derived from the general ledger, so the reports can never */
 /* disagree with the books.                                                    */

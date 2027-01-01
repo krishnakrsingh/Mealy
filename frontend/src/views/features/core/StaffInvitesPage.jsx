@@ -119,40 +119,40 @@ export default function StaffInvitesPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("core.invites.title")}</h3>
-          <p className="text-sm text-restro-gray mt-1">{t("core.invites.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("core.invites.title")}</h3>
+          <p className="text-sm text-mealy-gray mt-1">{t("core.invites.subtitle")}</p>
         </div>
         <button
           onClick={() => setModal(true)}
-          className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+          className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
         >
           <IconPlus size={22} stroke={iconStroke} /> {t("core.invites.add")}
         </button>
       </div>
 
       {isLoading ? (
-        <div className="mt-10 flex items-center justify-center gap-3 text-restro-text">
+        <div className="mt-10 flex items-center justify-center gap-3 text-mealy-text">
           <span className="loading loading-spinner loading-md" />
           <span>{t("core.common.loading")}</span>
         </div>
       ) : error ? (
-        <div className="mt-10 rounded-2xl border border-restro-border-green p-8 text-center">
-          <p className="text-restro-text">{t("core.invites.error")}</p>
+        <div className="mt-10 rounded-2xl border border-mealy-border-green p-8 text-center">
+          <p className="text-mealy-text">{t("core.invites.error")}</p>
           <button
             onClick={() => mutate()}
-            className="mt-4 text-sm rounded-lg border px-3 py-2 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+            className="mt-4 text-sm rounded-lg border px-3 py-2 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
           >
             {t("core.common.reset")}
           </button>
         </div>
       ) : !invites?.length ? (
-        <div className="mt-10 rounded-2xl border border-dashed border-restro-border-green p-12 text-center">
-          <IconMail size={42} stroke={iconStroke} className="mx-auto text-restro-gray" />
-          <p className="mt-4 text-restro-text">{t("core.invites.empty")}</p>
+        <div className="mt-10 rounded-2xl border border-dashed border-mealy-border-green p-12 text-center">
+          <IconMail size={42} stroke={iconStroke} className="mx-auto text-mealy-gray" />
+          <p className="mt-4 text-mealy-text">{t("core.invites.empty")}</p>
         </div>
       ) : (
         <div className="mt-8 overflow-x-auto w-full">
-          <table className="table table-sm table-zebra border w-full border-restro-border-green">
+          <table className="table table-sm table-zebra border w-full border-mealy-border-green">
             <thead>
               <tr>
                 <th>{t("core.common.email")}</th>
@@ -190,7 +190,7 @@ export default function StaffInvitesPage() {
                     <button
                       title={t("core.invites.copy")}
                       onClick={() => handleCopy(invite.token)}
-                      className="w-8 h-8 rounded-full flex items-center justify-center text-restro-text hover:bg-restro-button-hover"
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-mealy-text hover:bg-mealy-button-hover"
                     >
                       <IconCopy stroke={iconStroke} />
                     </button>
@@ -198,7 +198,7 @@ export default function StaffInvitesPage() {
                       <button
                         title={t("core.invites.revoke")}
                         onClick={() => handleRevoke(invite)}
-                        className="w-8 h-8 rounded-full flex items-center justify-center text-restro-red hover:bg-restro-button-hover"
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-mealy-red hover:bg-mealy-button-hover"
                       >
                         <IconTrash stroke={iconStroke} />
                       </button>
@@ -213,8 +213,8 @@ export default function StaffInvitesPage() {
 
       {modal ? (
         <dialog className="modal modal-open" open>
-          <div className="modal-box border border-restro-border-green">
-            <h3 className="font-bold text-lg text-restro-text">{t("core.invites.new")}</h3>
+          <div className="modal-box border border-mealy-border-green">
+            <h3 className="font-bold text-lg text-mealy-text">{t("core.invites.new")}</h3>
 
             <div className="my-4 flex flex-col gap-3">
               <div>
@@ -224,7 +224,7 @@ export default function StaffInvitesPage() {
                 <input
                   id="invite-email"
                   type="email"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.email}
                   onChange={setField("email")}
                 />
@@ -237,7 +237,7 @@ export default function StaffInvitesPage() {
                 <input
                   id="invite-name"
                   type="text"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.name}
                   onChange={setField("name")}
                 />
@@ -266,7 +266,7 @@ export default function StaffInvitesPage() {
                   id="invite-scopes"
                   type="text"
                   placeholder="POS,ORDERS"
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.scopes}
                   onChange={setField("scopes")}
                 />
@@ -281,7 +281,7 @@ export default function StaffInvitesPage() {
                   type="number"
                   min={1}
                   max={8760}
-                  className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                  className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                   value={form.expires_in_hours}
                   onChange={setField("expires_in_hours")}
                 />
@@ -292,7 +292,7 @@ export default function StaffInvitesPage() {
               <button
                 type="button"
                 onClick={() => setModal(false)}
-                className="rounded-xl transition active:scale-95 border hover:shadow-lg px-4 py-3 text-gray-500 border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text"
+                className="rounded-xl transition active:scale-95 border hover:shadow-lg px-4 py-3 text-gray-500 border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text"
               >
                 {t("core.common.cancel")}
               </button>
@@ -300,7 +300,7 @@ export default function StaffInvitesPage() {
                 type="button"
                 disabled={busy}
                 onClick={handleCreate}
-                className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover"
+                className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover"
               >
                 {t("core.common.save")}
               </button>

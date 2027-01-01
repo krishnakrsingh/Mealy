@@ -51,20 +51,20 @@ export function PosDialogsCheckout({
 
       {/* dialog: search customer */}
       <dialog {...dialogProps("modal-search-customer")} className="modal modal-bottom sm:modal-middle">
-      <div className='modal-box border border-restro-border-green dark:rounded-2xl h-96'>
+      <div className='modal-box border border-mealy-border-green dark:rounded-2xl h-96'>
           <div className="flex items-center justify-between">
             
             <h3 className="font-bold text-lg">{t('pos.search_customer')}</h3>
             <form method="dialog">
-              <button onClick={btnClearSearchCustomer} className='btn btn-circle btn-sm text-restro-text border-none bg-restro-gray hover:bg-restro-button-hover'><IconRotate size={18} stroke={iconStroke}/></button>
-              <button className='ml-2 btn btn-circle btn-sm text-red-500 border-none bg-restro-gray hover:bg-restro-button-hover'><IconX size={18} stroke={iconStroke}/></button>
+              <button onClick={btnClearSearchCustomer} className='btn btn-circle btn-sm text-mealy-text border-none bg-mealy-gray hover:bg-mealy-button-hover'><IconRotate size={18} stroke={iconStroke}/></button>
+              <button className='ml-2 btn btn-circle btn-sm text-red-500 border-none bg-mealy-gray hover:bg-mealy-button-hover'><IconX size={18} stroke={iconStroke}/></button>
             </form>
           </div>
 
           <div className="my-4 flex items-end gap-2">
             <div className='flex-1'>
               <label htmlFor="searchCustomerRef" className="mb-1 block text-gray-500 text-sm">{t('pos.search_customer')}</label>
-              {/* <input ref={searchCustomerRef} type="search" name="searchCustomerRef" id='searchCustomerRef' className="text-sm w-full border rounded-lg px-4 py-2 bg-gray-50 outline-restro-border-green-light" placeholder="Enter Customer Phone here..." /> */}
+              {/* <input ref={searchCustomerRef} type="search" name="searchCustomerRef" id='searchCustomerRef' className="text-sm w-full border rounded-lg px-4 py-2 bg-gray-50 outline-mealy-border-green-light" placeholder="Enter Customer Phone here..." /> */}
               <AsyncCreatableSelect
                 menuPlacement='auto'
                 loadOptions={searchCustomersAsync}
@@ -132,11 +132,11 @@ export function PosDialogsCheckout({
 
       {/* dialog: send to kitchen summary */}
       <dialog {...dialogProps("modal-send-kitchen-summary")} className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <div className="flex items-center justify-between gap-4">
             <h3 className="font-bold text-lg">{t('pos.send_order_to_kitchen')}</h3>
             <form method='dialog'>
-              <button className='text-red-500 p-2 rounded-full bg-restro-gray hover:bg-restro-button-hover'><IconX size={18} stroke={iconStroke} /></button>
+              <button className='text-red-500 p-2 rounded-full bg-mealy-gray hover:bg-mealy-button-hover'><IconX size={18} stroke={iconStroke} /></button>
             </form>
           </div>
 
@@ -146,7 +146,7 @@ export function PosDialogsCheckout({
               { label: t('pos.tax_total'), value: state.taxTotal, prefix: "+" },
               { label: t('pos.service_charge_total'), value: state.serviceChargeTotal, prefix: "+" },
             ].map(({ label, value, prefix = "" }, index) => (
-              <div key={index} className='flex items-center justify-between text-restro-text'>
+              <div key={index} className='flex items-center justify-between text-mealy-text'>
                 <p>{label}</p>
                 <p className="text-lg">
                   {prefix}{currency}{value.toFixed(2)}
@@ -154,9 +154,9 @@ export function PosDialogsCheckout({
               </div>
             ))}
 
-            <div className="flex items-center justify-between border-t border-gray-300 dark:border-restro-bg-gray pt-2 mt-2">
+            <div className="flex items-center justify-between border-t border-gray-300 dark:border-mealy-bg-gray pt-2 mt-2">
               <p className="text-xl font-medium">{t('pos.payable_total')}</p>
-              <p className="text-xl font-bold text-restro-green">
+              <p className="text-xl font-bold text-mealy-green">
                 {currency}{state.payableTotal.toFixed(2)}
               </p>
             </div>
@@ -165,7 +165,7 @@ export function PosDialogsCheckout({
           <div className="modal-action">
             <form method="dialog" className="w-full">
               {/* if there is a button in form, it will close the modal */}
-              <button onClick={btnSendToKitchen} disabled={isSendingToKitchen} className='w-full rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover disabled:opacity-50'>{t('pos.send_to_kitchen')}</button>
+              <button onClick={btnSendToKitchen} disabled={isSendingToKitchen} className='w-full rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover disabled:opacity-50'>{t('pos.send_to_kitchen')}</button>
             </form>
           </div>
         </div>
@@ -174,11 +174,11 @@ export function PosDialogsCheckout({
 
       {/* dialog: collect payment & send to kitchen summary */}
       <dialog {...dialogProps("modal-pay-and-send-kitchen-summary")} className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-lg">{t('pos.collect_payment_send_order_to_kitchen')}</h3>
             <form method='dialog'>
-              <button className='text-red-500 p-2 rounded-full bg-restro-gray hover:bg-restro-button-hover'><IconX size={18} stroke={iconStroke} /></button>
+              <button className='text-red-500 p-2 rounded-full bg-mealy-gray hover:bg-mealy-button-hover'><IconX size={18} stroke={iconStroke} /></button>
             </form>
           </div>
 
@@ -188,7 +188,7 @@ export function PosDialogsCheckout({
               { label: t('pos.tax_total'), value: state.taxTotal, prefix: "+" },
               { label: t('pos.service_charge_total'), value: state.serviceChargeTotal, prefix: "+" },
             ].map(({ label, value, prefix = "" }, index) => (
-              <div key={index} className='flex items-center justify-between text-restro-text'>
+              <div key={index} className='flex items-center justify-between text-mealy-text'>
                 <p>{label}</p>
                 <p className="text-lg">
                   {prefix}{currency}{value.toFixed(2)}
@@ -196,9 +196,9 @@ export function PosDialogsCheckout({
               </div>
             ))}
 
-            <div className="flex items-center justify-between border-t border-gray-300 dark:border-restro-bg-gray pt-2 mt-2">
+            <div className="flex items-center justify-between border-t border-gray-300 dark:border-mealy-bg-gray pt-2 mt-2">
               <p className="text-xl font-medium">{t('pos.payable_total')}</p>
-              <p className="text-xl font-bold text-restro-green">
+              <p className="text-xl font-bold text-mealy-green">
                 {currency}{state.payableTotal.toFixed(2)}
               </p>
             </div>
@@ -243,7 +243,7 @@ export function PosDialogsCheckout({
                     selectedPaymentType: e.target.value,
                   });
                 }} type="radio" name="payment_type" id={uniqueId} value={paymentType?.id} className='peer hidden' />
-                <label htmlFor={uniqueId} data-testid={`pos-payment-${paymentType?.id}`} className='border dark:border-restro-gray rounded-2xl flex items-center justify-center gap-1 flex-col px-4 py-3 peer-checked:border-restro-green peer-checked:text-restro-green peer-checked:font-bold cursor-pointer transition'>
+                <label htmlFor={uniqueId} data-testid={`pos-payment-${paymentType?.id}`} className='border dark:border-mealy-gray rounded-2xl flex items-center justify-center gap-1 flex-col px-4 py-3 peer-checked:border-mealy-green peer-checked:text-mealy-green peer-checked:font-bold cursor-pointer transition'>
                   {paymentType?.icon ? <div>{PAYMENT_ICONS[paymentType?.icon]}</div>:<></>}
                   <p className='text-xs'>{paymentType.title}</p>
                 </label>
@@ -254,7 +254,7 @@ export function PosDialogsCheckout({
           <div className="modal-action flex items-center justify-center w-full">
             
             {/* if there is a button in form, it will close the modal */}
-            <button onClick={()=>{btnPayAndSendToKitchen();}} disabled={isCheckingOut} data-testid="pos-confirm-payment" className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white w-full fborder border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover disabled:opacity-50'>{t('pos.collect_payment_send_to_kitchen')}</button>
+            <button onClick={()=>{btnPayAndSendToKitchen();}} disabled={isCheckingOut} data-testid="pos-confirm-payment" className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white w-full fborder border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover disabled:opacity-50'>{t('pos.collect_payment_send_to_kitchen')}</button>
             
           </div>
         </div>
@@ -263,12 +263,12 @@ export function PosDialogsCheckout({
 
       {/* dialog: print-token */}
       <dialog {...dialogProps("modal-print-token")} className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg text-center">{t('pos.order_sent_to_kitchen')}</h3>
 
           <div className="my-8 mx-auto w-fit">
             <div className="flex items-center gap-2">
-              <div className="w-12 h-12 flex items-center justify-center bg-restro-green text-white rounded-full">
+              <div className="w-12 h-12 flex items-center justify-center bg-mealy-green text-white rounded-full">
                 <IconCheck stroke={iconStroke} size={32} />
               </div>
               <p className="font-bold text-5xl">#{state?.tokenNo}</p>
@@ -280,8 +280,8 @@ export function PosDialogsCheckout({
           <div className="modal-action justify-center">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>{t('pos.close')}</button>
-              <button onClick={btnPrintTokenOnly}className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'>{t('pos.print_token')}</button>
+              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>{t('pos.close')}</button>
+              <button onClick={btnPrintTokenOnly}className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'>{t('pos.print_token')}</button>
             </form>
           </div>
         </div>
@@ -290,13 +290,13 @@ export function PosDialogsCheckout({
 
       {/* dialog: qrorders */}
       <dialog {...dialogProps("modal-qrorders")} className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl p-0'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl p-0'>
           <div className="flex justify-between items-center sticky top-0 px-6 py-4">
             <h3 className="font-bold text-lg">{t('pos.qr_orders')}</h3>
             <form method="dialog" className='flex gap-2'>
               {/* if there is a button in form, it will close the modal */}
               <button onClick={btnClearQROrders} className="rounded-full hover:bg-red-200 transition active:scale-95 bg-red-50 dark:bg-red-500 dark:text-white text-red-500 w-9 h-9 flex items-center justify-center"><IconClearAll stroke={iconStroke} /></button>
-              <button className="rounded-full hover:bg-gray-200 dark:hover:bg-black transition active:scale-95 bg-gray-100 dark:bg-restro-gray text-gray-500 dark:text-white w-9 h-9 flex items-center justify-center"><IconX stroke={iconStroke} /></button>
+              <button className="rounded-full hover:bg-gray-200 dark:hover:bg-black transition active:scale-95 bg-gray-100 dark:bg-mealy-gray text-gray-500 dark:text-white w-9 h-9 flex items-center justify-center"><IconX stroke={iconStroke} /></button>
             </form>
           </div>
 
@@ -304,8 +304,8 @@ export function PosDialogsCheckout({
             {state?.qrOrders?.map((qrOrder, index)=>{
               const { customer_type, customer_id, customer_name, table_id, table_title, items, id } = qrOrder;
 
-              return <div key={index} className='flex items-center gap-1 rounded-2xl p-2 border dark:border-restro-gray'>
-                <div className='w-12 h-12 rounded-full bg-gray-100 dark:bg-restro-gray dark:text-white text-gray-500 flex items-center justify-center'>
+              return <div key={index} className='flex items-center gap-1 rounded-2xl p-2 border dark:border-mealy-gray'>
+                <div className='w-12 h-12 rounded-full bg-gray-100 dark:bg-mealy-gray dark:text-white text-gray-500 flex items-center justify-center'>
                   <IconClipboardList stroke={iconStroke} />
                 </div>
                 <div className='flex-1'>
@@ -320,9 +320,9 @@ export function PosDialogsCheckout({
                   <p className='text-xs'>{items?.length} {t('pos.cart_items')}</p>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <button onClick={()=>{btnSelectQROrder(qrOrder)}} className='rounded-full transition active:scale-95 w-6 h-6 flex items-center justify-center text-restro-text bg-restro-gray hover:bg-restro-button-hover'><IconPencil size={14} stroke={iconStroke} /></button>
+                  <button onClick={()=>{btnSelectQROrder(qrOrder)}} className='rounded-full transition active:scale-95 w-6 h-6 flex items-center justify-center text-mealy-text bg-mealy-gray hover:bg-mealy-button-hover'><IconPencil size={14} stroke={iconStroke} /></button>
 
-                  <button onClick={()=>{btnCancelQROrder(id)}} className='rounded-full transition active:scale-95 text-red-500 w-6 h-6 flex items-center justify-center bg-restro-gray hover:bg-restro-button-hover'><IconTrash size={14} stroke={iconStroke} /></button>
+                  <button onClick={()=>{btnCancelQROrder(id)}} className='rounded-full transition active:scale-95 text-red-500 w-6 h-6 flex items-center justify-center bg-mealy-gray hover:bg-mealy-button-hover'><IconTrash size={14} stroke={iconStroke} /></button>
                 </div>
               </div>
             })}

@@ -100,10 +100,10 @@ export default function GiftCardsPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">
+          <h3 className="text-3xl font-light text-mealy-text">
             {t("dining.gift_cards.title")}
           </h3>
-          <p className="text-sm text-restro-gray mt-1">{t("dining.gift_cards.subtitle")}</p>
+          <p className="text-sm text-mealy-gray mt-1">{t("dining.gift_cards.subtitle")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -112,11 +112,11 @@ export default function GiftCardsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t("dining.common.search_placeholder")}
-            className="text-sm rounded-lg px-3 py-2 border border-restro-border-green bg-transparent"
+            className="text-sm rounded-lg px-3 py-2 border border-mealy-border-green bg-transparent"
           />
           <button
             onClick={openIssue}
-            className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+            className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
           >
             <IconPlus size={22} stroke={iconStroke} /> {t("dining.gift_cards.issue")}
           </button>
@@ -136,12 +136,12 @@ export default function GiftCardsPage() {
           {cards.map((card) => (
             <div
               key={card.id}
-              className="px-4 py-4 border rounded-2xl text-restro-text border-restro-border-green bg-restro-card-bg"
+              className="px-4 py-4 border rounded-2xl text-mealy-text border-mealy-border-green bg-mealy-card-bg"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="font-medium">{card.card_number}</p>
-                  <p className="text-xs text-restro-gray">
+                  <p className="text-xs text-mealy-gray">
                     {card.customer_name || "—"} · {card.customer_phone || "—"}
                   </p>
                 </div>
@@ -149,7 +149,7 @@ export default function GiftCardsPage() {
               </div>
 
               <p className="mt-3 text-2xl">{card.balance}</p>
-              <p className="text-xs text-restro-gray">
+              <p className="text-xs text-mealy-gray">
                 {t("dining.gift_cards.expires_at")}: {card.expires_at || "—"}
               </p>
 
@@ -160,7 +160,7 @@ export default function GiftCardsPage() {
                       setForm({ ...form, pin: "" });
                       setModal({ mode: "activate", card });
                     }}
-                    className="px-2 h-8 rounded-full text-xs flex items-center justify-center text-restro-text border border-restro-border-green hover:bg-restro-button-hover"
+                    className="px-2 h-8 rounded-full text-xs flex items-center justify-center text-mealy-text border border-mealy-border-green hover:bg-mealy-button-hover"
                   >
                     {t("dining.gift_cards.activate")}
                   </button>
@@ -168,7 +168,7 @@ export default function GiftCardsPage() {
 
                 <button
                   onClick={() => openReload(card)}
-                  className="px-2 h-8 rounded-full text-xs flex items-center gap-1 text-restro-text border border-restro-border-green hover:bg-restro-button-hover"
+                  className="px-2 h-8 rounded-full text-xs flex items-center gap-1 text-mealy-text border border-mealy-border-green hover:bg-mealy-button-hover"
                 >
                   <IconRefresh size={14} stroke={iconStroke} /> {t("dining.gift_cards.reload")}
                 </button>
@@ -176,7 +176,7 @@ export default function GiftCardsPage() {
                 {Number(card.balance_minor) > 0 ? (
                   <button
                     onClick={() => breakCard(card)}
-                    className="px-2 h-8 rounded-full text-xs flex items-center justify-center text-restro-red border border-restro-border-green hover:bg-restro-button-hover"
+                    className="px-2 h-8 rounded-full text-xs flex items-center justify-center text-mealy-red border border-mealy-border-green hover:bg-mealy-button-hover"
                   >
                     {t("dining.gift_cards.breakage")}
                   </button>
@@ -202,7 +202,7 @@ export default function GiftCardsPage() {
             <button
               type="button"
               onClick={() => setModal(null)}
-              className="rounded-xl transition active:scale-95 border px-4 py-3 text-restro-text border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover"
+              className="rounded-xl transition active:scale-95 border px-4 py-3 text-mealy-text border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover"
             >
               {t("dining.common.cancel")}
             </button>
@@ -210,7 +210,7 @@ export default function GiftCardsPage() {
               type="button"
               disabled={busy}
               onClick={save}
-              className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover"
+              className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover"
             >
               {t("dining.common.save")}
             </button>
@@ -226,7 +226,7 @@ export default function GiftCardsPage() {
               <input
                 id="card-name"
                 type="text"
-                className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                 value={form.customer_name}
                 onChange={(e) => setForm({ ...form, customer_name: e.target.value })}
               />
@@ -238,7 +238,7 @@ export default function GiftCardsPage() {
               <input
                 id="card-phone"
                 type="text"
-                className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                 value={form.customer_phone}
                 onChange={(e) => setForm({ ...form, customer_phone: e.target.value })}
               />
@@ -251,7 +251,7 @@ export default function GiftCardsPage() {
                 id="card-amount"
                 type="number"
                 step="0.01"
-                className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                 value={form.amount}
                 onChange={(e) => setForm({ ...form, amount: e.target.value })}
               />
@@ -263,7 +263,7 @@ export default function GiftCardsPage() {
               <input
                 id="card-expiry"
                 type="date"
-                className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                 value={form.expires_at}
                 onChange={(e) => setForm({ ...form, expires_at: e.target.value })}
               />
@@ -275,7 +275,7 @@ export default function GiftCardsPage() {
               <input
                 id="card-pin"
                 type="password"
-                className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                 value={form.pin}
                 onChange={(e) => setForm({ ...form, pin: e.target.value })}
               />
@@ -290,7 +290,7 @@ export default function GiftCardsPage() {
               id="reload-amount"
               type="number"
               step="0.01"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
             />
@@ -303,7 +303,7 @@ export default function GiftCardsPage() {
             <input
               id="activate-pin"
               type="password"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={form.pin}
               onChange={(e) => setForm({ ...form, pin: e.target.value })}
             />

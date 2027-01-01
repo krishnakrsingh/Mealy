@@ -13,8 +13,8 @@
 
 import apiClient from "../../../helpers/ApiClient";
 
-const SESSION_PREFIX = "RESTROPROSAAS__GUEST_SESSION__";
-const DEVICE_ID_KEY = "RESTROPROSAAS__GUEST_DEVICE_ID";
+const SESSION_PREFIX = "MEALYSAAS__GUEST_SESSION__";
+const DEVICE_ID_KEY = "MEALYSAAS__GUEST_DEVICE_ID";
 
 let cachedDeviceId = null;
 

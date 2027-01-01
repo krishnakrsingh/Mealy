@@ -58,8 +58,8 @@ export default function SuperAdminPlanDetails() {
     return (
       <Page className="px-4 py-3 overflow-x-hidden h-full">
         <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-          <div className="w-10 h-10 border-2 border-restro-green border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm text-muted-foreground text-restro-text">
+          <div className="w-10 h-10 border-2 border-mealy-green border-t-transparent rounded-full animate-spin" />
+          <p className="text-sm text-muted-foreground text-mealy-text">
             {t("superadmin_plan_details.loading") || "Loading plan details…"}
           </p>
         </div>
@@ -71,20 +71,20 @@ export default function SuperAdminPlanDetails() {
     return (
       <Page className="px-4 py-3 overflow-x-hidden h-full">
         <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-restro-gray dark:bg-restro-bg-gray flex items-center justify-center">
-            <IconPackage className="w-8 h-8 text-muted-foreground text-restro-text" stroke={iconStroke} />
+          <div className="w-16 h-16 rounded-2xl bg-mealy-gray dark:bg-mealy-bg-gray flex items-center justify-center">
+            <IconPackage className="w-8 h-8 text-muted-foreground text-mealy-text" stroke={iconStroke} />
           </div>
-          <h3 className="font-semibold text-restro-text">
+          <h3 className="font-semibold text-mealy-text">
             {t("superadmin_plan_details.not_found") || "Plan not found"}
           </h3>
-          <p className="text-sm text-muted-foreground text-restro-text max-w-sm">
+          <p className="text-sm text-muted-foreground text-mealy-text max-w-sm">
             {error || (t("superadmin_plan_details.load_failed") || "Failed to load plan details.")}
           </p>
           <Link
             to="/superadmin/dashboard/plans"
             className={clsx(
               "inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all",
-              "bg-restro-green hover:bg-restro-green-button-hover text-white"
+              "bg-mealy-green hover:bg-mealy-green-button-hover text-white"
             )}
           >
             <IconArrowLeft size={18} stroke={iconStroke} />
@@ -109,22 +109,22 @@ export default function SuperAdminPlanDetails() {
           <li>
             <Link
               to="/superadmin/dashboard/plans"
-              className={isLight ? "text-gray-600 hover:text-restro-green" : "text-gray-400 hover:text-restro-green"}
+              className={isLight ? "text-gray-600 hover:text-mealy-green" : "text-gray-400 hover:text-mealy-green"}
             >
               {t("plans")}
             </Link>
           </li>
-          <li className={isLight ? "text-gray-900" : "text-restro-text"}>{plan.title}</li>
+          <li className={isLight ? "text-gray-900" : "text-mealy-text"}>{plan.title}</li>
         </ul>
       </nav>
 
       {/* Hero Section */}
       <div
         className={clsx(
-          "relative rounded-[42px] p-8 mb-6 overflow-hidden border border-restro-border-green",
+          "relative rounded-[42px] p-8 mb-6 overflow-hidden border border-mealy-border-green",
           isLight
-            ? "bg-gradient-to-br from-restro-green-10 via-white to-restro-green-10/30"
-            : "bg-gradient-to-br from-restro-green/10 via-restro-card-bg to-restro-green/5"
+            ? "bg-gradient-to-br from-mealy-green-10 via-white to-mealy-green-10/30"
+            : "bg-gradient-to-br from-mealy-green/10 via-mealy-card-bg to-mealy-green/5"
         )}
       >
         <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
@@ -134,8 +134,8 @@ export default function SuperAdminPlanDetails() {
               className={clsx(
                 "inline-flex items-center gap-2 text-sm font-medium w-fit rounded-xl px-3 py-2 mb-4 transition-colors",
                 isLight
-                  ? "text-gray-600 hover:bg-white/60 hover:text-restro-green"
-                  : "text-gray-400 hover:bg-restro-gray/50 hover:text-restro-green"
+                  ? "text-gray-600 hover:bg-white/60 hover:text-mealy-green"
+                  : "text-gray-400 hover:bg-mealy-gray/50 hover:text-mealy-green"
               )}
             >
               <IconChevronLeft size={18} stroke={iconStroke} />
@@ -146,13 +146,13 @@ export default function SuperAdminPlanDetails() {
               <div
                 className={clsx(
                   "w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg",
-                  isLight ? "bg-restro-green text-white" : "bg-restro-green text-white"
+                  isLight ? "bg-mealy-green text-white" : "bg-mealy-green text-white"
                 )}
               >
                 <IconSparkles className="w-8 h-8" stroke={iconStroke} />
               </div>
               <div className="flex-1">
-                <h1 className={clsx("text-3xl lg:text-4xl font-black mb-3", isLight ? "text-gray-900" : "text-restro-text")}>
+                <h1 className={clsx("text-3xl lg:text-4xl font-black mb-3", isLight ? "text-gray-900" : "text-mealy-text")}>
                   {plan.title}
                 </h1>
                 <div className="flex flex-wrap gap-2">
@@ -178,8 +178,8 @@ export default function SuperAdminPlanDetails() {
                     className={clsx(
                       "inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold shadow-sm",
                       plan.is_trial === 1
-                        ? "bg-restro-green/20 text-restro-green border border-restro-green/30"
-                        : "bg-restro-gray text-muted-foreground border border-restro-border-green"
+                        ? "bg-mealy-green/20 text-mealy-green border border-mealy-green/30"
+                        : "bg-mealy-gray text-muted-foreground border border-mealy-border-green"
                     )}
                   >
                     <IconShield className="w-4 h-4" stroke={iconStroke} />
@@ -198,44 +198,44 @@ export default function SuperAdminPlanDetails() {
         {/* Plan Information Card */}
         <div
           className={clsx(
-            "lg:col-span-1 border rounded-[42px] px-6 py-6 border-restro-border-green transition-all hover:shadow-lg",
-            isLight ? "bg-white" : "bg-restro-card-bg"
+            "lg:col-span-1 border rounded-[42px] px-6 py-6 border-mealy-border-green transition-all hover:shadow-lg",
+            isLight ? "bg-white" : "bg-mealy-card-bg"
           )}
         >
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-12 h-12 rounded-xl bg-restro-green-10 flex items-center justify-center">
-              <IconListCheck className="w-6 h-6 text-restro-green" stroke={iconStroke} />
+            <div className="w-12 h-12 rounded-xl bg-mealy-green-10 flex items-center justify-center">
+              <IconListCheck className="w-6 h-6 text-mealy-green" stroke={iconStroke} />
             </div>
-            <h2 className={clsx("text-lg font-bold", isLight ? "text-gray-900" : "text-restro-text")}>
+            <h2 className={clsx("text-lg font-bold", isLight ? "text-gray-900" : "text-mealy-text")}>
               {t("superadmin_plan_details.plan_details")}
             </h2>
           </div>
 
           <div className="space-y-5">
-            <div className="pb-4 border-b border-restro-border-green">
+            <div className="pb-4 border-b border-mealy-border-green">
               <p className={clsx("text-xs font-semibold uppercase tracking-wide mb-2", isLight ? "text-gray-500" : "text-gray-400")}>
                 {t("superadmin_plan_details.plan_name")}
               </p>
-              <p className={clsx("text-base font-semibold", isLight ? "text-gray-900" : "text-restro-text")}>
+              <p className={clsx("text-base font-semibold", isLight ? "text-gray-900" : "text-mealy-text")}>
                 {plan.title}
               </p>
             </div>
 
-            <div className="pb-4 border-b border-restro-border-green">
+            <div className="pb-4 border-b border-mealy-border-green">
               <p className={clsx("text-xs font-semibold uppercase tracking-wide mb-2", isLight ? "text-gray-500" : "text-gray-400")}>
                 {t("superadmin_plan_details.plan_type")}
               </p>
-              <p className={clsx("text-base font-semibold", isLight ? "text-gray-900" : "text-restro-text")}>
+              <p className={clsx("text-base font-semibold", isLight ? "text-gray-900" : "text-mealy-text")}>
                 {plan.is_trial === 1 ? t("superadmin_plan_details.trial") : t("superadmin_plan_details.paid")}
               </p>
             </div>
 
             {plan.payment_gateway_product_id && (
-              <div className="pb-4 border-b border-restro-border-green">
+              <div className="pb-4 border-b border-mealy-border-green">
                 <p className={clsx("text-xs font-semibold uppercase tracking-wide mb-2", isLight ? "text-gray-500" : "text-gray-400")}>
                   {t("superadmin_plan_details.stripe_product")}
                 </p>
-                <p className={clsx("text-sm font-mono break-all", isLight ? "text-gray-700" : "text-restro-text")}>
+                <p className={clsx("text-sm font-mono break-all", isLight ? "text-gray-700" : "text-mealy-text")}>
                   {plan.payment_gateway_product_id}
                 </p>
               </div>
@@ -246,15 +246,15 @@ export default function SuperAdminPlanDetails() {
         {/* Features Card */}
         <div
           className={clsx(
-            "lg:col-span-1 border rounded-[42px] px-6 py-6 border-restro-border-green transition-all hover:shadow-lg",
-            isLight ? "bg-white" : "bg-restro-card-bg"
+            "lg:col-span-1 border rounded-[42px] px-6 py-6 border-mealy-border-green transition-all hover:shadow-lg",
+            isLight ? "bg-white" : "bg-mealy-card-bg"
           )}
         >
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-12 h-12 rounded-xl bg-restro-green-10 flex items-center justify-center">
-              <IconSparkles className="w-6 h-6 text-restro-green" stroke={iconStroke} />
+            <div className="w-12 h-12 rounded-xl bg-mealy-green-10 flex items-center justify-center">
+              <IconSparkles className="w-6 h-6 text-mealy-green" stroke={iconStroke} />
             </div>
-            <h2 className={clsx("text-lg font-bold", isLight ? "text-gray-900" : "text-restro-text")}>
+            <h2 className={clsx("text-lg font-bold", isLight ? "text-gray-900" : "text-mealy-text")}>
               {t("superadmin_plan_details.features")}
             </h2>
           </div>
@@ -266,11 +266,11 @@ export default function SuperAdminPlanDetails() {
                   key={i}
                   className={clsx(
                     "flex items-start gap-3 p-3 rounded-xl transition-all",
-                    isLight ? "bg-restro-gray/50 hover:bg-restro-gray" : "bg-restro-gray/30 hover:bg-restro-gray/50"
+                    isLight ? "bg-mealy-gray/50 hover:bg-mealy-gray" : "bg-mealy-gray/30 hover:bg-mealy-gray/50"
                   )}
                 >
-                  <IconCheck className="w-5 h-5 text-restro-green flex-shrink-0 mt-0.5" stroke={iconStroke} />
-                  <span className={clsx("text-sm font-medium", isLight ? "text-gray-700" : "text-restro-text")}>{f}</span>
+                  <IconCheck className="w-5 h-5 text-mealy-green flex-shrink-0 mt-0.5" stroke={iconStroke} />
+                  <span className={clsx("text-sm font-medium", isLight ? "text-gray-700" : "text-mealy-text")}>{f}</span>
                 </div>
               ))}
             </div>
@@ -289,8 +289,8 @@ export default function SuperAdminPlanDetails() {
                     className={clsx(
                       "inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold shadow-sm",
                       isLight
-                        ? "bg-restro-green-10 text-restro-green border border-restro-green/20"
-                        : "bg-restro-green/20 text-restro-green border border-restro-green/30"
+                        ? "bg-mealy-green-10 text-mealy-green border border-mealy-green/20"
+                        : "bg-mealy-green/20 text-mealy-green border border-mealy-green/30"
                     )}
                   >
                     {f}
@@ -304,21 +304,21 @@ export default function SuperAdminPlanDetails() {
         {/* Pricing Card */}
         <div
           className={clsx(
-            "lg:col-span-1 border rounded-[42px] px-6 py-6 border-restro-border-green transition-all hover:shadow-lg",
-            isLight ? "bg-white" : "bg-restro-card-bg"
+            "lg:col-span-1 border rounded-[42px] px-6 py-6 border-mealy-border-green transition-all hover:shadow-lg",
+            isLight ? "bg-white" : "bg-mealy-card-bg"
           )}
         >
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-12 h-12 rounded-xl bg-restro-green-10 flex items-center justify-center">
-              <IconReceipt className="w-6 h-6 text-restro-green" stroke={iconStroke} />
+            <div className="w-12 h-12 rounded-xl bg-mealy-green-10 flex items-center justify-center">
+              <IconReceipt className="w-6 h-6 text-mealy-green" stroke={iconStroke} />
             </div>
-            <h2 className={clsx("text-lg font-bold", isLight ? "text-gray-900" : "text-restro-text")}>
+            <h2 className={clsx("text-lg font-bold", isLight ? "text-gray-900" : "text-mealy-text")}>
               {t("superadmin_plan_details.pricing")}
             </h2>
           </div>
 
           {prices.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 rounded-2xl bg-restro-gray/50 dark:bg-restro-gray/20 border border-restro-border-green">
+            <div className="flex flex-col items-center justify-center py-12 rounded-2xl bg-mealy-gray/50 dark:bg-mealy-gray/20 border border-mealy-border-green">
               <IconCurrencyDollar className="w-12 h-12 text-muted-foreground mb-3" stroke={iconStroke} />
               <p className={clsx("text-sm font-medium", isLight ? "text-gray-600" : "text-gray-400")}>
                 {t("superadmin_plan_details.no_pricing") || "No pricing configured"}
@@ -340,15 +340,15 @@ export default function SuperAdminPlanDetails() {
                     className={clsx(
                       "border rounded-xl p-4 transition-all",
                       isLight
-                        ? "bg-restro-gray/50 border-restro-border-green hover:bg-restro-gray hover:shadow-md"
-                        : "bg-restro-gray/30 border-restro-border-green hover:bg-restro-gray/50 hover:shadow-md"
+                        ? "bg-mealy-gray/50 border-mealy-border-green hover:bg-mealy-gray hover:shadow-md"
+                        : "bg-mealy-gray/30 border-mealy-border-green hover:bg-mealy-gray/50 hover:shadow-md"
                     )}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-2">
-                          <IconGlobe className="w-4 h-4 text-restro-green flex-shrink-0" stroke={iconStroke} />
-                          <p className={clsx("font-bold text-sm", isLight ? "text-gray-900" : "text-restro-text")}>
+                          <IconGlobe className="w-4 h-4 text-mealy-green flex-shrink-0" stroke={iconStroke} />
+                          <p className={clsx("font-bold text-sm", isLight ? "text-gray-900" : "text-mealy-text")}>
                             {country || t("superadmin_plan_details.pricing")}
                           </p>
                         </div>
@@ -375,7 +375,7 @@ export default function SuperAdminPlanDetails() {
                         )}
                       </div>
                       {price.is_active === 1 && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-restro-green-10 text-restro-green flex-shrink-0">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-mealy-green-10 text-mealy-green flex-shrink-0">
                           <IconCheck className="w-3 h-3" stroke={iconStroke} />
                         </span>
                       )}

@@ -135,7 +135,7 @@ test("itf14: 0001234567890 gets GS1 check digit 5", () => {
  * -------------------------------------------------------------------------- */
 
 test("qr: returns a square module matrix", () => {
-  const encoded = qr("https://restropro.example/order/9");
+  const encoded = qr("https://mealy.example/order/9");
   assert.equal(encoded.size * encoded.size, encoded.modules.length);
   assert.ok(encoded.modules.split("").every((bit) => bit === "0" || bit === "1"));
 });

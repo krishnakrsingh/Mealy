@@ -17,7 +17,7 @@
 #
 # Environment:
 #   BACKUP_DIR                  local dumps to upload (default /backups)
-#   BACKUP_RCLONE_REMOTE        destination, e.g. offsite:restropro-backups
+#   BACKUP_RCLONE_REMOTE        destination, e.g. offsite:mealy-backups
 #                               (required; "offsite" is the env-config remote)
 #   BACKUP_RETAIN_DAYS          prune remote artefacts older than this (14)
 #   BACKUP_SYNC_INTERVAL_SECONDS   sleep between sync passes (default 3600)

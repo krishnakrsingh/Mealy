@@ -640,7 +640,7 @@ export default function MenuItemViewPage() {
 
       <div className="my-6 flex gap-6 flex-col lg:flex-row">
         <div className="">
-          <div className='relative w-32 h-32 md:w-64 md:h-64 rounded-2xl flex items-center justify-center text-2xl mb-4 text-restro-text dark:text-white bg-restro-bg-gray border-restro-border-green'>
+          <div className='relative w-32 h-32 md:w-64 md:h-64 rounded-2xl flex items-center justify-center text-2xl mb-4 text-mealy-text dark:text-white bg-mealy-bg-gray border-mealy-border-green'>
             {
               image ? <div className="w-full h-full relative top-0 left-0">
                 <img src={imageURL} alt={title} className="w-full h-full absolute top-0 left-0 rounded-2xl object-cover" />
@@ -650,7 +650,7 @@ export default function MenuItemViewPage() {
 
             {/* upload image options */}
             <div className="absolute bottom-2 md:bottom-auto md:top-4 md:right-4 flex items-center gap-2">
-              <label htmlFor="file" className="absolute top-0 right-0 translate-x-1/3 -translate-y-1/3 bg-restro-gray p-1 rounded-full shadow cursor-pointer hover:bg-restro-button-hover z-10 border border-restro-border-green text-restro-text">
+              <label htmlFor="file" className="absolute top-0 right-0 translate-x-1/3 -translate-y-1/3 bg-mealy-gray p-1 rounded-full shadow cursor-pointer hover:bg-mealy-button-hover z-10 border border-mealy-border-green text-mealy-text">
                 <IconUpload stroke={iconStroke} size={18} />
                 <input
                   onChange={handleFileChange}
@@ -665,7 +665,7 @@ export default function MenuItemViewPage() {
               {uploadedPhoto && (
                 <button
                   onClick={btnRemoveMenuItemImage}
-                  className="flex items-center justify-center w-9 h-9 rounded-full shadow cursor-pointer transition active:scale-95 text-restro-red hover:bg-restro-button-hover"
+                  className="flex items-center justify-center w-9 h-9 rounded-full shadow cursor-pointer transition active:scale-95 text-mealy-red hover:bg-mealy-button-hover"
                 >
                   <IconTrash stroke={iconStroke} size={18} />
                 </button>
@@ -687,11 +687,11 @@ export default function MenuItemViewPage() {
             </p>
           )}
 
-          <button onClick={btnSave} className='mt-6 w-full rounded-lg transition active:scale-95 text-white hover:shadow-lg px-4 py-2 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover' >{t('menu_item.save')}</button>
+          <button onClick={btnSave} className='mt-6 w-full rounded-lg transition active:scale-95 text-white hover:shadow-lg px-4 py-2 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover' >{t('menu_item.save')}</button>
         </div>
         <div className="flex-1">
           <div className="">
-            <label htmlFor="title" className='text-sm mb-1 block text-restro-text'>
+            <label htmlFor="title" className='text-sm mb-1 block text-mealy-text'>
               {t('menu_item.title')}
             </label>
             <input
@@ -699,7 +699,7 @@ export default function MenuItemViewPage() {
               defaultValue={title}
               type="text"
               name="title"
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray'
+              className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray'
               placeholder={t('menu_items.enter_item_title')}
             />
           </div>
@@ -713,7 +713,7 @@ export default function MenuItemViewPage() {
               ref={descriptionRef}
               defaultValue={description}
               name="description"
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray'
+              className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray'
               placeholder={t('menu_items.enter_item_description')}
               rows="6"
               maxLength={500}
@@ -733,7 +733,7 @@ export default function MenuItemViewPage() {
                 defaultValue={price}
                 type="number"
                 name="price"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray'
                 placeholder={t('menu_items.enter_item_price')}
               />
             </div>
@@ -749,7 +749,7 @@ export default function MenuItemViewPage() {
                 type="number"
                 name="nprice"
                 defaultValue={net_price}
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray'
                 placeholder={t('menu_items.enter_item_net_price')}
               />
             </div>
@@ -767,7 +767,7 @@ export default function MenuItemViewPage() {
                 ref={categoryIdRef}
                 defaultValue={category_id}
                 name="category"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray'
                 placeholder={t('menu_item.category')}
               >
                 <option value="">{t('menu_item.none')}</option>
@@ -788,7 +788,7 @@ export default function MenuItemViewPage() {
                 ref={taxIdRef}
                 name="tax"
                 defaultValue={tax_id}
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray'
                 placeholder={t('menu_item.tax')}
               >
                 <option value="">{t('menu_item.none')}</option>
@@ -804,7 +804,7 @@ export default function MenuItemViewPage() {
           </div>
 
           {/* variants */}
-          <div className={`collapse collapse-arrow mt-6 border dark:rounded-lg ${theme === 'dark' ? 'border-restro-border-dark-mode' : 'bg-gray-50 border-restro-green-light'}`}>
+          <div className={`collapse collapse-arrow mt-6 border dark:rounded-lg ${theme === 'dark' ? 'border-mealy-border-dark-mode' : 'bg-gray-50 border-mealy-green-light'}`}>
             <input type="checkbox" />
             <div className="collapse-title font-medium">
               {t('menu_item.show_variants')}
@@ -812,7 +812,7 @@ export default function MenuItemViewPage() {
             <div className="collapse-content flex flex-col">
               {
                 state.variants?.map((variant, index)=>{
-                  return <div key={variant.id} className={`rounded-2xl flex items-center justify-between transition p-2 cursor-pointer ${theme === 'dark' ? 'hover:bg-restro-card-iconbg border-restro-border-dark-mode ' : 'hover:bg-gray-100'}`}>
+                  return <div key={variant.id} className={`rounded-2xl flex items-center justify-between transition p-2 cursor-pointer ${theme === 'dark' ? 'hover:bg-mealy-card-iconbg border-mealy-border-dark-mode ' : 'hover:bg-gray-100'}`}>
                     <div className="flex-1">
                       <p>{variant.title}</p>
                       <p className="text-xs text-gray-500">{t('menu_item.price')}: {variant.price}</p>
@@ -822,14 +822,14 @@ export default function MenuItemViewPage() {
                         onClick={() => {
                           btnShowVariantUpdate(variant.id, variant.title, variant.price);
                         }}
-                        className='w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95 text-restro-text hover:bg-restro-button-hover'>
+                        className='w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95 text-mealy-text hover:bg-mealy-button-hover'>
                         <IconPencil stroke={iconStroke} />
                       </button>
                       <button
                         onClick={() => {
                           btnVariantDelete(variant.id);
                         }}
-                        className='w-8 h-8 rounded-full flex items-center justify-center text-red-500 transition active:scale-95 hover:bg-restro-button-hover'
+                        className='w-8 h-8 rounded-full flex items-center justify-center text-red-500 transition active:scale-95 hover:bg-mealy-button-hover'
                       >
                         <IconTrash stroke={iconStroke} />
                       </button>
@@ -838,13 +838,13 @@ export default function MenuItemViewPage() {
                 })
               }
 
-              <button onClick={()=>document.getElementById('modal-add-variant').showModal()} className="btn btn-sm mt-4 rounded-xl bg-restro-bg-gray hover:bg-restro-button-hover">{t('menu_item.add_variant')}</button>
+              <button onClick={()=>document.getElementById('modal-add-variant').showModal()} className="btn btn-sm mt-4 rounded-xl bg-mealy-bg-gray hover:bg-mealy-button-hover">{t('menu_item.add_variant')}</button>
             </div>
           </div>
           {/* variants */}
 
           {/* addons */}
-          <div className={`collapse collapse-arrow mt-6 border dark:rounded-lg ${theme === 'dark' ? 'border-restro-border-dark-mode' : 'bg-gray-50 border-restro-green-light'}`}>
+          <div className={`collapse collapse-arrow mt-6 border dark:rounded-lg ${theme === 'dark' ? 'border-mealy-border-dark-mode' : 'bg-gray-50 border-mealy-green-light'}`}>
             <input type="checkbox" />
             <div className="collapse-title font-medium">
               {t('menu_item.show_addons')}
@@ -852,7 +852,7 @@ export default function MenuItemViewPage() {
             <div className="collapse-content flex flex-col">
               {
                 state.addons?.map((addon, index)=>{
-                  return <div key={addon.id} className={`rounded-2xl flex items-center justify-between transition p-2 cursor-pointer ${theme === 'dark' ? 'hover:bg-restro-card-iconbg border-restro-border-dark-mode ' : 'hover:bg-gray-100'}`}>
+                  return <div key={addon.id} className={`rounded-2xl flex items-center justify-between transition p-2 cursor-pointer ${theme === 'dark' ? 'hover:bg-mealy-card-iconbg border-mealy-border-dark-mode ' : 'hover:bg-gray-100'}`}>
                     <div className="flex-1">
                       <p>{addon.title}</p>
                       <p className="text-xs text-gray-500">{t('menu_item.price_increase')}: +{addon.price}</p>
@@ -862,7 +862,7 @@ export default function MenuItemViewPage() {
                         onClick={() => {
                           btnShowAddonUpdate(addon.id, addon.title, addon.price);
                         }}
-                        className='w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95 text-restro-text hover:bg-restro-button-hover'
+                        className='w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95 text-mealy-text hover:bg-mealy-button-hover'
                       >
                         <IconPencil stroke={iconStroke} />
                       </button>
@@ -870,7 +870,7 @@ export default function MenuItemViewPage() {
                         onClick={() => {
                           btnAddonDelete(addon.id);
                         }}
-                        className='w-8 h-8 rounded-full flex items-center justify-center text-red-500 transition active:scale-95hover:bg-restro-button-hover'
+                        className='w-8 h-8 rounded-full flex items-center justify-center text-red-500 transition active:scale-95hover:bg-mealy-button-hover'
                       >
                         <IconTrash stroke={iconStroke} />
                       </button>
@@ -878,13 +878,13 @@ export default function MenuItemViewPage() {
                   </div>
                 })
               }
-              <button onClick={()=>document.getElementById('modal-add-addon').showModal()} className="btn btn-sm mt-4 rounded-xl bg-restro-bg-gray hover:bg-restro-button-hover">{t('menu_item.add_addon')}</button>
+              <button onClick={()=>document.getElementById('modal-add-addon').showModal()} className="btn btn-sm mt-4 rounded-xl bg-mealy-bg-gray hover:bg-mealy-button-hover">{t('menu_item.add_addon')}</button>
             </div>
           </div>
           {/* addons */}
 
           {/* recipe */}
-          <div className={`collapse collapse-arrow mt-6 border dark:rounded-lg ${theme === 'dark' ? 'border-restro-border-dark-mode' : 'bg-gray-50 border-restro-green-light'}`}>
+          <div className={`collapse collapse-arrow mt-6 border dark:rounded-lg ${theme === 'dark' ? 'border-mealy-border-dark-mode' : 'bg-gray-50 border-mealy-green-light'}`}>
             <input type="checkbox" />
             <div className="collapse-title font-medium">
               Recipe Items
@@ -892,12 +892,12 @@ export default function MenuItemViewPage() {
             <div className="collapse-content flex flex-col">
               {
                 state.recipeItems?.map((item, index)=>{
-                  return <div key={item.id} className={`rounded-2xl flex items-center justify-between transition p-2 cursor-pointer ${theme === 'dark' ? 'hover:bg-restro-card-iconbg border-restro-border-dark-mode ' : 'hover:bg-gray-100'}`}>
+                  return <div key={item.id} className={`rounded-2xl flex items-center justify-between transition p-2 cursor-pointer ${theme === 'dark' ? 'hover:bg-mealy-card-iconbg border-mealy-border-dark-mode ' : 'hover:bg-gray-100'}`}>
                     <div className="flex-1">
                       <p className="flex items-center">
                         {item.ingredient_title}
                         {item.variant_title && <span className={`ml-2 px-2 text-xs rounded-full bg-gray-200`}>{item.variant_title}</span>}
-                        {item.addon_title && <span className={`ml-2 px-2 text-xs rounded-full ${theme === 'dark' ? 'bg-restro-gray-dark-mode text-gray-400' :'bg-gray-200'}`}>{item.addon_title}</span>}
+                        {item.addon_title && <span className={`ml-2 px-2 text-xs rounded-full ${theme === 'dark' ? 'bg-mealy-gray-dark-mode text-gray-400' :'bg-gray-200'}`}>{item.addon_title}</span>}
                       </p>
                       <p className="text-xs text-gray-500">({item.quantity} {item.unit})</p>
                     </div>
@@ -930,7 +930,7 @@ export default function MenuItemViewPage() {
                           setActiveAddRecipeItemTab(activeTab)
                           document.getElementById("modal-edit-recipe-item").showModal();
                         }}
-                        className='w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95text-restro-text hover:bg-restro-button-hover'
+                        className='w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95text-mealy-text hover:bg-mealy-button-hover'
                       >
                         <IconPencil stroke={iconStroke} />
                       </button>
@@ -938,7 +938,7 @@ export default function MenuItemViewPage() {
                         onClick={() => {
                           btnDeleteRecipeItem(item.id, item.variant_id, item.addon_id)
                         }}
-                        className='w-8 h-8 rounded-full flex items-center justify-center text-red-500 transition active:scale-95 hover:bg-restro-button-hover'
+                        className='w-8 h-8 rounded-full flex items-center justify-center text-red-500 transition active:scale-95 hover:bg-mealy-button-hover'
                       >
                         <IconTrash stroke={iconStroke} />
                       </button>
@@ -946,7 +946,7 @@ export default function MenuItemViewPage() {
                   </div>
                 })
               }
-              <button onClick={()=>document.getElementById('modal-add-recipe-item').showModal()} className="btn btn-sm mt-4 rounded-xl bg-restro-bg-gray hover:bg-restro-button-hover">Add Item</button>
+              <button onClick={()=>document.getElementById('modal-add-recipe-item').showModal()} className="btn btn-sm mt-4 rounded-xl bg-mealy-bg-gray hover:bg-mealy-button-hover">Add Item</button>
             </div>
           </div>
           {/* recipe / inventory */}
@@ -956,25 +956,25 @@ export default function MenuItemViewPage() {
 
       {/* variant add dialog */}
       <dialog id="modal-add-variant" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t('menu_item.add_variant')}</h3>
 
           <div className="mt-4">
             <label htmlFor="title" className="mb-1 block text-gray-500 text-sm">{t('menu_item.variant_title')}</label>
-            <input ref={variantTitleRef} type="text" name="title" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray' placeholder={t('menu_item.variant_title')} />
+            <input ref={variantTitleRef} type="text" name="title" className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray' placeholder={t('menu_item.variant_title')} />
           </div>
 
           <div className="my-4">
             <label htmlFor="price" className="mb-1 block text-gray-500 text-sm">{t('menu_item.variant_price')}</label>
-            <input ref={variantPriceRef} type="number" name="price" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray' placeholder={t('menu_item.variant_price')} />
+            <input ref={variantPriceRef} type="number" name="price" className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray' placeholder={t('menu_item.variant_price')} />
             <p className="text-xs text-gray-500 mt-1">{t('menu_item.final_price_note')}</p>
           </div>
 
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>{t('menu_item.close')}</button>
-              <button onClick={()=>{btnAddVariant();}} className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 ml-3 text-white border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'>{t('menu_item.save')}</button>
+              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>{t('menu_item.close')}</button>
+              <button onClick={()=>{btnAddVariant();}} className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 ml-3 text-white border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'>{t('menu_item.save')}</button>
             </form>
           </div>
         </div>
@@ -983,28 +983,28 @@ export default function MenuItemViewPage() {
 
       {/* variant update dialog */}
       <dialog id="modal-update-variant" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t('menu_item.update_variant')}</h3>
 
           <div className="mt-4">
             <input type="hidden" ref={variantIdRef} />
             <label htmlFor="title" className='mb-1 block text-gray-500 text-sm' />
             
-            <input ref={variantTitleUpdateRef} type="text" name="title" className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray" placeholder={t('menu_item.variant_title')} />
+            <input ref={variantTitleUpdateRef} type="text" name="title" className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray" placeholder={t('menu_item.variant_title')} />
          
           </div>
 
           <div className="my-4">
             <label htmlFor="price" className="mb-1 block text-gray-500 text-sm">{t('menu_item.variant_price')}</label>
-            <input ref={variantPriceUpdateRef} type="number" name="price" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray' placeholder={t('menu_item.variant_price')} />
+            <input ref={variantPriceUpdateRef} type="number" name="price" className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray' placeholder={t('menu_item.variant_price')} />
 
             <p className="text-xs text-gray-500 mt-1">{t('menu_item.final_price_note')}</p>
           </div>
 
           <div className="modal-action">
             <form method="dialog">
-              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>{t('menu_item.close')}</button>
-              <button onClick={()=>{btnUpdateVariant();}} className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 ml-3 text-white border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'>{t('menu_item.save')}</button>
+              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>{t('menu_item.close')}</button>
+              <button onClick={()=>{btnUpdateVariant();}} className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 ml-3 text-white border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'>{t('menu_item.save')}</button>
             </form>
           </div>
         </div>
@@ -1013,17 +1013,17 @@ export default function MenuItemViewPage() {
 
       {/* addon add dialog */}
       <dialog id="modal-add-addon" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t('menu_item.add_addon')}</h3>
 
           <div className="mt-4">
             <label htmlFor="title" className="mb-1 block text-gray-500 text-sm">{t('menu_item.addon_title')}</label>
-            <input ref={addonTitleRef} type="text" name="title" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray' placeholder={t('menu_item.addon_title')} />
+            <input ref={addonTitleRef} type="text" name="title" className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray' placeholder={t('menu_item.addon_title')} />
           </div>
 
           <div className="my-4">
             <label htmlFor="price" className="mb-1 block text-gray-500 text-sm">{t('menu_item.addon_price')}</label>
-            <input ref={addonPriceRef} type="number" name="price" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray' placeholder={t('menu_item.addon_price')} />
+            <input ref={addonPriceRef} type="number" name="price" className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray' placeholder={t('menu_item.addon_price')} />
 
             <p className="text-xs text-gray-500 mt-1">{t('menu_item.final_price_note')}</p>
           </div>
@@ -1031,8 +1031,8 @@ export default function MenuItemViewPage() {
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>{t('menu_item.close')}</button>
-              <button onClick={()=>{btnAddAddon();}} className = 'btn rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'>{t('menu_item.save')}</button>
+              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>{t('menu_item.close')}</button>
+              <button onClick={()=>{btnAddAddon();}} className = 'btn rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'>{t('menu_item.save')}</button>
             </form>
           </div>
         </div>
@@ -1041,18 +1041,18 @@ export default function MenuItemViewPage() {
 
       {/* addon update dialog */}
       <dialog id="modal-update-addon" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t('menu_item.update_addon')}</h3>
 
           <div className="mt-4">
             <input type="hidden" ref={addonIdRef} />
             <label htmlFor="title" className="mb-1 block text-gray-500 text-sm">{t('menu_item.addon_title')}</label>
-            <input ref={addonTitleUpdateRef} type="text" name="title" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray' placeholder={t('menu_item.addon_title')} />
+            <input ref={addonTitleUpdateRef} type="text" name="title" className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray' placeholder={t('menu_item.addon_title')} />
           </div>
 
           <div className="my-4">
             <label htmlFor="price" className="mb-1 block text-gray-500 text-sm">{t('menu_item.addon_price')}</label>
-            <input ref={addonPriceUpdateRef} type="number" name="price" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray' placeholder={t('menu_item.addon_price')} />
+            <input ref={addonPriceUpdateRef} type="number" name="price" className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray' placeholder={t('menu_item.addon_price')} />
 
             <p className="text-xs text-gray-500 mt-1">{t('menu_item.final_price_note')}</p>
           </div>
@@ -1060,8 +1060,8 @@ export default function MenuItemViewPage() {
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>{t('menu_item.close')}</button>
-              <button onClick={()=>{btnUpdateAddon();}} className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 ml-3 text-white border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'>{t('menu_item.save')}</button>
+              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>{t('menu_item.close')}</button>
+              <button onClick={()=>{btnUpdateAddon();}} className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 ml-3 text-white border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'>{t('menu_item.save')}</button>
             </form>
           </div>
         </div>
@@ -1072,7 +1072,7 @@ export default function MenuItemViewPage() {
       <dialog
         id="modal-add-recipe-item"
         className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">Add New Recipe Item</h3>
 
           {/* Tabs */}
@@ -1085,10 +1085,10 @@ export default function MenuItemViewPage() {
                   tab rounded-t-lg
                   ${activeAddRecipeItemTab === tab
                   ? theme === "dark"
-                  ? "border-b-2 border-b-restro-green text-white bg-restro-green-10 hover:bg-restro-green-10"
-                  : "border-b-2 border-b-restro-green text-restro-green bg-restro-green-10 hover:bg-restro-green-10"
+                  ? "border-b-2 border-b-mealy-green text-white bg-mealy-green-10 hover:bg-mealy-green-10"
+                  : "border-b-2 border-b-mealy-green text-mealy-green bg-mealy-green-10 hover:bg-mealy-green-10"
                   : theme === "dark"
-                  ? "text-white hover:bg-restro-bg-hover-dark-mode"
+                  ? "text-white hover:bg-mealy-bg-hover-dark-mode"
                   : "text-gray-500 hover:bg-gray-100"
                    }`}
 
@@ -1275,7 +1275,7 @@ export default function MenuItemViewPage() {
             <input
               type="number"
               ref={quantityRef}
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray'
+              className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray'
               placeholder="Enter Qty."
               step="any"
               min="0"
@@ -1285,13 +1285,13 @@ export default function MenuItemViewPage() {
           {/* Actions */}
           <div className="modal-action">
             <form method="dialog">
-              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>
+              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>
                 Close
               </button>
               <button
                 type="button"
                 onClick={btnAddRecipeItem}
-                className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'
+                className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'
               >
                 Save
               </button>
@@ -1303,7 +1303,7 @@ export default function MenuItemViewPage() {
 
       {/* recipe edit dialog */}
       <dialog id="modal-edit-recipe-item" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">Edit Recipe Item</h3>
 
           {/* Base Type Tabs */}
@@ -1314,7 +1314,7 @@ export default function MenuItemViewPage() {
                 role="tab"
                 className={`tab ${
                   editRecipeData.baseType === tab
-                    ? "border-b-2 border-b-restro-green bg-restro-green/10 rounded-t-lg text-restro-green"
+                    ? "border-b-2 border-b-mealy-green bg-mealy-green/10 rounded-t-lg text-mealy-green"
                     : "text-gray-500 hover:bg-gray-100"
                 }`}
                 onClick={() =>
@@ -1489,7 +1489,7 @@ export default function MenuItemViewPage() {
             <input
               type="number"
               ref={quantityEditRef}
-              className="text-sm w-full border bg-restro-gray rounded-lg px-4 py-2 dark:bg-black border-restro-bg-gray outline-restro-green-light"
+              className="text-sm w-full border bg-mealy-gray rounded-lg px-4 py-2 dark:bg-black border-mealy-bg-gray outline-mealy-green-light"
               placeholder="Enter Qty."
               step="any"
               min="0"
@@ -1500,13 +1500,13 @@ export default function MenuItemViewPage() {
           {/* Actions */}
           <div className="modal-action">
             <form method="dialog">
-              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>
+              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>
                 Close
               </button>
               <button
                 type="button"
                 onClick={btnUpdateRecipeItem}
-                className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'
+                className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'
               >
                 Update
               </button>

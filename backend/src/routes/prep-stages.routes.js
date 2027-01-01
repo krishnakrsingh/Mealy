@@ -25,7 +25,7 @@ const {
 
 const router = Router();
 
-const auth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.KITCHEN_VIEW, PERMISSIONS.KITCHEN_VIEW, PERMISSIONS.SETTINGS_VIEW])];
+const auth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.KITCHEN_VIEW, PERMISSIONS.SETTINGS_VIEW])];
 
 router.get("/", ...auth, listStages);
 router.post(

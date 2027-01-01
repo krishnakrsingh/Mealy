@@ -12,15 +12,15 @@ import { closeDatabase } from "../infrastructure/offline/idb";
  * when the user signs out, so the next tenant on a shared terminal never
  * sees the previous tenant's cached dashboard/master data.
  *
- * Cache names starting with `restropro-` are the Workbox caches defined in
- * vite.config.js (restropro-api, restropro-api-dashboard,
- * restropro-master-data, ...). The app shell / service worker itself is
+ * Cache names starting with `mealy-` are the Workbox caches defined in
+ * vite.config.js (mealy-api, mealy-api-dashboard,
+ * mealy-master-data, ...). The app shell / service worker itself is
  * left untouched so offline shell still works.
  *
  * The terminal database name must match DB_NAME in
  * src/infrastructure/offline/idb.js.
  */
-const TERMINAL_DB_NAME = "restropro-terminal";
+const TERMINAL_DB_NAME = "mealy-terminal";
 
 function deleteTerminalDatabase() {
   if (
@@ -86,7 +86,7 @@ export async function evictOnLogout() {
       const names = await window.caches.keys();
       await Promise.all(
         names
-          .filter((name) => name.startsWith("restropro-"))
+          .filter((name) => name.startsWith("mealy-"))
           .map((name) => window.caches.delete(name))
       );
     } catch (error) {
@@ -111,7 +111,7 @@ export async function evictOnLogout() {
 /* Single central forced-logout path for every non-explicit logout: the 401
  * response interceptor, a failed proactive refresh (useAuth) and the
  * no-access page. Previously these paths only dropped the auth cookie /
- * localStorage user while leaving the restropro-* cache and the terminal
+ * localStorage user while leaving the mealy-* cache and the terminal
  * IndexedDB intact, so the next tenant on a shared till inherited the
  * prior tenant's offline data (PROBLEMS.md 144/216). This mirrors the
  * explicit controllers' signOut(): revoke the server session, clear local
@@ -146,7 +146,7 @@ export function performForcedLogout() {
       console.warn("[logoutEviction] clearing user storage failed:", error?.message || error);
     }
     try {
-      Cookie.remove("restroprosaas__authenticated");
+      Cookie.remove("mealy__authenticated");
     } catch { /* cookie unavailable — nothing to clear */ }
 
     await evictOnLogout();

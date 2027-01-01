@@ -15,7 +15,7 @@ export default function PaymentCancelledPage() {
 
   return (
     <Page className=''>
-      <div className="fixed flex items-center justify-between px-4 py-3 border-b border-restro-border-green w-full">
+      <div className="fixed flex items-center justify-between px-4 py-3 border-b border-mealy-border-green w-full">
         <img src={Logo} alt="logo" className="h-12 block" />
 
         {/* profile */}
@@ -30,7 +30,7 @@ export default function PaymentCancelledPage() {
           {t("payment_cancelled.message")}
         </p>
 
-        <button onClick={()=>{navigate("/dashboard/profile")}}  className='flex items-center justify-center gap-2 rounded-full px-4 py-3 mt-4 bg-restro-gray text-gray-500 dark:text-white transition hover:bg-restro-button-hover active:scale-95 text-sm'>
+        <button onClick={()=>{navigate("/dashboard/profile")}}  className='flex items-center justify-center gap-2 rounded-full px-4 py-3 mt-4 bg-mealy-gray text-gray-500 dark:text-white transition hover:bg-mealy-button-hover active:scale-95 text-sm'>
           <IconChevronLeft stroke={iconStroke} /> {t("payment_cancelled.go_back_button")}
         </button>
       </div>

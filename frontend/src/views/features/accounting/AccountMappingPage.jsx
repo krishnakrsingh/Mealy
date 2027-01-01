@@ -75,7 +75,7 @@ export default function AccountMappingPage() {
           <button
             type="button"
             onClick={() => Promise.all([mutate(), mutateRules()])}
-            className="flex items-center gap-2 rounded-lg border border-restro-border-green bg-restro-bg-gray px-3 py-2 text-sm font-semibold text-restro-text"
+            className="flex items-center gap-2 rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-3 py-2 text-sm font-semibold text-mealy-text"
           >
             <IconRefresh size={16} stroke={iconStroke} /> {t("accounting.common.refresh")}
           </button>
@@ -123,7 +123,7 @@ export default function AccountMappingPage() {
           <div className="flex items-end">
             <button
               type="submit"
-              className="flex items-center gap-2 rounded-lg bg-restro-green px-3 py-2 text-sm font-semibold text-white"
+              className="flex items-center gap-2 rounded-lg bg-mealy-green px-3 py-2 text-sm font-semibold text-white"
             >
               <IconPlus size={16} stroke={iconStroke} /> {t("accounting.common.save")}
             </button>
@@ -245,7 +245,7 @@ export default function AccountMappingPage() {
           <div className="flex items-end">
             <button
               type="submit"
-              className="flex items-center gap-2 rounded-lg bg-restro-green px-3 py-2 text-sm font-semibold text-white"
+              className="flex items-center gap-2 rounded-lg bg-mealy-green px-3 py-2 text-sm font-semibold text-white"
             >
               <IconPlus size={16} stroke={iconStroke} /> {t("accounting.common.save")}
             </button>
@@ -267,7 +267,7 @@ export default function AccountMappingPage() {
               render: (row) => (
                 <StatusBadge
                   value={row.is_active ? t("accounting.common.yes") : t("accounting.common.no")}
-                  tone={row.is_active ? "bg-emerald-50 text-emerald-700" : "bg-restro-bg-gray text-restro-text"}
+                  tone={row.is_active ? "bg-emerald-50 text-emerald-700" : "bg-mealy-bg-gray text-mealy-text"}
                 />
               ),
             },

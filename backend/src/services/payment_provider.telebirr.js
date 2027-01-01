@@ -168,7 +168,7 @@ class TelebirrProvider {
       Amount: money.toMajor(amount, currency),
       Currency: String(currency || "ETB").toUpperCase(),
       Reference: reference || `INV-${Date.now()}`,
-      Description: description || "RestroPro order",
+      Description: description || "Mealy order",
       Telephone: phone || "",
     });
 

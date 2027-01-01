@@ -95,12 +95,12 @@ export default function WaitlistPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("dining.waitlist.title")}</h3>
-          <p className="text-sm text-restro-gray mt-1">{t("dining.waitlist.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("dining.waitlist.title")}</h3>
+          <p className="text-sm text-mealy-gray mt-1">{t("dining.waitlist.subtitle")}</p>
         </div>
         <button
           onClick={openCreate}
-          className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+          className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
         >
           <IconPlus size={22} stroke={iconStroke} /> {t("dining.waitlist.join")}
         </button>
@@ -118,7 +118,7 @@ export default function WaitlistPage() {
         <div className="mt-8 overflow-x-auto">
           <table className="table">
             <thead>
-              <tr className="text-restro-text">
+              <tr className="text-mealy-text">
                 <th>{t("dining.waitlist.position")}</th>
                 <th>{t("dining.common.guest")}</th>
                 <th>{t("dining.waitlist.party_size")}</th>
@@ -130,7 +130,7 @@ export default function WaitlistPage() {
             </thead>
             <tbody>
               {entries.map((entry) => (
-                <tr key={entry.id} className="text-restro-text">
+                <tr key={entry.id} className="text-mealy-text">
                   <td>#{entry.position}</td>
                   <td>{entry.guest_name}</td>
                   <td>{entry.party_size}</td>
@@ -148,28 +148,28 @@ export default function WaitlistPage() {
                       <button
                         title={t("dining.waitlist.notify")}
                         onClick={() => act(entry, "notify")}
-                        className="w-8 h-8 rounded-full flex items-center justify-center text-restro-text hover:bg-restro-button-hover"
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-mealy-text hover:bg-mealy-button-hover"
                       >
                         <IconBell size={18} stroke={iconStroke} />
                       </button>
                       <button
                         title={t("dining.waitlist.seat")}
                         onClick={() => act(entry, "seat")}
-                        className="w-8 h-8 rounded-full flex items-center justify-center text-restro-text hover:bg-restro-button-hover"
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-mealy-text hover:bg-mealy-button-hover"
                       >
                         <IconTable size={18} stroke={iconStroke} />
                       </button>
                       <button
                         title={t("dining.waitlist.convert")}
                         onClick={() => act(entry, "convert")}
-                        className="px-2 h-8 rounded-full text-xs flex items-center justify-center text-restro-text border border-restro-border-green hover:bg-restro-button-hover"
+                        className="px-2 h-8 rounded-full text-xs flex items-center justify-center text-mealy-text border border-mealy-border-green hover:bg-mealy-button-hover"
                       >
                         {t("dining.waitlist.convert")}
                       </button>
                       <button
                         title={t("dining.waitlist.cancelled")}
                         onClick={() => act(entry, "cancel")}
-                        className="w-8 h-8 rounded-full flex items-center justify-center text-restro-red hover:bg-restro-button-hover"
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-mealy-red hover:bg-mealy-button-hover"
                       >
                         <IconX size={18} stroke={iconStroke} />
                       </button>
@@ -191,7 +191,7 @@ export default function WaitlistPage() {
             <button
               type="button"
               onClick={() => setModal(null)}
-              className="rounded-xl transition active:scale-95 border px-4 py-3 text-restro-text border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover"
+              className="rounded-xl transition active:scale-95 border px-4 py-3 text-mealy-text border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover"
             >
               {t("dining.common.cancel")}
             </button>
@@ -199,7 +199,7 @@ export default function WaitlistPage() {
               type="button"
               disabled={busy}
               onClick={save}
-              className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover"
+              className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover"
             >
               {t("dining.common.save")}
             </button>
@@ -214,7 +214,7 @@ export default function WaitlistPage() {
             <input
               id="waitlist-name"
               type="text"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={form.guest_name}
               onChange={(e) => setForm({ ...form, guest_name: e.target.value })}
               placeholder={t("dining.waitlist.guest_placeholder")}
@@ -227,7 +227,7 @@ export default function WaitlistPage() {
             <input
               id="waitlist-phone"
               type="text"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
             />
@@ -240,7 +240,7 @@ export default function WaitlistPage() {
               id="waitlist-size"
               type="number"
               min={1}
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={form.party_size}
               onChange={(e) => setForm({ ...form, party_size: e.target.value })}
             />
@@ -251,7 +251,7 @@ export default function WaitlistPage() {
             </label>
             <textarea
               id="waitlist-notes"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
             />

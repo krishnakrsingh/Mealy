@@ -100,13 +100,13 @@ export default function NotificationTemplatesPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("analytics.templates.title")}</h3>
-          <p className="mt-1 text-sm text-restro-gray">{t("analytics.templates.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("analytics.templates.title")}</h3>
+          <p className="mt-1 text-sm text-mealy-gray">{t("analytics.templates.subtitle")}</p>
         </div>
         <button
           type="button"
           onClick={mutate}
-          className="flex items-center gap-2 rounded-lg border border-restro-border-green bg-restro-bg-gray px-3 py-2 text-sm font-semibold text-restro-text"
+          className="flex items-center gap-2 rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-3 py-2 text-sm font-semibold text-mealy-text"
         >
           <IconRefresh size={16} stroke={iconStroke} /> {t("analytics.common.refresh")}
         </button>
@@ -143,7 +143,7 @@ export default function NotificationTemplatesPage() {
             />
           </Field>
           <Field label={t("analytics.templates.active")}>
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -177,14 +177,14 @@ export default function NotificationTemplatesPage() {
               <button
                 type="button"
                 onClick={() => setForm(EMPTY_FORM)}
-                className="rounded-lg border border-restro-border-green bg-restro-bg-gray px-4 py-2 text-sm font-semibold text-restro-text"
+                className="rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-4 py-2 text-sm font-semibold text-mealy-text"
               >
                 {t("analytics.common.cancel")}
               </button>
             )}
             <button
               type="submit"
-              className="rounded-lg border border-restro-border-green bg-restro-green px-4 py-2 text-sm font-semibold text-white"
+              className="rounded-lg border border-mealy-border-green bg-mealy-green px-4 py-2 text-sm font-semibold text-white"
             >
               {t("analytics.common.save")}
             </button>
@@ -215,7 +215,7 @@ export default function NotificationTemplatesPage() {
                         ? t("analytics.templates.sourceTenant")
                         : t("analytics.templates.sourceDefault")
                     }
-                    tone={row.source === "tenant" ? "bg-sky-50 text-sky-700" : "bg-restro-bg-gray text-restro-text"}
+                    tone={row.source === "tenant" ? "bg-sky-50 text-sky-700" : "bg-mealy-bg-gray text-mealy-text"}
                   />
                 ),
               },
@@ -233,7 +233,7 @@ export default function NotificationTemplatesPage() {
                       <button
                         type="button"
                         onClick={() => editTemplate(row)}
-                        className="rounded-md border border-restro-border-green px-2 py-1 text-xs text-restro-text"
+                        className="rounded-md border border-mealy-border-green px-2 py-1 text-xs text-mealy-text"
                       >
                         {t("analytics.common.edit")}
                       </button>
@@ -246,14 +246,14 @@ export default function NotificationTemplatesPage() {
                       </button>
                     </div>
                   ) : (
-                    <span className="text-xs text-restro-gray">—</span>
+                    <span className="text-xs text-mealy-gray">—</span>
                   ),
               },
             ]}
             rows={templates}
           />
           {tenantTemplates.length === 0 && (
-            <p className="mt-3 text-xs text-restro-gray">
+            <p className="mt-3 text-xs text-mealy-gray">
               {t("analytics.templates.source")}: {t("analytics.templates.sourceDefault")}
             </p>
           )}

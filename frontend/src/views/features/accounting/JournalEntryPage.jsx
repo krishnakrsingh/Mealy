@@ -43,7 +43,7 @@ export default function JournalEntryPage({ id: idProp = null }) {
       <Page className="px-8 py-6">
         <PageHeader title={t("accounting.journal.title")} />
         <Card className="mt-6">
-          <p className="py-8 text-center text-sm text-restro-text">{t("accounting.journal.empty")}</p>
+          <p className="py-8 text-center text-sm text-mealy-text">{t("accounting.journal.empty")}</p>
         </Card>
       </Page>
     );
@@ -59,7 +59,7 @@ export default function JournalEntryPage({ id: idProp = null }) {
             <button
               type="button"
               onClick={() => mutate()}
-              className="flex items-center gap-2 rounded-lg border border-restro-border-green bg-restro-bg-gray px-3 py-2 text-sm font-semibold text-restro-text"
+              className="flex items-center gap-2 rounded-lg border border-mealy-border-green bg-mealy-bg-gray px-3 py-2 text-sm font-semibold text-mealy-text"
             >
               <IconRefresh size={16} stroke={iconStroke} /> {t("accounting.common.refresh")}
             </button>
@@ -67,7 +67,7 @@ export default function JournalEntryPage({ id: idProp = null }) {
               <button
                 type="button"
                 onClick={() => run(submitJournalEntry, "accounting.journal.submitted")}
-                className="flex items-center gap-2 rounded-lg border border-restro-border-green px-3 py-2 text-sm font-semibold text-restro-text"
+                className="flex items-center gap-2 rounded-lg border border-mealy-border-green px-3 py-2 text-sm font-semibold text-mealy-text"
               >
                 <IconSend size={16} stroke={iconStroke} /> {t("accounting.journal.submit")}
               </button>
@@ -76,7 +76,7 @@ export default function JournalEntryPage({ id: idProp = null }) {
               <button
                 type="button"
                 onClick={() => run(postJournalEntry, "accounting.journal.posted")}
-                className="flex items-center gap-2 rounded-lg bg-restro-green px-3 py-2 text-sm font-semibold text-white"
+                className="flex items-center gap-2 rounded-lg bg-mealy-green px-3 py-2 text-sm font-semibold text-white"
               >
                 <IconCheck size={16} stroke={iconStroke} /> {t("accounting.journal.post")}
               </button>
@@ -85,7 +85,7 @@ export default function JournalEntryPage({ id: idProp = null }) {
               <button
                 type="button"
                 onClick={() => run(reverseJournalEntry, "accounting.journal.reversed")}
-                className="flex items-center gap-2 rounded-lg border border-restro-border-green px-3 py-2 text-sm font-semibold text-restro-text"
+                className="flex items-center gap-2 rounded-lg border border-mealy-border-green px-3 py-2 text-sm font-semibold text-mealy-text"
               >
                 <IconArrowBackUp size={16} stroke={iconStroke} /> {t("accounting.journal.reverse")}
               </button>

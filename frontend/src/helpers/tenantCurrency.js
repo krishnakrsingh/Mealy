@@ -15,7 +15,7 @@
 export const DEFAULT_CURRENCY = "INR";
 
 /** Where the currency is remembered between reloads. */
-export const CURRENCY_STORAGE_KEY = "restroprosaas__currency";
+export const CURRENCY_STORAGE_KEY = "mealy__currency";
 
 /** Locales used to format the amount. */
 const LOCALE_BY_CURRENCY = {

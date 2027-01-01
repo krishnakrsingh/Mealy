@@ -388,8 +388,8 @@ async function getLicenceStateDB(tenantId, opts = {}) {
 /* -------------------------------------------------------------------------- */
 
 const OFFLINE_BRANDING_DEFAULTS = {
-  product_name: "RestroPro",
-  support_contact: "support@restropro.app",
+  product_name: "Mealy",
+  support_contact: "support@mealy.app",
   primary_colour: "#16a34a",
   logo_url: null,
 };

@@ -42,12 +42,7 @@ const publicWriteLimiter = rateLimit({
     message: "Too many requests, please slow down",
   },
 });
-const view = authorize([
-  PERMISSIONS.CUSTOMERS_LOYALTY_MANAGE,
-  PERMISSIONS.CUSTOMERS_VIEW,
-  PERMISSIONS.CUSTOMERS_VIEW,
-  PERMISSIONS.CUSTOMERS_UPDATE,
-]);
+const view = authorize([PERMISSIONS.CUSTOMERS_LOYALTY_MANAGE, PERMISSIONS.CUSTOMERS_VIEW, PERMISSIONS.CUSTOMERS_UPDATE]);
 
 /* -------------------------------------------------------------------------- */
 /* Gift cards                                                                   */

@@ -12,7 +12,7 @@ const assert = require("node:assert/strict");
 
 require("dotenv").config({ path: require("path").join(__dirname, "..", "..", ".env") });
 process.env.DATABASE_URL =
-  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/restropro_test";
+  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/mealy_test";
 
 const {
   TAKEAWAY_STATES,

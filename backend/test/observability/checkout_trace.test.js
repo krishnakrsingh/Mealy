@@ -76,7 +76,7 @@ async function request(stub, options) {
       "Content-Type": "application/json",
     };
     if (options.token) {
-      headers.Cookie = `accessToken=${options.token}; restroprosaas__csrf=${csrf}`;
+      headers.Cookie = `accessToken=${options.token}; mealy__csrf=${csrf}`;
       headers["X-CSRF-Token"] = csrf;
     }
 

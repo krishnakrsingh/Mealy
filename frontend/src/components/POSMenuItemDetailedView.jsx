@@ -28,7 +28,7 @@ const POSMenuItemDetailedView = ({ menuItems, selectedCategory, categories, sear
       {filteredMenuItems.length === 0 ? (
         <div className="flex flex-col justify-center items-center w-full h-full">
           <img src="/assets/illustrations/pos-not-found.webp" alt={t('pos.not_found_img_alt')} className="w-1/4 mb-4" />
-          <p className="text-lg text-restro-green font-bold">{t("pos_menu.not_found_title")}</p>
+          <p className="text-lg text-mealy-green font-bold">{t("pos_menu.not_found_title")}</p>
           <p className="text-gray-500">{t("pos_menu.not_found_message")}</p>
           <p className="text-gray-500">{t("pos_menu.not_found_carrot")}</p>
         </div>
@@ -59,12 +59,12 @@ const POSMenuItemDetailedView = ({ menuItems, selectedCategory, categories, sear
               : null;
 
             return (
-              <div className='flex gap-2 min-h-32 max-h-36 border rounded-2xl border-restro-border-green text-restro-text' key={i} data-testid={`pos-item-${id}`}>
+              <div className='flex gap-2 min-h-32 max-h-36 border rounded-2xl border-mealy-border-green text-mealy-text' key={i} data-testid={`pos-item-${id}`}>
                 <div>
-                  <div className='w-28 flex-shrink-0 h-full hidden md:flex items-center justify-center text-gray-300 relative rounded-l-2xl text-restro-text bg-restro-gray'>
+                  <div className='w-28 flex-shrink-0 h-full hidden md:flex items-center justify-center text-gray-300 relative rounded-l-2xl text-mealy-text bg-mealy-gray'>
                     {image ? <img src={imageURL} alt={title} className="w-full h-full absolute top-0 left-0 rounded-l-2xl object-cover " /> : <IconCarrot />}
                     {category_title && (
-                      <div className="absolute top-0 left-0 bg-restro-green-dark text-white text-xs font-semibold px-2 py-1 rounded-tl-xl rounded-br-lg">
+                      <div className="absolute top-0 left-0 bg-mealy-green-dark text-white text-xs font-semibold px-2 py-1 rounded-tl-xl rounded-br-lg">
                         {category_title}
                       </div>
                     )}
@@ -82,7 +82,7 @@ const POSMenuItemDetailedView = ({ menuItems, selectedCategory, categories, sear
                   <div>
                     <div className='flex justify-between gap-4 mr-1'>
                       <p className='line-clamp-1 text-sm text-ellipsis font-semibold w-[75%]'>{title}</p>
-                      <p className='text-restro-green font-bold'>{currency}{price}</p>
+                      <p className='text-mealy-green font-bold'>{currency}{price}</p>
                     </div>
                     <p className='line-clamp-2 text-ellipsis text-xs text-gray-500 mt-0.5'>{description}</p>
                   </div>
@@ -94,7 +94,7 @@ const POSMenuItemDetailedView = ({ menuItems, selectedCategory, categories, sear
                       } else {
                         addItemToCart(menuItem);
                       }
-                    }} data-testid={`pos-item-add-${id}`} className='rounded-lg px-6 py-1 transition active:scale-95 text-white flex items-center justify-center font-bold bg-restro-green hover:bg-restro-green-button-hover'>
+                    }} data-testid={`pos-item-add-${id}`} className='rounded-lg px-6 py-1 transition active:scale-95 text-white flex items-center justify-center font-bold bg-mealy-green hover:bg-mealy-green-button-hover'>
                       {t("pos_menu.add")}
                     </button>
                   </div>

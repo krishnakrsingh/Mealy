@@ -71,7 +71,7 @@ export default function ImportReviewPage() {
           action={
             <button
               type="button"
-              className="btn btn-sm mt-4 bg-restro-green text-white hover:bg-restro-green-dark"
+              className="btn btn-sm mt-4 bg-mealy-green text-white hover:bg-mealy-green-dark"
               onClick={() => navigate(DATAOPS_ROUTES.import)}
             >
               {t("dataops.import.title")}
@@ -159,7 +159,7 @@ export default function ImportReviewPage() {
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-xl font-bold text-foreground">{t("dataops.review.title")}</h1>
-          <p className="mt-1 text-sm text-restro-text">{t("dataops.review.subtitle")}</p>
+          <p className="mt-1 text-sm text-mealy-text">{t("dataops.review.subtitle")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
@@ -172,7 +172,7 @@ export default function ImportReviewPage() {
           </button>
           <button
             type="button"
-            className="btn btn-sm bg-restro-green text-white hover:bg-restro-green-dark"
+            className="btn btn-sm bg-mealy-green text-white hover:bg-mealy-green-dark"
             onClick={handleImport}
             disabled={running || !summary.importable}
           >
@@ -206,7 +206,7 @@ export default function ImportReviewPage() {
             <span className="text-sky-700">
               {t("dataops.review.updated")}: {outcome.updated}
             </span>
-            <span className="text-restro-text">
+            <span className="text-mealy-text">
               {t("dataops.review.skipped")}: {outcome.skipped}
             </span>
             <span className="text-red-700">

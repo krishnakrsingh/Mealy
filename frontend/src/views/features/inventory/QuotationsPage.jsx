@@ -183,7 +183,7 @@ export default function QuotationsPage() {
     <Page>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-2xl text-restro-text">Supplier quotations</h3>
+          <h3 className="text-2xl text-mealy-text">Supplier quotations</h3>
           <p className="text-sm text-gray-500">
             Record supplier prices, track validity and award the best offer.
           </p>

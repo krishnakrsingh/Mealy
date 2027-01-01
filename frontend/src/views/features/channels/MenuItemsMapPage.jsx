@@ -127,7 +127,7 @@ export default function MenuItemsMapPage({
         <span className="tabular-nums">
           {Number(row.price || 0).toFixed(2)}
           {row.has_override ? (
-            <span className="ml-1 rounded bg-restro-green-10 px-1 text-[10px] font-bold text-restro-green">
+            <span className="ml-1 rounded bg-mealy-green-10 px-1 text-[10px] font-bold text-mealy-green">
               {t('channels.menus.override')}
             </span>
           ) : null}
@@ -142,7 +142,7 @@ export default function MenuItemsMapPage({
           <button
             type="button"
             onClick={() => openEdit(row)}
-            className="rounded-lg border border-restro-border-green px-2 py-1 text-xs font-semibold text-restro-text transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+            className="rounded-lg border border-mealy-border-green px-2 py-1 text-xs font-semibold text-mealy-text transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
           >
             {t("channels.common.edit")}
           </button>
@@ -150,7 +150,7 @@ export default function MenuItemsMapPage({
             type="button"
             onClick={() => remove(row)}
             aria-label={`${t("channels.menus.remove_dish")} ${row.title}`}
-            className="rounded-lg p-1.5 text-restro-red transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+            className="rounded-lg p-1.5 text-mealy-red transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
           >
             <IconTrash size={16} stroke={iconStroke} aria-hidden="true" />
           </button>
@@ -166,7 +166,7 @@ export default function MenuItemsMapPage({
           <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
             {t("channels.menus.items")}
           </h1>
-          <p className="mt-1 text-sm text-restro-text">{t("channels.menus.subtitle")}</p>
+          <p className="mt-1 text-sm text-mealy-text">{t("channels.menus.subtitle")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -181,7 +181,7 @@ export default function MenuItemsMapPage({
               setSelectedMenu(value ? Number(value) : null);
               if (onNavigate) onNavigate("menu-items", { menuId: value ? Number(value) : null });
             }}
-            className="rounded-xl border border-restro-border-green bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+            className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
           >
             <option value="">—</option>
             {menus.map((menu) => (
@@ -195,7 +195,7 @@ export default function MenuItemsMapPage({
             type="button"
             onClick={openAdd}
             disabled={!selectedMenu}
-            className="inline-flex items-center gap-2 rounded-xl bg-restro-green px-4 py-2 text-sm font-bold text-white transition hover:bg-restro-green-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-mealy-green px-4 py-2 text-sm font-bold text-white transition hover:bg-mealy-green-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green disabled:opacity-50"
           >
             <IconPlus size={18} stroke={iconStroke} aria-hidden="true" />
             {t("channels.menus.add_dish")}
@@ -238,7 +238,7 @@ export default function MenuItemsMapPage({
               value={form.menu_item_id}
               disabled={modal?.mode === "edit"}
               onChange={(event) => setForm({ ...form, menu_item_id: event.target.value })}
-              className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+              className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
             >
               <option value="">—</option>
               {catalogue.map((dish) => (
@@ -259,7 +259,7 @@ export default function MenuItemsMapPage({
               value={form.price_override}
               placeholder={t("channels.menus.no_override")}
               onChange={(event) => setForm({ ...form, price_override: event.target.value })}
-              className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+              className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
             />
           </label>
         </div>
@@ -268,7 +268,7 @@ export default function MenuItemsMapPage({
           <button
             type="button"
             onClick={() => setModal(null)}
-            className="rounded-xl border border-restro-border-green px-4 py-2 text-sm font-semibold text-restro-text transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+            className="rounded-xl border border-mealy-border-green px-4 py-2 text-sm font-semibold text-mealy-text transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
           >
             {t("channels.common.cancel")}
           </button>
@@ -276,7 +276,7 @@ export default function MenuItemsMapPage({
             type="button"
             onClick={save}
             disabled={busy || loadingDishes}
-            className="rounded-xl bg-restro-green px-4 py-2 text-sm font-bold text-white transition hover:bg-restro-green-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green disabled:opacity-50"
+            className="rounded-xl bg-mealy-green px-4 py-2 text-sm font-bold text-white transition hover:bg-mealy-green-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green disabled:opacity-50"
           >
             {t("channels.common.save")}
           </button>

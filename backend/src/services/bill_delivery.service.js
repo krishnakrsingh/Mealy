@@ -72,7 +72,7 @@ function resolveBillPhone(invoice, override = null) {
  */
 function buildBillMessage(invoice, options = {}) {
   const currency = options.currency || "INR";
-  const store = String(options.storeName || "RestroPro").trim() || "RestroPro";
+  const store = String(options.storeName || "Mealy").trim() || "Mealy";
   const lines = [];
   const billNumber = invoice.bill_number || invoice.id;
   const date = invoice.created_at ? String(invoice.created_at).slice(0, 10) : "";

@@ -61,7 +61,7 @@ export default function DayClosePage() {
   return (
     <Page>
       <div className="mb-6">
-        <h3 className="text-2xl text-restro-text">{t("day_close.title")}</h3>
+        <h3 className="text-2xl text-mealy-text">{t("day_close.title")}</h3>
         <p className="text-sm text-gray-500">{t("day_close.subtitle")}</p>
       </div>
 
@@ -192,7 +192,7 @@ export default function DayClosePage() {
 
 function Stat({ label, value }) {
   return (
-    <div className="rounded-xl border border-restro-border-green p-3">
+    <div className="rounded-xl border border-mealy-border-green p-3">
       <p className="text-xs text-gray-500">{label}</p>
       <p className="font-mono text-lg">{value}</p>
     </div>

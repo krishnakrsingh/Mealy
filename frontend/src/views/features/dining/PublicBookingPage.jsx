@@ -94,15 +94,15 @@ export default function PublicBookingPage() {
 
   if (done) {
     return (
-      <div className="min-h-screen bg-restro-bg-gray dark:bg-black px-4 py-8">
-        <div className="max-w-xl mx-auto px-5 py-6 border rounded-2xl text-restro-text border-restro-border-green bg-restro-card-bg">
+      <div className="min-h-screen bg-mealy-bg-gray dark:bg-black px-4 py-8">
+        <div className="max-w-xl mx-auto px-5 py-6 border rounded-2xl text-mealy-text border-mealy-border-green bg-mealy-card-bg">
           <h2 className="text-xl">{t("dining.public_booking.success")}</h2>
-          <p className="mt-2 text-sm text-restro-gray">
+          <p className="mt-2 text-sm text-mealy-gray">
             {done.booking_date} {String(done.booking_time || "").slice(0, 5)} ·{" "}
             {done.people_count} {t("dining.common.guests")}
           </p>
           {done.public_token ? (
-            <p className="mt-3 text-xs text-restro-gray break-all">
+            <p className="mt-3 text-xs text-mealy-gray break-all">
               {done.public_token}
             </p>
           ) : null}
@@ -112,14 +112,14 @@ export default function PublicBookingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-restro-bg-gray dark:bg-black px-4 py-8">
+    <div className="min-h-screen bg-mealy-bg-gray dark:bg-black px-4 py-8">
       <div className="max-w-xl mx-auto">
-        <h2 className="text-2xl font-light text-restro-text">
+        <h2 className="text-2xl font-light text-mealy-text">
           {t("dining.public_booking.title")}
         </h2>
-        <p className="text-sm text-restro-gray mt-1">{t("dining.public_booking.subtitle")}</p>
+        <p className="text-sm text-mealy-gray mt-1">{t("dining.public_booking.subtitle")}</p>
 
-        <div className="mt-6 px-5 py-5 border rounded-2xl text-restro-text border-restro-border-green bg-restro-card-bg">
+        <div className="mt-6 px-5 py-5 border rounded-2xl text-mealy-text border-mealy-border-green bg-mealy-card-bg">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="mb-1 block text-gray-500 text-sm" htmlFor="booking-name">
@@ -128,7 +128,7 @@ export default function PublicBookingPage() {
               <input
                 id="booking-name"
                 type="text"
-                className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                 value={form.guest_name}
                 onChange={(e) => setForm({ ...form, guest_name: e.target.value })}
               />
@@ -141,7 +141,7 @@ export default function PublicBookingPage() {
               <input
                 id="booking-phone"
                 type="text"
-                className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
               />
@@ -154,7 +154,7 @@ export default function PublicBookingPage() {
               <input
                 id="booking-email"
                 type="email"
-                className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
               />
@@ -168,7 +168,7 @@ export default function PublicBookingPage() {
                 id="booking-size"
                 type="number"
                 min={1}
-                className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                 value={form.people_count}
                 onChange={(e) => setForm({ ...form, people_count: e.target.value })}
               />
@@ -181,7 +181,7 @@ export default function PublicBookingPage() {
               <input
                 id="booking-date"
                 type="date"
-                className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                 value={bookingDate}
                 onChange={(e) => setBookingDate(e.target.value)}
               />
@@ -194,7 +194,7 @@ export default function PublicBookingPage() {
               <input
                 id="booking-occasion"
                 type="text"
-                className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+                className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
                 value={form.occasion}
                 onChange={(e) => setForm({ ...form, occasion: e.target.value })}
               />
@@ -220,8 +220,8 @@ export default function PublicBookingPage() {
                     onClick={() => setBookingTime(String(slot.slot_time).slice(0, 5))}
                     className={`px-3 py-1 rounded-lg text-sm border ${
                       bookingTime === String(slot.slot_time).slice(0, 5)
-                        ? "text-white bg-restro-green border-restro-border-green"
-                        : "text-restro-text border-restro-border-green hover:bg-restro-button-hover"
+                        ? "text-white bg-mealy-green border-mealy-border-green"
+                        : "text-mealy-text border-mealy-border-green hover:bg-mealy-button-hover"
                     }`}
                   >
                     {String(slot.slot_time).slice(0, 5)}
@@ -237,20 +237,20 @@ export default function PublicBookingPage() {
             </label>
             <textarea
               id="booking-notes"
-              className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+              className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
               value={form.client_notes}
               onChange={(e) => setForm({ ...form, client_notes: e.target.value })}
             />
           </div>
 
           {error ? (
-            <p className="mt-3 text-xs text-restro-red">{error?.message}</p>
+            <p className="mt-3 text-xs text-mealy-red">{error?.message}</p>
           ) : null}
 
           <button
             onClick={submit}
             disabled={busy || !scopeKey}
-            className="mt-5 w-full text-sm rounded-lg border px-4 py-2 text-white bg-restro-green border-restro-border-green hover:bg-restro-green-button-hover disabled:opacity-40"
+            className="mt-5 w-full text-sm rounded-lg border px-4 py-2 text-white bg-mealy-green border-mealy-border-green hover:bg-mealy-green-button-hover disabled:opacity-40"
           >
             {t("dining.public_booking.submit")}
           </button>

@@ -164,7 +164,7 @@ export default function MenusPage({ onNavigate = null, embedded = false }) {
       sortable: false,
       render: (menu) => {
         if (!menu.available_from && !menu.available_to) {
-          return <span className="text-restro-text">{t("channels.menus.always")}</span>;
+          return <span className="text-mealy-text">{t("channels.menus.always")}</span>;
         }
         return (
           <span className="tabular-nums">
@@ -181,13 +181,13 @@ export default function MenusPage({ onNavigate = null, embedded = false }) {
       sortable: false,
       render: (menu) => {
         const days = toDayList(menu.available_days);
-        if (!days.length) return <span className="text-restro-text">—</span>;
+        if (!days.length) return <span className="text-mealy-text">—</span>;
         return (
           <span className="flex flex-wrap gap-1">
             {days.map((day) => (
               <span
                 key={day}
-                className="rounded-md bg-restro-gray px-1.5 py-0.5 text-xs text-restro-text"
+                className="rounded-md bg-mealy-gray px-1.5 py-0.5 text-xs text-mealy-text"
               >
                 {WEEKDAYS.find((entry) => entry.value === day)?.label || day}
               </span>
@@ -212,7 +212,7 @@ export default function MenusPage({ onNavigate = null, embedded = false }) {
             <button
               type="button"
               onClick={() => (onNavigate ? onNavigate("menu-items", { menuId: menu.id }) : null)}
-              className="rounded-lg border border-restro-border-green px-2 py-1 text-xs font-semibold text-restro-text transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+              className="rounded-lg border border-mealy-border-green px-2 py-1 text-xs font-semibold text-mealy-text transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
             >
               {t("channels.menus.manage_items")}
             </button>
@@ -220,7 +220,7 @@ export default function MenusPage({ onNavigate = null, embedded = false }) {
               type="button"
               onClick={() => openEdit(menu)}
               aria-label={`${t("channels.common.edit")} ${menu.name}`}
-              className="rounded-lg p-1.5 text-restro-text transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+              className="rounded-lg p-1.5 text-mealy-text transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
             >
               <IconPencil size={16} stroke={iconStroke} aria-hidden="true" />
             </button>
@@ -228,7 +228,7 @@ export default function MenusPage({ onNavigate = null, embedded = false }) {
               type="button"
               onClick={() => remove(menu)}
               aria-label={`${t("channels.common.delete")} ${menu.name}`}
-              className="rounded-lg p-1.5 text-restro-red transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+              className="rounded-lg p-1.5 text-mealy-red transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
             >
               <IconTrash size={16} stroke={iconStroke} aria-hidden="true" />
             </button>
@@ -245,12 +245,12 @@ export default function MenusPage({ onNavigate = null, embedded = false }) {
           <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
             {t("channels.menus.title")}
           </h1>
-          <p className="mt-1 text-sm text-restro-text">{t("channels.menus.subtitle")}</p>
+          <p className="mt-1 text-sm text-mealy-text">{t("channels.menus.subtitle")}</p>
         </div>
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-xl border border-restro-border-green bg-restro-green px-4 py-2 text-sm font-bold text-white transition hover:bg-restro-green-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+          className="inline-flex items-center gap-2 rounded-xl border border-mealy-border-green bg-mealy-green px-4 py-2 text-sm font-bold text-white transition hover:bg-mealy-green-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
         >
           <IconPlus size={18} stroke={iconStroke} aria-hidden="true" />
           {t("channels.menus.create")}
@@ -272,7 +272,7 @@ export default function MenusPage({ onNavigate = null, embedded = false }) {
             <button
               type="button"
               onClick={openCreate}
-              className="rounded-xl bg-restro-green px-4 py-2 text-sm font-bold text-white"
+              className="rounded-xl bg-mealy-green px-4 py-2 text-sm font-bold text-white"
             >
               {t("channels.menus.create")}
             </button>
@@ -301,7 +301,7 @@ export default function MenusPage({ onNavigate = null, embedded = false }) {
               type="text"
               value={form.name}
               onChange={(event) => setForm({ ...form, name: event.target.value })}
-              className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+              className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
             />
           </label>
 
@@ -311,7 +311,7 @@ export default function MenusPage({ onNavigate = null, embedded = false }) {
               type="text"
               value={form.code}
               onChange={(event) => setForm({ ...form, code: event.target.value })}
-              className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+              className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
             />
           </label>
 
@@ -322,7 +322,7 @@ export default function MenusPage({ onNavigate = null, embedded = false }) {
                 type="time"
                 value={form.available_from}
                 onChange={(event) => setForm({ ...form, available_from: event.target.value })}
-                className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
               />
             </label>
 
@@ -332,7 +332,7 @@ export default function MenusPage({ onNavigate = null, embedded = false }) {
                 type="time"
                 value={form.available_to}
                 onChange={(event) => setForm({ ...form, available_to: event.target.value })}
-                className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+                className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
               />
             </label>
           </div>
@@ -356,10 +356,10 @@ export default function MenusPage({ onNavigate = null, embedded = false }) {
                         : [...days, day.value];
                       setForm({ ...form, available_days: next.sort().join(",") });
                     }}
-                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green ${
+                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green ${
                       selected
-                        ? "border-restro-green bg-restro-green text-white"
-                        : "border-restro-border-green bg-background text-restro-text"
+                        ? "border-mealy-green bg-mealy-green text-white"
+                        : "border-mealy-border-green bg-background text-mealy-text"
                     }`}
                   >
                     {day.label}
@@ -394,7 +394,7 @@ export default function MenusPage({ onNavigate = null, embedded = false }) {
           <button
             type="button"
             onClick={() => setModal(null)}
-            className="rounded-xl border border-restro-border-green px-4 py-2 text-sm font-semibold text-restro-text transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+            className="rounded-xl border border-mealy-border-green px-4 py-2 text-sm font-semibold text-mealy-text transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
           >
             {t("channels.common.cancel")}
           </button>
@@ -402,7 +402,7 @@ export default function MenusPage({ onNavigate = null, embedded = false }) {
             type="button"
             onClick={save}
             disabled={busy}
-            className="rounded-xl bg-restro-green px-4 py-2 text-sm font-bold text-white transition hover:bg-restro-green-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green disabled:opacity-50"
+            className="rounded-xl bg-mealy-green px-4 py-2 text-sm font-bold text-white transition hover:bg-mealy-green-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green disabled:opacity-50"
           >
             {t("channels.common.save")}
           </button>

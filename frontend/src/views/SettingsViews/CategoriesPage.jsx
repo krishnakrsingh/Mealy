@@ -141,24 +141,24 @@ export default function CategoriesPage() {
         <h3 className="text-3xl font-light">{t("categories.title")}</h3>
         <button
           onClick={() => document.getElementById("modal-add").showModal()}
-          className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+          className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
         >
           <IconPlus size={22} stroke={iconStroke} /> {t("categories.new")}
         </button>
       </div>
 
       <div className="mt-8 w-full">
-        <table className='w-full border overflow-x-auto border-restro-border-green'>
+        <table className='w-full border overflow-x-auto border-mealy-border-green'>
           <thead>
             <tr>
-              <th className='px-3 py-2 font-medium md:w-20 text-start text-gray-500 bg-restro-card-bg'>
+              <th className='px-3 py-2 font-medium md:w-20 text-start text-gray-500 bg-mealy-card-bg'>
                 #
               </th>
-              <th className='px-3 py-2 font-medium md:w-96 text-start text-gray-500 bg-restro-card-bg'>
+              <th className='px-3 py-2 font-medium md:w-96 text-start text-gray-500 bg-mealy-card-bg'>
                 {t("categories.category_title")}
               </th>
 
-              <th className='px-3 py-2 font-medium md:w-28 text-start text-gray-500 bg-restro-card-bg'>
+              <th className='px-3 py-2 font-medium md:w-28 text-start text-gray-500 bg-mealy-card-bg'>
                 {t("categories.actions")}
               </th>
             </tr>
@@ -176,7 +176,7 @@ export default function CategoriesPage() {
                     onClick={() => {
                       btnChangeCategoryVisibilty(id, !is_enabled);
                     }}
-                    className='w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95 hover:bg-restro-button-hover text-restro-text'
+                    className='w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95 hover:bg-mealy-button-hover text-mealy-text'
                   >
                     {is_enabled ? <IconEye stroke={iconStroke} /> : <IconEyeOff stroke={iconStroke} />}
                   </button>
@@ -184,14 +184,14 @@ export default function CategoriesPage() {
                       onClick={() => {
                         btnShowUpdate(id, title);
                       }}
-                     className='w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95 text-restro-text hover:bg-restro-button-hover'>
+                     className='w-8 h-8 rounded-full flex items-center justify-center transition active:scale-95 text-mealy-text hover:bg-mealy-button-hover'>
                       <IconPencil stroke={iconStroke} />
                     </button>
                     <button
                       onClick={()=>{
                         btnDelete(id);
                       }}
-                     className='w-8 h-8 rounded-full flex items-center justify-center text-red-500 transition active:scale-95 hover:bg-restro-button-hover'
+                     className='w-8 h-8 rounded-full flex items-center justify-center text-red-500 transition active:scale-95 hover:bg-mealy-button-hover'
                     >
                       <IconTrash stroke={iconStroke} />
                     </button>
@@ -204,39 +204,39 @@ export default function CategoriesPage() {
       </div>
 
       <dialog id="modal-add" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t("categories.add_new_category")}</h3>
 
           <div className="my-4">
             <label htmlFor="title" className='mb-1 block text-gray-500 text-sm'>{t("categories.category_title")}</label>
-            <input ref={categoryTitleRef} type="text" name="title" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray' placeholder={t("categories.enter_category_title")} />
+            <input ref={categoryTitleRef} type="text" name="title" className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray' placeholder={t("categories.enter_category_title")} />
           </div>
 
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>{t("categories.close")}</button>
-              <button onClick={()=>{btnAdd();}} className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'>{t("categories.save")}</button>
+              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>{t("categories.close")}</button>
+              <button onClick={()=>{btnAdd();}} className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'>{t("categories.save")}</button>
             </form>
           </div>
         </div>
       </dialog>
 
       <dialog id="modal-update" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t("categories.update_category")}</h3>
 
           <div className="my-4">
             <input type="hidden" ref={categoryIdRef} />
             <label htmlFor="title" className="mb-1 block text-gray-500 text-sm">{t("categories.category_title")}</label>
-            <input ref={categoryTitleUpdateRef} type="text" name="title" className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green bg-restro-gray' placeholder={t("categories.enter_category_title")} />
+            <input ref={categoryTitleUpdateRef} type="text" name="title" className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green bg-mealy-gray' placeholder={t("categories.enter_category_title")} />
           </div>
 
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className ='btn transition active:scale-95 hover:shadow-lg px-4 py-3 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>{t("categories.close")}</button>
-              <button onClick={()=>{btnUpdate();}} className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'>{t("categories.save")}</button>
+              <button className ='btn transition active:scale-95 hover:shadow-lg px-4 py-3 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>{t("categories.close")}</button>
+              <button onClick={()=>{btnUpdate();}} className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'>{t("categories.save")}</button>
             </form>
           </div>
         </div>

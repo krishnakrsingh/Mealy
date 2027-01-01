@@ -19,12 +19,12 @@ export function LoadingState({ label = "Loading…", className, compact = false 
       role="status"
       aria-live="polite"
       className={clsx(
-        "flex w-full flex-col items-center justify-center gap-3 text-restro-text",
+        "flex w-full flex-col items-center justify-center gap-3 text-mealy-text",
         compact ? "py-6" : "py-16",
         className
       )}
     >
-      <span className="loading loading-spinner loading-md text-restro-green" />
+      <span className="loading loading-spinner loading-md text-mealy-green" />
       <span className="text-sm">{label}</span>
     </div>
   );
@@ -43,13 +43,13 @@ export function EmptyState({
   return (
     <div
       className={clsx(
-        "flex w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-restro-border-green bg-background/40 px-4 py-12 text-center",
+        "flex w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-mealy-border-green bg-background/40 px-4 py-12 text-center",
         className
       )}
     >
-      {icon || <IconInbox className="text-restro-text opacity-50" size={40} stroke={iconStroke} />}
+      {icon || <IconInbox className="text-mealy-text opacity-50" size={40} stroke={iconStroke} />}
       <p className="text-base font-semibold text-foreground">{title}</p>
-      {description ? <p className="max-w-md text-sm text-restro-text">{description}</p> : null}
+      {description ? <p className="max-w-md text-sm text-mealy-text">{description}</p> : null}
       {action ? <div className="mt-3">{action}</div> : null}
     </div>
   );

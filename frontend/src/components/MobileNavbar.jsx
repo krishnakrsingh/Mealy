@@ -42,7 +42,7 @@ export default function MobileNavbar() {
 
   return (
     <>
-      <nav className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white dark:bg-background border-t border-gray-200 dark:border-restro-border-green">
+      <nav className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white dark:bg-background border-t border-gray-200 dark:border-mealy-border-green">
         <div className="flex items-center justify-between px-2 py-2.5">
           {primaryItems.map((item, index) => {
             const active = isRouteActive(item.path);
@@ -51,14 +51,14 @@ export default function MobileNavbar() {
                 key={`${item.path}-${index}`}
                 to={item.path}
                 className={clsx(
-                  "flex flex-col items-center justify-center flex-1 gap-0.5 py-1 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green motion-reduce:transition-none",
-                  active ? "text-restro-green" : "text-gray-500 dark:text-gray-400"
+                  "flex flex-col items-center justify-center flex-1 gap-0.5 py-1 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green motion-reduce:transition-none",
+                  active ? "text-mealy-green" : "text-gray-500 dark:text-gray-400"
                 )}
               >
                 {React.cloneElement(item.icon, {
                   stroke: iconStroke,
                   className: clsx("w-6 h-6", {
-                    "text-restro-green": active,
+                    "text-mealy-green": active,
                     "text-gray-500 dark:text-gray-400": !active,
                   }),
                 })}
@@ -75,13 +75,13 @@ export default function MobileNavbar() {
             aria-label="Open the menu"
             className={clsx(
               "flex flex-col items-center justify-center flex-1 gap-0.5 py-1 transition-colors",
-              isMoreOpen ? "text-restro-green" : "text-gray-500 dark:text-gray-400"
+              isMoreOpen ? "text-mealy-green" : "text-gray-500 dark:text-gray-400"
             )}
           >
             <IconMenu2
               stroke={iconStroke}
               className={clsx("w-6 h-6", {
-                "text-restro-green": isMoreOpen,
+                "text-mealy-green": isMoreOpen,
                 "text-gray-500 dark:text-gray-400": !isMoreOpen,
               })}
             />
@@ -105,9 +105,9 @@ export default function MobileNavbar() {
           isMoreOpen ? "translate-y-0" : "translate-y-full"
         )}
       >
-        <div className="mx-3 rounded-t-3xl bg-white dark:bg-[#1A1A1A] shadow-[0_24px_60px_rgba(15,23,42,0.25)] dark:shadow-none dark:border dark:border-restro-border-green dark:border-b-0 pb-6 pt-4">
+        <div className="mx-3 rounded-t-3xl bg-white dark:bg-[#1A1A1A] shadow-[0_24px_60px_rgba(15,23,42,0.25)] dark:shadow-none dark:border dark:border-mealy-border-green dark:border-b-0 pb-6 pt-4">
           <div className="flex items-center justify-between px-4 pb-3">
-            <h2 className="text-lg font-semibold text-restro-green-dark dark:text-foreground">
+            <h2 className="text-lg font-semibold text-mealy-green-dark dark:text-foreground">
               Menu
             </h2>
             <button
@@ -120,7 +120,7 @@ export default function MobileNavbar() {
             </button>
           </div>
 
-          <div className="h-px bg-gray-100 dark:bg-restro-border-green mx-4 mb-3" />
+          <div className="h-px bg-gray-100 dark:bg-mealy-border-green mx-4 mb-3" />
 
           <div className="max-h-[60vh] overflow-y-auto px-2">
             {navbarItems
@@ -153,9 +153,9 @@ export default function MobileNavbar() {
                         onClick={() => toggleGroup(item)}
                         aria-expanded={isOpen}
                         className={clsx(
-                          "flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green motion-reduce:transition-none",
+                          "flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green motion-reduce:transition-none",
                           groupActive
-                            ? "bg-restro-green-light text-gray-900 dark:text-foreground"
+                            ? "bg-mealy-green-light text-gray-900 dark:text-foreground"
                             : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#2A2A2A]"
                         )}
                       >
@@ -173,7 +173,7 @@ export default function MobileNavbar() {
                       </button>
 
                       {isOpen ? (
-                        <ul className="ml-8 border-l border-gray-200 dark:border-restro-border-green pl-2 mb-1">
+                        <ul className="ml-8 border-l border-gray-200 dark:border-mealy-border-green pl-2 mb-1">
                           {item.children.map((child) => (
                             <li key={child.path}>
                               <Link
@@ -182,7 +182,7 @@ export default function MobileNavbar() {
                                 className={clsx(
                                   "block rounded-lg px-3 py-2 text-sm transition-colors",
                                   isRouteActive(child.path)
-                                    ? "bg-restro-green-light font-semibold text-gray-900 dark:text-foreground"
+                                    ? "bg-mealy-green-light font-semibold text-gray-900 dark:text-foreground"
                                     : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[#2A2A2A]"
                                 )}
                               >
@@ -203,9 +203,9 @@ export default function MobileNavbar() {
                     to={item.path}
                     onClick={() => setIsMoreOpen(false)}
                     className={clsx(
-                      "flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green motion-reduce:transition-none",
+                      "flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green motion-reduce:transition-none",
                       active
-                        ? "bg-restro-green-light text-gray-900 dark:text-foreground"
+                        ? "bg-mealy-green-light text-gray-900 dark:text-foreground"
                         : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#2A2A2A]"
                     )}
                   >

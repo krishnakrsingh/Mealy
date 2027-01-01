@@ -191,7 +191,7 @@ export default function TakeawayBoardPage({ embedded = false }) {
                   event.stopPropagation();
                   advance(order, "preparing", t("channels.takeaway.preparing_toast"));
                 }}
-                className="rounded-lg border border-restro-border-green px-3 py-1.5 text-xs font-semibold text-restro-text transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green disabled:opacity-50 motion-reduce:transition-none"
+                className="rounded-lg border border-mealy-border-green px-3 py-1.5 text-xs font-semibold text-mealy-text transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green disabled:opacity-50 motion-reduce:transition-none"
               >
                 {t("channels.takeaway.start_preparing")}
               </button>
@@ -206,13 +206,13 @@ export default function TakeawayBoardPage({ embedded = false }) {
                   event.stopPropagation();
                   advance(order, "ready", t("channels.takeaway.ready_toast"));
                 }}
-                className="rounded-lg border border-restro-border-green px-3 py-1.5 text-xs font-semibold text-restro-text transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green disabled:opacity-50 motion-reduce:transition-none"
+                className="rounded-lg border border-mealy-border-green px-3 py-1.5 text-xs font-semibold text-mealy-text transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green disabled:opacity-50 motion-reduce:transition-none"
               >
                 {t("channels.takeaway.mark_ready")}
               </button>
             );
           }
-          return <span className="text-xs text-restro-text">{t("channels.takeaway.collected")}</span>;
+          return <span className="text-xs text-mealy-text">{t("channels.takeaway.collected")}</span>;
         },
       },
     ],
@@ -226,11 +226,11 @@ export default function TakeawayBoardPage({ embedded = false }) {
         <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
           {t("channels.takeaway.title")}
         </h1>
-        <p className="mt-1 text-sm text-restro-text">{t("channels.takeaway.subtitle")}</p>
+        <p className="mt-1 text-sm text-mealy-text">{t("channels.takeaway.subtitle")}</p>
       </div>
 
       {takeaway?.menu ? (
-        <p className="mb-4 text-sm text-restro-text">
+        <p className="mb-4 text-sm text-mealy-text">
           {t("channels.takeaway.menu")}: <strong>{takeaway.menu.name}</strong>
           {Number(takeaway.packing_charge) > 0 ? (
             <>
@@ -272,7 +272,7 @@ export default function TakeawayBoardPage({ embedded = false }) {
                 </h2>
               </div>
               {byState[state].length === 0 ? (
-                <p className="rounded-xl border border-dashed border-restro-border-green px-4 py-3 text-sm text-restro-text">
+                <p className="rounded-xl border border-dashed border-mealy-border-green px-4 py-3 text-sm text-mealy-text">
                   {t("channels.takeaway.empty_state")}
                 </p>
               ) : (

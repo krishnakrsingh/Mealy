@@ -48,8 +48,8 @@ export default function AnnouncementsPage() {
 
   return (
     <Page className="px-8 py-6">
-      <h3 className="text-3xl font-light text-restro-text">{t("announcements.title")}</h3>
-      <p className="mt-1 text-sm text-restro-gray">{t("announcements.subtitle")}</p>
+      <h3 className="text-3xl font-light text-mealy-text">{t("announcements.title")}</h3>
+      <p className="mt-1 text-sm text-mealy-gray">{t("announcements.subtitle")}</p>
 
       {!announcements.length ? (
         <EmptyState message={t("announcements.empty")} icon={IconBell} />
@@ -58,17 +58,17 @@ export default function AnnouncementsPage() {
           {announcements.map((announcement) => (
             <li
               key={announcement.id}
-              className="rounded-2xl border border-restro-border-green p-5"
+              className="rounded-2xl border border-mealy-border-green p-5"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-restro-gray">
+                  <p className="text-xs uppercase tracking-wide text-mealy-gray">
                     {announcement.displayType === "modal" ? t("announcements.modal") : t("announcements.banner")}
                   </p>
-                  <h4 className="mt-1 text-lg font-medium text-restro-text">
+                  <h4 className="mt-1 text-lg font-medium text-mealy-text">
                     {announcement.title}
                   </h4>
-                  <p className="mt-2 whitespace-pre-line text-sm text-restro-gray">
+                  <p className="mt-2 whitespace-pre-line text-sm text-mealy-gray">
                     {announcement.body}
                   </p>
                 </div>
@@ -77,7 +77,7 @@ export default function AnnouncementsPage() {
                   onClick={() => dismiss(announcement.id)}
                   disabled={busy}
                   title={t("announcements.dismiss")}
-                  className="rounded-lg border border-restro-border-green p-2 text-restro-gray transition hover:bg-restro-button-hover"
+                  className="rounded-lg border border-mealy-border-green p-2 text-mealy-gray transition hover:bg-mealy-button-hover"
                 >
                   <IconX size={16} />
                 </button>

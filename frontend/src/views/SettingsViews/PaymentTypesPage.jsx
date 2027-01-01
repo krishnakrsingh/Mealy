@@ -152,7 +152,7 @@ export default function PaymentTypesPage() {
         <h3 className="text-3xl font-light">{t('payment_types.title')}</h3>
         <button
           onClick={() => document.getElementById("modal-add").showModal()}
-          className = "text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+          className = "text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
         >
           <IconPlus size={22} stroke={iconStroke} /> {t('payment_types.new')}
         </button>
@@ -163,9 +163,9 @@ export default function PaymentTypesPage() {
           const { id, title, is_active, icon } = paymentType;
 
           return (
-            <div key={index} className='flex flex-col justify-between transition active:scale-95 gap-4 px-4 py-3 border rounded-2xl text-restro-text border-restro-border-green'>
+            <div key={index} className='flex flex-col justify-between transition active:scale-95 gap-4 px-4 py-3 border rounded-2xl text-mealy-text border-mealy-border-green'>
               <div className="flex items-center gap-2">
-                {icon && <div className='w-12 h-12 rounded-full flex items-center justify-center bg-restro-bg-gray'>{PAYMENT_ICONS[icon]}</div>} <p>{title}</p>
+                {icon && <div className='w-12 h-12 rounded-full flex items-center justify-center bg-mealy-bg-gray'>{PAYMENT_ICONS[icon]}</div>} <p>{title}</p>
               </div>
               <div className="mt-4 flex gap-2 items-center">
                 <div className="flex flex-1 items-center gap-2">
@@ -173,7 +173,7 @@ export default function PaymentTypesPage() {
                     onClick={() => {
                       btnShowUpdate(id, title, is_active, icon);
                     }}
-                    className='w-8 h-8 rounded-full flex items-center justify-center text-restro-text hover:bg-restro-button-hover'
+                    className='w-8 h-8 rounded-full flex items-center justify-center text-mealy-text hover:bg-mealy-button-hover'
                   >
                     <IconPencil stroke={iconStroke} />
                   </button>
@@ -181,7 +181,7 @@ export default function PaymentTypesPage() {
                     onClick={() => {
                       btnDelete(id);
                     }}
-                    className='w-8 h-8 rounded-full flex items-center justify-center text-restro-red transition active:scale-95 hover:bg-restro-button-hover'
+                    className='w-8 h-8 rounded-full flex items-center justify-center text-mealy-red transition active:scale-95 hover:bg-mealy-button-hover'
                   >
                     <IconTrash stroke={iconStroke} />
                   </button>
@@ -196,7 +196,7 @@ export default function PaymentTypesPage() {
                     type="checkbox"
                     className="sr-only peer"
                   />
-                  <div className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-restro-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-restro-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-restro-gray peer-checked:bg-restro-green peer-checked:after:border-restro-border-green`}></div>
+                  <div className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-mealy-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-mealy-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-mealy-gray peer-checked:bg-mealy-green peer-checked:after:border-mealy-border-green`}></div>
                 </label>
                 {/* switch */}
               </div>
@@ -206,7 +206,7 @@ export default function PaymentTypesPage() {
       </div>
 
       <dialog id="modal-add" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box overflow-y-visible border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box overflow-y-visible border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t('payment_types.add_new_payment_type')}</h3>
 
           <div className="my-4">
@@ -220,7 +220,7 @@ export default function PaymentTypesPage() {
               ref={paymentTypeAddRef}
               type="text"
               name="paymentType"
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+              className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
               placeholder={t('payment_types.enter_payment_type')}
             />
 
@@ -233,7 +233,7 @@ export default function PaymentTypesPage() {
             <Listbox value={selectedIcon} onChange={setSelectedIcon}>
               <div className="relative mt-1">
                 <Listbox.Button 
-                className='relative w-full cursor-default text-left sm:text-sm border border-restro-border-green dark:bg-black rounded-lg px-4 py-2 focus:border-restro-border-green focus:outline-none'>
+                className='relative w-full cursor-default text-left sm:text-sm border border-mealy-border-green dark:bg-black rounded-lg px-4 py-2 focus:border-mealy-border-green focus:outline-none'>
 
                   <span className="truncate flex items-center gap-2">
                     {PAYMENT_ICONS[selectedIcon]}{" "}
@@ -254,14 +254,14 @@ export default function PaymentTypesPage() {
                   leaveFrom="opacity-100"
                   leaveTo="opacity-0"
                 >
-                  <Listbox.Options className='absolute mt-1 max-h-60 w-full overflow-auto rounded-md py-1 text-base shadow-lg focus:outline-none sm:text-sm grid grid-cols-3 gap-4 z-50 border border-restro-gray bg-background'>
+                  <Listbox.Options className='absolute mt-1 max-h-60 w-full overflow-auto rounded-md py-1 text-base shadow-lg focus:outline-none sm:text-sm grid grid-cols-3 gap-4 z-50 border border-mealy-gray bg-background'>
                     {Object.entries(PAYMENT_ICONS).map((icon) => (
                       <Listbox.Option
                         key={icon[0]}
                         className={({ active }) =>
-                          `relative cursor-default select-none w-full h-full flex items-center justify-center py-4 rounded-lg hover:bg-restro-gray hover:text-foreground  ${
+                          `relative cursor-default select-none w-full h-full flex items-center justify-center py-4 rounded-lg hover:bg-mealy-gray hover:text-foreground  ${
                             active
-                              ? (theme === 'dark' ? 'bg-restro-bg-hover-dark-mode/70 text-white' : 'bg-restro-green/50 text-restro-green')
+                              ? (theme === 'dark' ? 'bg-mealy-bg-hover-dark-mode/70 text-white' : 'bg-mealy-green/50 text-mealy-green')
                               : (theme === 'dark' ? 'text-white' : '')
                           }`
                         }
@@ -272,14 +272,14 @@ export default function PaymentTypesPage() {
                             <span
                               className={`block truncate ${
                                 selected
-                                  ? "font-medium text-restro-green"
+                                  ? "font-medium text-mealy-green"
                                   : "font-normal"
                               }`}
                             >
                               {icon[1]}
                             </span>
                             {selected ? (
-                              <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-restro-green">
+                              <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-mealy-green">
                                 <IconCheck
                                   stroke={iconStroke}
                                   aria-hidden="true"
@@ -299,14 +299,14 @@ export default function PaymentTypesPage() {
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className='rounded-xl transition active:scale-95 border hover:shadow-lg px-4 py-3 text-gray-500 border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>
+              <button className='rounded-xl transition active:scale-95 border hover:shadow-lg px-4 py-3 text-gray-500 border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>
                 {t('payment_types.close')}
               </button>
               <button
                 onClick={() => {
                   btnAdd();
                 }}
-                className=' rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3  border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'
+                className=' rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3  border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'
               >
                 {t('payment_types.save')}
               </button>
@@ -316,7 +316,7 @@ export default function PaymentTypesPage() {
       </dialog>
 
       <dialog id="modal-update" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box overflow-y-visible border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box overflow-y-visible border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t('payment_types.update_payment_type')}</h3>
 
           <div className="mt-4">
@@ -331,7 +331,7 @@ export default function PaymentTypesPage() {
               ref={paymentTypeTitleUpdateRef}
               type="text"
               name="paymentTypeUpdate"
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+              className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
               placeholder={t('payment_types.enter_payment_type')}
             />
           </div>
@@ -350,7 +350,7 @@ export default function PaymentTypesPage() {
                 type="checkbox"
                 className="sr-only peer"
               />
-              <div className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-restro-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-restro-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-restro-ring-light peer-checked:bg-restro-green peer-checked:after:border-restro-border-green`}></div>
+              <div className={`w-11 h-6 rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-100 after:border-mealy-bg-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all bg-mealy-checkbox peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-mealy-ring-light peer-checked:bg-mealy-green peer-checked:after:border-mealy-border-green`}></div>
             </label>
             {/* switch */}
           </div>
@@ -364,7 +364,7 @@ export default function PaymentTypesPage() {
             </label>
             <Listbox value={selectedIcon} onChange={setSelectedIcon}>
               <div className="relative mt-1">
-                <Listbox.Button className='relative w-full cursor-default text-left sm:text-sm border border-restro-border-green dark:bg-black rounded-lg px-4 py-2 focus:border-restro-border-green focus:outline-none'>
+                <Listbox.Button className='relative w-full cursor-default text-left sm:text-sm border border-mealy-border-green dark:bg-black rounded-lg px-4 py-2 focus:border-mealy-border-green focus:outline-none'>
                   <span className="truncate flex items-center gap-2">
                     {PAYMENT_ICONS[selectedIcon]}{" "}
                     {selectedIcon
@@ -384,14 +384,14 @@ export default function PaymentTypesPage() {
                   leaveFrom="opacity-100"
                   leaveTo="opacity-0"
                 >
-                   <Listbox.Options className='absolute mt-1 max-h-60 w-full overflow-auto rounded-md py-1 text-base shadow-lg focus:outline-none sm:text-sm grid grid-cols-3 gap-4 z-50 border border-restro-gray bg-background'>
+                   <Listbox.Options className='absolute mt-1 max-h-60 w-full overflow-auto rounded-md py-1 text-base shadow-lg focus:outline-none sm:text-sm grid grid-cols-3 gap-4 z-50 border border-mealy-gray bg-background'>
                     {Object.entries(PAYMENT_ICONS).map((icon) => (
                       <Listbox.Option
                         key={icon[0]}
                         className={({ active }) =>
-                          `relative cursor-default select-none w-full h-full flex items-center justify-center py-4 rounded-lg hover:bg-restro-gray hover:text-foreground  ${
+                          `relative cursor-default select-none w-full h-full flex items-center justify-center py-4 rounded-lg hover:bg-mealy-gray hover:text-foreground  ${
                             active
-                              ? (theme === 'dark' ? 'bg-restro-bg-hover-dark-mode/70 text-white' : 'bg-restro-green/50 text-restro-green')
+                              ? (theme === 'dark' ? 'bg-mealy-bg-hover-dark-mode/70 text-white' : 'bg-mealy-green/50 text-mealy-green')
                               : (theme === 'dark' ? 'text-white' : '')
                           }`
                         }
@@ -402,14 +402,14 @@ export default function PaymentTypesPage() {
                             <span
                               className={`block truncate ${
                                 selected
-                                  ? "font-medium text-restro-green"
+                                  ? "font-medium text-mealy-green"
                                   : "font-normal"
                               }`}
                             >
                               {icon[1]}
                             </span>
                             {selected ? (
-                              <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-restro-green">
+                              <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-mealy-green">
                                 <IconCheck
                                   stroke={iconStroke}
                                   aria-hidden="true"
@@ -429,14 +429,14 @@ export default function PaymentTypesPage() {
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>
+              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>
                 {t('payment_types.close')}
               </button>
               <button
                 onClick={() => {
                   btnUpdate();
                 }}
-                className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'
+                className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'
               >
                 {t('payment_types.save')}
               </button>

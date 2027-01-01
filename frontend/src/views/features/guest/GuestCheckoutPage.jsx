@@ -20,7 +20,7 @@ import {
 import "../../../i18n/features/guest";
 
 /* Phase 1: cart scoped to this QR code — no mixing across restaurants. */
-const CART_KEY_PREFIX = "RESTROPROSAAS__CART__";
+const CART_KEY_PREFIX = "MEALYSAAS__CART__";
 
 function cartKey(qrcode) {
   return `${CART_KEY_PREFIX}${qrcode || "default"}`;
@@ -162,11 +162,11 @@ export default function GuestCheckoutPage({
         )}
 
         {state === "error" && (
-          <div className="bg-white dark:bg-restro-card-bg rounded-2xl border border-restro-border-green p-6 mt-4 text-center">
-            <p className="text-sm text-restro-red">{errorMessage || t("checkout.failed")}</p>
+          <div className="bg-white dark:bg-mealy-card-bg rounded-2xl border border-mealy-border-green p-6 mt-4 text-center">
+            <p className="text-sm text-mealy-red">{errorMessage || t("checkout.failed")}</p>
             <button
               onClick={startCheckout}
-              className="mt-4 bg-restro-green text-white px-5 py-2 rounded-lg"
+              className="mt-4 bg-mealy-green text-white px-5 py-2 rounded-lg"
             >
               {t("checkout.retry_payment")}
             </button>
@@ -174,8 +174,8 @@ export default function GuestCheckoutPage({
         )}
 
         {state === "success" && (
-          <div className="bg-white dark:bg-restro-card-bg rounded-2xl border border-restro-border-green p-6 mt-4 text-center">
-            <IconCircleCheckFilled size={54} className="text-restro-green mx-auto" />
+          <div className="bg-white dark:bg-mealy-card-bg rounded-2xl border border-mealy-border-green p-6 mt-4 text-center">
+            <IconCircleCheckFilled size={54} className="text-mealy-green mx-auto" />
             <p className="mt-3 font-semibold">{t("checkout.success")}</p>
             {checkout?.order_id && (
               <p className="text-sm text-gray-500 mt-1">
@@ -189,16 +189,16 @@ export default function GuestCheckoutPage({
                 </p>
               )}
             {checkout?.status === "failed" && (
-              <p className="text-xs text-restro-red mt-2">{t("checkout.paid_notice")}</p>
+              <p className="text-xs text-mealy-red mt-2">{t("checkout.paid_notice")}</p>
             )}
           </div>
         )}
 
         {(state === "ready" || state === "paying") && checkout && (
-          <div className="bg-white dark:bg-restro-card-bg rounded-2xl border border-restro-border-green p-4 mt-4">
+          <div className="bg-white dark:bg-mealy-card-bg rounded-2xl border border-mealy-border-green p-4 mt-4">
             <div className="flex items-center justify-between">
               <span className="text-sm text-gray-500">{t("checkout.amount")}</span>
-              <span className="font-bold text-xl text-restro-green">{payableFormatted}</span>
+              <span className="font-bold text-xl text-mealy-green">{payableFormatted}</span>
             </div>
 
             <ul className="mt-4 flex flex-col gap-1 text-sm text-gray-600">
@@ -214,7 +214,7 @@ export default function GuestCheckoutPage({
             <button
               onClick={handlePay}
               disabled={state === "paying"}
-              className="btn bg-restro-green text-white w-full mt-4"
+              className="btn bg-mealy-green text-white w-full mt-4"
             >
               <IconCreditCard size={18} stroke={iconStroke} />
               {state === "paying" ? t("checkout.paying") : t("checkout.pay_now")}

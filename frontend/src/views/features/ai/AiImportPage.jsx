@@ -146,8 +146,8 @@ export default function AiImportPage() {
   return (
     <Page className="px-8 py-6">
       <div>
-        <h3 className="text-3xl font-light text-restro-text">{t("ai.import.title")}</h3>
-        <p className="mt-1 text-sm text-restro-gray">{t("ai.import.subtitle")}</p>
+        <h3 className="text-3xl font-light text-mealy-text">{t("ai.import.title")}</h3>
+        <p className="mt-1 text-sm text-mealy-gray">{t("ai.import.subtitle")}</p>
       </div>
 
       <div className="mt-6 flex flex-wrap gap-2">
@@ -155,7 +155,7 @@ export default function AiImportPage() {
           type="button"
           onClick={() => setMode("photo")}
           className={`rounded-lg px-3 py-2 text-sm font-semibold ${
-            mode === "photo" ? "bg-restro-green text-white" : "bg-restro-bg-gray text-restro-text"
+            mode === "photo" ? "bg-mealy-green text-white" : "bg-mealy-bg-gray text-mealy-text"
           }`}
         >
           {t("ai.import.menuPhoto")}
@@ -164,7 +164,7 @@ export default function AiImportPage() {
           type="button"
           onClick={() => setMode("sheet")}
           className={`rounded-lg px-3 py-2 text-sm font-semibold ${
-            mode === "sheet" ? "bg-restro-green text-white" : "bg-restro-bg-gray text-restro-text"
+            mode === "sheet" ? "bg-mealy-green text-white" : "bg-mealy-bg-gray text-mealy-text"
           }`}
         >
           {t("ai.import.spreadsheet")}
@@ -183,12 +183,12 @@ export default function AiImportPage() {
                   onChange={(event) => setFile(event.target.files?.[0] || null)}
                 />
               </Field>
-              <p className="text-xs text-restro-gray">{t("ai.import.imageNotice")}</p>
+              <p className="text-xs text-mealy-gray">{t("ai.import.imageNotice")}</p>
               <button
                 type="button"
                 disabled={!file || isLoading}
                 onClick={handlePhoto}
-                className="inline-flex w-fit items-center gap-2 rounded-lg bg-restro-green px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+                className="inline-flex w-fit items-center gap-2 rounded-lg bg-mealy-green px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
               >
                 {isLoading ? (
                   <IconLoader2 className="animate-spin" size={16} stroke={iconStroke} />
@@ -221,7 +221,7 @@ export default function AiImportPage() {
                 type="button"
                 disabled={(!file && !text.trim()) || isLoading}
                 onClick={handleSpreadsheet}
-                className="inline-flex w-fit items-center gap-2 rounded-lg bg-restro-green px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+                className="inline-flex w-fit items-center gap-2 rounded-lg bg-mealy-green px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
               >
                 {isLoading ? (
                   <IconLoader2 className="animate-spin" size={16} stroke={iconStroke} />
@@ -268,14 +268,14 @@ export default function AiImportPage() {
             <button
               type="button"
               onClick={handleApplyMapping}
-              className="rounded-lg bg-restro-green px-4 py-2 text-sm font-bold text-white"
+              className="rounded-lg bg-mealy-green px-4 py-2 text-sm font-bold text-white"
             >
               {t("ai.import.apply")}
             </button>
             <button
               type="button"
               onClick={() => setMapping(null)}
-              className="rounded-lg bg-restro-bg-gray px-4 py-2 text-sm font-semibold text-restro-text"
+              className="rounded-lg bg-mealy-bg-gray px-4 py-2 text-sm font-semibold text-mealy-text"
             >
               {t("ai.import.discard")}
             </button>
@@ -293,7 +293,7 @@ export default function AiImportPage() {
               type="button"
               disabled={isLoading}
               onClick={handleCommit}
-              className="inline-flex items-center gap-2 rounded-lg bg-restro-green px-3 py-2 text-sm font-bold text-white disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-mealy-green px-3 py-2 text-sm font-bold text-white disabled:opacity-50"
             >
               {isLoading ? (
                 <IconLoader2 className="animate-spin" size={16} stroke={iconStroke} />
@@ -347,7 +347,7 @@ export default function AiImportPage() {
         <EmptyState message={t("ai.import.empty")} />
       )}
 
-      <p className="mt-6 flex items-center gap-2 text-xs text-restro-gray">
+      <p className="mt-6 flex items-center gap-2 text-xs text-mealy-gray">
         <IconAlertTriangle size={14} stroke={iconStroke} />
         {t("ai.import.imageNotice")}
         <IconTrash size={14} stroke={iconStroke} className="ml-auto" />

@@ -17,7 +17,7 @@ const {
 
 const router = Router();
 
-const auth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.KITCHEN_VIEW, PERMISSIONS.KITCHEN_VIEW, PERMISSIONS.ORDERS_VIEW])];
+const auth = [isLoggedIn, isAuthenticated, isSubscriptionActive, authorize([PERMISSIONS.KITCHEN_VIEW, PERMISSIONS.ORDERS_VIEW])];
 
 router.get("/", ...auth, listMessages);
 router.get("/badge", ...auth, badge);

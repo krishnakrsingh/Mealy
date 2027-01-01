@@ -10,10 +10,10 @@ export default function CustomerCard({phone, name, email, birth_date=null, gende
 
   return (
     <div
-      className="border px-4 py-5 dark:bg-restro-gray-dark-mode dark:border-restro-border-dark-mode border-restro-border-green-light rounded-2xl"
+      className="border px-4 py-5 dark:bg-mealy-gray-dark-mode dark:border-mealy-border-dark-mode border-mealy-border-green-light rounded-2xl"
     >
       <div className="flex items-center gap-2">
-        <div className="flex w-12 h-12 rounded-full items-center justify-center text-gray-500 dark:text-white bg-restro-bg-gray border-restro-border-green">
+        <div className="flex w-12 h-12 rounded-full items-center justify-center text-gray-500 dark:text-white bg-mealy-bg-gray border-mealy-border-green">
           <IconUser />
         </div>
         <div className="flex-1">

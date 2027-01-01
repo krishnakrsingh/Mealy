@@ -159,7 +159,7 @@ export default function PaymentMethodsPage() {
   return (
     <Page>
       <div className="mb-6">
-        <h3 className="text-2xl text-restro-text">{t("payment_methods.title")}</h3>
+        <h3 className="text-2xl text-mealy-text">{t("payment_methods.title")}</h3>
         <p className="text-sm text-gray-500">{t("payment_methods.subtitle")}</p>
       </div>
 
@@ -219,7 +219,7 @@ export default function PaymentMethodsPage() {
           </Field>
 
           <div className="flex flex-wrap items-center gap-4 md:col-span-4">
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -228,7 +228,7 @@ export default function PaymentMethodsPage() {
               />
               {t("common.active")}
             </label>
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -237,7 +237,7 @@ export default function PaymentMethodsPage() {
               />
               {t("payment_methods.allow_partial")}
             </label>
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"

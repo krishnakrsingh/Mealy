@@ -72,7 +72,7 @@ export default function OfflineSalesPage() {
       ) : null}
 
       {!loading && !error && sales.length > 0 ? (
-        <div className="overflow-x-auto rounded-2xl border border-restro-border-green bg-background">
+        <div className="overflow-x-auto rounded-2xl border border-mealy-border-green bg-background">
           <table className="table table-sm">
             <thead>
               <tr>

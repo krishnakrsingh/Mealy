@@ -94,10 +94,10 @@ export default function TableMapPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">
+          <h3 className="text-3xl font-light text-mealy-text">
             {t("dining.table_map.title")}
           </h3>
-          <p className="text-sm text-restro-gray mt-1">{t("dining.table_map.subtitle")}</p>
+          <p className="text-sm text-mealy-gray mt-1">{t("dining.table_map.subtitle")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -116,7 +116,7 @@ export default function TableMapPage() {
 
           <button
             onClick={recompute}
-            className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+            className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-3 py-2 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
           >
             <IconRefresh size={18} stroke={iconStroke} /> {t("dining.table_map.recompute")}
           </button>
@@ -137,14 +137,14 @@ export default function TableMapPage() {
             const floor = floors.find((entry) => Number(entry.id) === Number(key));
             return (
               <div key={key}>
-                <h4 className="text-lg text-restro-text mb-3">
+                <h4 className="text-lg text-mealy-text mb-3">
                   {floor ? floor.name : t("dining.common.none")}
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3">
                   {list.map((table) => (
                     <div
                       key={table.id}
-                      className="px-4 py-3 border rounded-2xl text-restro-text border-restro-border-green bg-restro-card-bg"
+                      className="px-4 py-3 border rounded-2xl text-mealy-text border-mealy-border-green bg-mealy-card-bg"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <p className="font-medium">{table.table_title}</p>
@@ -154,11 +154,11 @@ export default function TableMapPage() {
                         />
                       </div>
 
-                      <p className="text-xs text-restro-gray mt-1">
+                      <p className="text-xs text-mealy-gray mt-1">
                         {t("dining.common.capacity")}: {table.seating_capacity ?? "—"}
                         {table.section ? ` · ${table.section}` : ""}
                       </p>
-                      <p className="text-xs text-restro-gray mt-1 flex items-center gap-1">
+                      <p className="text-xs text-mealy-gray mt-1 flex items-center gap-1">
                         <IconUsers size={14} stroke={iconStroke} />
                         {table.assigned_waiter || t("dining.common.none")}
                       </p>
@@ -180,7 +180,7 @@ export default function TableMapPage() {
                           onClick={() =>
                             setModal({ table, waiter: table.assigned_waiter || "" })
                           }
-                          className="text-xs rounded-lg border px-2 py-1 text-restro-text border-restro-border-green hover:bg-restro-button-hover"
+                          className="text-xs rounded-lg border px-2 py-1 text-mealy-text border-mealy-border-green hover:bg-mealy-button-hover"
                         >
                           {t("dining.common.waiter")}
                         </button>
@@ -203,7 +203,7 @@ export default function TableMapPage() {
             <button
               type="button"
               onClick={() => setModal(null)}
-              className="rounded-xl transition active:scale-95 border px-4 py-3 text-restro-text border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover"
+              className="rounded-xl transition active:scale-95 border px-4 py-3 text-mealy-text border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover"
             >
               {t("dining.common.cancel")}
             </button>
@@ -211,7 +211,7 @@ export default function TableMapPage() {
               type="button"
               disabled={busy}
               onClick={saveWaiter}
-              className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover"
+              className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover"
             >
               {t("dining.common.save")}
             </button>
@@ -224,7 +224,7 @@ export default function TableMapPage() {
         <input
           id="table-waiter"
           type="text"
-          className="text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-transparent"
+          className="text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-transparent"
           value={modal?.waiter || ""}
           onChange={(e) => setModal({ ...modal, waiter: e.target.value })}
         />

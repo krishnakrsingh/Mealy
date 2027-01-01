@@ -127,7 +127,7 @@ test("UI workflow: chef saves KDS display settings", async ({ page }) => {
 
 test("UI workflow: superadmin adds a tenant through the modal", async ({ page }) => {
   test.setTimeout(3 * 60 * 1000);
-  const role = "superadmin@restropro.example";
+  const role = "superadmin@mealy.example";
   await page.context().clearCookies();
   await page.goto("/superadmin/login");
   await page.locator("#username").fill(role);

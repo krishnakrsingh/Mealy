@@ -173,7 +173,7 @@ export default function GoodsReceiptPage() {
   return (
     <Page>
       <div className="mb-6">
-        <h3 className="text-2xl text-restro-text">{t("goods_receipt.title")}</h3>
+        <h3 className="text-2xl text-mealy-text">{t("goods_receipt.title")}</h3>
         <p className="text-sm text-gray-500">
           {t("goods_receipt.subtitle")} — {order.po_number || `#${order.id}`}
         </p>

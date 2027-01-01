@@ -3,7 +3,7 @@
  */
 
 process.env.DATABASE_URL =
-  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/restropro_test";
+  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/mealy_test";
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -59,10 +59,10 @@ test("the bill message carries the totals and the items", () => {
       total_minor: 29870,
       paid_minor: 29870,
     },
-    { storeName: "RestroPro Demo", currency: "INR" }
+    { storeName: "Mealy Demo", currency: "INR" }
   );
 
-  assert.match(message, /\*RestroPro Demo\*/);
+  assert.match(message, /\*Mealy Demo\*/);
   assert.match(message, /INV-042/);
   assert.match(message, /2 x Burger/);
   assert.match(message, /Cola/);

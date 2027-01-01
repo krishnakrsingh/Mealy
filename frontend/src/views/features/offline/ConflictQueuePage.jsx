@@ -88,7 +88,7 @@ export default function ConflictQueuePage() {
           <button
             type="button"
             onClick={() => setDialogOpen(true)}
-            className="rounded-lg border border-restro-border-green bg-background px-3 py-1.5 text-sm font-semibold text-restro-text transition hover:border-restro-green"
+            className="rounded-lg border border-mealy-border-green bg-background px-3 py-1.5 text-sm font-semibold text-mealy-text transition hover:border-mealy-green"
           >
             {t("offline.conflict.title")}
           </button>
@@ -115,12 +115,12 @@ export default function ConflictQueuePage() {
           {conflicts.map((conflict) => (
             <li
               key={conflict.operation_id}
-              className="flex flex-col gap-3 rounded-2xl border border-restro-border-green bg-background p-4 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-3 rounded-2xl border border-mealy-border-green bg-background p-4 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-foreground">{conflict.code}</p>
-                <p className="mt-1 text-xs text-restro-text">{conflict.message}</p>
-                <p className="mt-1 text-xs text-restro-text">
+                <p className="mt-1 text-xs text-mealy-text">{conflict.message}</p>
+                <p className="mt-1 text-xs text-mealy-text">
                   {t("offline.conflict.order")}: {conflict.order_id ?? "—"} ·{" "}
                   {t("offline.conflict.terminal")}: {conflict.terminal_id || "—"}
                 </p>
@@ -139,7 +139,7 @@ export default function ConflictQueuePage() {
                   type="button"
                   disabled={busy === conflict.operation_id}
                   onClick={() => handleRetry(conflict.operation_id)}
-                  className="rounded-lg bg-restro-green px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
+                  className="rounded-lg bg-mealy-green px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
                 >
                   {t("offline.conflict.retry")}
                 </button>

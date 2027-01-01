@@ -110,7 +110,7 @@ export default function ContractTemplatesPage() {
   return (
     <Page>
       <div className="mb-6">
-        <h3 className="text-2xl text-restro-text">{t("contract_templates.title")}</h3>
+        <h3 className="text-2xl text-mealy-text">{t("contract_templates.title")}</h3>
         <p className="text-sm text-gray-500">{t("contract_templates.subtitle")}</p>
       </div>
 
@@ -126,8 +126,8 @@ export default function ContractTemplatesPage() {
               <option value="AE">AE</option>
             </select>
           </Field>
-          <label className="rounded-xl border border-restro-border-green p-3">
-            <span className="flex items-center gap-2 text-sm text-restro-text">
+          <label className="rounded-xl border border-mealy-border-green p-3">
+            <span className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="toggle toggle-sm"
@@ -187,10 +187,10 @@ export default function ContractTemplatesPage() {
               <button
                 key={template.name}
                 type="button"
-                className="rounded-xl border border-restro-border-green p-3 text-left hover:bg-restro-button-hover"
+                className="rounded-xl border border-mealy-border-green p-3 text-left hover:bg-mealy-button-hover"
                 onClick={() => loadPresetIntoBody(template)}
               >
-                <p className="text-sm font-semibold text-restro-text">{template.name}</p>
+                <p className="text-sm font-semibold text-mealy-text">{template.name}</p>
                 <p className="mt-1 line-clamp-3 text-xs text-gray-500">
                   {(template.body || "").slice(0, 120)}
                 </p>

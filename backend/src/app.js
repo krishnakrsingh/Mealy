@@ -9,6 +9,7 @@ const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const userAgent = require("express-useragent");
 const { CONFIG, LANGUAGES } = require("./config");
+const { BRAND } = require("./config/brand");
 const fileUpload = require("express-fileupload");
 const path = require("path");
 const crypto = require("crypto");
@@ -264,7 +265,7 @@ const scheduler = require("./jobs/scheduler");
 app.get("/health", (req, res) => {
   res.json({
     success: true,
-    service: "restropro-api",
+    service: BRAND.apiServiceName,
     uptime_seconds: Math.round(process.uptime()),
     timestamp: new Date().toISOString(),
   });
@@ -346,8 +347,13 @@ app.use("/api/v1/account-identity/reset-password", passwordLimiter);
 
 app.use("/api/v1/auth", authLimiter, authRoutes);
 app.use("/api/v1/settings", settingsRoutes);
+const featuresConfig = require("./config/features");
 app.use("/api/v1/customers", customerRoutes);
-app.use("/api/v1/reservations", reservationRoutes);
+// Mount legacy /api/v1/reservations only when the v2 addon router (which wraps
+// it) is disabled, preventing a duplicate mount on the exact same prefix.
+if (!featuresConfig.isAddonEnabled("reservations")) {
+  app.use("/api/v1/reservations", reservationRoutes);
+}
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/menu-items", menuItemRoutes);
 app.use("/api/v1/pos", posRoutes);
@@ -370,7 +376,7 @@ featureRoutes.mountFeatureRoutes(app, { publicLimiter, authLimiter, logger: cons
 
 app.get("/", (req, res) => {
   res.json({
-    service: "RestroPro API",
+    service: BRAND.apiDisplayName,
     version: "2.0.0",
     docs: "/api/v1",
     health: "/health",

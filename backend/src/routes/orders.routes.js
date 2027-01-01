@@ -26,12 +26,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([
-    PERMISSIONS.POS_ACCESS,
-    PERMISSIONS.ORDERS_VIEW,
-    PERMISSIONS.ORDERS_VIEW,
-    PERMISSIONS.ORDERS_VIEW,
-  ]),
+  authorize([PERMISSIONS.POS_ACCESS, PERMISSIONS.ORDERS_VIEW]),
   getOrders
 );
 router.get(
@@ -39,12 +34,7 @@ router.get(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([
-    PERMISSIONS.POS_ACCESS,
-    PERMISSIONS.ORDERS_VIEW,
-    PERMISSIONS.ORDERS_VIEW,
-    PERMISSIONS.ORDERS_VIEW,
-  ]),
+  authorize([PERMISSIONS.POS_ACCESS, PERMISSIONS.ORDERS_VIEW]),
   getOrdersInit
 );
 
@@ -55,9 +45,7 @@ router.post(
   isSubscriptionActive,
   authorize([
     PERMISSIONS.POS_ACCESS,
-    PERMISSIONS.ORDERS_VIEW,
-    PERMISSIONS.ORDERS_VIEW,
-    PERMISSIONS.ORDERS_VIEW,
+    PERMISSIONS.ORDERS_UPDATE,
   ]),
   // Permissive: param id follows the void-route precedent; status is
   // type-checked only when present so the controller's 400 is preserved.
@@ -73,10 +61,8 @@ router.post(
   isAuthenticated,
   isSubscriptionActive,
   authorize([
-    PERMISSIONS.POS_ACCESS,
-    PERMISSIONS.ORDERS_VIEW,
-    PERMISSIONS.ORDERS_VIEW,
-    PERMISSIONS.ORDERS_VIEW,
+    PERMISSIONS.POS_ORDER_CANCEL,
+    PERMISSIONS.ORDERS_CANCEL,
   ]),
   cancelKitchenOrder
 );
@@ -86,10 +72,8 @@ router.post(
   isAuthenticated,
   isSubscriptionActive,
   authorize([
-    PERMISSIONS.POS_ACCESS,
-    PERMISSIONS.ORDERS_VIEW,
-    PERMISSIONS.ORDERS_VIEW,
-    PERMISSIONS.ORDERS_VIEW,
+    PERMISSIONS.POS_ORDER_CREATE,
+    PERMISSIONS.ORDERS_UPDATE,
   ]),
   // Permissive: orderIds type-checked only when present; the controller's
   // empty/missing 400 `invalid_request` is preserved.
@@ -104,12 +88,8 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([
-    PERMISSIONS.POS_ACCESS,
-    PERMISSIONS.ORDERS_VIEW,
-    PERMISSIONS.ORDERS_VIEW,
-    PERMISSIONS.ORDERS_VIEW,
-  ]),
+  // RBAC-READ-ONLY-POST: computes payment summary without mutating state
+  authorize([PERMISSIONS.POS_ACCESS, PERMISSIONS.ORDERS_VIEW]),
   getOrdersPaymentSummary
 );
 router.post(
@@ -117,12 +97,7 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([
-    PERMISSIONS.POS_ACCESS,
-    PERMISSIONS.ORDERS_VIEW,
-    PERMISSIONS.ORDERS_VIEW,
-    PERMISSIONS.ORDERS_VIEW,
-  ]),
+  authorize([PERMISSIONS.POS_ORDER_CREATE, PERMISSIONS.ORDERS_UPDATE]),
   payAndCompleteKitchenOrder
 );
 
@@ -131,12 +106,8 @@ router.post(
   isLoggedIn,
   isAuthenticated,
   isSubscriptionActive,
-  authorize([
-    PERMISSIONS.POS_ACCESS,
-    PERMISSIONS.ORDERS_VIEW,
-    PERMISSIONS.ORDERS_VIEW,
-    PERMISSIONS.ORDERS_VIEW,
-  ]),
+  // RBAC-READ-ONLY-POST: looks up invoice ID for an order without mutating state
+  authorize([PERMISSIONS.POS_ACCESS, PERMISSIONS.ORDERS_VIEW]),
   getInvoiceIdFromOrderId
 );
 

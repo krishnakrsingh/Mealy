@@ -1,215 +1,7 @@
 import React, { useRef, useState, Fragment } from "react";
 import Page from "../components/Page";
-import {
-  IconFilter,
-  IconPlus,
-  IconSearch,
-  IconX,
-} from "@tabler/icons-react";
-import { iconStroke } from "../config/config";
-import { toast } from "react-hot-toast";
-import { mutate } from "swr";
-import { useTranslation } from "react-i18next";
+import ReservationStatusBoard from "../components/ReservationStatusBoard";
 
-import { searchCustomer } from "../controllers/customers.controller";
-import CustomerCard from "../components/CustomerCard";
-import {
-  addReservation,
-  deleteReservation,
-  searchReservations,
-  updateReservation,
-  useReservations,
-  useReservationsInit,
-} from "../controllers/reservations.controller";
-import ReservationCard from "../components/ReservationCard";
-import { PERMISSIONS } from "../config/permissions";
-import { getUserDetailsInLocalStorage } from "../helpers/UserDetails";
-import { hasPermission } from "../helpers/permissionHelper";
-import AsyncCreatableSelect from 'react-select/async-creatable';
-import DialogAddCustomer from '../components/DialogAddCustomer';
-import { useTheme } from "../contexts/ThemeContext";
-import { useDiningTranslation } from "../i18n/features/dining";
-import {
-  cancelReservation as cancelV2Reservation,
-  completeReservation as completeV2Reservation,
-  confirmReservation as confirmV2Reservation,
-  markNoShow as markV2NoShow,
-  seatReservation as seatV2Reservation,
-  useReservations as useV2Reservations,
-} from "./features/dining/api";
-import { StatusBadge } from "./features/dining/ui";
-
-/**
- * The reservation status board (v2): the lifecycle of the bookings with the
- * actions of the staff.
- */
-function ReservationStatusBoard({ onBack }) {
-  const { t } = useDiningTranslation();
-
-  const today = new Date();
-  const todayString = today.toISOString().slice(0, 10);
-
-  const [from, setFrom] = useState(todayString);
-  const [to, setTo] = useState(todayString);
-  const [busyId, setBusyId] = useState(null);
-
-  const { data: reservations, error, isLoading, mutate } = useV2Reservations({
-    from,
-    to,
-  });
-
-  const act = async (reservation, action) => {
-    setBusyId(reservation.id);
-    try {
-      toast.loading(t('dining.common.loading'));
-
-      if (action === 'confirm') {
-        await confirmV2Reservation(reservation.id, reservation.table_id);
-      } else if (action === 'seat') {
-        await seatV2Reservation(reservation.id, reservation.table_id);
-      } else if (action === 'complete') {
-        await completeV2Reservation(reservation.id);
-      } else if (action === 'no_show') {
-        await markV2NoShow(reservation.id);
-      } else if (action === 'cancel') {
-        await cancelV2Reservation(reservation.id, 'Cancelled by the staff');
-      }
-
-      toast.dismiss();
-      toast.success(t('dining.common.success'));
-      await mutate();
-    } catch (err) {
-      console.error(err);
-      toast.dismiss();
-      toast.error(err?.response?.data?.message || t('dining.common.error'));
-    } finally {
-      setBusyId(null);
-    }
-  };
-
-  return (
-    <div className="mt-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <input
-            type="date"
-            className="text-sm rounded-lg px-3 py-2 border border-restro-border-green bg-transparent"
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-          />
-          <input
-            type="date"
-            className="text-sm rounded-lg px-3 py-2 border border-restro-border-green bg-transparent"
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-          />
-        </div>
-
-        <button
-          onClick={onBack}
-          className="text-sm rounded-lg border px-3 py-1 text-restro-text border-restro-border-green hover:bg-restro-button-hover"
-        >
-          {t('dining.common.back')}
-        </button>
-      </div>
-
-      {isLoading ? (
-        <div className="mt-10 flex items-center justify-center gap-3 text-restro-text">
-          <span className="loading loading-spinner loading-md" />
-          <span>{t('dining.common.loading')}</span>
-        </div>
-      ) : error ? (
-        <div className="mt-10 rounded-2xl border border-restro-border-green p-8 text-center">
-          <p className="text-restro-text">{t('dining.common.error_loading')}</p>
-          <p className="text-xs text-restro-gray mt-2">{error?.message}</p>
-        </div>
-      ) : reservations.length === 0 ? (
-        <div className="mt-10 rounded-2xl border border-dashed border-restro-border-green p-12 text-center">
-          <p className="text-restro-text">{t('dining.common.empty')}</p>
-        </div>
-      ) : (
-        <div className="mt-6 overflow-x-auto">
-          <table className="table">
-            <thead>
-              <tr className="text-restro-text">
-                <th>{t('dining.common.date')}</th>
-                <th>{t('dining.common.time')}</th>
-                <th>{t('dining.common.guest')}</th>
-                <th>{t('dining.common.guests')}</th>
-                <th>{t('dining.common.table')}</th>
-                <th>{t('dining.common.status')}</th>
-                <th className="text-right">{t('dining.common.actions')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {reservations.map((reservation) => (
-                <tr key={reservation.id} className="text-restro-text">
-                  <td>{reservation.booking_date}</td>
-                  <td>{String(reservation.booking_time || '').slice(0, 5)}</td>
-                  <td>{reservation.guest_name || reservation.customer_id || 'â€”'}</td>
-                  <td>{reservation.people_count}</td>
-                  <td>{reservation.table_title || 'â€”'}</td>
-                  <td>
-                    <StatusBadge status={reservation.status} />
-                  </td>
-                  <td>
-                    <div className="flex justify-end gap-1">
-                      {reservation.status === 'pending' ? (
-                        <button
-                          disabled={busyId === reservation.id}
-                          onClick={() => act(reservation, 'confirm')}
-                          className="px-2 h-8 rounded-full text-xs text-restro-text border border-restro-border-green hover:bg-restro-button-hover disabled:opacity-40"
-                        >
-                          {t('dining.public_reservation.status_confirmed')}
-                        </button>
-                      ) : null}
-                      {reservation.status === 'confirmed' ? (
-                        <button
-                          disabled={busyId === reservation.id}
-                          onClick={() => act(reservation, 'seat')}
-                          className="px-2 h-8 rounded-full text-xs text-restro-text border border-restro-border-green hover:bg-restro-button-hover disabled:opacity-40"
-                        >
-                          {t('dining.public_reservation.status_seated')}
-                        </button>
-                      ) : null}
-                      {reservation.status === 'seated' ? (
-                        <button
-                          disabled={busyId === reservation.id}
-                          onClick={() => act(reservation, 'complete')}
-                          className="px-2 h-8 rounded-full text-xs text-restro-text border border-restro-border-green hover:bg-restro-button-hover disabled:opacity-40"
-                        >
-                          {t('dining.public_reservation.status_completed')}
-                        </button>
-                      ) : null}
-                      {['pending', 'confirmed'].includes(reservation.status) ? (
-                        <>
-                          <button
-                            disabled={busyId === reservation.id}
-                            onClick={() => act(reservation, 'no_show')}
-                            className="px-2 h-8 rounded-full text-xs text-restro-text border border-restro-border-green hover:bg-restro-button-hover disabled:opacity-40"
-                          >
-                            {t('dining.public_reservation.status_no_show')}
-                          </button>
-                          <button
-                            disabled={busyId === reservation.id}
-                            onClick={() => act(reservation, 'cancel')}
-                            className="px-2 h-8 rounded-full text-xs text-restro-red border border-restro-border-green hover:bg-restro-button-hover disabled:opacity-40"
-                          >
-                            {t('dining.public_reservation.status_cancelled')}
-                          </button>
-                        </>
-                      ) : null}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  );
-}
 
 export default function ReservationPage() {
   const {t} = useTranslation();
@@ -299,7 +91,7 @@ export default function ReservationPage() {
         <div className="flex flex-wrap gap-4 flex-col md:flex-row md:items-center md:justify-between">
           <div>
             <h3 className="text-2xl">{dt('dining.reservations.title')}</h3>
-            <p className="text-sm text-restro-gray mt-1">
+            <p className="text-sm text-mealy-gray mt-1">
               {dt('dining.reservations.subtitle')}
             </p>
           </div>
@@ -571,21 +363,21 @@ export default function ReservationPage() {
             onClick={() => {
               document.getElementById("modal-add").showModal();
             }}
-            className = "text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+            className = "text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
           >
             <IconPlus size={22} stroke={iconStroke} /> {t("reservations.new")}
           </button>
           }
           <button
             onClick={() => setView("v2")}
-            className = "text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover"
+            className = "text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover"
           >
             {dt("dining.reservations.title")}
           </button>
         </div>
 
         <div className="flex gap-2">
-          <div className='px-2 py-1 rounded-lg flex items-center bg-restro-bg-gray border border-restro-border-green'>
+          <div className='px-2 py-1 rounded-lg flex items-center bg-mealy-bg-gray border border-mealy-border-green'>
             <input
               ref={searchRef}
               defaultValue={state.search}
@@ -601,13 +393,13 @@ export default function ReservationPage() {
           </div>
           <button
             onClick={btnSearch}
-             className='transition active:scale-95 hover:shadow-lg px-3 py-1 text-white ml-2 rounded-xl border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'
+             className='transition active:scale-95 hover:shadow-lg px-3 py-1 text-white ml-2 rounded-xl border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'
           >
             {t("reservations.search_button")}
           </button>
           <button
             onClick={() => document.getElementById("filter-dialog").showModal()}
-            className='w-8 h-8 flex items-center justify-center text-restro-text rounded-full active:scale-95 transition hover:bg-restro-button-hover'
+            className='w-8 h-8 flex items-center justify-center text-mealy-text rounded-full active:scale-95 transition hover:bg-mealy-button-hover'
           >
             <IconFilter />
           </button>
@@ -675,9 +467,9 @@ export default function ReservationPage() {
       {/* search result */}
 
       {/* data */}
-      <h3 className="mt-6 mb-4 text-restro-text">{t("reservations.showing_reservations_for", { filter: filters.find(f=>f.key==state.filter).value })}</h3>
+      <h3 className="mt-6 mb-4 text-mealy-text">{t("reservations.showing_reservations_for", { filter: filters.find(f=>f.key==state.filter).value })}</h3>
       {reservations.length == 0 ? (
-        <div className="text-center w-full h-[50vh] flex flex-col items-center justify-center text-restro-text">
+        <div className="text-center w-full h-[50vh] flex flex-col items-center justify-center text-mealy-text">
           <img
             src="/assets/illustrations/reservation-not-found.webp"
             alt="no reservation"
@@ -747,7 +539,7 @@ export default function ReservationPage() {
 
       {/* filter dialog */}
       <dialog id="filter-dialog" className="modal">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg flex items-center">
             <IconFilter stroke={iconStroke} /> {t("reservations.filter")}
           </h3>
@@ -756,7 +548,7 @@ export default function ReservationPage() {
             <div>
               <label className="block text-gray-500 text-sm">{t("reservations.filter_label")}</label>
               <select
-                 className='select relative w-full cursor-default text-left sm:text-sm border border-restro-border-green dark:bg-black rounded-lg px-2 py-2 focus:border-restro-border-green focus:outline-none'
+                 className='select relative w-full cursor-default text-left sm:text-sm border border-mealy-border-green dark:bg-black rounded-lg px-2 py-2 focus:border-mealy-border-green focus:outline-none'
                   ref={filterTypeRef}
               >
                 {filters.map((filter, index) => (
@@ -779,7 +571,7 @@ export default function ReservationPage() {
                   defaultValue={defaultDateFrom}
                   type="date"
                   ref={fromDateRef}
-                  className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                  className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 />
               </div>
               <div className="flex-1">
@@ -793,7 +585,7 @@ export default function ReservationPage() {
                   defaultValue={defaultDateTo}
                   type="date"
                   ref={toDateRef}
-                  className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                  className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 />
               </div>
             </div>
@@ -802,7 +594,7 @@ export default function ReservationPage() {
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>{t("reservations.close")}</button>
+              <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>{t("reservations.close")}</button>
               <button onClick={()=>{
                 setState({
                   ...state,
@@ -811,7 +603,7 @@ export default function ReservationPage() {
                   toDate: toDateRef.current.value || null,
                 });
               }}   
-              className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'>{t("reservations.apply")}</button>
+              className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'>{t("reservations.apply")}</button>
             </form>
           </div>
         </div>
@@ -828,7 +620,7 @@ export default function ReservationPage() {
         }}
       />
       <dialog id="modal-add" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t("reservations.add_reservation")}</h3>
 
           <div className="mt-4">
@@ -928,7 +720,7 @@ export default function ReservationPage() {
                 ref={reservationDateRef}
                 type="datetime-local"
                 name="date"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t("reservations.select_date")}
                 min={new Date().toISOString().slice(0,new Date().toISOString().lastIndexOf(":"))}
               />
@@ -943,7 +735,7 @@ export default function ReservationPage() {
               <select
                 ref={reservationTableRef}
                 name="table"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t("reservations.select_table")}
               >
                 <option value="">{t("reservations.select_table")}</option>
@@ -971,7 +763,7 @@ export default function ReservationPage() {
                 min={0}
                 type="number"
                 name="people"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t("reservations.enter_people_count")}
               />
             </div>
@@ -985,7 +777,7 @@ export default function ReservationPage() {
               <select
                 ref={reservationStatusRef}
                 name="status"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t("reservations.select_status")}
               >
                 <option value="booked">{t("reservations.booked")}</option>
@@ -1003,7 +795,7 @@ export default function ReservationPage() {
               ref={reservationNotesRef}
               name="notes"
               placeholder={t("reservations.enter_notes")}
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+              className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
             ></textarea>
           </div>
 
@@ -1014,7 +806,7 @@ export default function ReservationPage() {
                 onClick={() => {
                   clearSelectedCustomer();
                 }}
-                className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'
+                className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'
               >
                 {t("reservations.close")}
               </button>
@@ -1022,7 +814,7 @@ export default function ReservationPage() {
                 onClick={() => {
                   btnAdd();
                 }}
-                className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'
+                className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'
               >
                 {t("reservations.save")}
               </button>
@@ -1034,7 +826,7 @@ export default function ReservationPage() {
 
       {/* update dialog */}
       <dialog id="modal-update" className="modal modal-bottom sm:modal-middle">
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t("reservations.update_reservation")}</h3>
           <input type="hidden" ref={updateReservationIdRef} />
           <div className="flex gap-4 w-full my-4">
@@ -1049,7 +841,7 @@ export default function ReservationPage() {
                 ref={updateReservationDateRef}
                 type="datetime-local"
                 name="date"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 placeholder="Select Date"
               />
             </div>
@@ -1063,7 +855,7 @@ export default function ReservationPage() {
               <select
                 ref={updateReservationTableRef}
                 name="table"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t("reservations.select_table")}
               >
                 <option value="">{t("reservations.select_table")}</option>
@@ -1091,7 +883,7 @@ export default function ReservationPage() {
                 min={0}
                 type="number"
                 name="people"
-                className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+                className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t("reservations.enter_people_count")}
               />
             </div>
@@ -1105,7 +897,7 @@ export default function ReservationPage() {
               <select
                 ref={updateReservationStatusRef}
                 name="status"
-               className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+               className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
                 placeholder={t("reservations.select_status")}
               >
                 <option value="booked">{t("reservations.booked")}</option>
@@ -1123,21 +915,21 @@ export default function ReservationPage() {
               ref={updateReservationNotesRef}
               name="notes"
               placeholder={t("reservations.enter_notes")}
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green dark:bg-black focus:outline-restro-border-green'
+              className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green dark:bg-black focus:outline-mealy-border-green'
             ></textarea>
           </div>
 
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-               <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>
+               <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>
                 {t("reservations.close")}
               </button>
               <button
                 onClick={() => {
                   btnUpdate();
                 }}
-                className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'
+                className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'
               >
                 {t("reservations.save")}
               </button>

@@ -57,7 +57,7 @@ async function request(options) {
 
   try {
     const headers = { ...(options.headers || {}) };
-    if (options.token) headers.Cookie = `accessToken=${options.token}${options.csrf ? `; restroprosaas__csrf=${options.csrf}` : ""}`;
+    if (options.token) headers.Cookie = `accessToken=${options.token}${options.csrf ? `; mealy__csrf=${options.csrf}` : ""}`;
     if (options.csrfHeader) headers["X-CSRF-Token"] = options.csrfHeader;
 
     return await new Promise((resolve, reject) => {

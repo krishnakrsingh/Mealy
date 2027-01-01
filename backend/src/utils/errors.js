@@ -114,7 +114,7 @@ function errorHandler(overrideLogger) {
       });
 
       /* One request id, three trails: the log line above, the error
-         report, and the audit trail. Both writes are fire-and-forget â€”
+         report, and the audit trail. Both writes are fire-and-forget —
          they must never turn a 500 into a different failure. */
       const audit = require("../services/audit.service");
       const errorReport = require("../services/error_report.service");
@@ -144,7 +144,7 @@ function errorHandler(overrideLogger) {
     // generic message (code/requestId only) so internal messages, stack
     // traces and SQL fragments never leak. Intentional AppError 5xx (e.g.
     // 501/503 "not configured" service errors) carry controlled messages
-    // and are exposed verbatim â€” checked via err instanceof AppError.
+    // and are exposed verbatim — checked via err instanceof AppError.
     if (status >= 500 && !(err instanceof AppError)) {
       const rid = req.requestId || null;
       return res.status(status).json({

@@ -11,11 +11,11 @@ const PricingToggle = ({ isYearly, onToggle }) => {
       <button
         onClick={onToggle}
         className={`relative w-16 h-8 rounded-full p-1 transition-colors duration-300 ${
-          isYearly ? 'bg-restro-green-10' : 'bg-restro-green-10'
+          isYearly ? 'bg-mealy-green-10' : 'bg-mealy-green-10'
         }`}
       >
         <div
-          className={`w-6 h-6 bg-restro-green rounded-full shadow-md transition-transform duration-300 ${
+          className={`w-6 h-6 bg-mealy-green rounded-full shadow-md transition-transform duration-300 ${
             isYearly ? 'translate-x-8' : 'translate-x-0'
           }`}
         />
@@ -31,7 +31,7 @@ const PricingToggle = ({ isYearly, onToggle }) => {
           height="30" 
           viewBox="0 0 40 30" 
           fill="none" 
-          className="text-restro-green -mr-1"
+          className="text-mealy-green -mr-1"
         >
           <path 
             d="M2 2C2 2 8 2 12 8C16 14 14 22 20 26C24 28 32 28 38 24" 
@@ -49,7 +49,7 @@ const PricingToggle = ({ isYearly, onToggle }) => {
             fill="none"
           />
         </svg>
-        <span className="text-restro-green font-bold text-lg ml-1">
+        <span className="text-mealy-green font-bold text-lg ml-1">
           Save More
         </span>
       </div> */}

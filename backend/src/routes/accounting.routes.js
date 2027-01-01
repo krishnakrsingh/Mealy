@@ -27,6 +27,18 @@ const auth = [
   isSubscriptionActive,
   authorize([PERMISSIONS.ACCOUNTING_VIEW, PERMISSIONS.ACCOUNTING_MANAGE]),
 ];
+const writeAuth = [
+  isLoggedIn,
+  isAuthenticated,
+  isSubscriptionActive,
+  authorize([PERMISSIONS.ACCOUNTING_MANAGE]),
+];
+const journalWriteAuth = [
+  isLoggedIn,
+  isAuthenticated,
+  isSubscriptionActive,
+  authorize([PERMISSIONS.ACCOUNTING_MANAGE, PERMISSIONS.ACCOUNTING_JOURNALS_MANAGE]),
+];
 
 const dateQuery = [
   query("from").optional({ values: "falsy" }).isISO8601(),
@@ -43,14 +55,14 @@ router.get("/accounts/tree", ...auth, controller.getAccountTree);
 
 router.post(
   "/accounts/seed",
-  ...auth,
+  ...writeAuth,
   validate([body("force").optional().isBoolean()]),
   controller.seedAccounts
 );
 
 router.post(
   "/accounts",
-  ...auth,
+  ...writeAuth,
   validate([
     requiredString("code", { max: 32 }),
     requiredString("name", { max: 150 }),
@@ -72,7 +84,7 @@ router.get("/accounts/:id", ...auth, validate([idParam("id")]), controller.getAc
 
 router.patch(
   "/accounts/:id",
-  ...auth,
+  ...writeAuth,
   validate([
     idParam("id"),
     optionalString("name", { max: 150 }),
@@ -87,7 +99,7 @@ router.patch(
 
 router.delete(
   "/accounts/:id",
-  ...auth,
+  ...writeAuth,
   validate([idParam("id")]),
   controller.deleteAccount
 );
@@ -111,7 +123,7 @@ router.get(
 
 router.post(
   "/journal-entries",
-  ...auth,
+  ...journalWriteAuth,
   validate([
     body("entry_date").optional().isISO8601(),
     optionalString("memo", { max: 500 }),

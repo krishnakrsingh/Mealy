@@ -154,7 +154,7 @@ const emailProvider = {
       const info = await transporter.sendMail({
         from: smtp.from,
         to,
-        subject: subject || "RestroPro notification",
+        subject: subject || "Mealy notification",
         text: body || "",
         ...(html ? { html } : {}),
       });

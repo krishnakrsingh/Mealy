@@ -25,7 +25,7 @@ export function ChannelsHeader({ mode, goToMode }) {
   const { t: tChannels } = useChannelsTranslation();
   const { touchMode: touch, setTouchMode } = useTouchMode();
   const btn =
-    "text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green";
+    "text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green";
   return (
     <div className="flex flex-wrap items-center gap-2">
       <button onClick={() => goToMode("waiter")} className={btn}>
@@ -60,7 +60,7 @@ export function ChannelsHeader({ mode, goToMode }) {
       {mode !== "register" ? (
         <button
           onClick={() => goToMode("register")}
-          className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-white border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+          className="text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-white border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
         >
           {tChannels("channels.pos.back_to_register")}
         </button>

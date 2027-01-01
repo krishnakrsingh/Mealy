@@ -320,14 +320,14 @@ export default function CustomersPage() {
             onClick={() =>
               document.getElementById("modal-add-customer").showModal()
             }
-           className ='text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-restro-text bg-restro-gray border-restro-border-green hover:bg-restro-button-hover'
+           className ='text-sm rounded-lg border transition active:scale-95 hover:shadow-lg px-2 py-1 flex items-center gap-1 text-mealy-text bg-mealy-gray border-mealy-border-green hover:bg-mealy-button-hover'
           >
             <IconPlus size={22} stroke={iconStroke} /> {t('customers.new')}
           </button>}
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <div className='px-2 py-1 rounded-lg flex items-center text-restro-text bg-restro-bg-gray'>
+          <div className='px-2 py-1 rounded-lg flex items-center text-mealy-text bg-mealy-bg-gray'>
             <input
               ref={searchRef}
               defaultValue={state.search}
@@ -339,13 +339,13 @@ export default function CustomersPage() {
               <IconX stroke={iconStroke} size={18} />
             </button>}
           </div>
-          <button onClick={btnSearch}  className='rounded-lg transition active:scale-95 hover:shadow-lg px-2 text-white border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'>
+          <button onClick={btnSearch}  className='rounded-lg transition active:scale-95 hover:shadow-lg px-2 text-white border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'>
             {t('customers.search')}
           </button>
 
           <div className={`dropdown dropdown-end dark:rounded-lg`}>
-            <div tabIndex={0} role="button" className='btn btn-sm transition active:scale-95 px-2 py-2 rounded-lg text-restro-text bg-restro-gray hover:bg-restro-button-hover dark:rounded-lg'><IconMenu4 stroke={iconStroke} size={18} /> {t('customers.actions')}</div>
-            <ul tabIndex={0} className='dropdown-content menu bg-base-100 dark:rounded-xl rounded-box z-[1] w-52 p-2 shadow-lg border mt-2 border-restro-border-green'>
+            <div tabIndex={0} role="button" className='btn btn-sm transition active:scale-95 px-2 py-2 rounded-lg text-mealy-text bg-mealy-gray hover:bg-mealy-button-hover dark:rounded-lg'><IconMenu4 stroke={iconStroke} size={18} /> {t('customers.actions')}</div>
+            <ul tabIndex={0} className='dropdown-content menu bg-base-100 dark:rounded-xl rounded-box z-[1] w-52 p-2 shadow-lg border mt-2 border-mealy-border-green'>
               <li ><button className="dark:rounded-lg" onClick={btnDownloadCustomerDataVisible}><IconDownload stroke={iconStroke} /> {t('customers.download_visible')}</button></li>
               <li ><button className="dark:rounded-lg" onClick={btnDownloadCustomerAllData}><IconCloudDown stroke={iconStroke} /> {t('customers.download_all')}</button></li>
               <li ><button className="dark:rounded-lg" onClick={()=>{
@@ -359,7 +359,7 @@ export default function CustomersPage() {
 
       {/* CRM: spend ranking and birthdays */}
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="px-4 py-4 border rounded-2xl text-restro-text border-restro-border-green">
+        <div className="px-4 py-4 border rounded-2xl text-mealy-text border-mealy-border-green">
           <h4 className="text-lg">{dt('dining.crm.top_spenders')}</h4>
           {crmRanking && crmRanking.length > 0 ? (
             <div className="mt-3 space-y-2">
@@ -368,18 +368,18 @@ export default function CustomersPage() {
                   <span>
                     {index + 1}. {entry.name || entry.phone}
                   </span>
-                  <span className="text-restro-gray">
-                    {entry.total_visits} {dt('dining.crm.visits')} Â· {entry.total_spend}
+                  <span className="text-mealy-gray">
+                    {entry.total_visits} {dt('dining.crm.visits')} · {entry.total_spend}
                   </span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="mt-3 text-sm text-restro-gray">{dt('dining.crm.ranking_empty')}</p>
+            <p className="mt-3 text-sm text-mealy-gray">{dt('dining.crm.ranking_empty')}</p>
           )}
         </div>
 
-        <div className="px-4 py-4 border rounded-2xl text-restro-text border-restro-border-green">
+        <div className="px-4 py-4 border rounded-2xl text-mealy-text border-mealy-border-green">
           <h4 className="text-lg">{dt('dining.crm.birthdays')}</h4>
           {crmBirthdays && crmBirthdays.length > 0 ? (
             <div className="mt-3 space-y-2">
@@ -387,14 +387,14 @@ export default function CustomersPage() {
                 <div key={entry.phone} className="flex items-center gap-2 text-sm">
                   <IconCake stroke={iconStroke} size={16} />
                   <span>
-                    {entry.name || entry.phone} Â·{" "}
+                    {entry.name || entry.phone} ·{" "}
                     {new Date(entry.birth_date).toLocaleDateString()}
                   </span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="mt-3 text-sm text-restro-gray">{dt('dining.crm.birthdays_empty')}</p>
+            <p className="mt-3 text-sm text-mealy-gray">{dt('dining.crm.birthdays_empty')}</p>
           )}
         </div>
       </div>
@@ -420,48 +420,48 @@ export default function CustomersPage() {
             return (
               <div
                 key={phone}
-                className='flex flex-col gap-4 h-full border rounded-2xl text-restro-text border-restro-border-green'
+                className='flex flex-col gap-4 h-full border rounded-2xl text-mealy-text border-mealy-border-green'
               >
               <div
-                className='flex items-center justify-between gap-4 px-4 py-5 border-1 rounded-t-2xl bg-restro-gray'
+                className='flex items-center justify-between gap-4 px-4 py-5 border-1 rounded-t-2xl bg-mealy-gray'
               >
               <div className="flex items-center justify-center gap-2">
                 <div
-                  className='flex w-12 h-12 rounded-full items-center justify-center text-gray-500 dark:text-white bg-restro-bg-gray border-restro-border-green'
+                  className='flex w-12 h-12 rounded-full items-center justify-center text-gray-500 dark:text-white bg-mealy-bg-gray border-mealy-border-green'
                 >
                   <IconUser />
                 </div>
                 <div>
-                  <p className='text-md flex items-center gap-1 text-restro-text'>{name}</p>
-                  <p className='text-sm flex items-center gap-1 text-restro-text'>
+                  <p className='text-md flex items-center gap-1 text-mealy-text'>{name}</p>
+                  <p className='text-sm flex items-center gap-1 text-mealy-text'>
                     <IconPhone stroke={iconStroke} size={18} /> {phone}
                   </p>
                 </div>
               </div>
               <div className="flex items-center justify-center gap-2">
                 <button onClick={() => { btnShowUpdate(phone, name, email, birth_date, gender); }}>
-                  <IconPencil stroke={iconStroke} size={28} className='rounded-full p-1 text-restro-text hover:bg-restro-button-hover'/>
+                  <IconPencil stroke={iconStroke} size={28} className='rounded-full p-1 text-mealy-text hover:bg-mealy-button-hover'/>
                 </button>
                 <button onClick={() => { btnDelete(phone); }}>
-                  <IconTrash stroke={iconStroke} size={28} className='rounded-full p-1 text-restro-red hover:bg-restro-button-hover' />
+                  <IconTrash stroke={iconStroke} size={28} className='rounded-full p-1 text-mealy-red hover:bg-mealy-button-hover' />
                 </button>
               </div>
             </div>
 
             <div className="flex-grow px-4 space-y-2">
               {email && (
-                <p className='text-sm flex flex-wrap items-center gap-1 truncate text-restro-text'>
+                <p className='text-sm flex flex-wrap items-center gap-1 truncate text-mealy-text'>
                   <IconMail stroke={iconStroke} size={18} /> {email}
                 </p>
               )}
               {birth_date && (
-                <p className='text-sm flex flex-wrap items-center gap-1 truncate text-restro-text'>
+                <p className='text-sm flex flex-wrap items-center gap-1 truncate text-mealy-text'>
                   <IconCake stroke={iconStroke} size={18} />
                   {t('customers.birth_date')}: {new Date(birth_date).toLocaleDateString()}
                 </p>
               )}
               {gender && (
-                <p className='text-sm flex flex-wrap items-center gap-1 truncate text-restro-text'>
+                <p className='text-sm flex flex-wrap items-center gap-1 truncate text-mealy-text'>
                   {gender === 'male' ? (
                     <IconMan stroke={iconStroke} size={20} />
                   ) : gender === 'female' ? (
@@ -476,20 +476,20 @@ export default function CustomersPage() {
 
             <div className="mt-auto px-4 pb-4">
               {crm && (
-                <div className='text-sm flex flex-wrap items-center gap-1 truncate text-restro-text'>
+                <div className='text-sm flex flex-wrap items-center gap-1 truncate text-mealy-text'>
                   <IconTrendingUp stroke={iconStroke} size={18} />
-                  {crm.total_visits ?? 0} {dt('dining.crm.visits')} Â· {crm.total_spend}
+                  {crm.total_visits ?? 0} {dt('dining.crm.visits')} · {crm.total_spend}
                   {crm.last_visit_at
-                    ? ` Â· ${new Date(crm.last_visit_at).toLocaleDateString()}`
+                    ? ` · ${new Date(crm.last_visit_at).toLocaleDateString()}`
                     : ''}
                 </div>
               )}
-              <div className='text-sm flex flex-wrap items-center gap-1 truncate text-restro-text'>
+              <div className='text-sm flex flex-wrap items-center gap-1 truncate text-mealy-text'>
                 <IconCalendarPlus stroke={iconStroke} size={18} />
                 {new Date(created_at).toLocaleString()}
               </div>
               {updated_at && (
-                <div className='text-sm flex flex-wrap items-center gap-1 truncate text-restro-text'>
+                <div className='text-sm flex flex-wrap items-center gap-1 truncate text-mealy-text'>
                   <IconCalendarTime stroke={iconStroke} size={18} /> {new Date(updated_at).toLocaleString()}
                 </div>
               )}
@@ -510,11 +510,11 @@ export default function CustomersPage() {
                             "join-item btn btn-sm",
                           {
                             // Normal state (not disabled)
-                            "bg-restro-bg-card-dark-mode text-gray-200": theme === "dark" && state.page !== state.totalPages,
+                            "bg-mealy-bg-card-dark-mode text-gray-200": theme === "dark" && state.page !== state.totalPages,
                             "bg-white text-gray-800": theme !== "black" && state.page !== state.totalPages,
             
                             // Disabled state
-                            "bg-restro-bg-card-dark-mode text-gray-400 cursor-not-allowed": theme === "dark" && state.page === state.totalPages,
+                            "bg-mealy-bg-card-dark-mode text-gray-400 cursor-not-allowed": theme === "dark" && state.page === state.totalPages,
                             "bg-gray-100 text-gray-400 cursor-not-allowed": theme !== "black" && state.page === state.totalPages,
                           }
                           )}
@@ -527,11 +527,11 @@ export default function CustomersPage() {
                       "join-item btn btn-sm",
                     {
                       // Normal state (not disabled)
-                      "bg-restro-bg-card-dark-mode text-gray-200": theme === "dark" && state.page !== state.totalPages,
+                      "bg-mealy-bg-card-dark-mode text-gray-200": theme === "dark" && state.page !== state.totalPages,
                       "bg-white text-gray-800": theme !== "black" && state.page !== state.totalPages,
       
                       // Disabled state
-                      "bg-restro-bg-card-dark-mode text-gray-400 cursor-not-allowed": theme === "dark" && state.page === state.totalPages,
+                      "bg-mealy-bg-card-dark-mode text-gray-400 cursor-not-allowed": theme === "dark" && state.page === state.totalPages,
                       "bg-gray-100 text-gray-400 cursor-not-allowed": theme !== "black" && state.page === state.totalPages,
                     }
                     )}
@@ -543,11 +543,11 @@ export default function CustomersPage() {
                 "join-item btn btn-sm",
                   {
                     // Normal state (not disabled)
-                    "bg-restro-bg-card-dark-mode text-gray-200": theme === "dark" && state.page !== state.totalPages,
+                    "bg-mealy-bg-card-dark-mode text-gray-200": theme === "dark" && state.page !== state.totalPages,
                     "bg-white text-gray-800": theme !== "black" && state.page !== state.totalPages,
 
                     // Disabled state
-                    "bg-restro-bg-card-dark-mode text-gray-400 cursor-not-allowed": theme === "dark" && state.page === state.totalPages,
+                    "bg-mealy-bg-card-dark-mode text-gray-400 cursor-not-allowed": theme === "dark" && state.page === state.totalPages,
                     "bg-white text-gray-400 cursor-not-allowed": theme !== "black" && state.page === state.totalPages,
                   }
                 )}
@@ -560,11 +560,11 @@ export default function CustomersPage() {
                                 "join-item btn btn-sm",
                               {
                                 // Normal state (not disabled)
-                                "bg-restro-bg-card-dark-mode text-gray-200": theme === "dark" && state.page !== state.totalPages,
+                                "bg-mealy-bg-card-dark-mode text-gray-200": theme === "dark" && state.page !== state.totalPages,
                                 "bg-white text-gray-800": theme !== "black" && state.page !== state.totalPages,
                 
                                 // Disabled state
-                                "bg-restro-bg-card-dark-mode text-gray-400 cursor-not-allowed": theme === "dark" && state.page === state.totalPages,
+                                "bg-mealy-bg-card-dark-mode text-gray-400 cursor-not-allowed": theme === "dark" && state.page === state.totalPages,
                                 "bg-gray-100 text-gray-400 cursor-not-allowed": theme !== "black" && state.page === state.totalPages,
                               }
                               )}
@@ -577,11 +577,11 @@ export default function CustomersPage() {
                                 "join-item btn btn-sm",
                               {
                                 // Normal state (not disabled)
-                                "bg-restro-bg-card-dark-mode text-gray-200": theme === "dark" && state.page !== state.totalPages,
+                                "bg-mealy-bg-card-dark-mode text-gray-200": theme === "dark" && state.page !== state.totalPages,
                                 "bg-white text-gray-800": theme !== "black" && state.page !== state.totalPages,
                 
                                 // Disabled state
-                                "bg-restro-bg-card-dark-mode text-gray-400 cursor-not-allowed": theme === "dark" && state.page === state.totalPages,
+                                "bg-mealy-bg-card-dark-mode text-gray-400 cursor-not-allowed": theme === "dark" && state.page === state.totalPages,
                                 "bg-gray-100 text-gray-400 cursor-not-allowed": theme !== "black" && state.page === state.totalPages,
                               }
                               )}
@@ -598,7 +598,7 @@ export default function CustomersPage() {
 
       {/* update dialog */}
       <dialog id="modal-update-customer" className="modal modal-bottom sm:modal-middle" >
-        <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+        <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
           <h3 className="font-bold text-lg">{t('customers.update_customer')}</h3>
 
           <div className="mt-4">
@@ -610,7 +610,7 @@ export default function CustomersPage() {
               type="tel"
               name="phone"
               disabled
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-gray-50 dark:bg-black focus:outline-restro-border-green'
+              className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-gray-50 dark:bg-black focus:outline-mealy-border-green'
               placeholder={t('customers.phone')}
             />
           </div>
@@ -623,7 +623,7 @@ export default function CustomersPage() {
               ref={nameRef}
               type="text"
               name="name"
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-gray-50 dark:bg-black focus:outline-restro-border-green'
+              className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-gray-50 dark:bg-black focus:outline-mealy-border-green'
               placeholder={t('customers.name')}
             />
           </div>
@@ -636,7 +636,7 @@ export default function CustomersPage() {
             ref={emailRef}
             type="email"
             name="email"
-            className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-gray-50 dark:bg-black focus:outline-restro-border-green'
+            className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-gray-50 dark:bg-black focus:outline-mealy-border-green'
             placeholder={t('customers.email')}
           />
         </div>
@@ -651,7 +651,7 @@ export default function CustomersPage() {
               type="date"
               name="birthdate"
               max={new Date().toISOString().substring(0, 10)}
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-gray-50 dark:bg-black focus:outline-restro-border-green'
+              className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-gray-50 dark:bg-black focus:outline-mealy-border-green'
               placeholder={t('customers.birth_date')}
             />
           </div>
@@ -662,7 +662,7 @@ export default function CustomersPage() {
             <select
               ref={genderRef}
               name="type"
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-gray-50 dark:bg-black focus:outline-restro-border-green'
+              className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-gray-50 dark:bg-black focus:outline-mealy-border-green'
               placeholder={t('customers.gender')}
             >
               <option value="">
@@ -678,14 +678,14 @@ export default function CustomersPage() {
         <div className="modal-action">
           <form method="dialog">
             {/* if there is a button in form, it will close the modal */}
-            <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>
+            <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 flex-1 items-center justify-center align-center rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>
               {t('customers.close')}
             </button>
             <button
               onClick={() => {
                 btnUpdate();
               }}
-            className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'
+            className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'
             >
               {t('customers.save')}
             </button>

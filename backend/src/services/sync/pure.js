@@ -54,7 +54,7 @@ const CONFLICT_CODES = Object.freeze({
  *
  * A card / UPI / online payment needs the gateway to authorise the money
  * movement. Recording it offline would print a receipt for money that was
- * never collected, so it is refused Ã¢â‚¬â€ in the terminal AND on the server.
+ * never collected, so it is refused — in the terminal AND on the server.
  */
 const OFFLINE_ALLOWED_METHOD_TYPES = Object.freeze(["cash"]);
 
@@ -82,7 +82,7 @@ const SNAPSHOT_TABLES = Object.freeze([
 
 /**
  * A stable fingerprint of an operation payload. Two pushes of the same
- * operation must carry the same payload Ã¢â‚¬â€ otherwise the recorded financial
+ * operation must carry the same payload — otherwise the recorded financial
  * event is being rewritten behind the operator's back.
  *
  * @param {*} payload
@@ -180,7 +180,7 @@ function evaluateOfflinePayments(payments, methodTypes = {}) {
  *
  * A lock whose heartbeat is still fresh belongs to a terminal that is alive:
  * the mutation is refused with `NOT_OWNER`. A lock whose heartbeat is stale
- * (or missing) belongs to a terminal that is gone Ã¢â‚¬â€ the order is taken over.
+ * (or missing) belongs to a terminal that is gone — the order is taken over.
  *
  * @param {object|null} lock   {terminal_id, heartbeat_at, version}
  * @param {string} terminalId
@@ -292,7 +292,7 @@ function evaluateVersion(expectedVersion, serverVersion) {
  *
  * A settled financial event is immutable. Once the money of an order has
  * been captured, the order may not be voided and the invoice may not be paid
- * a second time Ã¢â‚¬â€ the correction is a refund, never a rewrite.
+ * a second time — the correction is a refund, never a rewrite.
  *
  * A split tender is NOT a rewrite: capturing a second, partial payment on an
  * invoice that is not settled yet is allowed.
@@ -443,7 +443,7 @@ const CAPTURED_PAYMENT_STATUSES = Object.freeze(["captured", "settled", "authori
 /**
  * Build a `?,?,?` placeholder list for an id array.
  *
- * The ids are bound as parameters Ã¢â‚¬â€ only the markers are spliced into the
+ * The ids are bound as parameters — only the markers are spliced into the
  * statement.
  *
  * @param {number[]} ids

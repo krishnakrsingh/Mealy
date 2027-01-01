@@ -14,7 +14,7 @@
  * Error-handling middleware (4-argument functions) is left untouched.
  */
 
-const ASYNC_SAFE = Symbol.for("restropro.asyncSafe");
+const ASYNC_SAFE = Symbol.for("mealy.asyncSafe");
 
 /**
  * Wrap a single handler function.

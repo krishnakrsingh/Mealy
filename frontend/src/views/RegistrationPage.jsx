@@ -68,7 +68,7 @@ export default function RegistrationPage() {
   };
 
   return (
-    <div className='relative overflow-x-hidden md:overflow-hidden bg-restro-green-light'> 
+    <div className='relative overflow-x-hidden md:overflow-hidden bg-mealy-green-light'> 
     <img
       src="/assets/circle_illustration.svg"
       alt="illustration"
@@ -78,20 +78,20 @@ export default function RegistrationPage() {
     <div className="flex flex-col md:flex-row items-center justify-end md:justify-between gap-10 h-screen container mx-auto px-4 md:px-0 py-4 md:py-0 relative lg:px-12">
       <div className="lg:block hidden">
         <h3
-          className='text-2xl lg:text-6xl font-black text-restro-green-dark dark:text-restro-green-dark-mode'
+          className='text-2xl lg:text-6xl font-black text-mealy-green-dark dark:text-mealy-green-dark-mode'
         >
           {t("register.signup_today")}
         </h3>
         <h3
-          className='text-2xl lg:text-6xl font-black outline-text dark:text-green-600 text-restro-green-light'
+          className='text-2xl lg:text-6xl font-black outline-text dark:text-green-600 text-mealy-green-light'
         >
           {t("register.increase_productivity")}
         </h3>
       </div>
 
-      <div className='border bg-white dark:bg-black border-restro-border-green rounded-2xl px-8 py-8 w-full sm:w-96 mx-8 sm:mx-0 shadow-2xl'>
+      <div className='border bg-white dark:bg-black border-mealy-border-green rounded-2xl px-8 py-8 w-full sm:w-96 mx-8 sm:mx-0 shadow-2xl'>
         <div className="flex items-center justify-between">
-          <div className='text-xl font-medium dark:text-green-100 text-restro-green-dark'>
+          <div className='text-xl font-medium dark:text-green-100 text-mealy-green-dark'>
             {t("register.title")}
           </div>
           <div>
@@ -113,7 +113,7 @@ export default function RegistrationPage() {
               name="biz_name"
               required
               placeholder={t("register.business_name_placeholder")}
-              className = 'mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-restro-gray focus-visible:ring-restro-ring'
+              className = 'mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-mealy-gray focus-visible:ring-mealy-ring'
             />
           </div>
 
@@ -130,7 +130,7 @@ export default function RegistrationPage() {
               name="username"
               required
               placeholder={t("register.email_placeholder")}
-              className='mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-restro-gray focus-visible:ring-restro-ring'
+              className='mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-mealy-gray focus-visible:ring-mealy-ring'
             />
           </div>
 
@@ -147,13 +147,13 @@ export default function RegistrationPage() {
               name="password"
               required
               placeholder={t("register.password_placeholder")}
-              className='mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-restro-gray  focus-visible:ring-restro-ring'
+              className='mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-mealy-gray  focus-visible:ring-mealy-ring'
             />
           </div>
 
           <button
             type="submit"
-            className='block w-full mt-6 text-white rounded-xl px-4 py-3 transition hover:scale-105 active:scale-95 hover:shadow-md outline-none focus-visible:ring-1 bg-restro-green focus-visible:ring-restro-ring hover:bg-restro-green-button-hover'>
+            className='block w-full mt-6 text-white rounded-xl px-4 py-3 transition hover:scale-105 active:scale-95 hover:shadow-md outline-none focus-visible:ring-1 bg-mealy-green focus-visible:ring-mealy-ring hover:bg-mealy-green-button-hover'>
             {t("register.register_button")}
           </button>
 
@@ -167,7 +167,7 @@ export default function RegistrationPage() {
 
           <Link
             to="/login"
-            className='block w-full text-center rounded-xl px-4 py-3 transition hover:scale-105 active:scale-95 hover:shadow-xl outline-none focus-visible:ring-1 bg-restro-gray hover:bg-restro-button-hover focus-visible:ring-restro-ring dark:focus-visible:ring-restro-ring-dark'
+            className='block w-full text-center rounded-xl px-4 py-3 transition hover:scale-105 active:scale-95 hover:shadow-xl outline-none focus-visible:ring-1 bg-mealy-gray hover:bg-mealy-button-hover focus-visible:ring-mealy-ring dark:focus-visible:ring-mealy-ring-dark'
           >
             {t("register.signin_button")}
           </Link>

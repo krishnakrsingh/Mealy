@@ -148,7 +148,7 @@ export default function DiscountsPage() {
     <Page>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-2xl text-restro-text">{t("discounts.title")}</h3>
+          <h3 className="text-2xl text-mealy-text">{t("discounts.title")}</h3>
           <p className="text-sm text-gray-500">{t("discounts.subtitle")}</p>
         </div>
       </div>
@@ -315,7 +315,7 @@ export default function DiscountsPage() {
           </Field>
 
           <div className="flex items-center gap-4 md:col-span-3">
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -324,7 +324,7 @@ export default function DiscountsPage() {
               />
               {t("common.active")}
             </label>
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -448,7 +448,7 @@ export default function DiscountsPage() {
             />
           </Field>
           <div className="flex items-end gap-2">
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"

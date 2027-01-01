@@ -57,7 +57,7 @@ export default function PrintTemplatesPage() {
   }
 
   const fieldClass =
-    "block w-full lg:min-w-0 max-w-full rounded-lg px-4 py-2 text-restro-text bg-restro-gray border border-restro-border-green focus:outline-restro-button-hover";
+    "block w-full lg:min-w-0 max-w-full rounded-lg px-4 py-2 text-mealy-text bg-mealy-gray border border-mealy-border-green focus:outline-mealy-button-hover";
 
   const onSave = async () => {
     if (!form.name) {
@@ -130,7 +130,7 @@ export default function PrintTemplatesPage() {
     try {
       const res = await renderPrintTemplate(templateId, {
         payload: {
-          store: { name: "RestroPro", address: "12 MG Road" },
+          store: { name: "Mealy", address: "12 MG Road" },
           order: { id: 42, token_no: 7, total_minor: 72500, date: "2026-10-22" },
         },
       });
@@ -152,7 +152,7 @@ export default function PrintTemplatesPage() {
             key={type}
             onClick={() => setDocumentType(type)}
             className={`btn btn-xs ${
-              documentType === type ? "btn-primary" : "border border-restro-border-green bg-transparent"
+              documentType === type ? "btn-primary" : "border border-mealy-border-green bg-transparent"
             }`}
           >
             {type}
@@ -168,7 +168,7 @@ export default function PrintTemplatesPage() {
           {list.map((template) => (
             <div
               key={template.id}
-              className="border border-restro-border-green rounded-2xl px-4 py-3 flex items-start justify-between gap-3"
+              className="border border-mealy-border-green rounded-2xl px-4 py-3 flex items-start justify-between gap-3"
             >
               <div>
                 <p className="font-bold flex items-center gap-2">
@@ -187,7 +187,7 @@ export default function PrintTemplatesPage() {
                 {!template.is_default && (
                   <button
                     onClick={() => onSetDefault(template.id)}
-                    className="btn btn-sm border border-restro-border-green bg-transparent"
+                    className="btn btn-sm border border-mealy-border-green bg-transparent"
                     title={t("kitchen.templates_page.set_default")}
                   >
                     <IconStar size={16} stroke={iconStroke} />
@@ -195,13 +195,13 @@ export default function PrintTemplatesPage() {
                 )}
                 <button
                   onClick={() => onPreview(template.id)}
-                  className="btn btn-sm border border-restro-border-green bg-transparent"
+                  className="btn btn-sm border border-mealy-border-green bg-transparent"
                 >
                   {t("kitchen.templates_page.preview")}
                 </button>
                 <button
                   onClick={() => onEdit(template)}
-                  className="btn btn-sm border border-restro-border-green bg-transparent"
+                  className="btn btn-sm border border-mealy-border-green bg-transparent"
                 >
                   <IconPencil size={16} stroke={iconStroke} />
                 </button>
@@ -289,14 +289,14 @@ export default function PrintTemplatesPage() {
 
           <button
             onClick={onSave}
-            className="text-white w-full lg:min-w-0 max-w-full transition active:scale-95 rounded-xl px-4 py-2 mt-6 bg-restro-green hover:bg-restro-green-button-hover"
+            className="text-white w-full lg:min-w-0 max-w-full transition active:scale-95 rounded-xl px-4 py-2 mt-6 bg-mealy-green hover:bg-mealy-green-button-hover"
           >
             <IconDeviceFloppy size={18} stroke={iconStroke} />{" "}
             {form.id ? t("kitchen.templates_page.edit") : t("kitchen.templates_page.add")}
           </button>
 
           {preview && (
-            <pre className="mt-4 p-3 rounded-xl bg-restro-gray text-xs whitespace-pre-wrap">
+            <pre className="mt-4 p-3 rounded-xl bg-mealy-gray text-xs whitespace-pre-wrap">
               {preview}
             </pre>
           )}

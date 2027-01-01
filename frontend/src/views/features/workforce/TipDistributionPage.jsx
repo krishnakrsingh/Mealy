@@ -97,8 +97,8 @@ export default function TipDistributionPage() {
     <Page className="px-8 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-3xl font-light text-restro-text">{t("tips.title")}</h3>
-          <p className="mt-1 text-sm text-restro-gray">{t("tips.subtitle")}</p>
+          <h3 className="text-3xl font-light text-mealy-text">{t("tips.title")}</h3>
+          <p className="mt-1 text-sm text-mealy-gray">{t("tips.subtitle")}</p>
         </div>
         <PrimaryButton
           onClick={() => {
@@ -163,7 +163,7 @@ export default function TipDistributionPage() {
             {distributions.map((distribution) => (
               <div
                 key={distribution.id}
-                className="rounded-xl border border-restro-border-green p-3 text-restro-text"
+                className="rounded-xl border border-mealy-border-green p-3 text-mealy-text"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-medium">

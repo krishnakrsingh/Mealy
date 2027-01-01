@@ -20,7 +20,7 @@ export default function PaymentSuccessPage() {
 
   return (
     <Page className=''>
-      <div className="fixed flex items-center justify-between px-4 py-3 border-b border-restro-border-green w-full dark:bg-black">
+      <div className="fixed flex items-center justify-between px-4 py-3 border-b border-mealy-border-green w-full dark:bg-black">
         <img src={theme === "dark" ? LogoDark : Logo} alt="logo" className="h-12 block" />
 
         {/* profile */}
@@ -29,13 +29,13 @@ export default function PaymentSuccessPage() {
       </div>
 
       <div className="min-h-screen container mx-auto flex items-center justify-center flex-col">
-        <IconCircleCheckFilled className='text-restro-green' size={48} />
+        <IconCircleCheckFilled className='text-mealy-green' size={48} />
         <h1 className="text-2xl font-bold mt-2">{t("payment_success.title")}</h1>
         <p className="text-center">
           {t("payment_success.message")}
         </p>
 
-        <button onClick={() =>  navigate("/dashboard/home", { replace: true })} className='flex items-center justify-center gap-2 rounded-full px-4 py-3 mt-4 bg-red-50 text-restro-green transition hover:bg-restro-green-10 dark:bg-restro-green-10 dark:text-restro-green active:scale-95 dark:hover:bg-restro-green-10 text-sm'>
+        <button onClick={() =>  navigate("/dashboard/home", { replace: true })} className='flex items-center justify-center gap-2 rounded-full px-4 py-3 mt-4 bg-red-50 text-mealy-green transition hover:bg-mealy-green-10 dark:bg-mealy-green-10 dark:text-mealy-green active:scale-95 dark:hover:bg-mealy-green-10 text-sm'>
           <IconLayoutDashboard stroke={iconStroke} /> {t("payment_success.logout_button")}
         </button>
       </div>

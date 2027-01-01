@@ -139,7 +139,7 @@ export default function SuppliersPage() {
     <Page>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-2xl text-restro-text">{t("suppliers.title")}</h3>
+          <h3 className="text-2xl text-mealy-text">{t("suppliers.title")}</h3>
           <p className="text-sm text-gray-500">{t("suppliers.subtitle")}</p>
         </div>
         <input
@@ -189,7 +189,7 @@ export default function SuppliersPage() {
           </Field>
 
           <div className="flex items-center gap-4 md:col-span-3">
-            <label className="flex items-center gap-2 text-sm text-restro-text">
+            <label className="flex items-center gap-2 text-sm text-mealy-text">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -234,12 +234,12 @@ export default function SuppliersPage() {
                 {suppliers.map((supplier) => (
                   <tr
                     key={supplier.id}
-                    className={selectedId === supplier.id ? "bg-restro-card-iconbg/60" : ""}
+                    className={selectedId === supplier.id ? "bg-mealy-card-iconbg/60" : ""}
                   >
                     <td>
                       <button
                         type="button"
-                        className="text-left font-medium text-restro-text underline-offset-2 hover:underline"
+                        className="text-left font-medium text-mealy-text underline-offset-2 hover:underline"
                         onClick={() => onSelect(supplier.id)}
                       >
                         {supplier.name}
@@ -348,35 +348,35 @@ export default function SuppliersPage() {
           ) : (
             <>
               <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-4">
-                <div className="rounded-2xl border border-restro-border-green p-4">
+                <div className="rounded-2xl border border-mealy-border-green p-4">
                   <p className="text-xs uppercase tracking-wide text-gray-500">
                     {t("suppliers.average_delivery_days")}
                   </p>
-                  <p className="mt-1 text-xl font-semibold text-restro-text">
+                  <p className="mt-1 text-xl font-semibold text-mealy-text">
                     {performance.average_delivery_days}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-restro-border-green p-4">
+                <div className="rounded-2xl border border-mealy-border-green p-4">
                   <p className="text-xs uppercase tracking-wide text-gray-500">
                     {t("suppliers.on_time_rate")}
                   </p>
-                  <p className="mt-1 text-xl font-semibold text-restro-text">
+                  <p className="mt-1 text-xl font-semibold text-mealy-text">
                     {performance.on_time_rate}%
                   </p>
                 </div>
-                <div className="rounded-2xl border border-restro-border-green p-4">
+                <div className="rounded-2xl border border-mealy-border-green p-4">
                   <p className="text-xs uppercase tracking-wide text-gray-500">
                     {t("suppliers.total_orders")}
                   </p>
-                  <p className="mt-1 text-xl font-semibold text-restro-text">
+                  <p className="mt-1 text-xl font-semibold text-mealy-text">
                     {performance.delivered_orders}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-restro-border-green p-4">
+                <div className="rounded-2xl border border-mealy-border-green p-4">
                   <p className="text-xs uppercase tracking-wide text-gray-500">
                     {t("suppliers.total_spend")}
                   </p>
-                  <p className="mt-1 text-xl font-semibold text-restro-text">
+                  <p className="mt-1 text-xl font-semibold text-mealy-text">
                     {Number(performance.total_spend || 0).toFixed(2)}
                   </p>
                 </div>
@@ -456,23 +456,23 @@ export default function SuppliersPage() {
           ) : (
             <>
               <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-4">
-                <div className="rounded-2xl border border-restro-border-green p-4">
+                <div className="rounded-2xl border border-mealy-border-green p-4">
                   <p className="text-xs uppercase tracking-wide text-gray-500">
                     {t("suppliers.recorded_balance")}
                   </p>
-                  <p className="mt-1 text-xl font-semibold text-restro-text">
+                  <p className="mt-1 text-xl font-semibold text-mealy-text">
                     {Number(balance.recorded_balance || 0).toFixed(2)}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-restro-border-green p-4">
+                <div className="rounded-2xl border border-mealy-border-green p-4">
                   <p className="text-xs uppercase tracking-wide text-gray-500">
                     {t("suppliers.computed_balance")}
                   </p>
-                  <p className="mt-1 text-xl font-semibold text-restro-text">
+                  <p className="mt-1 text-xl font-semibold text-mealy-text">
                     {Number(balance.computed_balance || 0).toFixed(2)}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-restro-border-green p-4">
+                <div className="rounded-2xl border border-mealy-border-green p-4">
                   <p className="text-xs uppercase tracking-wide text-gray-500">
                     {t("suppliers.difference")}
                   </p>
@@ -484,11 +484,11 @@ export default function SuppliersPage() {
                     {Number(balance.difference || 0).toFixed(2)}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-restro-border-green p-4">
+                <div className="rounded-2xl border border-mealy-border-green p-4">
                   <p className="text-xs uppercase tracking-wide text-gray-500">
                     {t("suppliers.outstanding")}
                   </p>
-                  <p className="mt-1 text-xl font-semibold text-restro-text">
+                  <p className="mt-1 text-xl font-semibold text-mealy-text">
                     {Number(balance.outstanding_total || 0).toFixed(2)}
                   </p>
                 </div>

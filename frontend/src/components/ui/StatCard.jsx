@@ -32,14 +32,14 @@ export default function StatCard({
       type={onClick ? "button" : undefined}
       onClick={onClick || undefined}
       className={clsx(
-        "group relative flex w-full overflow-hidden rounded-2xl border border-restro-border-green bg-background p-5 text-left transition",
-        onClick && "hover:-translate-y-0.5 hover:border-restro-green hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green",
+        "group relative flex w-full overflow-hidden rounded-2xl border border-mealy-border-green bg-background p-5 text-left transition",
+        onClick && "hover:-translate-y-0.5 hover:border-mealy-green hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green",
         className
       )}
     >
       <div className="flex w-full items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-restro-text">{label}</p>
+          <p className="truncate text-sm font-semibold text-mealy-text">{label}</p>
           <div className="mt-2 text-2xl font-extrabold tracking-tight text-foreground">{value}</div>
 
           {hasTrend ? (
@@ -48,7 +48,7 @@ export default function StatCard({
                 className={clsx(
                   "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold",
                   isNeutral
-                    ? "bg-restro-bg-gray text-restro-text"
+                    ? "bg-mealy-bg-gray text-mealy-text"
                     : isPositive
                       ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400"
                       : "bg-red-50 text-red-500 dark:bg-red-950/30 dark:text-red-400"
@@ -62,11 +62,11 @@ export default function StatCard({
                 {Number(trend) > 0 ? "+" : ""}
                 {Number(trend).toFixed(1)}%
               </span>
-              {trendLabel ? <span className="text-[11px] text-restro-text">{trendLabel}</span> : null}
+              {trendLabel ? <span className="text-[11px] text-mealy-text">{trendLabel}</span> : null}
             </div>
           ) : null}
 
-          {hint ? <p className="mt-2 text-xs text-restro-text">{hint}</p> : null}
+          {hint ? <p className="mt-2 text-xs text-mealy-text">{hint}</p> : null}
         </div>
 
         {Icon ? (

@@ -7,7 +7,7 @@
 
 require("dotenv").config({ path: require("path").join(__dirname, "..", "..", ".env") });
 process.env.DATABASE_URL =
-  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/restropro_test";
+  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/mealy_test";
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
@@ -50,7 +50,7 @@ test("the elapsed time is the minutes since the order was placed", () => {
 test("the payload holds the token, the state and the elapsed time — and nothing else", () => {
   const payload = display.buildDisplayPayload({
     outlet: { id: 7, name: "Main Street" },
-    brand: { name: "RestroPro Test Kitchen", logo_url: "/logo.png" },
+    brand: { name: "Mealy Test Kitchen", logo_url: "/logo.png" },
     orders: ORDERS,
     nowServing: [{ token_no: 42, state: "called", called_at: "2026-10-22T19:21:00Z" }],
     now: NOW,
@@ -71,7 +71,7 @@ test("the payload holds the token, the state and the elapsed time — and nothin
 test("the payload carries no price and no customer identifier", () => {
   const payload = display.buildDisplayPayload({
     outlet: { id: 7, name: "Main Street" },
-    brand: { name: "RestroPro Test Kitchen", logo_url: "/logo.png" },
+    brand: { name: "Mealy Test Kitchen", logo_url: "/logo.png" },
     orders: [
       {
         token_no: 41,
@@ -117,7 +117,7 @@ test("the payload carries no price and no customer identifier", () => {
   assert.equal(serialized.includes("Alice"), false);
   assert.equal(serialized.includes("9876543210"), false);
   assert.equal(serialized.includes("450"), false);
-  assert.equal(payload.brand.name, "RestroPro Test Kitchen");
+  assert.equal(payload.brand.name, "Mealy Test Kitchen");
 });
 
 test("the payload never carries the internal order id", () => {

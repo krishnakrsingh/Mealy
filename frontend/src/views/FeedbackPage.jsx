@@ -272,7 +272,7 @@ export default function FeedbackPage() {
       </div>
 
       <div className="w-full grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mt-4">
-        <div className = "md:col-span-2 lg:col-span-2 row-span-2 w-full min-h-72 px-4 py-4 rounded-2xl border border-restro-border-green bg-restro-card-bg">
+        <div className = "md:col-span-2 lg:col-span-2 row-span-2 w-full min-h-72 px-4 py-4 rounded-2xl border border-mealy-border-green bg-mealy-card-bg">
           <div className="flex items-center justify-between">
             <p className='font-bold'>{t("feedback.overall_feedback")}</p>
             <p className='font-bold text-end'>{t("feedback.peoples")}</p>
@@ -300,42 +300,42 @@ export default function FeedbackPage() {
           </div>
         </div>
 
-        <div className=" w-full px-4 py-4 flex flex-col justify-center rounded-2xl border border-restro-border-green bg-restro-card-bg">
+        <div className=" w-full px-4 py-4 flex flex-col justify-center rounded-2xl border border-mealy-border-green bg-mealy-card-bg">
           <p className='font-bold'>{t("feedback.overall_feedback")}</p>
           <div className="flex items-center gap-2 mt-2">
             <p className='text-6xl'>{_getEmojiFromRating(state.averageRating)}</p>
             <p className='text-2xl'>{_getTextFromRating(state.averageRating)}</p>
           </div>
         </div>
-        <div className = "w-full px-4 py-4 flex flex-col justify-center rounded-2xl border border-restro-border-green bg-restro-card-bg">
+        <div className = "w-full px-4 py-4 flex flex-col justify-center rounded-2xl border border-mealy-border-green bg-mealy-card-bg">
           <p className='font-bold'>{t("feedback.food_quality")}</p>
           <div className="flex items-center gap-2 mt-2">
             <p className='text-6xl'>{_getEmojiFromRating(state.foodRating)}</p>
             <p className='text-2xl'>{_getTextFromRating(state.foodRating)}</p>
           </div>
         </div>
-        <div className = "w-full px-4 py-4 flex flex-col justify-center rounded-2xl border border-restro-border-green bg-restro-card-bg">
+        <div className = "w-full px-4 py-4 flex flex-col justify-center rounded-2xl border border-mealy-border-green bg-mealy-card-bg">
           <p className='font-bold'>{t("feedback.ambiance")}</p>
           <div className="flex items-center gap-2 mt-2">
             <p className='text-6xl'>{_getEmojiFromRating(state.ambianceRating)}</p>
             <p className='text-2xl'>{_getTextFromRating(state.ambianceRating)}</p>
           </div>
         </div>
-        <div className=" w-full px-4 py-4 flex flex-col justify-center rounded-2xl border border-restro-border-green bg-restro-card-bg">
+        <div className=" w-full px-4 py-4 flex flex-col justify-center rounded-2xl border border-mealy-border-green bg-mealy-card-bg">
           <p className='font-bold'>{t("feedback.staff_behavior")}</p>
           <div className="flex items-center gap-2 mt-2">
             <p className='text-6xl'>{_getEmojiFromRating(state.staffRating)}</p>
             <p className='text-2xl'>{_getTextFromRating(state.staffRating)}</p>
           </div>
         </div>
-        <div className="w-full px-4 py-4 flex flex-col justify-center rounded-2xl border border-restro-border-green bg-restro-card-bg">
+        <div className="w-full px-4 py-4 flex flex-col justify-center rounded-2xl border border-mealy-border-green bg-mealy-card-bg">
           <p className='font-bold'>{t("feedback.service")}</p>
           <div className="flex items-center gap-2 mt-2">
             <p className='text-6xl'>{_getEmojiFromRating(state.serviceRating)}</p>
             <p className='text-2xl'>{_getTextFromRating(state.serviceRating)}</p>
           </div>
         </div>
-        <div className= "w-full px-4 py-4 flex flex-col justify-center rounded-2xl border border-restro-border-green bg-restro-card-bg">
+        <div className= "w-full px-4 py-4 flex flex-col justify-center rounded-2xl border border-mealy-border-green bg-mealy-card-bg">
           <p className='font-bold'>{t("feedback.recommend")}</p>
           <div className="flex items-center gap-2 mt-2">
             <p className='text-6xl'>{_getEmojiFromRating(state.recommendRating)}</p>
@@ -345,12 +345,12 @@ export default function FeedbackPage() {
       </div>
 
 
-      <div className="mt-6 mb-6 overflow-x-auto w-full rounded-2xl border border-restro-border-green">
+      <div className="mt-6 mb-6 overflow-x-auto w-full rounded-2xl border border-mealy-border-green">
         
         {/* toolbar */}
         <div className="px-4 py-4 flex flex-col md:flex-row flex-wrap md:items-center gap-2 md:justify-between rounded-t-2xl">
           <div className="flex items-center gap-2">
-            <div className="px-2 py-1 flex items-center rounded-lg bg-restro-card-bg">
+            <div className="px-2 py-1 flex items-center rounded-lg bg-mealy-card-bg">
               <input
                 ref={searchRef}
                 defaultValue={state.search}
@@ -366,7 +366,7 @@ export default function FeedbackPage() {
             </div>
             <button
               onClick={btnSearch}
-              className="rounded-lg transition active:scale-95 hover:shadow-lg px-4 py-1 text-white bg-restro-green hover:bg-restro-green-button-hover">
+              className="rounded-lg transition active:scale-95 hover:shadow-lg px-4 py-1 text-white bg-mealy-green hover:bg-mealy-green-button-hover">
               {t("feedback.search_button")}
             </button>
             <button
@@ -375,9 +375,9 @@ export default function FeedbackPage() {
                 `w-8 h-8 flex items-center justify-center rounded-full active:scale-95 transition`,
                 {
                   "text-gray-500": state.filter == null,
-                  "text-restro-green": state.filter != null,
+                  "text-mealy-green": state.filter != null,
                   "hover:bg-gray-200": theme !== 'black',
-                  "hover:bg-restro-bg-hover-dark-mode": theme === 'dark',
+                  "hover:bg-mealy-bg-hover-dark-mode": theme === 'dark',
                 }
               )}
             >
@@ -386,7 +386,7 @@ export default function FeedbackPage() {
           </div>
           <button
             onClick={btnExport}
-            className="flex items-center gap-2 transition active:scale-95 px-4 py-1 hover:shadow-lg bg-restro-gray border border-restro-gray rounded-xl hover:bg-restro-button-hover"
+            className="flex items-center gap-2 transition active:scale-95 px-4 py-1 hover:shadow-lg bg-mealy-gray border border-mealy-gray rounded-xl hover:bg-mealy-button-hover"
           >
             <IconDownload stroke={iconStroke} size={18} />
             <span>{t("feedback.export_button")}</span>
@@ -394,15 +394,15 @@ export default function FeedbackPage() {
         </div>
         {/* toolbar */}
 
-        <table className="w-full table table-sm overflow-x-scroll overflow-y-visible border border-restro-green-light">
+        <table className="w-full table table-sm overflow-x-scroll overflow-y-visible border border-mealy-green-light">
           <thead>
-            <tr className="px-3 py-2 font-medium md:w-20 bg-restro-gray border border-restro-card-bg">
-              <th className="px-3 py-2 font-medium md:w-20 text-start bg-restro-gray border border-restro-green-light">{t("feedback.date")}</th>
-              <th className="px-3 py-2 font-medium md:w-40 text-start bg-restro-gray border  border-restro-green-light" >{t("feedback.customer")}</th>
-              <th className="px-3 py-2 font-medium md:w-20 text-start bg-restro-gray border  border-restro-green-light">{t("feedback.phone")}</th>
-              <th className="px-3 py-2 font-medium md:w-12 text-start bg-restro-gray border  border-restro-green-light">{t("feedback.invoice")}</th>
-              <th className="px-3 py-2 font-medium md:w-12 text-start bg-restro-gray border  border-restro-green-light">{t("feedback.overall_feedback")}</th>
-              <th className="px-3 py-2 font-medium text-start bg-restro-gray border  border-restro-green-light">{t("feedback.remarks")}</th>
+            <tr className="px-3 py-2 font-medium md:w-20 bg-mealy-gray border border-mealy-card-bg">
+              <th className="px-3 py-2 font-medium md:w-20 text-start bg-mealy-gray border border-mealy-green-light">{t("feedback.date")}</th>
+              <th className="px-3 py-2 font-medium md:w-40 text-start bg-mealy-gray border  border-mealy-green-light" >{t("feedback.customer")}</th>
+              <th className="px-3 py-2 font-medium md:w-20 text-start bg-mealy-gray border  border-mealy-green-light">{t("feedback.phone")}</th>
+              <th className="px-3 py-2 font-medium md:w-12 text-start bg-mealy-gray border  border-mealy-green-light">{t("feedback.invoice")}</th>
+              <th className="px-3 py-2 font-medium md:w-12 text-start bg-mealy-gray border  border-mealy-green-light">{t("feedback.overall_feedback")}</th>
+              <th className="px-3 py-2 font-medium text-start bg-mealy-gray border  border-mealy-green-light">{t("feedback.remarks")}</th>
               <th className='text-start px-3 py-2'>{t("feedback.action")}</th>
             </tr>
           </thead>
@@ -426,7 +426,7 @@ export default function FeedbackPage() {
                   </div>
                   </td>
                 <td>
-                  <button className="btn btn-sm btn-circle border-none bg-restro-gray hover:bg-restro-button-dark-mode" onClick={()=>{
+                  <button className="btn btn-sm btn-circle border-none bg-mealy-gray hover:bg-mealy-button-dark-mode" onClick={()=>{
                     btnView(item);
                   }}><IconEye stroke={iconStroke} size={18} /></button>
                 </td>
@@ -438,34 +438,34 @@ export default function FeedbackPage() {
 
       {/* dialog: feedback rating information */}
       <dialog id="modal-feedback-info" className="modal">
-        <div className="modal-box border border-restro-border-green rounded-2xl">
+        <div className="modal-box border border-mealy-border-green rounded-2xl">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-lg text-center">{t("feedback.understand_feedback")}</h3>
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className="btn btn-xs text-restro-red hover:bg-restro-button-hover btn-circle border-none"><IconX size={16} stroke={iconStroke} /></button>
+              <button className="btn btn-xs text-mealy-red hover:bg-mealy-button-hover btn-circle border-none"><IconX size={16} stroke={iconStroke} /></button>
             </form>
           </div>
 
           <div className="mt-6 flex flex-col">
             <div className="flex items-center gap-4 mb-2">
-              <p className="text-lg font-bold w-1/4 text-center rounded-lg p-2 bg-restro-gray">ðŸ˜ {t("feedback.loved_it")}</p>
+              <p className="text-lg font-bold w-1/4 text-center rounded-lg p-2 bg-mealy-gray">ðŸ˜ {t("feedback.loved_it")}</p>
               <p className='flex-1 w-3/4 text-sm'>{t("feedback.loved_it_description")}</p>
             </div>
             <div className="flex items-center gap-4 mb-2">
-              <p className="text-lg font-bold w-1/4 text-center rounded-lg p-2 bg-restro-gray">ðŸ™‚ {t("feedback.good")}</p>
+              <p className="text-lg font-bold w-1/4 text-center rounded-lg p-2 bg-mealy-gray">ðŸ™‚ {t("feedback.good")}</p>
               <p className='flex-1 w-3/4 text-sm'>{t("feedback.good_description")}</p>
             </div>
             <div className="flex items-center gap-4 mb-2">
-              <p className="text-lg font-bold w-1/4 text-center rounded-lg p-2 bg-restro-gray">ðŸ˜ {t("feedback.average")}</p>
+              <p className="text-lg font-bold w-1/4 text-center rounded-lg p-2 bg-mealy-gray">ðŸ˜ {t("feedback.average")}</p>
               <p className='flex-1 w-3/4 text-sm'>{t("feedback.average_description")}</p>
             </div>
             <div className="flex items-center gap-4 mb-2">
-              <p className="text-lg font-bold w-1/4 text-center rounded-lg p-2 bg-restro-gray">ðŸ™ {t("feedback.bad")}</p>
+              <p className="text-lg font-bold w-1/4 text-center rounded-lg p-2 bg-mealy-gray">ðŸ™ {t("feedback.bad")}</p>
               <p className='flex-1 w-3/4 text-sm'>{t("feedback.bad_description")}</p>
             </div>
             <div className="flex items-center gap-4 mb-2">
-              <p className="text-lg font-bold w-1/4 text-center rounded-lg p-2 bg-restro-gray">ðŸ˜  {t("feedback.worst")}</p>
+              <p className="text-lg font-bold w-1/4 text-center rounded-lg p-2 bg-mealy-gray">ðŸ˜  {t("feedback.worst")}</p>
               <p className='flex-1 w-3/4 text-sm'>{t("feedback.worst_description")}</p>
             </div>
           </div>
@@ -476,52 +476,52 @@ export default function FeedbackPage() {
 
       {/* dialog: feedback rating information */}
       <dialog id="modal-feedback-view" className="modal">
-        <div  className="modal-box border border-restro-border-green rounded-2xl">
+        <div  className="modal-box border border-mealy-border-green rounded-2xl">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-lg text-center">{t("feedback.feedback")}</h3>
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button className="btn btn-xs text-restro-red hover:bg-restro-button-hover btn-circle border-none"><IconX size={16} stroke={iconStroke} /></button>
+              <button className="btn btn-xs text-mealy-red hover:bg-mealy-button-hover btn-circle border-none"><IconX size={16} stroke={iconStroke} /></button>
             </form>
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-4">
-            <div className="flex flex-col rounded-2xl px-4 py-3 bg-restro-gray">
+            <div className="flex flex-col rounded-2xl px-4 py-3 bg-mealy-gray">
               <p>{t("feedback.average_rating")}</p>
               <div className="flex items-center gap-2 mt-2">
                 <p className='text-4xl'>{_getEmojiFromRating(state.selectedAverageRating)}</p>
                 <p className='text-2xl'>{_getTextFromRating(state.selectedAverageRating)}</p>
               </div>
             </div>
-            <div className="flex flex-col rounded-2xl px-4 py-3 bg-restro-gray">
+            <div className="flex flex-col rounded-2xl px-4 py-3 bg-mealy-gray">
               <p>{t("feedback.food_quality")}</p>
               <div className="flex items-center gap-2 mt-2">
                 <p className='text-4xl'>{_getEmojiFromRating(state.selectedFoodRating)}</p>
                 <p className='text-2xl'>{_getTextFromRating(state.selectedFoodRating)}</p>
               </div>
             </div>
-            <div className="flex flex-col rounded-2xl px-4 py-3 bg-restro-gray">
+            <div className="flex flex-col rounded-2xl px-4 py-3 bg-mealy-gray">
               <p>{t("feedback.service")}</p>
               <div className="flex items-center gap-2 mt-2">
                 <p className='text-4xl'>{_getEmojiFromRating(state.selectedServiceRating)}</p>
                 <p className='text-2xl'>{_getTextFromRating(state.selectedServiceRating)}</p>
               </div>
             </div>
-            <div className="flex flex-col rounded-2xl px-4 py-3 bg-restro-gray">
+            <div className="flex flex-col rounded-2xl px-4 py-3 bg-mealy-gray">
               <p>{t("feedback.staff_behavior")}</p>
               <div className="flex items-center gap-2 mt-2">
                 <p className='text-4xl'>{_getEmojiFromRating(state.selectedStaffRating)}</p>
                 <p className='text-2xl'>{_getTextFromRating(state.selectedStaffRating)}</p>
               </div>
             </div>
-            <div className="flex flex-col rounded-2xl px-4 py-3 bg-restro-gray">
+            <div className="flex flex-col rounded-2xl px-4 py-3 bg-mealy-gray">
               <p>{t("feedback.ambiance")}</p>
               <div className="flex items-center gap-2 mt-2">
                 <p className='text-4xl'>{_getEmojiFromRating(state.selectedAmbianceRating)}</p>
                 <p className='text-2xl'>{_getTextFromRating(state.selectedAmbianceRating)}</p>
               </div>
             </div>
-            <div className="flex flex-col rounded-2xl px-4 py-3 bg-restro-gray">
+            <div className="flex flex-col rounded-2xl px-4 py-3 bg-mealy-gray">
               <p>{t("feedback.recommend")}</p>
               <div className="flex items-center gap-2 mt-2">
                 <p className='text-4xl'>{_getEmojiFromRating(state.selectedRecommendRating)}</p>
@@ -536,7 +536,7 @@ export default function FeedbackPage() {
 
       {/* filter dialog */}
       <dialog id="filter-dialog" className="modal">
-        <div className="modal-box border border-restro-border-green rounded-2xl">
+        <div className="modal-box border border-mealy-border-green rounded-2xl">
           <h3 className="font-bold text-lg flex items-center">
             <IconFilter stroke={iconStroke} /> {t("feedback.filter_title")}
           </h3>
@@ -568,7 +568,7 @@ export default function FeedbackPage() {
                   defaultValue={defaultDateFrom}
                   type="date"
                   ref={fromDateRef}
-                  className="text-sm w-full border rounded-lg px-4 py-1 bg-restro-card-bg border-restro-border-green outline-restro-border-green-light focus:outline-restro-green-light"
+                  className="text-sm w-full border rounded-lg px-4 py-1 bg-mealy-card-bg border-mealy-border-green outline-mealy-border-green-light focus:outline-mealy-green-light"
                 />
               </div>
               <div className="flex-1">
@@ -582,7 +582,7 @@ export default function FeedbackPage() {
                   defaultValue={defaultDateTo}
                   type="date"
                   ref={toDateRef}
-                  className= "text-sm w-full border rounded-lg px-4 py-1 bg-restro-card-bg border-restro-border-green outline-restro-border-green-light focus:outline-restro-green-light"
+                  className= "text-sm w-full border rounded-lg px-4 py-1 bg-mealy-card-bg border-mealy-border-green outline-mealy-border-green-light focus:outline-mealy-green-light"
                 />
               </div>
             </div>
@@ -591,10 +591,10 @@ export default function FeedbackPage() {
           <div className="modal-action">
             <form method="dialog">
               {/* if there is a button in form, it will close the modal */}
-              <button  className="btn ml-2 transition active:scale-95 hover:shadow-lg px-4 py-3 text-restro-text border bg-restro-gray hover:bg-restro-button-hover rounded-xl" onClick={btnResetFilter}>{t("feedback.close")}</button>
+              <button  className="btn ml-2 transition active:scale-95 hover:shadow-lg px-4 py-3 text-mealy-text border bg-mealy-gray hover:bg-mealy-button-hover rounded-xl" onClick={btnResetFilter}>{t("feedback.close")}</button>
               <button onClick={()=>{
                 btnApplyFilter();
-              }}  className="btn rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 bg-restro-green hover:bg-restro-green-button-hover"
+              }}  className="btn rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 bg-mealy-green hover:bg-mealy-green-button-hover"
               >{t("feedback.apply")}</button>
             </form>
           </div>

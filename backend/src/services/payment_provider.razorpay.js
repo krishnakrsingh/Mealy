@@ -6,7 +6,7 @@
  * `src/utils/crypto.js`), and verifies webhook signatures with HMAC-SHA256.
  *
  * Razorpay amounts are expressed in the smallest currency unit (paise), which
- * is exactly the minor-unit representation used across RestroPro.
+ * is exactly the minor-unit representation used across Mealy.
  */
 
 const crypto = require("crypto");

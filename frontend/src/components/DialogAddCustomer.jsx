@@ -90,7 +90,7 @@ export default function DialogAddCustomer({APIURL, defaultValue, onSuccess}) {
       id="modal-add-customer"
       className="modal modal-bottom sm:modal-middle"
     >
-      <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+      <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
         <h3 className="font-bold text-lg">{t("customers.new")}</h3>
 
         <div className="mt-4">
@@ -101,7 +101,7 @@ export default function DialogAddCustomer({APIURL, defaultValue, onSuccess}) {
             ref={phoneRef}
             type="tel"
             name="phone"
-            className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green'
+            className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-mealy-gray dark:bg-black focus:outline-mealy-border-green'
             placeholder={t("customers.phone_placeholder")}
           />
         </div>
@@ -114,7 +114,7 @@ export default function DialogAddCustomer({APIURL, defaultValue, onSuccess}) {
             ref={nameRef}
             type="text"
             name="name"
-            className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green'
+            className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-mealy-gray dark:bg-black focus:outline-mealy-border-green'
             placeholder={t("customers.name_placeholder")}
           />
         </div>
@@ -127,7 +127,7 @@ export default function DialogAddCustomer({APIURL, defaultValue, onSuccess}) {
             ref={emailRef}
             type="email"
             name="email"
-            className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green'
+            className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-mealy-gray dark:bg-black focus:outline-mealy-border-green'
             placeholder={t("customers.email_placeholder")}
           />
         </div>
@@ -144,7 +144,7 @@ export default function DialogAddCustomer({APIURL, defaultValue, onSuccess}) {
               type="date"
               name="birthdate"
               max={new Date().toISOString().substring(0, 10)}
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green'
+              className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-mealy-gray dark:bg-black focus:outline-mealy-border-green'
               placeholder={t("customers.birthdate_placeholder")}
             />
           </div>
@@ -155,7 +155,7 @@ export default function DialogAddCustomer({APIURL, defaultValue, onSuccess}) {
             <select
               ref={genderRef}
               name="type"
-              className='text-sm w-full rounded-lg px-4 py-2 border border-restro-border-green bg-restro-gray dark:bg-black focus:outline-restro-border-green'
+              className='text-sm w-full rounded-lg px-4 py-2 border border-mealy-border-green bg-mealy-gray dark:bg-black focus:outline-mealy-border-green'
               placeholder={t("customers.gender")}
             >
               <option value="">
@@ -171,7 +171,7 @@ export default function DialogAddCustomer({APIURL, defaultValue, onSuccess}) {
         <div className="modal-action">
           <form method="dialog">
             {/* if there is a button in form, it will close the modal */}
-            <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 rounded-xl border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'>
+            <button className='btn transition active:scale-95 hover:shadow-lg px-4 py-3 rounded-xl border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'>
               {t("customers.close")}
             </button>
           </form>
@@ -179,7 +179,7 @@ export default function DialogAddCustomer({APIURL, defaultValue, onSuccess}) {
             onClick={() => {
               btnAdd();
             }}
-            className='btn rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'
+            className='btn rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white ml-3 border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'
           >
             {t("customers.save")}
           </button>

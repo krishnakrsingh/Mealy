@@ -87,7 +87,7 @@ async function issueSuperadminSession(req, res, { username, name }) {
 
     res.cookie("accessToken", accessToken, cookieOptions);
     res.cookie("refreshToken", refreshToken, cookieRefreshTokenOptions);
-    res.cookie("restroprosaas__authenticated", true, {
+    res.cookie("mealy__authenticated", true, {
         ...clearCookieOptions(),
         httpOnly: false,
         expires: refreshTokenExpiry,
@@ -320,7 +320,7 @@ exports.signOut = async (req, res) => {
 
         res.clearCookie('accessToken', cookieOptions);
         res.clearCookie('refreshToken', cookieOptions);
-        res.clearCookie('restroprosaas__authenticated', {
+        res.clearCookie('mealy__authenticated', {
             ...clearCookieOptions(),
             httpOnly: false,
         });
@@ -346,7 +346,7 @@ exports.signOut = async (req, res) => {
 function clearSessionCookies(res) {
     res.clearCookie('accessToken', clearCookieOptions());
     res.clearCookie('refreshToken', clearCookieOptions());
-    res.clearCookie('restroprosaas__authenticated', {
+    res.clearCookie('mealy__authenticated', {
         ...clearCookieOptions(),
         httpOnly: false,
     });

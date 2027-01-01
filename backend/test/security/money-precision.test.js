@@ -3,7 +3,7 @@
  *
  * The platform stores money as DECIMAL(14,2) and does arithmetic in INTEGER
  * MINOR UNITS (paise) through `src/utils/money.js`. Raw float arithmetic on a
- * money value is a rounding bug waiting to happen Ã¢â‚¬â€ `0.1 + 0.2 !== 0.3`.
+ * money value is a rounding bug waiting to happen — `0.1 + 0.2 !== 0.3`.
  *
  * This test:
  *   1. unit-tests `src/utils/money.js` (the only place float money math is
@@ -37,7 +37,7 @@ const money = require(MONEY_JS);
 test("money.toMinor / money.toMajor round-trip", () => {
   assert.equal(money.toMinor(123.45), 12345);
   assert.equal(money.toMinor("123.45"), 12345);
-  assert.equal(money.toMinor("Ã¢â€šÂ¹1,234.50"), 123450);
+  assert.equal(money.toMinor("₹1,234.50"), 123450);
   assert.equal(money.toMajor(12345), 123.45);
   assert.equal(money.toMinor(0.1) + money.toMinor(0.2), money.toMinor(0.3));
 });
@@ -110,10 +110,10 @@ const MONEY_NAMES = [
   "amount_?minor",
 ];
 
-/** `money * x` / `money / x` Ã¢â‚¬â€ the money value is the left operand. */
+/** `money * x` / `money / x` — the money value is the left operand. */
 const MONEY_LEFT = new RegExp(`\\b(${MONEY_NAMES.join("|")})\\b\\s*\\)?\\s*[*/]\\s*[^=]`, "i");
 
-/** `x * money` / `x / money` Ã¢â‚¬â€ the money value is the right operand. */
+/** `x * money` / `x / money` — the money value is the right operand. */
 const MONEY_RIGHT = new RegExp(`[*/]\\s*\\b(${MONEY_NAMES.join("|")})\\b`, "i");
 
 /**
@@ -295,7 +295,7 @@ test("money arithmetic outside src/utils/money.js is reviewed", () => {
       if (isRoundedOrHelper(text)) continue;
       if (!MONEY_LEFT.test(text) && !MONEY_RIGHT.test(text)) continue;
       if (isMoneyLineExempt(key, text)) continue;
-      violations.push(`${key}:${line} Ã¢â‚¬â€ ${text}`);
+      violations.push(`${key}:${line} — ${text}`);
     }
   }
 
@@ -328,7 +328,7 @@ test("src/utils/money.js is the only sanctioned minor/major converter", () => {
       if (!/[*/]\s*100\b/.test(text)) continue;
       if (!MONEY_LEFT.test(text) && !MONEY_RIGHT.test(text)) continue;
       if (isMoneyLineExempt(key, text)) continue;
-      offenders.push(`${key}:${line} Ã¢â‚¬â€ ${text}`);
+      offenders.push(`${key}:${line} — ${text}`);
     }
   }
 

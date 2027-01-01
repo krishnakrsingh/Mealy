@@ -29,7 +29,7 @@ const COLOUR_PACKS = {
   classic: {
     code: "classic",
     name: "Classic",
-    description: "The RestroPro green — a safe, familiar default.",
+    description: "The Mealy green — a safe, familiar default.",
     primary: "#16a34a",
   },
   ocean: {

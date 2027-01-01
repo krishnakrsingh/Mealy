@@ -9,7 +9,7 @@
 // Status: needs a dedicated refactor change - whole-file rewrite and CI config
 // are out of scope for this fix batch.
 /**
- * Terminal sync protocol (RestroPro).
+ * Terminal sync protocol (Mealy).
  *
  * A POS terminal is a first class citizen of the system, not a browser tab.
  * It keeps a local copy of the master data, commits sales locally first and
@@ -22,11 +22,11 @@
  *
  * The five messages of the protocol
  * --------------------------------
- *   handshake        Ã¢â‚¬â€ who am I, which protocol do we speak, where was I
- *   snapshot         Ã¢â‚¬â€ the master data a terminal needs, paged
- *   reserve-numbers Ã¢â‚¬â€ hand me a number range so offline numbering cannot collide
- *   push             Ã¢â‚¬â€ my outbox
- *   pull             Ã¢â‚¬â€ what changed on the server since my cursor
+ *   handshake        — who am I, which protocol do we speak, where was I
+ *   snapshot         — the master data a terminal needs, paged
+ *   reserve-numbers — hand me a number range so offline numbering cannot collide
+ *   push             — my outbox
+ *   pull             — what changed on the server since my cursor
  *
  * The conflict rules are enforced by the sync service itself.
  */
@@ -509,7 +509,7 @@ function createSyncService(adapter, options = {}) {
     } catch (error) {
       const conflict = toConflict(error, operation);
       /* A real server error fails the whole batch; a refused operation only
-       * fails itself Ã¢â‚¬â€ the rest of the outbox is still applied. */
+       * fails itself — the rest of the outbox is still applied. */
       if (!conflict) throw error;
 
       await adapter.saveConflict(tenantId, conflict);
@@ -687,7 +687,7 @@ function createSyncService(adapter, options = {}) {
   }
 
   /**
-   * CREATE_ORDER Ã¢â‚¬â€ the terminal sold something.
+   * CREATE_ORDER — the terminal sold something.
    * @param {number} tenantId
    * @param {string} terminalId
    * @param {object} operation
@@ -773,7 +773,7 @@ function createSyncService(adapter, options = {}) {
   }
 
   /**
-   * CAPTURE_PAYMENT Ã¢â‚¬â€ the terminal collected money.
+   * CAPTURE_PAYMENT — the terminal collected money.
    * @param {number} tenantId
    * @param {string} terminalId
    * @param {object} operation
@@ -865,7 +865,7 @@ function createSyncService(adapter, options = {}) {
   }
 
   /**
-   * SET_ORDER_STATUS Ã¢â‚¬â€ the kitchen / the cashier moved the order along.
+   * SET_ORDER_STATUS — the kitchen / the cashier moved the order along.
    * @param {number} tenantId
    * @param {string} terminalId
    * @param {object} operation
@@ -923,7 +923,7 @@ function createSyncService(adapter, options = {}) {
   }
 
   /**
-   * VOID_ORDER Ã¢â‚¬â€ the order was cancelled.
+   * VOID_ORDER — the order was cancelled.
    * @param {number} tenantId
    * @param {string} terminalId
    * @param {object} operation
@@ -971,7 +971,7 @@ function createSyncService(adapter, options = {}) {
   }
 
   /**
-   * VOID_ORDER_ITEM Ã¢â‚¬â€ one line was sent back.
+   * VOID_ORDER_ITEM — one line was sent back.
    * @param {number} tenantId
    * @param {string} terminalId
    * @param {object} operation
@@ -1021,7 +1021,7 @@ function createSyncService(adapter, options = {}) {
   }
 
   /**
-   * CLAIM_ORDER / STEAL_ORDER / RELEASE_ORDER Ã¢â‚¬â€ ownership transitions.
+   * CLAIM_ORDER / STEAL_ORDER / RELEASE_ORDER — ownership transitions.
    * @param {number} tenantId
    * @param {string} terminalId
    * @param {object} operation

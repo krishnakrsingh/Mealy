@@ -12,7 +12,7 @@ import { PrintersManager } from "../kitchen";
 export default function PrintersManagerPage() {
   return (
     <Page className="px-4 py-6 md:px-8">
-      <div className="mx-auto w-full max-w-5xl rounded-2xl border border-restro-border-green bg-background p-5">
+      <div className="mx-auto w-full max-w-5xl rounded-2xl border border-mealy-border-green bg-background p-5">
         <h1 className="mb-4 text-xl font-bold text-foreground">Printers</h1>
         <PrintersManager />
       </div>

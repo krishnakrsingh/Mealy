@@ -36,8 +36,12 @@ const USERNAME = "chef";
  */
 const ROLE_PERMISSIONS = [
   PERMISSIONS.REPORTS_VIEW,
+  PERMISSIONS.REPORTS_FINANCE,
   PERMISSIONS.SETTINGS_VIEW,
+  PERMISSIONS.SETTINGS_STORE,
+  PERMISSIONS.SETTINGS_GENERAL,
   PERMISSIONS.INVENTORY_VIEW,
+  PERMISSIONS.INVENTORY_RECIPES_MANAGE,
 ];
 
 /** The stub rules of a healthy, AI-enabled tenant. */
@@ -101,7 +105,7 @@ async function request(stub, options) {
     const headers = { ...(options.headers || {}) };
     if (options.token) {
       const csrf = "e".repeat(64);
-      headers.Cookie = `accessToken=${options.token}; restroprosaas__csrf=${csrf}`;
+      headers.Cookie = `accessToken=${options.token}; mealy__csrf=${csrf}`;
       headers["X-CSRF-Token"] = csrf;
     }
     if (options.body !== undefined) headers["Content-Type"] = "application/json";

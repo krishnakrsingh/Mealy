@@ -93,7 +93,7 @@ export default function SyncStatusPage() {
               type="button"
               onClick={handleSync}
               disabled={busy}
-              className="rounded-lg border border-restro-border-green bg-background px-3 py-1.5 text-sm font-semibold text-restro-text transition hover:border-restro-green disabled:opacity-60"
+              className="rounded-lg border border-mealy-border-green bg-background px-3 py-1.5 text-sm font-semibold text-mealy-text transition hover:border-mealy-green disabled:opacity-60"
             >
               {busy ? t("offline.status.syncing_now") : t("offline.status.syncNow")}
             </button>
@@ -108,31 +108,31 @@ export default function SyncStatusPage() {
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-2xl border border-restro-border-green bg-background p-5">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-restro-text">
+        <section className="rounded-2xl border border-mealy-border-green bg-background p-5">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-mealy-text">
             {connectivityLabel}
           </h2>
           <dl className="mt-4 space-y-3">
             {rows.map((row) => (
               <div key={row.label} className="flex items-center justify-between gap-4">
-                <dt className="text-sm text-restro-text">{row.label}</dt>
+                <dt className="text-sm text-mealy-text">{row.label}</dt>
                 <dd className="truncate text-sm font-semibold text-foreground">{row.value}</dd>
               </div>
             ))}
           </dl>
         </section>
 
-        <section className="rounded-2xl border border-restro-border-green bg-background p-5">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-restro-text">
+        <section className="rounded-2xl border border-mealy-border-green bg-background p-5">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-mealy-text">
             {t("offline.status.reload")}
           </h2>
-          <p className="mt-2 text-sm text-restro-text">{t("offline.status.reloadHint")}</p>
+          <p className="mt-2 text-sm text-mealy-text">{t("offline.status.reloadHint")}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button
               type="button"
               onClick={handleReload}
               disabled={busy}
-              className="rounded-lg bg-restro-green px-3 py-1.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
+              className="rounded-lg bg-mealy-green px-3 py-1.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
             >
               {t("offline.status.reload")}
             </button>
@@ -140,7 +140,7 @@ export default function SyncStatusPage() {
               type="button"
               onClick={handleProbe}
               disabled={busy}
-              className="rounded-lg border border-restro-border-green bg-background px-3 py-1.5 text-sm font-semibold text-restro-text transition hover:border-restro-green disabled:opacity-60"
+              className="rounded-lg border border-mealy-border-green bg-background px-3 py-1.5 text-sm font-semibold text-mealy-text transition hover:border-mealy-green disabled:opacity-60"
             >
               {t("offline.status.connecting")}
             </button>

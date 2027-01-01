@@ -125,7 +125,7 @@ export default function CustomersImportPage() {
         </button>
       </div>
 
-      <div className="mx-auto mt-10 w-full md:w-3/4 lg:w-1/2 border border-dashed dark:border-restro-gray rounded-2xl text-gray-500 flex items-center justify-center flex-col gap-2 px-4 py-6 cursor-pointer hover:bg-gray-100 dark:hover:bg-[#101010] transition">
+      <div className="mx-auto mt-10 w-full md:w-3/4 lg:w-1/2 border border-dashed dark:border-mealy-gray rounded-2xl text-gray-500 flex items-center justify-center flex-col gap-2 px-4 py-6 cursor-pointer hover:bg-gray-100 dark:hover:bg-[#101010] transition">
         <label htmlFor="file-upload" className="flex flex-col items-center justify-center w-full h-full cursor-pointer">
           <input
             id="file-upload"
@@ -150,7 +150,7 @@ export default function CustomersImportPage() {
             HTML is ever interpreted. */}
         <p className="text-sm text-center">{String(t("customers_import.customers_count", { count: customers.length })).replace(/<[^>]*>/g, "")}</p>
 
-        <button onClick={btnProceed} className="btn btn-sm bg-restro-green hover:bg-restro-green-dark text-white w-full md:w-3/4 lg:w-1/2 mt-8">{t("customers_import.proceed_button")}</button>
+        <button onClick={btnProceed} className="btn btn-sm bg-mealy-green hover:bg-mealy-green-dark text-white w-full md:w-3/4 lg:w-1/2 mt-8">{t("customers_import.proceed_button")}</button>
       </div>}
     </Page>
   )

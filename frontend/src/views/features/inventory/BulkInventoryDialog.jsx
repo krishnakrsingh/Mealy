@@ -37,12 +37,12 @@ export default function BulkInventoryDialog({
 }) {
   return (
     <dialog id="modal-bulk-inventory" className="modal modal-bottom sm:modal-middle">
-      <div className='modal-box border border-restro-border-green dark:rounded-2xl'>
+      <div className='modal-box border border-mealy-border-green dark:rounded-2xl'>
         <div className='flex justify-between items-center'>
           <h3 className="font-bold text-lg">
             {bulkMode === "price" ? tp('items.bulk_price_update') : tp('items.bulk_stock_adjustment')}
           </h3>
-          <button className='text-red-600 p-2 rounded-full bg-restro-bg-gray hover:bg-restro-button-hover' onClick={onClose}>
+          <button className='text-red-600 p-2 rounded-full bg-mealy-bg-gray hover:bg-mealy-button-hover' onClick={onClose}>
             <IconX size={18} stroke={iconStroke} />
           </button>
         </div>
@@ -68,7 +68,7 @@ export default function BulkInventoryDialog({
                       type="number"
                       min="0"
                       step="0.0001"
-                      className='text-sm w-full rounded-lg px-3 py-2 border border-restro-border-green bg-transparent text-restro-text focus:outline-restro-border-green'
+                      className='text-sm w-full rounded-lg px-3 py-2 border border-mealy-border-green bg-transparent text-mealy-text focus:outline-mealy-border-green'
                       value={bulkMode === "price" ? row.cost_price : row.quantity}
                       onChange={onRowChange(index, bulkMode === "price" ? "cost_price" : "quantity")}
                     />
@@ -80,8 +80,8 @@ export default function BulkInventoryDialog({
         </div>
 
         {bulkPreview ? (
-          <div className="mt-4 rounded-xl border border-restro-border-green p-3">
-            <p className="mb-2 text-sm font-semibold text-restro-text">{tp('items.preview')}</p>
+          <div className="mt-4 rounded-xl border border-mealy-border-green p-3">
+            <p className="mb-2 text-sm font-semibold text-mealy-text">{tp('items.preview')}</p>
             <table className="table table-sm w-full">
               <thead>
                 <tr>
@@ -113,7 +113,7 @@ export default function BulkInventoryDialog({
               type="button"
               disabled={bulkBusy}
               onClick={onPreview}
-              className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-restro-border-green bg-restro-card-bg hover:bg-restro-button-hover text-restro-text'
+              className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-mealy-border-green bg-mealy-card-bg hover:bg-mealy-button-hover text-mealy-text'
             >
               {tp('items.preview')}
             </button>
@@ -122,7 +122,7 @@ export default function BulkInventoryDialog({
             type="button"
             disabled={bulkBusy}
             onClick={onApply}
-            className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover'
+            className='rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover'
           >
             {tp('items.apply')}
           </button>

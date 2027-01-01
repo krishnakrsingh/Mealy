@@ -50,8 +50,8 @@ export default function EmployeeDetailPage() {
             <IconArrowLeft size={16} /> {t("common.back")}
           </GhostButton>
           <div>
-            <h3 className="text-2xl font-light text-restro-text">{employee.full_name}</h3>
-            <p className="text-sm text-restro-gray">
+            <h3 className="text-2xl font-light text-mealy-text">{employee.full_name}</h3>
+            <p className="text-sm text-mealy-gray">
               {employee.employee_code || "—"} · {employee.designation || t("common.none")}
             </p>
           </div>

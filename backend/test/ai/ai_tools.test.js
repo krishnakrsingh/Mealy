@@ -13,7 +13,7 @@ const assert = require("node:assert/strict");
 // The pool is created when the service is required — a DATABASE_URL has to be
 // in the environment first. No connection is ever opened.
 process.env.DATABASE_URL =
-  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/restropro_test";
+  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/mealy_test";
 
 const tools = require("../../src/services/ai_tools.service");
 

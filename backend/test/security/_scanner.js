@@ -1,5 +1,5 @@
 /**
- * Shared static-analysis helpers for the RestroPro security test suite.
+ * Shared static-analysis helpers for the Mealy security test suite.
  *
  * These are deliberately small and dependency-free (no JS parser packages are
  * available in the backend). They are *not* a general purpose JS parser — they

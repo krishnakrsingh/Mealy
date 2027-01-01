@@ -11,7 +11,7 @@
 
 "use strict";
 
-const SERVICE_NAME = process.env.SERVICE_NAME || "restropro-api";
+const SERVICE_NAME = process.env.SERVICE_NAME || "mealy-api";
 
 let sink = null;
 

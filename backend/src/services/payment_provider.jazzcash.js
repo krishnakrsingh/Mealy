@@ -135,7 +135,7 @@ class JazzCashProvider {
       password: this.merchantPassword,
       txn_currency: String(currency || "PKR").toUpperCase(),
       txn_amount: money.toMajor(amount, currency).toFixed(2),
-      txn_desc: description || "RestroPro order",
+      txn_desc: description || "Mealy order",
       txn_ref: reference || `INV-${Date.now()}`,
       txn_datetime: new Date().toISOString(),
       return_url: returnUrl || "",

@@ -30,7 +30,7 @@ const TOTP = {
   digits: 6,
   window: 1,
   algorithm: "sha1",
-  issuer: "RestroPro",
+  issuer: "Mealy",
 };
 
 /** How many recovery codes are issued. */
@@ -395,7 +395,11 @@ async function confirm(params = {}) {
   let secret = record.secret;
   if (isEncryptionConfigured()) {
     try { secret = decrypt(record.secret); } catch (e) {
-      try { require("../utils/logger").warn("Legacy plaintext 2FA secret detected, re-enroll recommended"); } catch (_) {}
+      try {
+        require("../utils/logger").warn("Legacy plaintext 2FA secret detected, re-enroll recommended");
+      } catch (logErr) {
+        console.warn("Legacy plaintext 2FA secret detected, re-enroll recommended", logErr?.message || "");
+      }
       secret = record.secret;
     }
   }
@@ -561,7 +565,11 @@ async function verifySecondFactor(params = {}) {
   let secret = record.secret;
   if (isEncryptionConfigured()) {
     try { secret = decrypt(record.secret); } catch (e) {
-      try { require("../utils/logger").warn("Legacy plaintext 2FA secret detected, re-enroll recommended"); } catch (_) {}
+      try {
+        require("../utils/logger").warn("Legacy plaintext 2FA secret detected, re-enroll recommended");
+      } catch (logErr) {
+        console.warn("Legacy plaintext 2FA secret detected, re-enroll recommended", logErr?.message || "");
+      }
       secret = record.secret;
     }
   }

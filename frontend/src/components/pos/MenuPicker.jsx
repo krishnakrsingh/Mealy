@@ -38,11 +38,11 @@ export default function MenuPicker({
           aria-pressed={value === null}
           className={clsx(
             "shrink-0 rounded-xl border px-3 py-2 text-sm font-semibold transition",
-            "focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green",
+            "focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green",
             "motion-reduce:transition-none",
             value === null
-              ? "border-restro-green bg-restro-green text-white"
-              : "border-restro-border-green bg-background text-restro-text hover:bg-restro-button-hover"
+              ? "border-mealy-green bg-mealy-green text-white"
+              : "border-mealy-border-green bg-background text-mealy-text hover:bg-mealy-button-hover"
           )}
         >
           {allLabel}
@@ -61,11 +61,11 @@ export default function MenuPicker({
             title={menu.description || undefined}
             className={clsx(
               "flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition",
-              "focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green",
+              "focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green",
               "motion-reduce:transition-none",
               isActive
-                ? "border-restro-green bg-restro-green text-white"
-                : "border-restro-border-green bg-background text-restro-text hover:bg-restro-button-hover"
+                ? "border-mealy-green bg-mealy-green text-white"
+                : "border-mealy-border-green bg-background text-mealy-text hover:bg-mealy-button-hover"
             )}
           >
             <IconToolsKitchen2 size={16} stroke={iconStroke} aria-hidden="true" />

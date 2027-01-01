@@ -1,15 +1,15 @@
 ﻿/**
- * Marketplace integrations â€” the OUTBOUND side (B12, backlog 8.6).
+ * Marketplace integrations — the OUTBOUND side (B12, backlog 8.6).
  *
  * A2/A7 built the inbound webhook ingest of the aggregators
- * (`aggregator.service.js`). This module is the reverse direction: RestroPro
+ * (`aggregator.service.js`). This module is the reverse direction: Mealy
  * pushes the catalogue, accepts/rejects the platform's orders and reports the
  * order status back to the platform.
  *
  * HONESTY CONTRACT
  * ----------------
  * A provider API cannot be called without credentials. Every adapter answers
- * `NOT_CONFIGURED` when the integration has no outbound credentials â€” never a
+ * `NOT_CONFIGURED` when the integration has no outbound credentials — never a
  * fabricated success. A failed call is logged in `marketplace_outbound_events`
  * and retried by the scheduler (`marketplace.outbound.retry`) with a bounded
  * retry budget (`marketplace_outbound_queue.max_attempts`).
@@ -18,9 +18,9 @@
  * key (per tenant, per provider):
  *
  *     settings.outbound = {
- *       base_url:  "https://â€¦",     // the provider endpoint of this partner
- *       api_key:   "â€¦",             // partner key / client id / user
- *       api_secret:"â€¦",             // secret â€” stored ENCRYPTED (utils/crypto)
+ *       base_url:  "https://…",     // the provider endpoint of this partner
+ *       api_key:   "…",             // partner key / client id / user
+ *       api_secret:"…",             // secret — stored ENCRYPTED (utils/crypto)
  *       timeout_ms: 8000
  *     }
  *
@@ -147,7 +147,7 @@ async function saveOutboundCredentials(tenantId, integrationId, credentials = {}
 /**
  * Perform an authenticated request against a provider.
  *
- * The caller is expected to have verified the credentials â€” this helper only
+ * The caller is expected to have verified the credentials — this helper only
  * speaks HTTP (timeout, status, JSON body).
  *
  * @param {object} input
@@ -499,7 +499,7 @@ async function getIntegration(tenantId, integrationId) {
 }
 
 /**
- * The NOT_CONFIGURED answer â€” an honest, structured failure.
+ * The NOT_CONFIGURED answer — an honest, structured failure.
  * @param {string} provider
  * @param {string} eventType
  * @returns {{ok:false, status:"not_configured", code:"NOT_CONFIGURED", message:string}}
@@ -830,7 +830,7 @@ async function respondToOrder(tenantId, integrationId, payload = {}) {
 }
 
 /**
- * Report the order status to the provider (preparing â†’ ready â†’ picked up â†’
+ * Report the order status to the provider (preparing → ready → picked up →
  * delivered) where the provider's API allows it.
  *
  * @param {number} tenantId

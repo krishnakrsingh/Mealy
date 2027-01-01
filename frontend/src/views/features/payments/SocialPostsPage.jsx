@@ -119,7 +119,7 @@ export default function SocialPostsPage() {
     <Page>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-2xl text-restro-text">{t("social_posts.title")}</h3>
+          <h3 className="text-2xl text-mealy-text">{t("social_posts.title")}</h3>
           <p className="text-sm text-gray-500">{t("social_posts.subtitle")}</p>
         </div>
         <PrimaryButton type="button" onClick={onPublish}>

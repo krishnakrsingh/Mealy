@@ -6,7 +6,7 @@
  */
 
 process.env.DATABASE_URL =
-  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/restropro_test";
+  process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/mealy_test";
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -356,7 +356,7 @@ test("the offline branding falls back to the defaults", async () => {
   pool.setPool(stub);
   try {
     const branding = await licence.getOfflineBrandingDB(7);
-    assert.equal(branding.product_name, "RestroPro");
+    assert.equal(branding.product_name, "Mealy");
     assert.equal(branding.primary_colour, "#16a34a");
     assert.equal(branding.logo_url, null);
   } finally {

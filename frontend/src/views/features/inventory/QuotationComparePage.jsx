@@ -185,7 +185,7 @@ export default function QuotationComparePage() {
   return (
     <Page>
       <div className="mb-6">
-        <h3 className="text-2xl text-restro-text">Compare quotations</h3>
+        <h3 className="text-2xl text-mealy-text">Compare quotations</h3>
         <p className="text-sm text-gray-500">
           Pick two or more offers, optionally set the reference quantities, then rank them on price,
           lead time and payment terms.
@@ -204,7 +204,7 @@ export default function QuotationComparePage() {
               {comparable.map((quotation) => (
                 <label
                   key={quotation.id}
-                  className="flex cursor-pointer items-center gap-2 rounded-lg border border-restro-border-green px-3 py-2 text-sm text-restro-text hover:bg-restro-button-hover"
+                  className="flex cursor-pointer items-center gap-2 rounded-lg border border-mealy-border-green px-3 py-2 text-sm text-mealy-text hover:bg-mealy-button-hover"
                 >
                   <input
                     type="checkbox"

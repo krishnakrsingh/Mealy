@@ -128,7 +128,7 @@ function verifyHmacSignature({
 }
 
 /**
- * Every gateway RestroPro can drive.
+ * Every gateway Mealy can drive.
  *
  * `credentials` lists the fields a tenant has to provide. `public` lists the
  * fields that are safe to show back to the browser (identifiers, never

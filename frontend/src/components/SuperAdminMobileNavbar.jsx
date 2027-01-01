@@ -31,13 +31,13 @@ export default function SuperAdminMobileNavbar() {
                 to={item.path}
                 className={clsx(
                   "flex flex-col items-center justify-center flex-1 gap-0.5 py-1 transition-colors",
-                  active ? "text-restro-green" : "text-gray-500"
+                  active ? "text-mealy-green" : "text-gray-500"
                 )}
               >
                 {React.cloneElement(item.icon, {
                   stroke: iconStroke,
                   className: clsx("w-6 h-6", {
-                    "text-restro-green": active,
+                    "text-mealy-green": active,
                     "text-gray-500": !active,
                   }),
                 })}
@@ -54,13 +54,13 @@ export default function SuperAdminMobileNavbar() {
             aria-label="Open the menu"
             className={clsx(
               "flex flex-col items-center justify-center flex-1 gap-0.5 py-1 transition-colors",
-              isMoreOpen ? "text-restro-green" : "text-gray-500"
+              isMoreOpen ? "text-mealy-green" : "text-gray-500"
             )}
           >
             <IconMenu2
               stroke={iconStroke}
               className={clsx("w-6 h-6", {
-                "text-restro-green": isMoreOpen,
+                "text-mealy-green": isMoreOpen,
                 "text-gray-500": !isMoreOpen,
               })}
             />
@@ -86,7 +86,7 @@ export default function SuperAdminMobileNavbar() {
       >
         <div className="mx-3 rounded-t-3xl bg-white shadow-[0_24px_60px_rgba(15,23,42,0.25)] pb-6 pt-4">
           <div className="flex items-center justify-between px-4 pb-3">
-            <h2 className="text-lg font-semibold text-restro-green-dark">
+            <h2 className="text-lg font-semibold text-mealy-green-dark">
               Menu
             </h2>
             <button
@@ -118,7 +118,7 @@ export default function SuperAdminMobileNavbar() {
                     className={clsx(
                       "flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors",
                       active
-                        ? "bg-restro-green-light text-gray-900"
+                        ? "bg-mealy-green-light text-gray-900"
                         : "text-gray-700 hover:bg-gray-50"
                     )}
                   >

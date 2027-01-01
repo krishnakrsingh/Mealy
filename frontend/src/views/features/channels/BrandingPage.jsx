@@ -60,7 +60,7 @@ function Swatch({ name, value, against, ratio }) {
   return (
     <div className="flex flex-col gap-1">
       <div
-        className="flex h-16 items-center justify-center rounded-xl border border-restro-border-green text-sm font-bold"
+        className="flex h-16 items-center justify-center rounded-xl border border-mealy-border-green text-sm font-bold"
         style={{ backgroundColor: value, color: against }}
       >
         {value}
@@ -147,7 +147,7 @@ export default function BrandingPage({ embedded = false }) {
           <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
             {t("channels.branding.title")}
           </h1>
-          <p className="mt-1 text-sm text-restro-text">{t("channels.branding.subtitle")}</p>
+          <p className="mt-1 text-sm text-mealy-text">{t("channels.branding.subtitle")}</p>
         </div>
       </div>
 
@@ -162,7 +162,7 @@ export default function BrandingPage({ embedded = false }) {
       ) : (
         <div className="flex flex-col gap-6">
           <section aria-labelledby="brand-packs" className="flex flex-col gap-3">
-            <h2 id="brand-packs" className="text-sm font-bold uppercase tracking-wider text-restro-text">
+            <h2 id="brand-packs" className="text-sm font-bold uppercase tracking-wider text-mealy-text">
               {t("channels.branding.pack")}
             </h2>
             <div className="flex flex-wrap gap-3">
@@ -175,20 +175,20 @@ export default function BrandingPage({ embedded = false }) {
                     aria-pressed={isActive}
                     onClick={() => setPackCode(pack.code)}
                     title={pack.description}
-                    className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green motion-reduce:transition-none ${
+                    className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green motion-reduce:transition-none ${
                       isActive
-                        ? "border-restro-green bg-restro-green-10"
-                        : "border-restro-border-green bg-background hover:bg-restro-button-hover"
+                        ? "border-mealy-green bg-mealy-green-10"
+                        : "border-mealy-border-green bg-background hover:bg-mealy-button-hover"
                     }`}
                   >
                     <span
                       aria-hidden="true"
-                      className="h-8 w-8 rounded-full border border-restro-border-green"
+                      className="h-8 w-8 rounded-full border border-mealy-border-green"
                       style={{ backgroundColor: pack.primary }}
                     />
                     <span>
                       <span className="block text-sm font-bold text-foreground">{pack.name}</span>
-                      <span className="block text-xs text-restro-text">{pack.primary}</span>
+                      <span className="block text-xs text-mealy-text">{pack.primary}</span>
                     </span>
                   </button>
                 );
@@ -203,9 +203,9 @@ export default function BrandingPage({ embedded = false }) {
               value={customPrimary}
               placeholder="#16a34a"
               onChange={(event) => setCustomPrimary(event.target.value)}
-              className="rounded-xl border border-restro-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+              className="rounded-xl border border-mealy-border-green bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
             />
-            <span className="text-xs font-normal text-restro-text">
+            <span className="text-xs font-normal text-mealy-text">
               {t("channels.branding.custom_primary_hint")}
             </span>
           </label>
@@ -214,7 +214,7 @@ export default function BrandingPage({ embedded = false }) {
             <section aria-labelledby="brand-palette" className="flex flex-col gap-3">
               <h2
                 id="brand-palette"
-                className="text-sm font-bold uppercase tracking-wider text-restro-text"
+                className="text-sm font-bold uppercase tracking-wider text-mealy-text"
               >
                 {t("channels.branding.palette")}
               </h2>
@@ -252,7 +252,7 @@ export default function BrandingPage({ embedded = false }) {
               type="button"
               onClick={save}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-xl bg-restro-green px-4 py-2 text-sm font-bold text-white transition hover:bg-restro-green-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-mealy-green px-4 py-2 text-sm font-bold text-white transition hover:bg-mealy-green-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green disabled:opacity-50"
             >
               <IconPalette size={18} stroke={iconStroke} aria-hidden="true" />
               {t("channels.branding.save")}
@@ -261,7 +261,7 @@ export default function BrandingPage({ embedded = false }) {
               type="button"
               onClick={reset}
               disabled={busy}
-              className="rounded-xl border border-restro-border-green px-4 py-2 text-sm font-semibold text-restro-text transition hover:bg-restro-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green disabled:opacity-50"
+              className="rounded-xl border border-mealy-border-green px-4 py-2 text-sm font-semibold text-mealy-text transition hover:bg-mealy-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green disabled:opacity-50"
             >
               {t("channels.branding.reset")}
             </button>

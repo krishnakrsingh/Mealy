@@ -63,17 +63,17 @@ export default function AiAssistantWidget() {
   return (
     <div className="pointer-events-none fixed bottom-6 right-6 z-40 flex flex-col items-end gap-3">
       {isOpen && (
-        <div className="pointer-events-auto flex w-[22rem] max-w-[90vw] flex-col overflow-hidden rounded-2xl border border-restro-border-green bg-background shadow-xl">
-          <header className="flex items-center justify-between gap-2 border-b border-restro-border-green bg-restro-bg-gray/40 px-4 py-3">
+        <div className="pointer-events-auto flex w-[22rem] max-w-[90vw] flex-col overflow-hidden rounded-2xl border border-mealy-border-green bg-background shadow-xl">
+          <header className="flex items-center justify-between gap-2 border-b border-mealy-border-green bg-mealy-bg-gray/40 px-4 py-3">
             <span className="flex items-center gap-2 text-sm font-bold text-foreground">
-              <IconRobot size={18} stroke={iconStroke} className="text-restro-green" />
+              <IconRobot size={18} stroke={iconStroke} className="text-mealy-green" />
               {t("ai.assistant.title")}
             </span>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
               title={t("ai.assistant.closeAssistant")}
-              className="rounded-md p-1 text-restro-text"
+              className="rounded-md p-1 text-mealy-text"
             >
               <IconX size={16} stroke={iconStroke} />
             </button>
@@ -89,11 +89,11 @@ export default function AiAssistantWidget() {
             )}
 
             {!answer && !error && !disabled && (
-              <p className="text-xs text-restro-text">{t("ai.assistant.empty")}</p>
+              <p className="text-xs text-mealy-text">{t("ai.assistant.empty")}</p>
             )}
 
             {answer && (
-              <div className="rounded-lg border border-restro-border-green bg-restro-bg-gray/30 px-3 py-2 text-sm text-restro-text">
+              <div className="rounded-lg border border-mealy-border-green bg-mealy-bg-gray/30 px-3 py-2 text-sm text-mealy-text">
                 <p className="whitespace-pre-wrap">{answer.answer}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   {answer.verified ? (
@@ -120,7 +120,7 @@ export default function AiAssistantWidget() {
             <div ref={bottomRef} />
           </div>
 
-          <form onSubmit={ask} className="flex items-center gap-2 border-t border-restro-border-green px-3 py-2">
+          <form onSubmit={ask} className="flex items-center gap-2 border-t border-mealy-border-green px-3 py-2">
             <input
               className="input input-bordered input-sm w-full bg-transparent"
               placeholder={t("ai.assistant.placeholder")}
@@ -130,7 +130,7 @@ export default function AiAssistantWidget() {
             <button
               type="submit"
               disabled={isLoading || !question.trim()}
-              className="rounded-lg bg-restro-green p-2 text-white disabled:opacity-50"
+              className="rounded-lg bg-mealy-green p-2 text-white disabled:opacity-50"
             >
               {isLoading ? (
                 <IconLoader2 className="animate-spin" size={16} stroke={iconStroke} />
@@ -146,7 +146,7 @@ export default function AiAssistantWidget() {
         <button
           type="button"
           onClick={() => navigate("/dashboard/ai/assistant")}
-          className="hidden rounded-lg border border-restro-border-green bg-background px-3 py-2 text-xs font-semibold text-restro-text shadow-sm sm:inline-flex"
+          className="hidden rounded-lg border border-mealy-border-green bg-background px-3 py-2 text-xs font-semibold text-mealy-text shadow-sm sm:inline-flex"
         >
           {t("ai.assistant.openFull")}
         </button>
@@ -154,7 +154,7 @@ export default function AiAssistantWidget() {
           type="button"
           onClick={() => setIsOpen((current) => !current)}
           title={isOpen ? t("ai.assistant.closeAssistant") : t("ai.assistant.openAssistant")}
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-restro-green text-white shadow-lg"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-mealy-green text-white shadow-lg"
         >
           <IconRobot size={22} stroke={iconStroke} />
         </button>

@@ -155,11 +155,11 @@ export default function VirtualKeypad({
   );
 
   const keyClass = clsx(
-    "flex items-center justify-center rounded-xl border border-restro-border-green bg-background font-bold text-foreground transition",
-    "focus:outline-none focus-visible:ring-2 focus-visible:ring-restro-green focus-visible:ring-offset-1",
+    "flex items-center justify-center rounded-xl border border-mealy-border-green bg-background font-bold text-foreground transition",
+    "focus:outline-none focus-visible:ring-2 focus-visible:ring-mealy-green focus-visible:ring-offset-1",
     "motion-reduce:transition-none",
     size === "lg" ? "h-16 text-2xl" : "h-12 text-lg",
-    disabled ? "cursor-not-allowed opacity-50" : "hover:bg-restro-button-hover active:scale-95"
+    disabled ? "cursor-not-allowed opacity-50" : "hover:bg-mealy-button-hover active:scale-95"
   );
 
   return (
@@ -175,7 +175,7 @@ export default function VirtualKeypad({
         readOnly={disabled}
         value={value}
         onChange={(event) => onChange(event.target.value.replace(/[^0-9.\-]/g, ""))}
-        className="w-full rounded-xl border border-restro-border-green bg-background px-4 py-3 text-right text-2xl font-bold tabular-nums text-foreground outline-none focus-visible:ring-2 focus-visible:ring-restro-green"
+        className="w-full rounded-xl border border-mealy-border-green bg-background px-4 py-3 text-right text-2xl font-bold tabular-nums text-foreground outline-none focus-visible:ring-2 focus-visible:ring-mealy-green"
       />
 
       <div
@@ -201,8 +201,8 @@ export default function VirtualKeypad({
             }}
             className={clsx(
               keyClass,
-              key.type === "submit" && "bg-restro-green text-white hover:bg-restro-green-button-hover",
-              key.type === "backspace" && "text-restro-red"
+              key.type === "submit" && "bg-mealy-green text-white hover:bg-mealy-green-button-hover",
+              key.type === "backspace" && "text-mealy-red"
             )}
           >
             {key.type === "backspace" ? (

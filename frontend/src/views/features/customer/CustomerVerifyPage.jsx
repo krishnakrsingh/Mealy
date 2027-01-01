@@ -54,9 +54,9 @@ export default function CustomerVerifyPage({ tenantId: tenantIdProp, onVerified 
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 bg-base-100">
-      <div className="w-full max-w-md rounded-2xl border border-restro-border-green bg-restro-card-bg p-8">
-        <h1 className="text-2xl font-light text-restro-text">{t("customer.verify.title")}</h1>
-        <p className="mt-1 text-sm text-restro-gray">{t("customer.verify.subtitle")}</p>
+      <div className="w-full max-w-md rounded-2xl border border-mealy-border-green bg-mealy-card-bg p-8">
+        <h1 className="text-2xl font-light text-mealy-text">{t("customer.verify.title")}</h1>
+        <p className="mt-1 text-sm text-mealy-gray">{t("customer.verify.subtitle")}</p>
 
         <form className="mt-6 grid gap-4" onSubmit={submit}>
           <Field
@@ -76,7 +76,7 @@ export default function CustomerVerifyPage({ tenantId: tenantIdProp, onVerified 
           <button
             type="submit"
             disabled={busy}
-            className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-restro-border-green bg-restro-green hover:bg-restro-green-button-hover"
+            className="rounded-xl transition active:scale-95 hover:shadow-lg px-4 py-3 text-white border border-mealy-border-green bg-mealy-green hover:bg-mealy-green-button-hover"
           >
             {busy ? t("customer.verify.pending") : t("customer.verify.submit")}
           </button>
@@ -85,7 +85,7 @@ export default function CustomerVerifyPage({ tenantId: tenantIdProp, onVerified 
         <button
           type="button"
           onClick={resend}
-          className="mt-4 text-sm text-restro-text underline"
+          className="mt-4 text-sm text-mealy-text underline"
         >
           {t("customer.verify.resend")}
         </button>

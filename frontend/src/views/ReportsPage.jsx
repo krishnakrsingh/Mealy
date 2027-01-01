@@ -62,7 +62,7 @@ const ANALYTICS_SCREENS = {
 };
 
 const categoryAccentClasses = [
-  "text-restro-green bg-restro-green-10",
+  "text-mealy-green bg-mealy-green-10",
   "text-blue-600 bg-blue-50 dark:bg-blue-950/30",
   "text-amber-600 bg-amber-50 dark:bg-amber-950/30",
   "text-fuchsia-600 bg-fuchsia-50 dark:bg-fuchsia-950/30",
@@ -86,7 +86,7 @@ function getCurrencySymbol(currencyCode) {
 function ReportStatus({ status }) {
   const isReady = status === "ready";
   return (
-    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase ${isReady ? "bg-restro-green-10 text-restro-green" : "bg-restro-bg-gray text-restro-text"}`}>
+    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase ${isReady ? "bg-mealy-green-10 text-mealy-green" : "bg-mealy-bg-gray text-mealy-text"}`}>
       {isReady ? "Ready" : "Planned"}
     </span>
   );
@@ -99,22 +99,22 @@ function ReportCard({ report, onOpen }) {
     <button
       type="button"
       onClick={() => onOpen(report)}
-      className="group relative flex h-full flex-col items-start rounded-xl border border-restro-border-green bg-background p-5 text-left transition-all hover:-translate-y-1 hover:border-restro-green hover:shadow-md"
+      className="group relative flex h-full flex-col items-start rounded-xl border border-mealy-border-green bg-background p-5 text-left transition-all hover:-translate-y-1 hover:border-mealy-green hover:shadow-md"
     >
       <div className="flex w-full items-start justify-between">
-        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-restro-bg-gray text-restro-text transition-colors group-hover:bg-restro-green-10 group-hover:text-restro-green">
+        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-mealy-bg-gray text-mealy-text transition-colors group-hover:bg-mealy-green-10 group-hover:text-mealy-green">
           <Icon size={20} stroke={iconStroke} />
         </span>
         <ReportStatus status={report.status} />
       </div>
 
       <div className="mt-4 flex-1">
-        <h3 className="font-bold text-foreground group-hover:text-restro-green">{report.title}</h3>
-        <p className="mt-1 line-clamp-2 text-sm text-restro-text">{report.description}</p>
+        <h3 className="font-bold text-foreground group-hover:text-mealy-green">{report.title}</h3>
+        <p className="mt-1 line-clamp-2 text-sm text-mealy-text">{report.description}</p>
       </div>
 
       <div className="mt-4 flex w-full items-center justify-end">
-        <span className="flex items-center gap-1 text-xs font-bold text-restro-text opacity-0 transition-all group-hover:text-restro-green group-hover:opacity-100">
+        <span className="flex items-center gap-1 text-xs font-bold text-mealy-text opacity-0 transition-all group-hover:text-mealy-green group-hover:opacity-100">
           Open Report <IconChevronRight size={14} stroke={iconStroke} />
         </span>
       </div>
@@ -153,29 +153,29 @@ function ReportsIndex() {
   const readyReports = REPORT_CATALOG.filter((report) => report.status === "ready").length;
 
   return (
-    <Page className="min-h-[calc(100vh-10rem)] bg-restro-bg-gray/20 px-4 py-8">
+    <Page className="min-h-[calc(100vh-10rem)] bg-mealy-bg-gray/20 px-4 py-8">
       <div className="mx-auto max-w-7xl flex flex-col md:flex-row gap-6 lg:gap-10">
         {/* Sidebar */}
         <aside className="w-full md:w-60 lg:w-64 shrink-0">
           <div className="sticky top-20 md:top-24">
             <div className="mb-6 md:mb-8">
               <h1 className="text-3xl font-bold tracking-tight text-foreground">Reports</h1>
-              <p className="mt-2 text-sm text-restro-text">
+              <p className="mt-2 text-sm text-mealy-text">
                 Analyze your performance. <span className="font-medium text-foreground">{readyReports} available</span>.
               </p>
             </div>
 
             {/* Categories */}
             <div>
-              <h3 className="mb-3 hidden text-xs font-bold uppercase tracking-wider text-restro-text md:block">Categories</h3>
+              <h3 className="mb-3 hidden text-xs font-bold uppercase tracking-wider text-mealy-text md:block">Categories</h3>
               <div className="custom-scroll-wrapper flex gap-2 overflow-x-auto pb-2 md:flex-col md:overflow-visible md:pb-0 md:after:hidden">
                 <button
                   type="button"
                   onClick={() => setCategory("All")}
-                  className={`flex h-10 shrink-0 items-center justify-between rounded-lg px-4 text-sm font-semibold transition md:h-auto md:shrink md:py-2.5 ${category === "All" ? "bg-restro-green text-white shadow-md md:shadow-sm" : "bg-restro-bg-gray text-restro-text hover:bg-restro-border-green hover:text-foreground md:bg-transparent md:hover:bg-restro-bg-gray"}`}
+                  className={`flex h-10 shrink-0 items-center justify-between rounded-lg px-4 text-sm font-semibold transition md:h-auto md:shrink md:py-2.5 ${category === "All" ? "bg-mealy-green text-white shadow-md md:shadow-sm" : "bg-mealy-bg-gray text-mealy-text hover:bg-mealy-border-green hover:text-foreground md:bg-transparent md:hover:bg-mealy-bg-gray"}`}
                 >
                   <span>All Reports</span>
-                  <span className={`hidden md:block rounded-full px-2 py-0.5 text-[10px] ${category === "All" ? "bg-white/20" : "bg-restro-border-green"}`}>{REPORT_CATALOG.length}</span>
+                  <span className={`hidden md:block rounded-full px-2 py-0.5 text-[10px] ${category === "All" ? "bg-white/20" : "bg-mealy-border-green"}`}>{REPORT_CATALOG.length}</span>
                 </button>
                 {REPORT_CATEGORIES.map((categoryName) => {
                   const isSelected = category === categoryName;
@@ -185,10 +185,10 @@ function ReportsIndex() {
                       key={categoryName}
                       type="button"
                       onClick={() => setCategory(categoryName)}
-                      className={`flex h-10 shrink-0 items-center justify-between rounded-lg px-4 text-sm font-semibold transition md:h-auto md:shrink md:py-2.5 ${isSelected ? "bg-restro-text text-white shadow-md md:shadow-sm" : "bg-restro-bg-gray text-restro-text hover:bg-restro-border-green hover:text-foreground md:bg-transparent md:hover:bg-restro-bg-gray"}`}
+                      className={`flex h-10 shrink-0 items-center justify-between rounded-lg px-4 text-sm font-semibold transition md:h-auto md:shrink md:py-2.5 ${isSelected ? "bg-mealy-text text-white shadow-md md:shadow-sm" : "bg-mealy-bg-gray text-mealy-text hover:bg-mealy-border-green hover:text-foreground md:bg-transparent md:hover:bg-mealy-bg-gray"}`}
                     >
                       <span>{categoryName}</span>
-                      <span className={`hidden md:block rounded-full px-2 py-0.5 text-[10px] ${isSelected ? "bg-white/20 text-white" : "bg-restro-border-green text-restro-text"}`}>{count}</span>
+                      <span className={`hidden md:block rounded-full px-2 py-0.5 text-[10px] ${isSelected ? "bg-white/20 text-white" : "bg-mealy-border-green text-mealy-text"}`}>{count}</span>
                     </button>
                   );
                 })}
@@ -200,9 +200,9 @@ function ReportsIndex() {
         {/* Main Content */}
         <div className="min-w-0 flex-1">
           {/* Search */}
-          <div className="sticky top-20 z-10 mb-8 rounded-2xl border border-restro-border-green bg-background/80 p-2 shadow-sm backdrop-blur-md md:top-24">
+          <div className="sticky top-20 z-10 mb-8 rounded-2xl border border-mealy-border-green bg-background/80 p-2 shadow-sm backdrop-blur-md md:top-24">
             <div className="relative">
-              <IconSearch className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-restro-text" size={20} stroke={iconStroke} />
+              <IconSearch className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-mealy-text" size={20} stroke={iconStroke} />
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
@@ -223,12 +223,12 @@ function ReportsIndex() {
                   key={key}
                   type="button"
                   onClick={() => navigate(`/dashboard/reports/${key}`)}
-                  className="group flex items-center justify-between rounded-xl border border-restro-border-green bg-background p-4 text-left transition-all hover:-translate-y-1 hover:border-restro-green hover:shadow-md"
+                  className="group flex items-center justify-between rounded-xl border border-mealy-border-green bg-background p-4 text-left transition-all hover:-translate-y-1 hover:border-mealy-green hover:shadow-md"
                 >
-                  <span className="font-semibold text-foreground group-hover:text-restro-green">
+                  <span className="font-semibold text-foreground group-hover:text-mealy-green">
                     {screen.title}
                   </span>
-                  <IconChevronRight size={16} stroke={iconStroke} className="text-restro-text" />
+                  <IconChevronRight size={16} stroke={iconStroke} className="text-mealy-text" />
                 </button>
               ))}
             </div>
@@ -252,13 +252,13 @@ function ReportsIndex() {
           </div>
 
           {groupedReports.length === 0 && (
-            <div className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-dashed border-restro-border-green bg-background py-20 text-center">
-              <IconSearch className="mb-4 text-restro-text opacity-50" size={48} stroke={iconStroke} />
+            <div className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-dashed border-mealy-border-green bg-background py-20 text-center">
+              <IconSearch className="mb-4 text-mealy-text opacity-50" size={48} stroke={iconStroke} />
               <h3 className="text-lg font-bold text-foreground">No reports found</h3>
-              <p className="mt-1 text-restro-text">Try adjusting your search or filter criteria.</p>
+              <p className="mt-1 text-mealy-text">Try adjusting your search or filter criteria.</p>
               <button
                 onClick={() => { setQuery(""); setCategory("All"); }}
-                className="mt-4 rounded-lg bg-restro-bg-gray px-4 py-2 text-sm font-bold text-foreground hover:bg-restro-border-green"
+                className="mt-4 rounded-lg bg-mealy-bg-gray px-4 py-2 text-sm font-bold text-foreground hover:bg-mealy-border-green"
               >
                 Clear Filters
               </button>
@@ -276,8 +276,8 @@ function SummaryGrid({ summary, currency }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {summary.map((item) => (
-        <div key={item.label} className="flex flex-col justify-center rounded-xl border border-restro-border-green bg-background p-5 shadow-sm">
-          <p className="text-sm font-medium text-restro-text">{item.label}</p>
+        <div key={item.label} className="flex flex-col justify-center rounded-xl border border-mealy-border-green bg-background p-5 shadow-sm">
+          <p className="text-sm font-medium text-mealy-text">{item.label}</p>
           <p className="mt-2 text-3xl font-bold tracking-tight text-foreground">{formatReportValue(item.value, item.type, currency)}</p>
         </div>
       ))}
@@ -287,15 +287,15 @@ function SummaryGrid({ summary, currency }) {
 
 function DataTable({ table, currency }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-restro-border-green bg-background shadow-sm">
-      <div className="border-b border-restro-border-green bg-restro-bg-gray/30 px-5 py-4">
+    <div className="overflow-hidden rounded-xl border border-mealy-border-green bg-background shadow-sm">
+      <div className="border-b border-mealy-border-green bg-mealy-bg-gray/30 px-5 py-4">
         <h2 className="font-bold text-foreground">{table.title}</h2>
       </div>
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="bg-background">
-            <tr className="border-b border-restro-border-green text-restro-text">
+            <tr className="border-b border-mealy-border-green text-mealy-text">
               {(table.columns || []).map((column) => (
                 <th key={column.key} className={`whitespace-nowrap px-5 py-3 font-semibold ${column.type === "money" || column.type === "number" || column.type === "quantity" ? "text-right" : ""}`}>
                   {column.label}
@@ -303,16 +303,16 @@ function DataTable({ table, currency }) {
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-restro-border-green">
+          <tbody className="divide-y divide-mealy-border-green">
             {(table.rows || []).length === 0 && (
               <tr>
-                <td colSpan={(table.columns || []).length || 1} className="py-12 text-center text-restro-text">
+                <td colSpan={(table.columns || []).length || 1} className="py-12 text-center text-mealy-text">
                   No data available for this period.
                 </td>
               </tr>
             )}
             {(table.rows || []).map((row, rowIndex) => (
-              <tr key={row.id || row.invoice_id || row.order_item_id || rowIndex} className="transition-colors hover:bg-restro-bg-gray/30">
+              <tr key={row.id || row.invoice_id || row.order_item_id || rowIndex} className="transition-colors hover:bg-mealy-bg-gray/30">
                 {(table.columns || []).map((column) => (
                   <td key={column.key} className={`whitespace-nowrap px-5 py-3 ${column.type === "money" || column.type === "number" || column.type === "quantity" ? "text-right tabular-nums" : ""}`}>
                     {formatReportValue(row[column.key], column.type, currency)}
@@ -331,7 +331,7 @@ function ReportFilterBar({ state, setState, isLoading }) {
   const isCustom = state.filter === "custom";
 
   return (
-    <div className="rounded-xl border border-restro-border-green bg-background p-2 shadow-sm">
+    <div className="rounded-xl border border-mealy-border-green bg-background p-2 shadow-sm">
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div className="custom-scroll-wrapper flex gap-1 overflow-x-auto pb-1 xl:pb-0">
           {DATE_FILTERS.map((filter) => (
@@ -350,7 +350,7 @@ function ReportFilterBar({ state, setState, isLoading }) {
                 }
                 setState({ filter: filter.key, fromDate: null, toDate: null });
               }}
-              className={`h-10 shrink-0 rounded-lg px-4 text-sm font-semibold transition ${state.filter === filter.key ? "bg-restro-text text-white shadow-md" : "text-restro-text hover:bg-restro-bg-gray hover:text-foreground"} disabled:opacity-50`}
+              className={`h-10 shrink-0 rounded-lg px-4 text-sm font-semibold transition ${state.filter === filter.key ? "bg-mealy-text text-white shadow-md" : "text-mealy-text hover:bg-mealy-bg-gray hover:text-foreground"} disabled:opacity-50`}
             >
               {filter.label}
             </button>
@@ -359,8 +359,8 @@ function ReportFilterBar({ state, setState, isLoading }) {
 
         {isCustom && (
           <div className="flex items-center gap-2 xl:w-auto">
-            <div className="flex items-center rounded-lg border border-restro-border-green bg-background px-2 focus-within:border-restro-green">
-              <span className="text-xs font-bold text-restro-text">From</span>
+            <div className="flex items-center rounded-lg border border-mealy-border-green bg-background px-2 focus-within:border-mealy-green">
+              <span className="text-xs font-bold text-mealy-text">From</span>
               <input
                 type="date"
                 value={state.fromDate || getDefaultDate(-6)}
@@ -368,9 +368,9 @@ function ReportFilterBar({ state, setState, isLoading }) {
                 className="h-10 border-none bg-transparent px-2 text-sm outline-none"
               />
             </div>
-            <span className="text-restro-text">-</span>
-            <div className="flex items-center rounded-lg border border-restro-border-green bg-background px-2 focus-within:border-restro-green">
-              <span className="text-xs font-bold text-restro-text">To</span>
+            <span className="text-mealy-text">-</span>
+            <div className="flex items-center rounded-lg border border-mealy-border-green bg-background px-2 focus-within:border-mealy-green">
+              <span className="text-xs font-bold text-mealy-text">To</span>
               <input
                 type="date"
                 value={state.toDate || getDefaultDate()}
@@ -392,7 +392,7 @@ function ExportMenu({ isExporting, data, onExport }) {
         type="button"
         disabled={isExporting || !data}
         onClick={() => onExport("excel")}
-        className="flex h-10 items-center gap-2 rounded-lg border border-restro-border-green bg-background px-4 text-sm font-bold text-foreground transition hover:bg-restro-bg-gray disabled:opacity-50"
+        className="flex h-10 items-center gap-2 rounded-lg border border-mealy-border-green bg-background px-4 text-sm font-bold text-foreground transition hover:bg-mealy-bg-gray disabled:opacity-50"
       >
         <IconFileSpreadsheet size={18} stroke={iconStroke} /> Excel
       </button>
@@ -400,7 +400,7 @@ function ExportMenu({ isExporting, data, onExport }) {
         type="button"
         disabled={isExporting || !data}
         onClick={() => onExport("pdf")}
-        className="flex h-10 items-center gap-2 rounded-lg bg-restro-green px-4 text-sm font-bold text-white transition hover:bg-restro-green/90 disabled:opacity-50"
+        className="flex h-10 items-center gap-2 rounded-lg bg-mealy-green px-4 text-sm font-bold text-white transition hover:bg-mealy-green/90 disabled:opacity-50"
       >
         <IconDownload size={18} stroke={iconStroke} /> PDF
       </button>
@@ -413,26 +413,26 @@ function PlannedReport({ report }) {
   const navigate = useNavigate();
 
   return (
-    <Page className="bg-restro-bg-gray/20 px-4 py-8">
+    <Page className="bg-mealy-bg-gray/20 px-4 py-8">
       <div className="mx-auto max-w-4xl">
-        <button type="button" onClick={() => navigate("/dashboard/reports")} className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-restro-text transition hover:text-foreground">
+        <button type="button" onClick={() => navigate("/dashboard/reports")} className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-mealy-text transition hover:text-foreground">
           <IconArrowLeft size={18} stroke={iconStroke} /> Back to Reports
         </button>
 
-        <div className="rounded-2xl border border-restro-border-green bg-background p-8 shadow-sm md:p-10">
+        <div className="rounded-2xl border border-mealy-border-green bg-background p-8 shadow-sm md:p-10">
           <div className="flex flex-col items-start gap-6 md:flex-row">
-            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-restro-bg-gray text-restro-text">
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-mealy-bg-gray text-mealy-text">
               <Icon size={32} stroke={iconStroke} />
             </span>
             <div>
-              <p className="text-sm font-bold uppercase tracking-wider text-restro-green">{report.category}</p>
+              <p className="text-sm font-bold uppercase tracking-wider text-mealy-green">{report.category}</p>
               <h1 className="mt-1 text-3xl font-bold text-foreground">{report.title}</h1>
-              <p className="mt-3 text-lg text-restro-text">{report.description}</p>
+              <p className="mt-3 text-lg text-mealy-text">{report.description}</p>
             </div>
           </div>
 
-          <div className="mt-10 flex items-center gap-3 rounded-xl border border-dashed border-restro-border-green bg-restro-bg-gray/30 p-5 text-restro-text">
-            <IconLoader2 className="animate-spin text-restro-green" size={24} />
+          <div className="mt-10 flex items-center gap-3 rounded-xl border border-dashed border-mealy-border-green bg-mealy-bg-gray/30 p-5 text-mealy-text">
+            <IconLoader2 className="animate-spin text-mealy-green" size={24} />
             <p>This report is planned for a later phase and is currently being tracked in <span className="font-bold text-foreground">docs/reports-roadmap.md</span>.</p>
           </div>
         </div>
@@ -474,22 +474,22 @@ function ReportDetail({ report }) {
   };
 
   return (
-    <Page className="bg-restro-bg-gray/20 px-4 py-8">
+    <Page className="bg-mealy-bg-gray/20 px-4 py-8">
       <div className="mx-auto max-w-7xl">
-        <button type="button" onClick={() => navigate("/dashboard/reports")} className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-restro-text transition hover:text-foreground">
+        <button type="button" onClick={() => navigate("/dashboard/reports")} className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-mealy-text transition hover:text-foreground">
           <IconArrowLeft size={18} stroke={iconStroke} /> Back to Reports
         </button>
 
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-restro-green-10 text-restro-green">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-mealy-green-10 text-mealy-green">
                 <report.icon size={18} stroke={iconStroke} />
               </span>
-              <p className="text-sm font-bold uppercase tracking-wider text-restro-green">{report.category}</p>
+              <p className="text-sm font-bold uppercase tracking-wider text-mealy-green">{report.category}</p>
             </div>
             <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{report.title}</h1>
-            <p className="mt-2 text-restro-text">Showing data for <span className="font-semibold text-foreground">{filterLabel}</span></p>
+            <p className="mt-2 text-mealy-text">Showing data for <span className="font-semibold text-foreground">{filterLabel}</span></p>
           </div>
 
           <ExportMenu isExporting={isExporting} data={data} onExport={exportReport} />
@@ -500,8 +500,8 @@ function ReportDetail({ report }) {
         </div>
 
         {isLoading && (
-          <div className="mt-10 flex min-h-[40vh] flex-col items-center justify-center gap-4 text-restro-text">
-            <IconLoader2 className="animate-spin text-restro-green" size={40} stroke={iconStroke} />
+          <div className="mt-10 flex min-h-[40vh] flex-col items-center justify-center gap-4 text-mealy-text">
+            <IconLoader2 className="animate-spin text-mealy-green" size={40} stroke={iconStroke} />
             <p className="font-medium">Crunching the numbers...</p>
           </div>
         )}
@@ -542,9 +542,9 @@ export default function ReportsPage() {
   if (reportId && !selectedReport) {
     return (
       <Page className="flex min-h-[50vh] items-center justify-center px-4 py-8">
-        <div className="rounded-xl border border-restro-border-green bg-background p-10 text-center shadow-sm">
+        <div className="rounded-xl border border-mealy-border-green bg-background p-10 text-center shadow-sm">
           <h2 className="text-xl font-bold text-foreground">Report Not Found</h2>
-          <p className="mt-2 text-restro-text">The report you are looking for doesn't exist or has been moved.</p>
+          <p className="mt-2 text-mealy-text">The report you are looking for doesn't exist or has been moved.</p>
         </div>
       </Page>
     );
