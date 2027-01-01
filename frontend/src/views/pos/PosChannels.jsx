@@ -50,7 +50,7 @@ export function ChannelsHeader({ mode, goToMode }) {
         className={btn}
       >
         <IconHandClick size={18} stroke={iconStroke} /> {tChannels("channels.pos.touch_mode")}
-        <span className={`badge badge-sm ${touch ? "badge-success" : "badge-ghost"}`}>
+        <span className={`badge badge-sm ${touch ? "bg-primary text-primary-foreground border-transparent" : "badge-ghost"}`}>
           {touch ? tChannels("channels.common.on") : tChannels("channels.common.off")}
         </span>
       </button>

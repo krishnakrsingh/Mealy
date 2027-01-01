@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { clsx } from "clsx";
-import Logo from "../assets/logo.svg";
-import LogoDark from "../assets/LogoDark.svg";
-import { toast } from "react-hot-toast";
-import { signIn, verifyTwoFactorLogin } from "../controllers/auth.controller";
 import { Link, useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
+import { useTranslation } from "react-i18next";
+import { IconArrowRight, IconShieldLock, IconToolsKitchen2 } from "@tabler/icons-react";
+import LoginHero from "../assets/login-hero.jpg";
+import { signIn, verifyTwoFactorLogin } from "../controllers/auth.controller";
 import { isRestroUserAuthenticated } from "../helpers/AuthStatus";
 import {
   clearUserDetailsInLocalStorage,
@@ -12,85 +12,52 @@ import {
   saveUserDetailsInLocalStorage,
 } from "../helpers/UserDetails";
 import { getDefaultDashboardRoute } from "../helpers/routeHelper";
-import { useTranslation } from "react-i18next";
-import { useTheme } from "../contexts/ThemeContext";
 
-// One-click demo logins are a testing convenience only. Fail closed in
-// production: they exist in dev builds, or when explicitly enabled via
-// VITE_ENABLE_DEMO_LOGIN=true (e.g. an isolated staging environment).
-// Keeping this static lets the bundler tree-shake DEMO_ROLES (and its
-// demo credentials) out of production bundles.
+// One-click demo logins are strictly a dev/staging convenience and tree-shaken
+// out of production bundles unless VITE_ENABLE_DEMO_LOGIN=true.
 const DEMO_LOGIN_ENABLED =
   import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_LOGIN === "true";
 
-const DEMO_ROLES = DEMO_LOGIN_ENABLED ? [
-  {
-    role: "Owner / Admin",
-    username: "owner@demo.test",
-    password: "Admin@123",
-    icon: "👑",
-    desc: "Full Control (POS, Kitchen, Invoices, Settings)",
-  },
-  {
-    role: "Operations Manager",
-    username: "manager@demo.test",
-    password: "Admin@123",
-    icon: "📋",
-    desc: "Floor Ops, Staff, Shifts, Stock, Customers",
-  },
-  {
-    role: "Cashier / Till",
-    username: "cashier@demo.test",
-    password: "Admin@123",
-    icon: "💵",
-    desc: "POS Register, Cash Drawer, Bills, Receipts",
-  },
-  {
-    role: "Floor Waiter",
-    username: "waiter@demo.test",
-    password: "Admin@123",
-    icon: "🍽️",
-    desc: "Table Ordering, KOT Dispatch, Reservations",
-  },
-  {
-    role: "Kitchen Chef",
-    username: "chef@demo.test",
-    password: "Admin@123",
-    icon: "👨‍🍳",
-    desc: "Live KDS Kitchen Board, Station Routing",
-  },
-] : [];
+const DEMO_ROLES = DEMO_LOGIN_ENABLED
+  ? [
+      { label: "Owner", username: "owner@demo.test", password: "Admin@123" },
+      { label: "Manager", username: "manager@demo.test", password: "Admin@123" },
+      { label: "Cashier", username: "cashier@demo.test", password: "Admin@123" },
+      { label: "Waiter", username: "waiter@demo.test", password: "Admin@123" },
+      { label: "Chef", username: "chef@demo.test", password: "Admin@123" },
+    ]
+  : [];
 
 export default function LoginPage() {
   const { t } = useTranslation();
-  const { theme } = useTheme();
   const navigate = useNavigate();
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [twoFactor, setTwoFactor] = useState(null);
   const [twoFactorCode, setTwoFactorCode] = useState("");
 
   useEffect(() => {
-    const restroAuthenticated = isRestroUserAuthenticated();
-    if (restroAuthenticated) {
-      const user = getUserDetailsInLocalStorage();
-      if (!user) return;
-
-      if (user.role === "superadmin") {
-        navigate("/superadmin/dashboard/home", { replace: true });
-        return;
-      }
-      navigate(getDefaultDashboardRoute(user), { replace: true });
+    const isAuth = isRestroUserAuthenticated();
+    if (!isAuth) return;
+    const user = getUserDetailsInLocalStorage();
+    if (!user) return;
+    if (user.role === "superadmin") {
+      navigate("/superadmin/dashboard/home", { replace: true });
+      return;
     }
-  }, []);
+    navigate(getDefaultDashboardRoute(user), { replace: true });
+  }, [navigate]);
 
   const completeSignIn = (result) => {
     let planFeatures = [];
     try {
       if (Array.isArray(result?.features)) planFeatures = result.features;
       else if (typeof result?.features === "string") planFeatures = JSON.parse(result.features);
-    } catch { planFeatures = []; }
+    } catch {
+      planFeatures = [];
+    }
 
     let features_description = null;
     try {
@@ -99,7 +66,9 @@ export default function LoginPage() {
       } else {
         features_description = result?.features_description || null;
       }
-    } catch { features_description = null; }
+    } catch {
+      features_description = null;
+    }
 
     const user = { ...result, planFeatures, features_description };
     saveUserDetailsInLocalStorage(user);
@@ -108,39 +77,22 @@ export default function LoginPage() {
     navigate(getDefaultDashboardRoute(user), { replace: true });
   };
 
-  const handleTwoFactorSubmit = async (e) => {
-    e.preventDefault();
-    if (!twoFactorCode || !twoFactor?.challengeToken) return;
-    try {
-      toast.loading(t("login.loading_message"));
-      const res = await verifyTwoFactorLogin(twoFactor.challengeToken, twoFactorCode);
-      completeSignIn(res.data.user);
-    } catch (error) {
-      toast.dismiss();
-      toast.error(error?.response?.data?.message || t("login.error_message"));
-    }
-  };
-
   const executeLogin = async (userVal, passVal) => {
     if (!userVal) {
       toast.error(t("login.username_error"));
       return;
     }
-
     if (!passVal) {
       toast.error(t("login.password_error"));
       return;
     }
 
+    setSubmitting(true);
     try {
       toast.loading(t("login.loading_message"));
-
       const res = await signIn(userVal, passVal);
 
       if (res.status == 200) {
-        // A correct password is only step one when 2FA is enabled. Caching
-        // this partial user (no permissions/features) produced an empty
-        // /dashboard/profile for every 2FA tenant user.
         if (res.data?.requiresTwoFactor) {
           toast.dismiss();
           setTwoFactor({
@@ -152,20 +104,15 @@ export default function LoginPage() {
         }
         completeSignIn(res.data.user);
         return;
-      } else {
-        const message = res.data.message;
-        toast.dismiss();
-        toast.error(message);
-        return;
       }
+      toast.dismiss();
+      toast.error(res.data.message);
     } catch (error) {
       console.error(error);
-      const message =
-        error?.response?.data?.message || t("login.error_message");
-
       toast.dismiss();
-      toast.error(message);
-      return;
+      toast.error(error?.response?.data?.message || t("login.error_message"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -174,246 +121,245 @@ export default function LoginPage() {
     executeLogin(username, password);
   };
 
-  const handleTileClick = (demoUser, demoPass) => {
+  const handleTwoFactorSubmit = async (e) => {
+    e.preventDefault();
+    if (!twoFactorCode || !twoFactor?.challengeToken) return;
+    setSubmitting(true);
+    try {
+      toast.loading(t("login.loading_message"));
+      const res = await verifyTwoFactorLogin(twoFactor.challengeToken, twoFactorCode);
+      completeSignIn(res.data.user);
+    } catch (error) {
+      toast.dismiss();
+      toast.error(error?.response?.data?.message || t("login.error_message"));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDemoSignIn = (demo) => {
     if (!DEMO_LOGIN_ENABLED) return;
     clearUserDetailsInLocalStorage();
-    setUsername(demoUser);
-    setPassword(demoPass);
-    executeLogin(demoUser, demoPass);
+    setUsername(demo.username);
+    setPassword(demo.password);
+    executeLogin(demo.username, demo.password);
   };
 
   return (
-    <div className="relative overflow-x-hidden min-h-screen bg-mealy-green-light dark:bg-mealy-card-bg py-8">
-      <img
-        src="/assets/circle_illustration.svg"
-        alt="illustration"
-        className="absolute w-96 lg:w-[1024px] h-96 lg:h-[1024px] lg:-bottom-96 lg:-right-52 -right-36 black:opacity-80 pointer-events-none"
-      />
+    <div className="min-h-screen w-full bg-[#f5f5f4] dark:bg-[#0e0e0d] text-[#000000] dark:text-[#f5f5f4] grid grid-cols-1 lg:grid-cols-12">
+      {/* Left: Full-bleed editorial photograph */}
+      <aside className="relative hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col justify-between overflow-hidden bg-[#1c1c1c]">
+        <img
+          src={LoginHero}
+          alt="Minimalist morning dining room"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0.06) 45%, rgba(0,0,0,0.62) 100%)",
+          }}
+        />
 
-      <div className="flex flex-col lg:flex-row items-center justify-center lg:justify-between gap-8 container mx-auto px-4 md:px-8 relative z-10">
-        
-        {/* Left column: Branding + 1-Click Demo Tiles */}
-        <div className="w-full lg:max-w-2xl">
-          <h3 className="text-2xl lg:text-5xl font-black text-mealy-green-dark dark:text-mealy-green-dark-mode">
-            {t("home.cafe_restaurant")}
-          </h3>
-          <h3 className="text-2xl lg:text-5xl font-black outline-text text-mealy-green-light dark:text-mealy-green mb-6">
-            {t("home.hotel_bar")}
-          </h3>
-
-          {/* Quick Demo Tiles Card */}
-          <div className="bg-white/90 dark:bg-black/80 backdrop-blur-md border border-mealy-green-light dark:border-gray-800 rounded-2xl p-5 shadow-2xl">
-            {DEMO_LOGIN_ENABLED && (
-              <>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-extrabold flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
-                <span>⚡</span> 1-Click Demo Role Login
-              </span>
-              <a
-                href="/test-checklist.html"
-                target="_blank"
-                rel="noreferrer"
-                className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 bg-blue-50 dark:bg-blue-950/40 px-2.5 py-1 rounded-lg border border-blue-200 dark:border-blue-900"
-              >
-                📋 Open QA Checklist ↗
-              </a>
-            </div>
-
-            <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">
-              Click any tile below to instantly authenticate into that operational role (Password: <code className="bg-gray-100 dark:bg-gray-800 px-1 py-0.5 rounded text-emerald-600 dark:text-emerald-400 font-mono font-bold">Admin@123</code>):
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {DEMO_ROLES.map((r) => (
-                <button
-                  key={r.username}
-                  type="button"
-                  onClick={() => handleTileClick(r.username, r.password)}
-                  className="flex items-start gap-2.5 p-2.5 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-emerald-500 dark:hover:border-emerald-500 bg-gray-50/90 dark:bg-gray-900/70 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30 transition text-left group cursor-pointer"
-                >
-                  <span className="text-xl p-1 rounded-lg bg-white dark:bg-gray-800 shadow-sm">{r.icon}</span>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between">
-                      <div className="font-bold text-xs truncate text-gray-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
-                        {r.role}
-                      </div>
-                      <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold opacity-0 group-hover:opacity-100 transition">
-                        Login ➔
-                      </span>
-                    </div>
-                    <div className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
-                      {r.desc}
-                    </div>
-                    <div className="text-[10px] font-mono text-gray-400 dark:text-gray-500 truncate mt-0.5">
-                      {r.username}
-                    </div>
-                  </div>
-                </button>
-              ))}
-            </div>
-              </>
-            )}
-
-            <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between flex-wrap gap-2 text-xs">
-              <Link
-                to="/superadmin/login"
-                className="text-purple-600 dark:text-purple-400 font-bold hover:underline flex items-center gap-1"
-              >
-                🛡️ Platform Super Admin Login ➔
-              </Link>
-              <div className="flex items-center gap-3 text-gray-500 font-medium">
-                <a href="/menu/1" target="_blank" className="hover:text-emerald-500 hover:underline">
-                  📱 QR Menu
-                </a>
-                <span>•</span>
-                <a href="/display/1" target="_blank" className="hover:text-emerald-500 hover:underline">
-                  🖥️ Customer Display
-                </a>
-                <span>•</span>
-                <a href="/waiter" target="_blank" className="hover:text-emerald-500 hover:underline">
-                  🍽️ Waiter Mode
-                </a>
-              </div>
-            </div>
+        {/* Minimal wordmark */}
+        <div className="relative z-10 flex items-center justify-between px-10 pt-8">
+          <div className="flex items-center gap-2.5 text-white">
+            <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-white/15 backdrop-blur-sm border border-white/25">
+              <IconToolsKitchen2 size={15} stroke={1.6} />
+            </span>
+            <span className="text-[15px] font-medium tracking-[-0.02em]">Mealy</span>
           </div>
         </div>
 
-        {/* Right column: Standard Login Form */}
-        <div className="w-full sm:w-96 shadow-2xl rounded-2xl px-8 py-8 bg-white dark:bg-black border border-mealy-green-light dark:border-gray-800">
-          <div className="flex items-center justify-between">
-            <div className="text-xl font-medium">{t("login.title")}</div>
-            <div>
-              <img src={theme === "dark" ? LogoDark : Logo} className="h-16" alt="Logo" />
-            </div>
+        {/* Quiet bottom headline + full-width hairline */}
+        <div className="relative z-10 px-10 pb-9">
+          <h1
+            className="text-white text-[36px] leading-[1.1] tracking-[-0.54px] max-w-md"
+            style={{ fontWeight: 450 }}
+          >
+            Calm software for modern dining rooms.
+          </h1>
+          <div className="mt-8 pt-5 border-t border-white/20 flex items-center gap-6 text-[13px] text-white/85">
+            <Link to="/m/demo" className="hover:text-white transition inline-flex items-center gap-1">
+              QR Menu <IconArrowRight size={13} stroke={1.5} />
+            </Link>
+            <Link to="/dashboard/waiter" className="hover:text-white transition inline-flex items-center gap-1">
+              Waiter Mode <IconArrowRight size={13} stroke={1.5} />
+            </Link>
+            <Link to="/superadmin/login" className="hover:text-white transition inline-flex items-center gap-1">
+              Super Admin <IconArrowRight size={13} stroke={1.5} />
+            </Link>
           </div>
+        </div>
+      </aside>
 
-          {twoFactor ? (
-            <form className="mt-6" onSubmit={handleTwoFactorSubmit}>
-              <div className="text-lg font-medium">{t("login.two_factor_title")}</div>
-              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                {t("login.two_factor_hint")}
-              </p>
-              <label htmlFor="two-factor-code" className="mt-4 block text-mealy-text text-sm font-medium">
-                {t("login.two_factor_code_label")}
-              </label>
-              <input
-                id="two-factor-code"
-                name="code"
-                required
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                value={twoFactorCode}
-                onChange={(e) => setTwoFactorCode(e.target.value)}
-                className="mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-mealy-gray focus-visible:ring-mealy-ring text-sm"
-              />
+      {/* Right: Quiet sign-in canvas */}
+      <main className="lg:col-span-6 xl:col-span-5 flex flex-col justify-between px-6 sm:px-12 py-8 bg-[#f5f5f4] dark:bg-[#0e0e0d]">
+        {/* Top utility row */}
+        <div className="flex items-center justify-between lg:justify-end">
+          <div className="flex items-center gap-2 lg:hidden">
+            <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#1c1c1c] dark:bg-[#f5f5f4] text-white dark:text-[#000000]">
+              <IconToolsKitchen2 size={15} stroke={1.6} />
+            </span>
+            <span className="text-[15px] font-medium tracking-[-0.02em]">Mealy</span>
+          </div>
+          <Link
+            to="/register"
+            className="text-[13px] text-[#525250] dark:text-[#9c9c98] hover:text-[#000000] dark:hover:text-white transition"
+          >
+            Create account
+          </Link>
+        </div>
+
+        {/* Centered clean form */}
+        <div className="w-full max-w-[340px] mx-auto my-12 lg:my-0">
+          <h2
+            className="text-[28px] leading-[1.15] tracking-[-0.56px] text-[#000000] dark:text-[#f5f5f4]"
+            style={{ fontWeight: 500 }}
+          >
+            {twoFactor ? "Verify identity" : "Welcome back"}
+          </h2>
+          <p className="mt-2 text-[14px] leading-[1.4] tracking-[-0.16px] text-[#525250] dark:text-[#9c9c98]">
+            {twoFactor
+              ? "Enter the 6-digit code from your authenticator app."
+              : "Sign in with your email to continue."}
+          </p>
+
+          {!twoFactor ? (
+            <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+              <div>
+                <label htmlFor="username" className="block text-[13px] font-medium mb-1.5">
+                  Email
+                </label>
+                <input
+                  id="username"
+                  name="username"
+                  type="text"
+                  autoComplete="username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="you@restaurant.com"
+                  className="w-full h-[40px] px-3.5 rounded-[10px] bg-white dark:bg-[#161615] border border-[#dcdcdb] dark:border-[#2a2a28] text-[14px] placeholder:text-[#8a8a86] dark:placeholder:text-[#666662] focus:outline-none focus:ring-2 focus:ring-[#1c1c1c] dark:focus:ring-[#f5f5f4] focus:border-transparent transition"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label htmlFor="password" className="block text-[13px] font-medium">
+                    Password
+                  </label>
+                  <Link
+                    to="/forgot-password"
+                    className="text-[12px] text-[#525250] dark:text-[#9c9c98] hover:text-[#000000] dark:hover:text-white transition"
+                  >
+                    Forgot?
+                  </Link>
+                </div>
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full h-[40px] px-3.5 rounded-[10px] bg-white dark:bg-[#161615] border border-[#dcdcdb] dark:border-[#2a2a28] text-[14px] placeholder:text-[#8a8a86] dark:placeholder:text-[#666662] focus:outline-none focus:ring-2 focus:ring-[#1c1c1c] dark:focus:ring-[#f5f5f4] focus:border-transparent transition"
+                />
+              </div>
+
               <button
                 type="submit"
-                className="block w-full mt-6 text-white rounded-xl px-4 py-3 bg-mealy-green hover:bg-mealy-green-button-hover font-bold text-sm"
+                disabled={submitting}
+                className="w-full !mt-6 h-[40px] rounded-[32px] bg-[#1c1c1c] dark:bg-[#f5f5f4] text-white dark:text-[#000000] text-[14px] font-medium hover:opacity-90 active:scale-[0.99] disabled:opacity-50 transition cursor-pointer"
               >
-                {t("login.two_factor_submit")}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setTwoFactor(null);
-                  setTwoFactorCode("");
-                  setPassword("");
-                }}
-                className="mt-3 block w-full text-center text-xs text-gray-400 hover:underline"
-              >
-                {t("login.two_factor_cancel")}
+                {submitting ? "Signing in…" : "Continue"}
               </button>
             </form>
           ) : (
-          <form className="mt-6" onSubmit={handleSubmit}>
-            <div>
-              <label htmlFor="username" className="text-mealy-text text-sm font-medium">
-                {t("login.email_label")}
-              </label>
-              <input
-                type="text"
-                id="username"
-                name="username"
-                required
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder={t("login.email_placeholder")}
-                className="mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-mealy-gray focus-visible:ring-mealy-ring text-sm"
-                tabIndex={1}
-              />
-            </div>
-
-            <div className="mt-4">
-              <div className="flex items-center justify-between">
-                <label htmlFor="password" className="text-mealy-text text-sm font-medium">
-                  {t("login.password_label")}
+            <form onSubmit={handleTwoFactorSubmit} className="mt-8 space-y-4">
+              <div>
+                <label htmlFor="twoFactorCode" className="block text-[13px] font-medium mb-1.5">
+                  Authenticator code
                 </label>
-                <Link
-                  tabIndex={5}
-                  className="block text-xs text-mealy-text hover:underline"
-                  to="/forgot-password"
-                >
-                  {t("login.forgot_password")}
-                </Link>
+                <div className="relative">
+                  <IconShieldLock
+                    size={16}
+                    stroke={1.5}
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#525250]"
+                  />
+                  <input
+                    id="twoFactorCode"
+                    type="text"
+                    inputMode="numeric"
+                    autoFocus
+                    maxLength={8}
+                    value={twoFactorCode}
+                    onChange={(e) => setTwoFactorCode(e.target.value)}
+                    placeholder="123456"
+                    className="w-full h-[40px] pl-10 pr-3.5 rounded-[10px] bg-white dark:bg-[#161615] border border-[#dcdcdb] dark:border-[#2a2a28] text-[14px] tracking-[0.2em] focus:outline-none focus:ring-2 focus:ring-[#1c1c1c] dark:focus:ring-[#f5f5f4]"
+                  />
+                </div>
               </div>
-              <input
-                type="password"
-                id="password"
-                name="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={t("login.password_placeholder")}
-                className="mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-mealy-gray focus-visible:ring-mealy-ring text-sm"
-                tabIndex={2}
-              />
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full h-[40px] rounded-[32px] bg-[#1c1c1c] dark:bg-[#f5f5f4] text-white dark:text-[#000000] text-[14px] font-medium hover:opacity-90 disabled:opacity-50 transition"
+              >
+                {submitting ? "Verifying…" : "Verify & continue"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTwoFactor(null)}
+                className="w-full h-[38px] text-[13px] text-[#525250] dark:text-[#9c9c98] hover:text-[#000000] dark:hover:text-white transition"
+              >
+                Back to sign in
+              </button>
+            </form>
+          )}
+
+          {/* Minimal single-line demo role switcher (dev/staging only) */}
+          {DEMO_LOGIN_ENABLED && !twoFactor ? (
+            <div className="mt-10 pt-5 border-t border-[#dcdcdb] dark:border-[#222220]">
+              <p className="text-[11px] uppercase tracking-[0.06em] text-[#6e6e6a] dark:text-[#7a7a76] mb-2.5">
+                Quick demo
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {DEMO_ROLES.map((r) => (
+                  <button
+                    key={r.username}
+                    type="button"
+                    onClick={() => handleDemoSignIn(r)}
+                    className="rounded-full border border-[#dcdcdb] dark:border-[#2a2a28] px-3 py-1 text-[12px] text-[#3d3d3b] dark:text-[#c8c8c4] hover:bg-[#1c1c1c] hover:text-white hover:border-[#1c1c1c] dark:hover:bg-[#f5f5f4] dark:hover:text-[#000000] dark:hover:border-[#f5f5f4] transition cursor-pointer"
+                  >
+                    {r.label}
+                  </button>
+                ))}
+              </div>
             </div>
+          ) : null}
+        </div>
 
-            <button
-              type="submit"
-              className="block w-full mt-6 text-white rounded-xl px-4 py-3 transition hover:scale-105 active:scale-95 hover:shadow-md outline-none focus-visible:ring-1 bg-mealy-green focus-visible:ring-mealy-ring hover:bg-mealy-green-button-hover font-bold text-sm"
-              tabIndex={3}
-            >
-              {t("login.login_button")}
-            </button>
-
-            <div className="flex items-center gap-4 my-4">
-              <div className="flex-1 border-b border-mealy-gray"></div>
-              <p className="text-sm text-gray-400">{t("login.or")}</p>
-              <div className="flex-1 border-b border-mealy-gray"></div>
-            </div>
-
-            <Link
-              to="/register"
-              className="block w-full text-center rounded-xl px-4 py-3 transition hover:scale-105 active:scale-95 hover:shadow-xl outline-none focus-visible:ring-1 bg-mealy-gray hover:bg-mealy-button-hover focus-visible:ring-mealy-ring dark:focus-visible:ring-mealy-ring-dark text-sm font-medium"
-              tabIndex={4}
-            >
-              {t("login.create_account")}
-            </Link>
-
+        {/* Quiet footer */}
+        <footer className="flex items-center justify-between text-[12px] text-[#6e6e6a] dark:text-[#7a7a76]">
+          <span>Mealy</span>
+          <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => {
-                localStorage.clear();
-                sessionStorage.clear();
-                document.cookie.split(";").forEach((c) => {
-                  document.cookie = c
-                    .replace(/^ +/, "")
-                    .replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
-                });
-                toast.success("Session reset! Reloading...");
-                setTimeout(() => window.location.reload(), 300);
+                clearUserDetailsInLocalStorage();
+                toast.success("Session cleared");
               }}
-              className="mt-3 block w-full text-center text-xs text-gray-400 hover:text-red-400 hover:underline transition"
+              className="hover:text-[#000000] dark:hover:text-white transition cursor-pointer"
             >
-              🧹 Reset Session & Clear Stale Cookies
+              Clear session
             </button>
-          </form>
-          )}
-        </div>
-
-      </div>
+            <Link to="/superadmin/login" className="hover:text-[#000000] dark:hover:text-white transition">
+              Admin
+            </Link>
+          </div>
+        </footer>
+      </main>
     </div>
   );
 }
-

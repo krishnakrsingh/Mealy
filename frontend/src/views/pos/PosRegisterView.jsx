@@ -311,8 +311,13 @@ export function PosRegisterView({
                     )}
                   </div>
                   <div>
-                    <button onClick={()=>{btnOpenNotesModal(i, notes)}} className = "flex items-center text-sm transition active:scale-95 hover:shadow-lg  px-2 py-1 gap-1 rounded-lg border border-mealy-border-green bg-mealy-gray hover:bg-mealy-button-hover">
-                      <div><IconNote size={18} stroke={iconStroke}  /></div> <p>{t('pos.add_notes')}</p>
+                    <button
+                      onClick={() => btnOpenNotesModal(i, notes)}
+                      title={t("pos.add_notes")}
+                      className="flex items-center text-xs whitespace-nowrap transition active:scale-95 px-2.5 py-1.5 gap-1 rounded-full border border-mealy-border-green bg-mealy-gray hover:bg-mealy-button-hover"
+                    >
+                      <IconNote size={15} stroke={iconStroke} />
+                      <span>Notes</span>
                     </button>
                   </div>
                 </div>
